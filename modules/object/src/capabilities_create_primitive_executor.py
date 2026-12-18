@@ -59,7 +59,7 @@ class CreatePrimitiveExecutor(ICreatePrimitiveProtocol):
         resolved_name = await self._resolve_name(request)
 
         # Generate and execute creation code
-        code = self._generate_creation_code(op, request, resolved_name)
+        code = await self._generate_creation_code(op, request, resolved_name)
 
         try:
             await self._executor.execute_blender_code(Prompt(code))
@@ -132,7 +132,7 @@ class CreatePrimitiveExecutor(ICreatePrimitiveProtocol):
         except Exception:
             return f"Primitive_{id(request)}"
 
-    def _generate_creation_code(self, op: str, request: CreatePrimitiveVO, resolved_name: str) -> str:
+    async def _generate_creation_code(self, op: str, request: CreatePrimitiveVO, resolved_name: str) -> str:
         """Generate Blender Python code for primitive creation.
 
         Handles size parameters, location, rotation, scale, and naming.
@@ -163,7 +163,7 @@ class CreatePrimitiveExecutor(ICreatePrimitiveProtocol):
         return "\n".join(lines)
 
     @staticmethod
-    def _resolve_primitive_op(primitive_type: str) -> str | None:
+    async def _resolve_primitive_op(primitive_type: str) -> str | None:
         """Resolve a primitive type string to a Blender operator string.
 
         Handles Enum-style strings like 'primitivetype.sphere' by extracting the part after '.'.

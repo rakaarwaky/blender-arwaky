@@ -42,7 +42,7 @@ class GetObjectInfoExecutor(IGetObjectInfoProtocol):
         logger.info("Retrieving info for object %s", request.object_name)
 
         # Generate and execute info retrieval code
-        code = self._generate_info_code(request)
+        code = await self._generate_info_code(request)
 
         try:
             result_data = await self._executor.execute_blender_code(Prompt(code))
@@ -75,7 +75,7 @@ class GetObjectInfoExecutor(IGetObjectInfoProtocol):
             raise
 
     # ─── Block 3: Module Helpers ───
-    def _generate_info_code(self, request: GetObjectInfoVO) -> str:
+    async def _generate_info_code(self, request: GetObjectInfoVO) -> str:
         """Generate Blender Python code for object information retrieval.
 
         Collects comprehensive data. Avoids cyclic references.

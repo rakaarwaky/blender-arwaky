@@ -56,7 +56,7 @@ class PlaceAssetExecutor(IPlaceAssetProtocol):
                     raise ValueError(f"Scale component {i} is zero — non-zero scale is required")
 
         # Generate and execute placement code
-        code = self._generate_placement_code(resolved_name, request)
+        code = await self._generate_placement_code(resolved_name, request)
 
         try:
             await self._executor.execute_blender_code(Prompt(code))
@@ -129,7 +129,7 @@ class PlaceAssetExecutor(IPlaceAssetProtocol):
             except Exception:
                 raise ObjectNotFoundError(str(request.asset_id)) from None
 
-    def _generate_placement_code(self, object_name: str, request: PlaceAssetVO) -> str:
+    async def _generate_placement_code(self, object_name: str, request: PlaceAssetVO) -> str:
         """Generate Blender Python code for asset placement.
 
         Supports location, rotation, and scale transforms with proper formatting.

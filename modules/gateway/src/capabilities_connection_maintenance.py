@@ -26,7 +26,6 @@ logger = logging.getLogger("BlenderMCPServer")
 class MaintenanceExecutor(IConnectionMaintenanceProtocol):
     """Concrete capability executor for gateway connection maintenance."""
 
-    # --- Block 1: Class Definition & Constructor ---
 
     def __init__(
         self,
@@ -45,9 +44,8 @@ class MaintenanceExecutor(IConnectionMaintenanceProtocol):
         self._base_backoff: float = base_backoff_seconds
         self._max_backoff: float = max_backoff_seconds
 
-    # --- Block 2: Protocol Method Implementation ---
+    # ─── Block 2: Module Contract ───
 
-# ─── Block 2: Module Contract ───
     def get_connection_status(self) -> ConnectionStatusVO:
         return ConnectionStatusVO(
             state=self._state,
@@ -114,7 +112,6 @@ class MaintenanceExecutor(IConnectionMaintenanceProtocol):
         """Wire the reconnect callback after composition (setter injection)."""
         self._reconnect_fn = reconnect_fn
 
-    # --- Block 3: Dunder Methods, Factories & Helpers ---
 
     def set_active_operation(self, active: bool) -> None:
         self._active_operation = active

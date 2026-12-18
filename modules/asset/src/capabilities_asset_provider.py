@@ -83,18 +83,18 @@ class AssetProviderMetadataCapability(IAssetProviderProtocol):
 
         # Normalize fields
         normalized = ProviderMetadataVO(
-            name=ProviderName(self._extract_name(raw_provider_data)),
+            name=ProviderName(await self._extract_name(raw_provider_data)),
             provider=provider_name,
             id=asset_id,
-            type=AssetType(self._extract_type(raw_provider_data)),
-            categories=TagList(self._extract_categories(raw_provider_data)),
-            thumbnail_url=ThumbnailUrl(self._extract_thumbnail(raw_provider_data))
-            if self._extract_thumbnail(raw_provider_data)
+            type=AssetType(await self._extract_type(raw_provider_data)),
+            categories=TagList(await self._extract_categories(raw_provider_data)),
+            thumbnail_url=ThumbnailUrl(await self._extract_thumbnail(raw_provider_data))
+            if await self._extract_thumbnail(raw_provider_data)
             else None,
-            license_summary=self._extract_license(raw_provider_data),
-            download_available=self._extract_download_availability(raw_provider_data),
-            attribution=self._extract_attribution(raw_provider_data),
-            extra_fields=self._extract_extra_fields(raw_provider_data),
+            license_summary=await self._extract_license(raw_provider_data),
+            download_available=await self._extract_download_availability(raw_provider_data),
+            attribution=await self._extract_attribution(raw_provider_data),
+            extra_fields=await self._extract_extra_fields(raw_provider_data),
             normalized_at=datetime.now(timezone.utc).isoformat(),
         )
 
@@ -140,21 +140,21 @@ class AssetProviderMetadataCapability(IAssetProviderProtocol):
         return capabilities
 
     # ─── Block 3: Module Helpers ───
-    def _extract_name(self, data: dict[str, object]) -> str:
+    async def _extract_name(self, data: dict[str, object]) -> str:
         """Extract asset name from raw provider data."""
         for key in ("name", "title", "asset_name", "filename"):
             if key in data and data[key]:
                 return str(data[key])
         return ""
 
-    def _extract_type(self, data: dict[str, object]) -> str:
+    async def _extract_type(self, data: dict[str, object]) -> str:
         """Extract asset type from raw provider data."""
         for key in ("type", "asset_type", "category"):
             if key in data and data[key]:
                 return str(data[key]).lower()
         return "model"  # Default type
 
-    def _extract_categories(self, data: dict[str, object]) -> list[str]:
+    async def _extract_categories(self, data: dict[str, object]) -> list[str]:
         """Extract categories from raw provider data."""
         for key in ("categories", "tags", "keywords", "labels"):
             if key in data and data[key]:
@@ -165,7 +165,7 @@ class AssetProviderMetadataCapability(IAssetProviderProtocol):
                     return [str(i) for i in items]
         return []
 
-    def _extract_thumbnail(self, data: dict[str, object]) -> str | None:
+    async def _extract_thumbnail(self, data: dict[str, object]) -> str | None:
         """Extract thumbnail URL from raw provider data."""
         for key in ("thumbnail_url", "preview_url", "image_url", "poster_url"):
             if key in data and data[key]:
@@ -184,7 +184,7 @@ class AssetProviderMetadataCapability(IAssetProviderProtocol):
                 return url
         return None
 
-    def _extract_license(self, data: dict[str, object]) -> str | None:
+    async def _extract_license(self, data: dict[str, object]) -> str | None:
         """Extract license summary from raw provider data."""
         for key in ("license", "license_summary", "license_type", "copyright"):
             if key in data and data[key]:
@@ -193,21 +193,21 @@ class AssetProviderMetadataCapability(IAssetProviderProtocol):
                 return val[:100] if len(val) > 100 else val
         return None
 
-    def _extract_download_availability(self, data: dict[str, object]) -> bool:
+    async def _extract_download_availability(self, data: dict[str, object]) -> bool:
         """Extract download availability flag."""
         for key in ("download_available", "is_downloadable", "has_download"):
             if key in data and data[key]:
                 return bool(data[key])
         return True  # Default to available
 
-    def _extract_attribution(self, data: dict[str, object]) -> str | None:
+    async def _extract_attribution(self, data: dict[str, object]) -> str | None:
         """Extract attribution requirements."""
         for key in ("attribution", "credit", "author", "artist"):
             if key in data and data[key]:
                 return str(data[key])
         return None
 
-    def _extract_extra_fields(self, data: dict[str, object]) -> dict[str, object]:
+    async def _extract_extra_fields(self, data: dict[str, object]) -> dict[str, object]:
         """Extract provider-specific extra fields without breaking common shape."""
         reserved_keys = {
             "name",

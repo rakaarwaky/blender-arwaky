@@ -86,7 +86,7 @@ class ApplyModifierExecutor(IApplyModifierProtocol):
             raise InvalidModifierTypeError(str(request.modifier_name))
 
         # Generate and execute modifier code
-        code = self._generate_modifier_code(request, mod_type_enum)
+        code = await self._generate_modifier_code(request, mod_type_enum)
 
         try:
             await self._executor.execute_blender_code(Prompt(code))
@@ -104,7 +104,7 @@ class ApplyModifierExecutor(IApplyModifierProtocol):
             raise
 
     # ─── Block 3: Module Helpers ───
-    def _generate_modifier_code(self, request: ApplyModifierVO, mod_type_enum: str) -> str:
+    async def _generate_modifier_code(self, request: ApplyModifierVO, mod_type_enum: str) -> str:
         """Generate Blender Python code for modifier operations.
 
         Handles add, update, remove, and destructive apply actions.

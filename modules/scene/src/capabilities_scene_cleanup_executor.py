@@ -64,9 +64,9 @@ class SceneCleanupExecutor(ISceneCleanupProtocol):
     async def cleanup_scene(self, request: SceneCleanupVO) -> SceneCleanupVO:
         """Execute cleanup or dry-run preview."""
         # Pre-flight validation — FR-SCN-002 confirmation rule
-        pre_flight_error = self._pre_flight_check(request)
+        pre_flight_error = await self._pre_flight_check(request)
         if pre_flight_error is not None:
-            return self._failure(request, pre_flight_error.to_prompt())
+            return await self._failure(request, pre_flight_error.to_prompt())
 
         try:
             preservation = set(request.preservation_list)
@@ -109,7 +109,7 @@ class SceneCleanupExecutor(ISceneCleanupProtocol):
                     except Exception:
                         logger.warning("Failed to emit SceneCleanupDryRunCompletedEvent")
 
-                return self._build_result(request, metrics, "Dry-run completed")
+                return await self._build_result(request, metrics, "Dry-run completed")
 
             logger.info(
                 "scene_cleanup_completed removed=%d preserved=%d", metrics.removed_count, metrics.preserved_count
@@ -132,7 +132,7 @@ class SceneCleanupExecutor(ISceneCleanupProtocol):
                 except Exception:
                     logger.warning("Failed to emit SceneCleanupCompletedEvent")
 
-            return self._build_result(request, metrics, "Cleanup completed")
+            return await self._build_result(request, metrics, "Cleanup completed")
 
         except TimeoutError:
             logger.exception("Scene cleanup timed out")
@@ -150,7 +150,7 @@ class SceneCleanupExecutor(ISceneCleanupProtocol):
                     )
                 except Exception:
                     logger.warning("Failed to emit SceneCleanupFailedEvent on timeout")
-            return self._failure(
+            return await self._failure(
                 request,
                 Prompt(f"[{SceneErrorCategory.TIMEOUT.value}] Cleanup timed out"),
             )
@@ -170,7 +170,7 @@ class SceneCleanupExecutor(ISceneCleanupProtocol):
                     )
                 except Exception:
                     logger.warning("Failed to emit SceneCleanupFailedEvent on connection")
-            return self._failure(
+            return await self._failure(
                 request,
                 Prompt(f"[{SceneErrorCategory.CONNECTION.value}] Cleanup connection failed"),
             )
@@ -190,13 +190,13 @@ class SceneCleanupExecutor(ISceneCleanupProtocol):
                     )
                 except Exception:
                     logger.warning("Failed to emit SceneCleanupFailedEvent on generic error")
-            return self._failure(
+            return await self._failure(
                 request,
                 Prompt(f"[{SceneErrorCategory.SCENE_STATE.value}] Scene cleanup failed"),
             )
 
     # ─── Block 3: Module Helpers ───
-    def _pre_flight_check(self, request: SceneCleanupVO) -> SceneError | None:
+    async def _pre_flight_check(self, request: SceneCleanupVO) -> SceneError | None:
         """Pre-flight validation — no business logic, just checks."""
         # FR-SCN-002: confirmation required only for destructive operations (not dry-run)
         if not request.dry_run and not request.confirmation and CLEANUP_CONFIRMATION_REQUIRED:
@@ -231,7 +231,7 @@ class SceneCleanupExecutor(ISceneCleanupProtocol):
             raise RuntimeError(f"Expected string output, got {type(output).__name__}")
         return output
 
-    def _build_result(
+    async def _build_result(
         self,
         request: SceneCleanupVO,
         metrics: SceneCleanupMetricsVO,
@@ -257,7 +257,7 @@ class SceneCleanupExecutor(ISceneCleanupProtocol):
             message=Prompt(message),
         )
 
-    def _failure(self, request: SceneCleanupVO, message: Prompt) -> SceneCleanupVO:
+    async def _failure(self, request: SceneCleanupVO, message: Prompt) -> SceneCleanupVO:
         return SceneCleanupVO(
             mode=request.mode,
             preservation_list=request.preservation_list,

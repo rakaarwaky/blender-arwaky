@@ -48,7 +48,7 @@ class LoggingPolicy(ILoggingPolicyProtocol):
         redacted_message = raw_msg if isinstance(raw_msg, str) else str(raw_msg)
         raw_fields = redact_sensitive(request.fields) if request.fields else {}
         redacted_fields = raw_fields if isinstance(raw_fields, dict) else {}
-        redacted_count = self._count_redactions(request.message, request.fields)
+        redacted_count = await self._count_redactions(request.message, request.fields)
 
         entry: dict[str, object] = {
             "level": request.level,
@@ -84,7 +84,7 @@ class LoggingPolicy(ILoggingPolicyProtocol):
         self._min_level = level.lower()
 
     # ─── Block 3: Module Helpers ───
-    def _count_redactions(self, message: str, fields: dict | None) -> int:
+    async def _count_redactions(self, message: str, fields: dict | None) -> int:
         count = 0
         for pattern_str in REDACTION_SENSITIVE_PATTERNS:
             import re

@@ -29,7 +29,7 @@ class AnimationExecutor(IWaveFeatureProtocol):
 
 # ─── Block 2: Module Contract ───
     async def get_state(self, object_name: str, limit: int = 100) -> AnimationStateVO:
-        limit = self._bounded_limit(limit)
+        limit = await self._bounded_limit(limit)
         code = """
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
@@ -49,7 +49,7 @@ result = {"object_name": obj.name, "action_name": action.name if action else Non
           "current_frame": int(scene.frame_current), "curves": curves}
 """.replace("__OBJECT_NAME__", json.dumps(str(object_name))).replace("__LIMIT__", str(limit))
         result = await self._execute(code)
-        return self._state_from_mapping(result)
+        return await self._state_from_mapping(result)
 
     async def insert_keyframe(
         self, object_name: str, frame: int, data_path: str, index: int | None = None
@@ -57,8 +57,8 @@ result = {"object_name": obj.name, "action_name": action.name if action else Non
         path = str(data_path)
         if path not in self._ALLOWED_PATHS:
             raise ValueError(f"Unsupported animation data path: {path}")
-        frame = self._bounded_frame(frame)
-        index_code = "None" if index is None else str(self._bounded_index(index))
+        frame = await self._bounded_frame(frame)
+        index_code = "None" if index is None else str(await self._bounded_index(index))
         code = """
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
@@ -89,13 +89,13 @@ result = {"object_name": obj.name, "data_path": __DATA_PATH__, "frame": __FRAME_
         data_path: str,
         index: int | None = None,
     ) -> AnimationMutationVO:
-        armature_name = self._bounded_name(armature_name, "armature_name")
-        bone_name = self._bounded_name(bone_name, "bone_name")
-        frame = self._bounded_frame(frame)
+        armature_name = await self._bounded_name(armature_name, "armature_name")
+        bone_name = await self._bounded_name(bone_name, "bone_name")
+        frame = await self._bounded_frame(frame)
         path = str(data_path)
         if path not in {"location", "rotation_euler", "rotation_quaternion", "scale"}:
             raise ValueError(f"Unsupported pose bone animation data path: {path}")
-        index_code = "-1" if index is None else str(self._bounded_index(index))
+        index_code = "-1" if index is None else str(await self._bounded_index(index))
         code = (
             """
 import bpy
@@ -126,11 +126,11 @@ result = {"armature_name": obj.name, "bone_name": pose_bone.name,
     async def set_timeline(
         self, frame_start: int, frame_end: int, current_frame: int | None = None
     ) -> AnimationMutationVO:
-        start = self._bounded_frame(frame_start)
-        end = self._bounded_frame(frame_end)
+        start = await self._bounded_frame(frame_start)
+        end = await self._bounded_frame(frame_end)
         if end < start:
             raise ValueError("frame_end must be greater than or equal to frame_start")
-        current = end if current_frame is None else self._bounded_frame(current_frame)
+        current = end if current_frame is None else await self._bounded_frame(current_frame)
         if not start <= current <= end:
             raise ValueError("current_frame must be within the timeline range")
         code = (
@@ -158,7 +158,7 @@ result = {"object_name": "__scene__", "frame_start": scene.frame_start,
         return await self.get_state(object_name, limit)
 
     async def list_actions(self, armature_name: str | None = None, limit: int = 100) -> tuple[AnimationActionVO, ...]:
-        limit = self._bounded_limit(limit)
+        limit = await self._bounded_limit(limit)
         code = """
 import bpy
 armature = bpy.data.objects.get(__ARMATURE_NAME__) if __ARMATURE_NAME__ else None
@@ -250,7 +250,7 @@ result = {"armature_name": obj.name, "action_name": action.name,
         )
 
     async def list_pose_assets(self, limit: int = 100) -> tuple[AnimationPoseAssetVO, ...]:
-        limit = self._bounded_limit(limit)
+        limit = await self._bounded_limit(limit)
         code = """
 import bpy
 items = []
@@ -279,8 +279,8 @@ result = {"assets": items}
     async def create_pose_asset(
         self, armature_name: str, pose_name: str, catalog_path: str | None = None
     ) -> AnimationPoseAssetVO:
-        armature_name = self._bounded_name(armature_name, "armature_name")
-        pose_name = self._bounded_name(pose_name, "pose_name")
+        armature_name = await self._bounded_name(armature_name, "armature_name")
+        pose_name = await self._bounded_name(pose_name, "pose_name")
         catalog_path = "" if catalog_path is None else str(catalog_path).strip()
         if len(catalog_path) > 1024:
             raise ValueError("catalog_path must not exceed 1024 characters")
@@ -331,12 +331,12 @@ result = {"name": action.name, "is_pose_asset": action.asset_data is not None,
     async def set_shape_key_keyframe(
         self, mesh_name: str, shape_key_name: str, value: float, frame: int
     ) -> ShapeKeyKeyframeVO:
-        mesh_name = self._bounded_name(mesh_name, "mesh_name")
-        shape_key_name = self._bounded_name(shape_key_name, "shape_key_name")
+        mesh_name = await self._bounded_name(mesh_name, "mesh_name")
+        shape_key_name = await self._bounded_name(shape_key_name, "shape_key_name")
         value = float(value)
         if not 0.0 <= value <= 1.0:
             raise ValueError("value must be between 0.0 and 1.0")
-        frame = self._bounded_frame(frame)
+        frame = await self._bounded_frame(frame)
         code = (
             """
 import bpy
@@ -370,8 +370,8 @@ result = {"mesh_name": obj.name, "shape_key_name": key.name, "value": float(key.
     async def _apply_pose_asset(
         self, armature_name: str, asset_name: str, blend_factor: float, flipped: bool, blended: bool
     ) -> AnimationPoseAssetStateVO:
-        armature_name = self._bounded_name(armature_name, "armature_name")
-        asset_name = self._bounded_name(asset_name, "asset_name")
+        armature_name = await self._bounded_name(armature_name, "armature_name")
+        asset_name = await self._bounded_name(asset_name, "asset_name")
         factor = float(blend_factor)
         if not 0.0 <= factor <= 1.0:
             raise ValueError("blend_factor must be between 0.0 and 1.0")
@@ -411,7 +411,7 @@ result = {"armature_name": obj.name, "asset_name": asset.name,
         )
 
     @staticmethod
-    def _bounded_name(value: str, label: str) -> str:
+    async def _bounded_name(value: str, label: str) -> str:
         name = str(value).strip()
         if not name or len(name) > 256:
             raise ValueError(f"{label} must be 1-256 characters")
@@ -424,28 +424,28 @@ result = {"armature_name": obj.name, "asset_name": asset.name,
         return result
 
     @staticmethod
-    def _bounded_limit(value: int) -> int:
+    async def _bounded_limit(value: int) -> int:
         limit = int(value)
         if not 1 <= limit <= 1000:
             raise ValueError("limit must be between 1 and 1000")
         return limit
 
     @staticmethod
-    def _bounded_frame(value: int) -> int:
+    async def _bounded_frame(value: int) -> int:
         frame = int(value)
         if not -100000 <= frame <= 100000:
             raise ValueError("frame must be between -100000 and 100000")
         return frame
 
     @staticmethod
-    def _bounded_index(value: int) -> int:
+    async def _bounded_index(value: int) -> int:
         index = int(value)
         if not 0 <= index <= 3:
             raise ValueError("index must be between 0 and 3")
         return index
 
     @staticmethod
-    def _state_from_mapping(result: Mapping[str, object]) -> AnimationStateVO:
+    async def _state_from_mapping(result: Mapping[str, object]) -> AnimationStateVO:
         curves = []
         for raw_curve in result.get("curves", []):
             if not isinstance(raw_curve, Mapping):

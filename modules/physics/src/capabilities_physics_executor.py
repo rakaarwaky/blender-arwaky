@@ -169,8 +169,8 @@ else:
         )
 
     async def bake(self, frame_start: int | None = None, frame_end: int | None = None) -> PhysicsMutationVO:
-        start = None if frame_start is None else self._bounded_frame(frame_start)
-        end = None if frame_end is None else self._bounded_frame(frame_end)
+        start = None if frame_start is None else await self._bounded_frame(frame_start)
+        end = None if frame_end is None else await self._bounded_frame(frame_end)
         if start is not None and end is not None and end < start:
             raise ValueError("frame_end must be greater than or equal to frame_start")
         code = """
@@ -296,12 +296,12 @@ result = {"frame_start": scene.frame_start, "frame_end": scene.frame_end,
         lifetime: float = 50.0,
         physics_type: str = "NEWTON",
     ) -> SimulationMutationVO:
-        count = self._bounded_count(count)
-        frame_start = self._bounded_frame(frame_start)
-        frame_end = self._bounded_frame(frame_end)
+        count = await self._bounded_count(count)
+        frame_start = await self._bounded_frame(frame_start)
+        frame_end = await self._bounded_frame(frame_end)
         if frame_end <= frame_start:
             raise ValueError("frame_end must be greater than frame_start")
-        lifetime = self._bounded_lifetime(lifetime)
+        lifetime = await self._bounded_lifetime(lifetime)
         physics_type = str(physics_type).upper()
         if physics_type not in {"NEWTON", "KEYED", "BOIDS", "FLUID"}:
             raise ValueError(f"Unsupported particle physics type: {physics_type}")
@@ -371,8 +371,8 @@ else:
         field_type = str(field_type).upper()
         if field_type not in {"FORCE", "WIND", "VORTEX", "MAGNET", "TURBULENCE"}:
             raise ValueError(f"Unsupported force field type: {field_type}")
-        strength = self._bounded_strength(strength)
-        noise = self._bounded_noise(noise)
+        strength = await self._bounded_strength(strength)
+        noise = await self._bounded_noise(noise)
         code = """
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
@@ -493,28 +493,28 @@ else:
     _ALLOWED_BODY_TYPES = {"ACTIVE", "PASSIVE"}
 
     @staticmethod
-    def _bounded_count(value: int) -> int:
+    async def _bounded_count(value: int) -> int:
         count = int(value)
         if not 1 <= count <= 1_000_000:
             raise ValueError("count must be between 1 and 1000000")
         return count
 
     @staticmethod
-    def _bounded_lifetime(value: float) -> float:
+    async def _bounded_lifetime(value: float) -> float:
         lifetime = float(value)
         if not math.isfinite(lifetime) or not 0.1 <= lifetime <= 100000.0:
             raise ValueError("lifetime must be between 0.1 and 100000")
         return lifetime
 
     @staticmethod
-    def _bounded_strength(value: float) -> float:
+    async def _bounded_strength(value: float) -> float:
         strength = float(value)
         if not math.isfinite(strength) or not -1.0e6 <= strength <= 1.0e6:
             raise ValueError("strength must be between -1000000 and 1000000")
         return strength
 
     @staticmethod
-    def _bounded_noise(value: float) -> float:
+    async def _bounded_noise(value: float) -> float:
         noise = float(value)
         if not math.isfinite(noise) or not 0.0 <= noise <= 1.0e6:
             raise ValueError("noise must be between 0 and 1000000")
@@ -527,7 +527,7 @@ else:
         return result
 
     @staticmethod
-    def _bounded_frame(value: int) -> int:
+    async def _bounded_frame(value: int) -> int:
         frame = int(value)
         if not -100000 <= frame <= 100000:
             raise ValueError("frame must be between -100000 and 100000")

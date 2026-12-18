@@ -139,13 +139,13 @@ class AssetDownloadCapability(IAssetDownloadProtocol):
         # FR-AST-002: Concurrent same-asset downloads resolve to one transfer
         lock = await self._get_download_lock(cache_key)
         async with lock:
-            cached_path = self._get_cache_path(cache_key)
+            cached_path = await self._get_cache_path(cache_key)
 
             if cached_path and os.path.exists(cached_path):
                 # Check overwrite policy
                 if overwrite_policy == DuplicatePolicy("reuse"):
                     # Verify integrity of cached artifact
-                    if self._verify_integrity(cached_path, expected_checksum):
+                    if await self._verify_integrity(cached_path, expected_checksum):
                         logger.info("Cache hit: %s", cache_key)
                         return {
                             "success": True,
@@ -162,7 +162,7 @@ class AssetDownloadCapability(IAssetDownloadProtocol):
                             os.remove(cached_path)
 
                 elif overwrite_policy == DuplicatePolicy("create_unique"):
-                    cached_path = self._get_unique_cache_path(cache_key)
+                    cached_path = await self._get_unique_cache_path(cache_key)
 
         # All overwrite policies are handled above; no further branching needed.
 
@@ -197,7 +197,7 @@ class AssetDownloadCapability(IAssetDownloadProtocol):
                 "success": True,
                 "file_path": file_path,
                 "cached": False,
-                "integrity_ok": self._verify_integrity(file_path, expected_checksum),
+                "integrity_ok": await self._verify_integrity(file_path, expected_checksum),
                 "message": f"Downloaded to cache: {file_path}",
                 "cache_key": cache_key,
             }
@@ -243,12 +243,12 @@ class AssetDownloadCapability(IAssetDownloadProtocol):
             }
 
     # ─── Block 3: Module Helpers ───
-    def _get_cache_path(self, cache_key: str) -> str:
+    async def _get_cache_path(self, cache_key: str) -> str:
         """Get deterministic cache path for a cache key."""
         hash_value = hashlib.sha256(cache_key.encode()).hexdigest()[:16]
         return str(Path(self._cache_dir) / f"{hash_value}.cache")
 
-    def _get_unique_cache_path(self, cache_key: str) -> str:
+    async def _get_unique_cache_path(self, cache_key: str) -> str:
         """Get unique cache path with random suffix."""
         hash_value = hashlib.sha256(f"{cache_key}:{os.urandom(8).hex()}".encode()).hexdigest()[:16]
         return str(Path(self._cache_dir) / f"{hash_value}.cache")
@@ -259,7 +259,7 @@ class AssetDownloadCapability(IAssetDownloadProtocol):
             self._download_locks[cache_key] = asyncio.Lock()
         return self._download_locks[cache_key]
 
-    def _verify_integrity(self, file_path: str, expected_checksum: str | None = None) -> bool:
+    async def _verify_integrity(self, file_path: str, expected_checksum: str | None = None) -> bool:
         """Verify cached artifact integrity.
 
         Checks file existence, non-zero size, and optional checksum match.

@@ -67,16 +67,16 @@ class RenderViewportCaptureExecutor(IRenderViewportCaptureProtocol):
     # ─── Block 2: Module Contract ───
     async def capture_viewport(self, request: ViewportCaptureVO) -> ViewportCaptureVO:
         """Capture viewport as image artifact."""
-        validation_error = self._validate(request)
+        validation_error = await self._validate(request)
         if validation_error is not None:
-            return self._failure(request, validation_error.to_prompt())
+            return await self._failure(request, validation_error.to_prompt())
 
         # FR-RND-001: Output location validated through security policy
         try:
             await self._validate_security(str(request.output_path))
         except Exception as exc:
             logger.warning("Security path validation failed: %s", exc)
-            return self._failure(
+            return await self._failure(
                 request,
                 Prompt(f"[{RenderErrorCategory.SECURITY_VIOLATION.value}] Path validation failed: {exc}"),
             )
@@ -120,13 +120,13 @@ class RenderViewportCaptureExecutor(IRenderViewportCaptureProtocol):
 
         except Exception:
             logger.exception("Viewport capture failed")
-            return self._failure(
+            return await self._failure(
                 request,
                 Prompt(f"[{RenderErrorCategory.RENDER_OUTPUT.value}] Viewport capture failed"),
             )
 
     # ─── Block 3: Module Helpers ───
-    def _validate(self, request: ViewportCaptureVO) -> RenderError | None:
+    async def _validate(self, request: ViewportCaptureVO) -> RenderError | None:
         if not str(request.output_path).strip():
             return RenderError(
                 category=RenderErrorCategory.VALIDATION,
@@ -182,7 +182,7 @@ class RenderViewportCaptureExecutor(IRenderViewportCaptureProtocol):
     async def _execute_blender_code(self, code: PythonCode) -> Prompt:
         return await self._code_executor.execute_python(code)
 
-    def _failure(self, request: ViewportCaptureVO, message: Prompt) -> ViewportCaptureVO:
+    async def _failure(self, request: ViewportCaptureVO, message: Prompt) -> ViewportCaptureVO:
         return replace(
             request,
             success=SuccessFlag(False),

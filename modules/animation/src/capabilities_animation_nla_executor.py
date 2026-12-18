@@ -18,6 +18,8 @@ from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatur
 
 
 # ─── Block 1: Module Declaration ───
+
+# ─── Block 2: Module Contract ───
 class AnimationNlaExecutor(IWaveFeatureProtocol):
     """Execute bounded native NLA track, strip, layer, mask, bake, and validation actions."""
 
@@ -32,35 +34,35 @@ class AnimationNlaExecutor(IWaveFeatureProtocol):
         return result
 
     @staticmethod
-    def _bounded_name(value: str, label: str) -> str:
+    async def _bounded_name(value: str, label: str) -> str:
         name = str(value).strip()
         if not name or len(name) > 256:
             raise ValueError(f"{label} must be 1-256 characters")
         return name
 
     @staticmethod
-    def _bounded_frame(value: int) -> int:
+    async def _bounded_frame(value: int) -> int:
         frame = int(value)
         if not -100000 <= frame <= 100000:
             raise ValueError("frame must be between -100000 and 100000")
         return frame
 
     @staticmethod
-    def _bounded_limit(value: int) -> int:
+    async def _bounded_limit(value: int) -> int:
         limit = int(value)
         if not 1 <= limit <= 1000:
             raise ValueError("limit must be between 1 and 1000")
         return limit
 
     @staticmethod
-    def _bounded_float(value: float, label: str, minimum: float, maximum: float) -> float:
+    async def _bounded_float(value: float, label: str, minimum: float, maximum: float) -> float:
         number = float(value)
         if not minimum <= number <= maximum:
             raise ValueError(f"{label} must be between {minimum} and {maximum}")
         return number
 
     @staticmethod
-    def _strip_from_result(result: Mapping[str, object], fallback: Mapping[str, object]) -> NlaStripVO:
+    async def _strip_from_result(result: Mapping[str, object], fallback: Mapping[str, object]) -> NlaStripVO:
         return NlaStripVO(
             armature_name=str(result.get("armature_name", fallback.get("armature_name", ""))),
             track_name=str(result.get("track_name", fallback.get("track_name", ""))),
@@ -83,8 +85,8 @@ class AnimationNlaExecutor(IWaveFeatureProtocol):
     async def create_nla_track(
         self, armature_name: str, track_name: str, is_solo: bool = False, is_muted: bool = False
     ) -> NlaTrackVO:
-        armature_name = self._bounded_name(armature_name, "armature_name")
-        track_name = self._bounded_name(track_name, "track_name")
+        armature_name = await self._bounded_name(armature_name, "armature_name")
+        track_name = await self._bounded_name(track_name, "track_name")
         code = (
             """
 import bpy
@@ -131,16 +133,16 @@ result = {"armature_name": obj.name, "track_name": track.name, "strip_count": le
         extrapolation: str = "HOLD",
         reverse: bool = False,
     ) -> NlaStripVO:
-        armature_name = self._bounded_name(armature_name, "armature_name")
-        track_name = self._bounded_name(track_name, "track_name")
-        action_name = self._bounded_name(action_name, "action_name")
-        strip_name = self._bounded_name(strip_name, "strip_name")
-        frame_start = int(self._bounded_float(frame_start, "frame_start", -100000.0, 100000.0))
-        scale = self._bounded_float(scale, "scale", 0.001, 1000.0)
-        repeat = self._bounded_float(repeat, "repeat", 0.001, 1000.0)
-        blend_in = self._bounded_float(blend_in, "blend_in", 0.0, 100000.0)
-        blend_out = self._bounded_float(blend_out, "blend_out", 0.0, 100000.0)
-        influence = self._bounded_float(influence, "influence", 0.0, 1.0)
+        armature_name = await self._bounded_name(armature_name, "armature_name")
+        track_name = await self._bounded_name(track_name, "track_name")
+        action_name = await self._bounded_name(action_name, "action_name")
+        strip_name = await self._bounded_name(strip_name, "strip_name")
+        frame_start = int(await self._bounded_float(frame_start, "frame_start", -100000.0, 100000.0))
+        scale = await self._bounded_float(scale, "scale", 0.001, 1000.0)
+        repeat = await self._bounded_float(repeat, "repeat", 0.001, 1000.0)
+        blend_in = await self._bounded_float(blend_in, "blend_in", 0.0, 100000.0)
+        blend_out = await self._bounded_float(blend_out, "blend_out", 0.0, 100000.0)
+        influence = await self._bounded_float(influence, "influence", 0.0, 1.0)
         if blend_type not in {"REPLACE", "ADD", "SUBTRACT", "MULTIPLY"}:
             raise ValueError("unsupported NLA blend_type")
         if extrapolation not in {"NOTHING", "HOLD", "HOLD_FORWARD"}:
@@ -185,7 +187,7 @@ result = {"armature_name": obj.name, "track_name": track.name, "strip_name": str
             .replace("__REVERSED__", str(bool(reverse)))
         )
         result = await self._execute(code)
-        return self._strip_from_result(
+        return await self._strip_from_result(
             result,
             {
                 "armature_name": armature_name,
@@ -210,9 +212,9 @@ result = {"armature_name": obj.name, "track_name": track.name, "strip_name": str
         extrapolation: str | None = None,
         reverse: bool | None = None,
     ) -> NlaStripVO:
-        armature_name = self._bounded_name(armature_name, "armature_name")
-        track_name = self._bounded_name(track_name, "track_name")
-        strip_name = self._bounded_name(strip_name, "strip_name")
+        armature_name = await self._bounded_name(armature_name, "armature_name")
+        track_name = await self._bounded_name(track_name, "track_name")
+        strip_name = await self._bounded_name(strip_name, "strip_name")
         if all(
             value is None
             for value in (
@@ -247,7 +249,7 @@ result = {"armature_name": obj.name, "track_name": track.name, "strip_name": str
                 )
                 if property_name == "frame_start":
                     minimum, maximum = -100000.0, 100000.0
-                number = self._bounded_float(value, property_name, minimum, maximum)
+                number = await self._bounded_float(value, property_name, minimum, maximum)
                 assignments.append(f"strip.{property_name} = {number}")
         if blend_type is not None:
             if blend_type not in {"REPLACE", "ADD", "SUBTRACT", "MULTIPLY"}:
@@ -282,7 +284,7 @@ result = {"armature_name": obj.name, "track_name": track.name, "strip_name": str
             .replace("__ASSIGNMENTS__", "\n".join(assignments))
         )
         result = await self._execute(code)
-        return self._strip_from_result(
+        return await self._strip_from_result(
             result, {"armature_name": armature_name, "track_name": track_name, "strip_name": strip_name}
         )
 
@@ -295,14 +297,14 @@ result = {"armature_name": obj.name, "track_name": track.name, "strip_name": str
         is_solo: bool | None = None,
         is_muted: bool | None = None,
     ) -> NlaLayerVO:
-        armature_name = self._bounded_name(armature_name, "armature_name")
-        track_name = self._bounded_name(track_name, "track_name")
+        armature_name = await self._bounded_name(armature_name, "armature_name")
+        track_name = await self._bounded_name(track_name, "track_name")
         if all(value is None for value in (blend_type, influence, is_solo, is_muted)):
             raise ValueError("at least one NLA layer property must be provided")
         if blend_type is not None and blend_type not in {"REPLACE", "ADD", "SUBTRACT", "MULTIPLY"}:
             raise ValueError("unsupported NLA blend_type")
         if influence is not None:
-            influence = self._bounded_float(influence, "influence", 0.0, 1.0)
+            influence = await self._bounded_float(influence, "influence", 0.0, 1.0)
         assignments = []
         if is_solo is not None:
             assignments.append(f"track.is_solo = {bool(is_solo)}")
@@ -347,12 +349,12 @@ result = {"armature_name": obj.name, "track_name": track.name, "blend_type": __B
     async def set_animation_mask(
         self, armature_name: str, track_name: str, strip_name: str, bone_names: list[str]
     ) -> NlaMaskVO:
-        armature_name = self._bounded_name(armature_name, "armature_name")
-        track_name = self._bounded_name(track_name, "track_name")
-        strip_name = self._bounded_name(strip_name, "strip_name")
+        armature_name = await self._bounded_name(armature_name, "armature_name")
+        track_name = await self._bounded_name(track_name, "track_name")
+        strip_name = await self._bounded_name(strip_name, "strip_name")
         if not isinstance(bone_names, list) or len(bone_names) > 1000:
             raise ValueError("bone_names must be a list of no more than 1000 items")
-        normalized = [self._bounded_name(name, "bone_name") for name in bone_names]
+        normalized = [await self._bounded_name(name, "bone_name") for name in bone_names]
         if any(name.startswith(("DEF-", "MCH-", "ORG-")) for name in normalized):
             raise ValueError("animation masks may only contain Rigify animator controls")
         code = (
@@ -391,9 +393,9 @@ result = {"armature_name": obj.name, "track_name": track.name, "strip_name": str
         )
 
     async def remove_nla_strip(self, armature_name: str, track_name: str, strip_name: str) -> NlaMutationVO:
-        armature_name = self._bounded_name(armature_name, "armature_name")
-        track_name = self._bounded_name(track_name, "track_name")
-        strip_name = self._bounded_name(strip_name, "strip_name")
+        armature_name = await self._bounded_name(armature_name, "armature_name")
+        track_name = await self._bounded_name(track_name, "track_name")
+        strip_name = await self._bounded_name(strip_name, "strip_name")
         code = (
             """
 import bpy
@@ -432,10 +434,10 @@ result = {"armature_name": obj.name, "track_name": track.name, "strip_name": __S
         clear_constraints: bool = False,
         clear_nla: bool = False,
     ) -> NlaBakeVO:
-        armature_name = self._bounded_name(armature_name, "armature_name")
-        frame_start = self._bounded_frame(frame_start)
-        frame_end = self._bounded_frame(frame_end)
-        output_action = self._bounded_name(output_action, "output_action")
+        armature_name = await self._bounded_name(armature_name, "armature_name")
+        frame_start = await self._bounded_frame(frame_start)
+        frame_end = await self._bounded_frame(frame_end)
+        output_action = await self._bounded_name(output_action, "output_action")
         step = int(step)
         if frame_end < frame_start or not 1 <= step <= 100:
             raise ValueError("invalid NLA bake frame range or step")
@@ -489,8 +491,8 @@ result = {"armature_name": obj.name, "output_action": baked.name, "frame_start":
         )
 
     async def validate_nla_assembly(self, armature_name: str, limit: int = 100) -> NlaValidationVO:
-        armature_name = self._bounded_name(armature_name, "armature_name")
-        limit = self._bounded_limit(limit)
+        armature_name = await self._bounded_name(armature_name, "armature_name")
+        limit = await self._bounded_limit(limit)
         code = """
 import bpy
 obj = bpy.data.objects.get(__ARMATURE_NAME__)

@@ -81,22 +81,22 @@ class RenderSceneImageExecutor(IRenderSceneImageProtocol):
     # ─── Block 2: Module Contract ───
     async def render_scene(self, request: RenderSceneVO) -> RenderSceneVO:
         """Render scene to image artifact."""
-        normalized = self._normalize(request)
+        normalized = await self._normalize(request)
 
-        validation_error = self._validate(normalized)
+        validation_error = await self._validate(normalized)
         if validation_error is not None:
-            return self._failure(normalized, validation_error.to_prompt())
+            return await self._failure(normalized, validation_error.to_prompt())
 
-        normalized, policy_error = self._apply_output_policy(normalized)
+        normalized, policy_error = await self._apply_output_policy(normalized)
         if policy_error is not None:
-            return self._failure(normalized, policy_error.to_prompt())
+            return await self._failure(normalized, policy_error.to_prompt())
 
         # FR-RND-002: Output destination validated through security before render begins
         try:
             await self._validate_security(str(normalized.output_path))
         except Exception as exc:
             logger.warning("Security path validation failed: %s", exc)
-            return self._failure(
+            return await self._failure(
                 normalized,
                 Prompt(f"[{RenderErrorCategory.SECURITY_VIOLATION.value}] Path validation failed: {exc}"),
             )
@@ -105,7 +105,7 @@ class RenderSceneImageExecutor(IRenderSceneImageProtocol):
         if bool(normalized.background):
             capacity_check = await self._check_job_capacity()
             if not capacity_check.accepted:
-                return self._failure(
+                return await self._failure(
                     normalized,
                     Prompt(f"[{RenderErrorCategory.CAPACITY.value}] {capacity_check.reason}"),
                 )
@@ -168,13 +168,13 @@ class RenderSceneImageExecutor(IRenderSceneImageProtocol):
 
             logger.info("scene_render_failed event=%s", failed_event)
 
-            return self._failure(
+            return await self._failure(
                 normalized,
                 Prompt(f"[{RenderErrorCategory.RENDER_OUTPUT.value}] Scene render failed"),
             )
 
     # ─── Block 3: Module Helpers ───
-    def _normalize(self, request: RenderSceneVO) -> RenderSceneVO:
+    async def _normalize(self, request: RenderSceneVO) -> RenderSceneVO:
         engine = str(request.render_engine).upper()
 
         if engine not in VALID_RENDER_ENGINES:
@@ -182,7 +182,7 @@ class RenderSceneImageExecutor(IRenderSceneImageProtocol):
 
         return replace(request, render_engine=RenderEngine(engine))
 
-    def _validate(self, request: RenderSceneVO) -> RenderError | None:
+    async def _validate(self, request: RenderSceneVO) -> RenderError | None:
         if not str(request.output_path).strip():
             return RenderError(
                 category=RenderErrorCategory.VALIDATION,
@@ -215,7 +215,7 @@ class RenderSceneImageExecutor(IRenderSceneImageProtocol):
 
         return None
 
-    def _apply_output_policy(self, request: RenderSceneVO) -> tuple[RenderSceneVO, RenderError | None]:
+    async def _apply_output_policy(self, request: RenderSceneVO) -> tuple[RenderSceneVO, RenderError | None]:
         """Resolve overwrite behavior before security validation and execution."""
         target = Path(str(request.output_path))
         if request.overwrite_policy == "reject" and target.exists():
@@ -268,7 +268,7 @@ class RenderSceneImageExecutor(IRenderSceneImageProtocol):
     async def _execute_blender_code(self, code: PythonCode) -> Prompt:
         return await self._code_executor.execute_python(code)
 
-    def _failure(self, request: RenderSceneVO, message: Prompt) -> RenderSceneVO:
+    async def _failure(self, request: RenderSceneVO, message: Prompt) -> RenderSceneVO:
         return replace(
             request,
             success=SuccessFlag(False),

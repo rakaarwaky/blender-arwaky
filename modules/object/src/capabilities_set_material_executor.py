@@ -58,7 +58,7 @@ class SetMaterialExecutor(ISetMaterialProtocol):
             raise ValueError(f"Alpha must be in range [0, 1], got {alpha}")
 
         # Generate and execute material assignment code
-        code = self._generate_material_code(request)
+        code = await self._generate_material_code(request)
 
         try:
             await self._executor.execute_blender_code(Prompt(code))
@@ -77,7 +77,7 @@ class SetMaterialExecutor(ISetMaterialProtocol):
             raise
 
     # ─── Block 3: Module Helpers ───
-    def _generate_material_code(self, request: SetMaterialVO) -> str:
+    async def _generate_material_code(self, request: SetMaterialVO) -> str:
         """Generate Blender Python code for material assignment with PBR properties.
 
         Creates material if needed, validates object type, handles slot creation

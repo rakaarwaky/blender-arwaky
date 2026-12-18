@@ -108,7 +108,7 @@ class AssetImportCapability(IAssetImportProtocol):
             }
 
         # Validate supported format (extension + magic bytes)
-        if not self._is_supported_format(file_path, asset_type, format_hint):
+        if not await self._is_supported_format(file_path, asset_type, format_hint):
             return {
                 "success": False,
                 "object_names": [],
@@ -120,7 +120,7 @@ class AssetImportCapability(IAssetImportProtocol):
             }
 
         # Build import command for gateway
-        import_command = self._build_import_command(
+        import_command = await self._build_import_command(
             file_path, asset_type, target_collection, scale_normalization, duplicate_policy, format_hint
         )
 
@@ -172,7 +172,7 @@ class AssetImportCapability(IAssetImportProtocol):
             }
 
     # ─── Block 3: Module Helpers ───
-    def _is_supported_format(self, file_path: str, asset_type: AssetType, format_hint: AssetFormatHint | None) -> bool:
+    async def _is_supported_format(self, file_path: str, asset_type: AssetType, format_hint: AssetFormatHint | None) -> bool:
         """Check if file format is supported for import.
 
         Validates both the file extension and the actual content
@@ -206,7 +206,7 @@ class AssetImportCapability(IAssetImportProtocol):
         # format_hint can override format detection
         return format_hint is not None
 
-    def _build_import_command(
+    async def _build_import_command(
         self,
         file_path: str,
         asset_type: AssetType,

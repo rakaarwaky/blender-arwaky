@@ -107,7 +107,7 @@ class CodeValidator(IValidateCodeProtocol):
                 audit_metadata={"rule": "syntax_error", "line": exc.lineno},
             )
 
-        blocked_modules, blocked_functions = self._build_blocked_set()
+        blocked_modules, blocked_functions = await self._build_blocked_set()
 
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
@@ -155,7 +155,7 @@ class CodeValidator(IValidateCodeProtocol):
         )
 
     # ─── Block 3: Module Helpers ───
-    def _build_blocked_set(self) -> tuple[frozenset[str], frozenset[str]]:
+    async def _build_blocked_set(self) -> tuple[frozenset[str], frozenset[str]]:
         """Build blocked modules/functions from policy, falling back to defaults."""
         if self._policy and self._policy.blocked_code_constructs:
             modules = set()

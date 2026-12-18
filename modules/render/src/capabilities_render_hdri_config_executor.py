@@ -65,18 +65,18 @@ class RenderHdriConfigExecutor(IRenderHdriConfigProtocol):
     # ─── Block 2: Module Contract ───
     async def configure_hdri(self, request: HdriConfigVO) -> HdriConfigVO:
         """Configure HDRI-based environment lighting."""
-        normalized = self._normalize(request)
+        normalized = await self._normalize(request)
 
-        validation_error = self._validate(normalized)
+        validation_error = await self._validate(normalized)
         if validation_error is not None:
-            return self._failure(normalized, validation_error.to_prompt())
+            return await self._failure(normalized, validation_error.to_prompt())
 
         # FR-RND-004: Local HDRI file ref validated through security before use
         try:
             await self._validate_security(str(normalized.hdri_path))
         except Exception as exc:
             logger.warning("Security path validation failed: %s", exc)
-            return self._failure(
+            return await self._failure(
                 normalized,
                 Prompt(f"[{RenderErrorCategory.SECURITY_VIOLATION.value}] Path validation failed: {exc}"),
             )
@@ -87,7 +87,7 @@ class RenderHdriConfigExecutor(IRenderHdriConfigProtocol):
             metrics = parse_hdri_config_result(raw)
 
             if not str(metrics.environment_ref).strip():
-                return self._failure(
+                return await self._failure(
                     normalized,
                     Prompt(
                         f"[{RenderErrorCategory.ENVIRONMENT_STATE.value}] HDRI configuration failed: environment not resolved"
@@ -122,13 +122,13 @@ class RenderHdriConfigExecutor(IRenderHdriConfigProtocol):
 
         except Exception:
             logger.exception("HDRI configuration failed")
-            return self._failure(
+            return await self._failure(
                 normalized,
                 Prompt(f"[{RenderErrorCategory.ENVIRONMENT_STATE.value}] HDRI configuration failed"),
             )
 
     # ─── Block 3: Module Helpers ───
-    def _normalize(self, request: HdriConfigVO) -> HdriConfigVO:
+    async def _normalize(self, request: HdriConfigVO) -> HdriConfigVO:
         normalized_rotation = float(request.rotation) % 360.0
 
         return replace(
@@ -137,7 +137,7 @@ class RenderHdriConfigExecutor(IRenderHdriConfigProtocol):
             rotation=RotationDegrees(normalized_rotation),
         )
 
-    def _validate(self, request: HdriConfigVO) -> RenderError | None:
+    async def _validate(self, request: HdriConfigVO) -> RenderError | None:
         if not str(request.hdri_path).strip():
             return RenderError(
                 category=RenderErrorCategory.VALIDATION,
@@ -174,7 +174,7 @@ class RenderHdriConfigExecutor(IRenderHdriConfigProtocol):
     async def _execute_blender_code(self, code: PythonCode) -> Prompt:
         return await self._code_executor.execute_python(code)
 
-    def _failure(self, request: HdriConfigVO, message: Prompt) -> HdriConfigVO:
+    async def _failure(self, request: HdriConfigVO, message: Prompt) -> HdriConfigVO:
         return replace(
             request,
             success=SuccessFlag(False),

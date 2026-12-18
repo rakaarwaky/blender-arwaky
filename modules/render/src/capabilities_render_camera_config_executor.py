@@ -55,9 +55,9 @@ class RenderCameraConfigExecutor(IRenderCameraConfigProtocol):
     # ─── Block 2: Module Contract ───
     async def configure_camera(self, request: CameraConfigVO) -> CameraConfigVO:
         """Configure camera optical and selection behavior."""
-        validation_error = self._validate(request)
+        validation_error = await self._validate(request)
         if validation_error is not None:
-            return self._failure(request, validation_error.to_prompt())
+            return await self._failure(request, validation_error.to_prompt())
 
         try:
             code = build_camera_config_code(request)
@@ -65,7 +65,7 @@ class RenderCameraConfigExecutor(IRenderCameraConfigProtocol):
             metrics = parse_camera_config_result(raw)
 
             if not str(metrics.resolved_camera_ref).strip():
-                return self._failure(
+                return await self._failure(
                     request,
                     Prompt(
                         f"[{RenderErrorCategory.CAMERA_SETUP.value}] Camera configuration failed: camera not resolved"
@@ -102,13 +102,13 @@ class RenderCameraConfigExecutor(IRenderCameraConfigProtocol):
 
         except Exception:
             logger.exception("Camera configuration failed")
-            return self._failure(
+            return await self._failure(
                 request,
                 Prompt(f"[{RenderErrorCategory.CAMERA_SETUP.value}] Camera configuration failed"),
             )
 
     # ─── Block 3: Module Helpers ───
-    def _validate(self, request: CameraConfigVO) -> RenderError | None:
+    async def _validate(self, request: CameraConfigVO) -> RenderError | None:
         focal_length = float(request.focal_length)
 
         if not (MIN_FOCAL_LENGTH <= focal_length <= MAX_FOCAL_LENGTH):
@@ -128,7 +128,7 @@ class RenderCameraConfigExecutor(IRenderCameraConfigProtocol):
     async def _execute_blender_code(self, code: PythonCode) -> Prompt:
         return await self._code_executor.execute_python(code)
 
-    def _failure(self, request: CameraConfigVO, message: Prompt) -> CameraConfigVO:
+    async def _failure(self, request: CameraConfigVO, message: Prompt) -> CameraConfigVO:
         return replace(
             request,
             success=SuccessFlag(False),

@@ -87,7 +87,7 @@ class DeleteObjectExecutor(IDeleteObjectProtocol):
         await self._check_protected_categories(request)
 
         # Generate and execute deletion code
-        code = self._generate_deletion_code(request)
+        code = await self._generate_deletion_code(request)
 
         try:
             await self._executor.execute_blender_code(Prompt(code))
@@ -143,7 +143,7 @@ class DeleteObjectExecutor(IDeleteObjectProtocol):
             # Object doesn't exist or error already handled — not a protected category issue
             logger.debug("Protected categories check failed for object %s: %s", request.object_name, e)
 
-    def _generate_deletion_code(self, request: DeleteObjectVO) -> str:
+    async def _generate_deletion_code(self, request: DeleteObjectVO) -> str:
         """Generate Blender Python code for object deletion.
 
         Removes object from collections before final removal. Handles children

@@ -108,7 +108,7 @@ class AssetExtractCapability(AssetExtractProtocol):
 
         # Enumerate entries for the security supervisor to evaluate.
         try:
-            entries = self._list_entries(str(artifact_path))
+            entries = await self._list_entries(str(artifact_path))
         except ValidationError as e:
             return {
                 "success": False,
@@ -178,11 +178,11 @@ class AssetExtractCapability(AssetExtractProtocol):
 
         extracted_files: list[str] = []
         try:
-            extracted_files = self._extract_allowed(str(artifact_path), dest, rejected_names)
+            extracted_files = await self._extract_allowed(str(artifact_path), dest, rejected_names)
         except (zipfile.BadZipFile, tarfile.TarError) as e:
             # FR-AST-003: partial extraction cleanup on failure
             logger.error("Extraction failed for %s: %s", artifact_path, e)
-            self._cleanup_extracted_files(extracted_files)
+            await self._cleanup_extracted_files(extracted_files)
             return {
                 "success": False,
                 "extracted_files": [],
@@ -201,7 +201,7 @@ class AssetExtractCapability(AssetExtractProtocol):
 # ─── Block 3: Module Helpers ───
     _TAR_EXTRACT_FILTER = {"filter": "data"} if sys.version_info >= (3, 12) else {}
 
-    def _list_entries(self, artifact_path: str) -> list[ArchiveEntryVO]:
+    async def _list_entries(self, artifact_path: str) -> list[ArchiveEntryVO]:
         """Enumerate archive entries as ArchiveEntryVO for security review.
 
         Raises ValidationError for unsupported archive formats.
@@ -249,7 +249,7 @@ class AssetExtractCapability(AssetExtractProtocol):
 
         raise ValidationError(f"Unsupported archive format: {path.suffix or name_lower}")
 
-    def _extract_allowed(self, artifact_path: str, dest: str, rejected_names: set[str]) -> list[str]:
+    async def _extract_allowed(self, artifact_path: str, dest: str, rejected_names: set[str]) -> list[str]:
         """Extract only the entries the security supervisor approved.
 
         No local path/symlink/size checks are performed here; safety has
@@ -277,7 +277,7 @@ class AssetExtractCapability(AssetExtractProtocol):
 
         return extracted
 
-    def _cleanup_extracted_files(self, extracted_files: list[str]) -> None:
+    async def _cleanup_extracted_files(self, extracted_files: list[str]) -> None:
         """Clean up partially extracted files on failure.
 
         FR-AST-003: Partial extraction is cleaned up on failure to avoid
