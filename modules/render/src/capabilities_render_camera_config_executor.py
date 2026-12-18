@@ -43,7 +43,7 @@ logger = logging.getLogger("BlenderMCPServer")
 class RenderCameraConfigExecutor(IRenderCameraConfigProtocol):
     """Capability for FR-RND-003: camera configuration."""
 
-    # ─── Block 1: definition + constructor ─────────────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         code_executor: ICodeExecutionProtocol,
@@ -52,7 +52,7 @@ class RenderCameraConfigExecutor(IRenderCameraConfigProtocol):
         self._code_executor = code_executor
         self._event_emitter = event_emitter
 
-    # ─── Block 2: protocol methods only ───────────────────────
+    # ─── Block 2: Module Contract ───
     async def configure_camera(self, request: CameraConfigVO) -> CameraConfigVO:
         """Configure camera optical and selection behavior."""
         validation_error = self._validate(request)
@@ -107,7 +107,7 @@ class RenderCameraConfigExecutor(IRenderCameraConfigProtocol):
                 Prompt(f"[{RenderErrorCategory.CAMERA_SETUP.value}] Camera configuration failed"),
             )
 
-    # ─── Block 3: dunders / factories / helpers ───────────────
+    # ─── Block 3: Module Helpers ───
     def _validate(self, request: CameraConfigVO) -> RenderError | None:
         focal_length = float(request.focal_length)
 

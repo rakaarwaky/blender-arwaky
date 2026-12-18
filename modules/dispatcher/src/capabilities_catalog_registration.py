@@ -10,14 +10,14 @@ FR-DSP-001: Register Action Catalog
 import logging
 
 from modules.shared.src.dispatcher.contract_catalog_registration_protocol import (
-    CatalogRegistrationProtocol,
+    ICatalogRegistrationProtocol,
 )
 from modules.shared.src.dispatcher.taxonomy_action_metadata_vo import ActionMetadataVO
 
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class CatalogRegistrationExecutor(CatalogRegistrationProtocol):
+class CatalogRegistrationExecutor(ICatalogRegistrationProtocol):
     """Concrete implementation for action catalog registration.
 
     FR-DSP-001: Validates schema, rejects duplicates per policy, maintains sorted order.
@@ -25,14 +25,12 @@ class CatalogRegistrationExecutor(CatalogRegistrationProtocol):
     across registration, discovery, and validation capabilities.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
-
+    # ─── Block 1: Module Declaration ───
     def __init__(self, catalog: dict[str, ActionMetadataVO] | None = None) -> None:
         self._catalog: dict[str, ActionMetadataVO] = catalog if catalog is not None else {}
         self._catalog_version: int = 0
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     def register_action(self, metadata: ActionMetadataVO) -> ActionMetadataVO:
         """Register an action in the catalog. Returns enriched metadata with catalog version.
 
@@ -92,8 +90,7 @@ class CatalogRegistrationExecutor(CatalogRegistrationProtocol):
         logger.info("Action registered: %s (version=%d)", metadata.action_name, self._catalog_version)
         return enriched
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     def _validate_schema(self, metadata: ActionMetadataVO) -> None:
         """Validate parameter schema integrity before acceptance.
 

@@ -2,9 +2,9 @@
 
 Layers:
   - Taxonomy (shared/src/asset/)    → VOs for search, download, extract, import
-  - Contract (shared/src/asset/)   → AssetSearchProtocol, AssetDownloadProtocol,
-                                      AssetExtractProtocol, AssetImportProtocol,
-                                      AssetProviderProtocol
+  - Contract (shared/src/asset/)   → IAssetSearchProtocol, IAssetDownloadProtocol,
+                                      IAssetExtractProtocol, IAssetImportProtocol,
+                                      IAssetProviderProtocol
   - Capabilities                   → SearchCapability, DownloadCapability,
                                       ExtractCapability, ImportCapability,
                                       ProviderMetadataCapability

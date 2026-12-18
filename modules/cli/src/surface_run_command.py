@@ -2,10 +2,10 @@
 
 import json
 
-from modules.shared.src.cli.capabilities_cli_registry import Registry
+from modules.cli.src.capabilities_cli_registry import Registry
 from modules.shared.src.dispatcher.taxonomy_action_command_vo import ActionCommandVO
 from modules.shared.src.dispatcher.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
-from modules.shared.src.gateway.capabilities_socket_client import BlenderSocketClient
+from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
 
 
 def _flatten_schemas() -> dict[str, dict[str, object]]:

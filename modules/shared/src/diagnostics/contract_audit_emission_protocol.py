@@ -7,7 +7,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_diagnostics_vo import AuditEventRequestVO, AuditRecordVO
 
 
-class AuditEmissionProtocol(ABC):
+class IAuditEmissionProtocol(ABC):
     """Contract protocol for audit log emission.
 
     FR-DIA-003: Audit log emission with security classification,

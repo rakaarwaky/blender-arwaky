@@ -18,14 +18,11 @@ from modules.shared.src.job.taxonomy_job_constant import (
 from modules.shared.src.job.taxonomy_job_vo import JobStatusSnapshot
 from modules.shared.src.job.utility_job_sanitizer import redact_metadata
 
-# ─── Block 1: Class Definition & Constructor ─────────────────────────────────
-
-
+# ─── Block 1: Module Declaration ───
 class JobStatusMonitor(IJobMonitor):
     """Projects raw snapshots into safe, consumer-ready read models."""
 
-    # ─── Block 2: Domain Protocol Method Implementation ──────────────────────
-
+    # ─── Block 2: Module Contract ───
     def project(self, snapshot: JobStatusSnapshot) -> JobStatusSnapshot:
         """Project a raw snapshot into a consumer-safe read model.
 
@@ -57,8 +54,7 @@ class JobStatusMonitor(IJobMonitor):
             progress_applicable=snapshot.state == JOB_STATE_RUNNING,
         )
 
-    # ─── Block 3: Dunder Methods, Factories, and Private Helpers ─────────────
-
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "<JobStatusMonitor>"
 

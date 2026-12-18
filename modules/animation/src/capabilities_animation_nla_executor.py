@@ -17,12 +17,14 @@ from modules.shared.src.animation.taxonomy_animation_vo import (
 from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatureProtocol
 
 
+# ─── Block 1: Module Declaration ───
 class AnimationNlaExecutor(IWaveFeatureProtocol):
     """Execute bounded native NLA track, strip, layer, mask, bake, and validation actions."""
 
     def __init__(self, code_executor: object) -> None:
         self._code_executor = code_executor
 
+    # ─── Block 3: Module Helpers ───
     async def _execute(self, code: str) -> Mapping[str, object]:
         result = await self._code_executor.execute_blender_code(code)
         if not isinstance(result, Mapping):
@@ -76,6 +78,7 @@ class AnimationNlaExecutor(IWaveFeatureProtocol):
             reversed=bool(result.get("reversed", False)),
             changed=bool(result.get("changed", True)),
         )
+    # ─── Block 2: Module Contract ───
 
     async def create_nla_track(
         self, armature_name: str, track_name: str, is_solo: bool = False, is_muted: bool = False

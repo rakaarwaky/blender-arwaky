@@ -12,7 +12,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_action_metadata_vo import ActionMetadataVO
 
 
-class CatalogRegistrationProtocol(ABC):
+class ICatalogRegistrationProtocol(ABC):
     """Protocol for registering actions into the dispatcher catalog."""
 
     @abstractmethod

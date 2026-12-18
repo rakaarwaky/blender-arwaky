@@ -11,7 +11,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_launcher_vo import ShutdownOutcomeVO
 
 
-class ShutdownProtocol(ABC):
+class IShutdownProtocol(ABC):
     """Protocol interface for graceful-then-force shutdown of the Blender process."""
 
     @abstractmethod

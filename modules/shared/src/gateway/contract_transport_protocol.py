@@ -15,7 +15,7 @@ from .taxonomy_gateway_vo import (
 )
 
 
-class TransportProtocol(ABC):
+class ITransportProtocol(ABC):
     """Protocol interface for framed request/response transport with tracking."""
 
     @abstractmethod

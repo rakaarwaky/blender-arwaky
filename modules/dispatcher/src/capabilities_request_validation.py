@@ -12,7 +12,7 @@ import json
 import logging
 
 from modules.shared.src.dispatcher.contract_request_validation_protocol import (
-    RequestValidationProtocol,
+    IRequestValidationProtocol,
 )
 from modules.shared.src.dispatcher.taxonomy_action_command_vo import ActionCommandVO
 from modules.shared.src.dispatcher.taxonomy_action_metadata_vo import ActionMetadataVO
@@ -30,7 +30,7 @@ MAX_PAYLOAD_SIZE: int = 1_000_000
 DESTRUCTIVE_CONFIRMATION_ENFORCED: bool = True
 
 
-class RequestValidationExecutor(RequestValidationProtocol):
+class RequestValidationExecutor(IRequestValidationProtocol):
     """Concrete implementation for request validation.
 
     FR-DSP-003: Unknown action -> not found error; invalid params -> field-level detail.
@@ -40,8 +40,7 @@ class RequestValidationExecutor(RequestValidationProtocol):
     validated_tracking_id.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
-
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         catalog: dict[str, ActionMetadataVO] | None = None,
@@ -56,8 +55,7 @@ class RequestValidationExecutor(RequestValidationProtocol):
         self._max_timeout_override = max_timeout_override
         self._destructive_confirmation_enforced = destructive_confirmation_enforced
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     def validate_request(self, request: ActionCommandVO) -> ActionCommandVO:
         """Validate an action request against the catalog.
 
@@ -130,8 +128,7 @@ class RequestValidationExecutor(RequestValidationProtocol):
         )
         return validated
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     def _validate_parameters(self, request: ActionCommandVO, metadata: ActionMetadataVO, warnings: list[str]) -> None:
         """Validate parameters against the registered schema (FR-DSP-003)."""
         schema = getattr(metadata, "parameter_schema", {}) or {}

@@ -21,7 +21,7 @@ from modules.shared.src.scene.taxonomy_scene_vo import SceneCleanupVO, SceneInsp
 class SceneOrchestrator(ISceneAggregate):
     """Orchestrates scene inspection and cleanup capabilities."""
 
-    # ─── Block 1: definition + constructor ─────────────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         inspection: ISceneInspectionProtocol,
@@ -30,7 +30,7 @@ class SceneOrchestrator(ISceneAggregate):
         self._inspection = inspection
         self._cleanup = cleanup
 
-    # ─── Block 2: aggregate methods only ──────────────────────
+    # ─── Block 2: Module Contract ───
     async def get_scene_info(self, request: SceneInspectionVO) -> SceneInspectionVO:
         """FR-SCN-001: delegate to inspection capability."""
         return await self._inspection.get_scene_info(request)
@@ -39,6 +39,6 @@ class SceneOrchestrator(ISceneAggregate):
         """FR-SCN-002: delegate to cleanup capability."""
         return await self._cleanup.cleanup_scene(request)
 
-    # ─── Block 3: dunders / factories / helpers ───────────────
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "SceneOrchestrator()"

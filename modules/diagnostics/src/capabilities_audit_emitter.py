@@ -4,7 +4,7 @@ FR-DIA-003: Emit Audit Events
 Produces immutable audit records for security-relevant and operationally
 significant activity. Supports async subscribers with isolated exception
 handling and guaranteed fallback delivery.
-Implements AuditEmissionProtocol.
+Implements IAuditEmissionProtocol.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import uuid
 from collections import deque
 
 from modules.shared.src.diagnostics.contract_audit_emission_protocol import (
-    AuditEmissionProtocol,
+    IAuditEmissionProtocol,
 )
 from modules.shared.src.diagnostics.taxonomy_diagnostics_vo import AuditEventRequestVO, AuditRecordVO
 from modules.shared.src.security.utility_security_redactor import redact_sensitive
@@ -29,17 +29,15 @@ class _AuditSink:
     def deliver(self, event: AuditRecordVO) -> None: ...
 
 
-class AuditEmitter(AuditEmissionProtocol):
+class AuditEmitter(IAuditEmissionProtocol):
     """Emit immutable audit records for security-relevant activity."""
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
-
+    # ─── Block 1: Module Declaration ───
     def __init__(self, sink: _AuditSink | None = None, max_buffer_size: int = 1000) -> None:
         self._sink = sink
         self._fallback_buffer: deque[AuditRecordVO] = deque(maxlen=max_buffer_size)
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     async def emit_audit_event(
         self,
         request: AuditEventRequestVO,
@@ -96,8 +94,7 @@ class AuditEmitter(AuditEmissionProtocol):
 
         return record
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     def get_fallback_buffer(self) -> list[AuditRecordVO]:
         """Return copy of fallback buffer contents (for testing)."""
         return list(self._fallback_buffer)

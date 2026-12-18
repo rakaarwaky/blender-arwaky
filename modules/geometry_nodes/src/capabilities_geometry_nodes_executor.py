@@ -18,12 +18,14 @@ from modules.shared.src.geometry_nodes.taxonomy_geometry_nodes_vo import (
 )
 
 
+# ─── Block 1: Module Declaration ───
 class GeometryNodesExecutor(IWaveFeatureProtocol):
     """Execute contract-level Geometry Nodes operations through one gateway."""
 
     def __init__(self, code_executor: object) -> None:
         self._code_executor = code_executor
 
+    # ─── Block 2: Module Contract ───
     async def inspect_group(self, group_name: str) -> GeometryNodeGroupVO:
         code = """
 import bpy
@@ -147,6 +149,7 @@ result = {"group_name": group.name, "changed": changed, "object_name": obj.name,
         result = await self._execute(code)
         return GeometryNodeMutationVO(**result)
 
+    # ─── Block 3: Module Helpers ───
     async def _execute(self, code: str) -> Mapping[str, object]:
         result = await self._code_executor.execute_blender_code(code)
         if not isinstance(result, Mapping):

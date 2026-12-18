@@ -11,20 +11,20 @@ from . import (
     taxonomy_launcher_event,
     taxonomy_launcher_vo,
 )
-from .contract_launch_protocol import LaunchProtocol
+from .contract_launch_protocol import ILaunchProtocol
 from .contract_launcher_operate_aggregate import ILauncherOperateAggregate
-from .contract_locate_register_protocol import LocateRegisterProtocol
-from .contract_persist_state_protocol import PersistStateProtocol
-from .contract_runtime_status_protocol import RuntimeStatusProtocol
-from .contract_shutdown_protocol import ShutdownProtocol
+from .contract_locate_register_protocol import ILocateRegisterProtocol
+from .contract_persist_state_protocol import IPersistStateProtocol
+from .contract_runtime_status_protocol import IRuntimeStatusProtocol
+from .contract_shutdown_protocol import IShutdownProtocol
 
 __all__ = [
     "ILauncherOperateAggregate",
-    "LaunchProtocol",
-    "LocateRegisterProtocol",
-    "PersistStateProtocol",
-    "RuntimeStatusProtocol",
-    "ShutdownProtocol",
+    "ILaunchProtocol",
+    "ILocateRegisterProtocol",
+    "IPersistStateProtocol",
+    "IRuntimeStatusProtocol",
+    "IShutdownProtocol",
     "taxonomy_launcher_constant",
     "taxonomy_launcher_error",
     "taxonomy_launcher_event",

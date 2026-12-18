@@ -16,6 +16,7 @@ from .taxonomy_plugin_vo import (
 )
 
 
+# ─── Block 1: Module Declaration ───
 class PluginOperationCapability(PluginOperationProtocol):
     """Guard and normalize one provider operation port."""
 
@@ -23,6 +24,7 @@ class PluginOperationCapability(PluginOperationProtocol):
         self._plugin_id = plugin_id
         self._provider = provider
 
+    # ─── Block 2: Module Contract ───
     def discover(self, blender_version: BlenderVersion) -> PluginDiscoveryVO:
         """Return provider discovery state."""
         return self._provider.discover(blender_version)
@@ -48,4 +50,5 @@ class PluginOperationCapability(PluginOperationProtocol):
                 success=False,
                 message=PluginMessage("plugin capability is not declared"),
             )
+# ─── Block 3: Module Helpers ───
         return self._provider.execute(action, params)

@@ -15,7 +15,7 @@ from modules.shared.src.config.taxonomy_config_vo import SettingsSnapshot, Setti
 from modules.shared.src.config.utility_config_helpers import parse_settings_path
 
 
-# ─── Block 1: Class Definition & Constructor ───────────────
+# ─── Block 1: Module Declaration ───
 class SettingsRetrieverCapability(ISettingsRetrieverProtocol):
     """FR-CFG-002: Retrieve settings values.
 
@@ -27,8 +27,7 @@ class SettingsRetrieverCapability(ISettingsRetrieverProtocol):
     def __init__(self, policy_mode: str = POLICY_MODE_STRICT) -> None:
         self._policy_mode = policy_mode
 
-    # ─── Block 2: Protocol Method Implementation ──────────────
-
+    # ─── Block 2: Module Contract ───
     def get_value(
         self,
         snapshot: SettingsSnapshot,
@@ -60,8 +59,7 @@ class SettingsRetrieverCapability(ISettingsRetrieverProtocol):
         """Retrieve float value. Returns default on type mismatch. Int coerced."""
         return self._typed(snapshot, path, float, default, coerce_int=True)
 
-    # ─── Block 3: Typed Helper ─────────────────────────────────
-
+    # ─── Block 3: Module Helpers ───
     def _typed(
         self,
         snapshot: SettingsSnapshot,

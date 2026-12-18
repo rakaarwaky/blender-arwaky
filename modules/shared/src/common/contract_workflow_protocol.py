@@ -7,7 +7,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_core_vo import Prompt, SuccessFlag
 
 
-class WorkflowProtocol(ABC):
+class IWorkflowProtocol(ABC):
     """Business logic interface for complex multi-step workflows."""
 
     @abstractmethod

@@ -14,7 +14,7 @@ from abc import ABC, abstractmethod
 from modules.shared.src.common.taxonomy_core_vo import FilePath
 
 
-class AssetExtractProtocol(ABC):
+class IAssetExtractProtocol(ABC):
     """Protocol for extracting archive artifacts into cache.
 
     FR-AST-003: Delegates all archive safety decisions to security

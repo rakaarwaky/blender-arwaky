@@ -17,7 +17,7 @@ from .taxonomy_gateway_vo import (
 )
 
 
-class SceneQueueProtocol(ABC):
+class ISceneQueueProtocol(ABC):
     """Protocol interface for serialized scene-mutating operation queue."""
 
     @abstractmethod

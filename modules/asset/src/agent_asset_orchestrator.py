@@ -17,11 +17,11 @@ from datetime import datetime, timezone
 from typing import cast
 
 from modules.shared.src.asset.contract_asset_aggregate import IAssetAggregate
-from modules.shared.src.asset.contract_asset_download_protocol import AssetDownloadProtocol
-from modules.shared.src.asset.contract_asset_extract_protocol import AssetExtractProtocol
-from modules.shared.src.asset.contract_asset_import_protocol import AssetImportProtocol
-from modules.shared.src.asset.contract_asset_provider_protocol import AssetProviderProtocol
-from modules.shared.src.asset.contract_asset_search_protocol import AssetSearchProtocol
+from modules.shared.src.asset.contract_asset_download_protocol import IAssetDownloadProtocol
+from modules.shared.src.asset.contract_asset_extract_protocol import IAssetExtractProtocol
+from modules.shared.src.asset.contract_asset_import_protocol import IAssetImportProtocol
+from modules.shared.src.asset.contract_asset_provider_protocol import IAssetProviderProtocol
+from modules.shared.src.asset.contract_asset_search_protocol import IAssetSearchProtocol
 from modules.shared.src.asset.taxonomy_asset_data_vo import AssetMetadata
 from modules.shared.src.asset.taxonomy_asset_vo import (
     AssetDownloadCacheVO,
@@ -48,6 +48,7 @@ def _emit_event(event_name: str, **kwargs: object) -> None:
     logger.info("telemetry.asset.event=%s payload=%s", event_name, payload)
 
 
+# ─── Block 1: Module Declaration ───
 class AssetOrchestrator(IAssetAggregate):
     """Asset orchestrator with workflow state enforcement.
 
@@ -59,11 +60,11 @@ class AssetOrchestrator(IAssetAggregate):
 
     def __init__(
         self,
-        search_capability: AssetSearchProtocol,
-        download_capability: AssetDownloadProtocol | None = None,
-        extract_capability: AssetExtractProtocol | None = None,
-        import_capability: AssetImportProtocol | None = None,
-        metadata_capability: AssetProviderProtocol | None = None,
+        search_capability: IAssetSearchProtocol,
+        download_capability: IAssetDownloadProtocol | None = None,
+        extract_capability: IAssetExtractProtocol | None = None,
+        import_capability: IAssetImportProtocol | None = None,
+        metadata_capability: IAssetProviderProtocol | None = None,
     ) -> None:
         self._search = search_capability
         self._download = download_capability
@@ -73,6 +74,7 @@ class AssetOrchestrator(IAssetAggregate):
         # BF01: Workflow state tracking — instance-level for thread safety
         self._workflow_states: dict[str, dict[str, bool]] = {}
 
+# ─── Block 3: Module Helpers ───
     def _asset_key(self, provider: str, asset_id: str) -> str:
         return f"{provider}:{asset_id}"
 
@@ -85,6 +87,7 @@ class AssetOrchestrator(IAssetAggregate):
     def _get_workflow_state(self, provider: str, asset_id: str) -> dict[str, bool]:
         return self._workflow_states.get(self._asset_key(provider, asset_id), {})
 
+# ─── Block 2: Module Contract ───
     async def search(self, query: SearchQuery, providers: StringList | None = None) -> list[AssetMetadata]:
         result = await self._search.search_all(query, providers)
         assets: list[dict[str, object]] = result.get("assets", [])

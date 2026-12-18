@@ -11,13 +11,14 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatureProtocol
-from modules.shared.src.telemetry.contract_telemetry_transmission_protocol import TelemetryTransmissionProtocol
+from modules.shared.src.telemetry.contract_telemetry_transmission_protocol import ITelemetryTransmissionProtocol
 from modules.shared.src.telemetry.taxonomy_telemetry_event import TelemetryRecord
 
 logger = logging.getLogger("blender-arwaky.telemetry")
 
 
 @dataclass(frozen=True)
+# ─── Block 1: Module Declaration ───
 class TelemetryTransmissionResult:
     """Acknowledgment from the transmission boundary."""
 
@@ -26,7 +27,7 @@ class TelemetryTransmissionResult:
     error: str | None = None
 
 
-class TelemetryTransmissionCapability(TelemetryTransmissionProtocol, IWaveFeatureProtocol):
+class TelemetryTransmissionCapability(ITelemetryTransmissionProtocol, IWaveFeatureProtocol):
     """Transmit scrubbed records only through an explicitly injected sender."""
 
     def __init__(
@@ -35,6 +36,7 @@ class TelemetryTransmissionCapability(TelemetryTransmissionProtocol, IWaveFeatur
     ) -> None:
         self._sender = sender
 
+    # ─── Block 2: Module Contract ───
     def transmit(self, records: Sequence[TelemetryRecord]) -> TelemetryTransmissionResult:
         """Attempt a batch transmission without leaking record contents in errors."""
         if not records:
@@ -54,4 +56,5 @@ class TelemetryTransmissionCapability(TelemetryTransmissionProtocol, IWaveFeatur
                 attempted=True,
                 error="transmission_failed",
             )
+# ─── Block 3: Module Helpers ───
         return TelemetryTransmissionResult(transmitted=True, attempted=True)

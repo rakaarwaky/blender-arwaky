@@ -10,7 +10,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_object_vo import DeleteObjectVO
 
 
-class DeleteObjectProtocol(ABC):
+class IDeleteObjectProtocol(ABC):
     """Protocol interface for removing an object from the scene.
 
     FR-OBJ-006: Delete Object

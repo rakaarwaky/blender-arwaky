@@ -1,6 +1,6 @@
 """Discovery result Value Object.
 
-Output of FR-DSP-002 ActionDiscoveryProtocol — canonical catalog snapshot with
+Output of FR-DSP-002 IActionDiscoveryProtocol — canonical catalog snapshot with
 optional filtering, version, and metadata detail level.
 """
 

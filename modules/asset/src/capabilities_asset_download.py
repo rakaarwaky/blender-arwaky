@@ -1,6 +1,6 @@
 """Capability: Asset download to cache (FR-AST-002).
 
-Implements AssetDownloadProtocol for downloading asset files to local cache
+Implements IAssetDownloadProtocol for downloading asset files to local cache
 with integrity verification, overwrite policy, and background coordination.
 """
 
@@ -13,7 +13,7 @@ import logging
 import os
 from pathlib import Path
 
-from modules.shared.src.asset.contract_asset_download_protocol import AssetDownloadProtocol
+from modules.shared.src.asset.contract_asset_download_protocol import IAssetDownloadProtocol
 from modules.shared.src.asset.contract_asset_provider_connection_protocol import IAssetProviderConnection
 from modules.shared.src.common.taxonomy_core_vo import (
     AssetId,
@@ -29,15 +29,16 @@ from modules.shared.src.common.taxonomy_domain_error import (
     ValidationError,
 )
 from modules.shared.src.config.contract_config_aggregate import IConfigAggregate
-from modules.shared.src.job.contract_job_protocol import JobSchedulerProtocol
+from modules.shared.src.job.contract_job_protocol import IJobSchedulerProtocol
 from modules.shared.src.security.contract_validate_path_protocol import (
-    ValidatePathProtocol,
+    IValidatePathProtocol,
 )
 
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class AssetDownloadCapability(AssetDownloadProtocol):
+# ─── Block 1: Module Declaration ───
+class AssetDownloadCapability(IAssetDownloadProtocol):
     """Asset download capability with cache management.
 
     FR-AST-002: Validates cache destination through security policy,
@@ -48,8 +49,8 @@ class AssetDownloadCapability(AssetDownloadProtocol):
 
     def __init__(
         self,
-        security_validator: ValidatePathProtocol | None = None,
-        job_scheduler: JobSchedulerProtocol | None = None,
+        security_validator: IValidatePathProtocol | None = None,
+        job_scheduler: IJobSchedulerProtocol | None = None,
         config_aggregate: IConfigAggregate | None = None,
         provider_connection: IAssetProviderConnection | None = None,
     ) -> None:
@@ -70,6 +71,7 @@ class AssetDownloadCapability(AssetDownloadProtocol):
         # Concurrency control: lock per asset_id during download
         self._download_locks: dict[str, asyncio.Lock] = {}
 
+    # ─── Block 2: Module Contract ───
     async def download_to_cache(
         self,
         provider: ProviderName,
@@ -240,6 +242,7 @@ class AssetDownloadCapability(AssetDownloadProtocol):
                 "error": str(e),
             }
 
+    # ─── Block 3: Module Helpers ───
     def _get_cache_path(self, cache_key: str) -> str:
         """Get deterministic cache path for a cache key."""
         hash_value = hashlib.sha256(cache_key.encode()).hexdigest()[:16]

@@ -7,7 +7,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_core_vo import ActionName, Details, Prompt
 
 
-class ExecuteActionProtocol(ABC):
+class IExecuteActionProtocol(ABC):
     """Entry point interface for executing any BlenderArwaky action."""
 
     @abstractmethod

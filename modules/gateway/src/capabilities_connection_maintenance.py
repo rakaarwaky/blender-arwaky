@@ -12,7 +12,7 @@ import time
 from collections.abc import Callable
 
 from modules.shared.src.gateway.contract_maintenance_protocol import (
-    ConnectionMaintenanceProtocol,
+    IConnectionMaintenanceProtocol,
 )
 from modules.shared.src.gateway.taxonomy_gateway_vo import (
     ConnectionState,
@@ -22,7 +22,8 @@ from modules.shared.src.gateway.taxonomy_gateway_vo import (
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class MaintenanceExecutor(ConnectionMaintenanceProtocol):
+# ─── Block 1: Module Declaration ───
+class MaintenanceExecutor(IConnectionMaintenanceProtocol):
     """Concrete capability executor for gateway connection maintenance."""
 
     # --- Block 1: Class Definition & Constructor ---
@@ -46,6 +47,7 @@ class MaintenanceExecutor(ConnectionMaintenanceProtocol):
 
     # --- Block 2: Protocol Method Implementation ---
 
+# ─── Block 2: Module Contract ───
     def get_connection_status(self) -> ConnectionStatusVO:
         return ConnectionStatusVO(
             state=self._state,
@@ -117,6 +119,7 @@ class MaintenanceExecutor(ConnectionMaintenanceProtocol):
     def set_active_operation(self, active: bool) -> None:
         self._active_operation = active
 
+# ─── Block 3: Module Helpers ───
     def _calculate_backoff(self) -> float:
         exponential = self._base_backoff * (2 ** (self._reconnect_attempts - 1))
         capped = min(exponential, self._max_backoff)

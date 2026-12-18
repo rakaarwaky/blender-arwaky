@@ -10,7 +10,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_object_vo import ApplyModifierVO
 
 
-class ApplyModifierProtocol(ABC):
+class IApplyModifierProtocol(ABC):
     """Protocol interface for adding, updating, removing, or applying a modifier.
 
     FR-OBJ-005: Manage Modifiers

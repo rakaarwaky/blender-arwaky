@@ -11,7 +11,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_security_vo import RedactionVO
 
 
-class RedactSensitiveProtocol(ABC):
+class IRedactSensitiveProtocol(ABC):
     """Protocol interface for detecting and redacting sensitive values."""
 
     @abstractmethod

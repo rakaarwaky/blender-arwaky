@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 class RawOutcomeVO:
     """Raw unnormalized outcome from a dispatch operation.
 
-    Encapsulates the primitive fields that ResultNormalizationProtocol
+    Encapsulates the primitive fields that IResultNormalizationProtocol
     processes into a UnifiedResultEnvelopeVO.
     """
 

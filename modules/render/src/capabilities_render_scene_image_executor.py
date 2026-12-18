@@ -52,7 +52,7 @@ from modules.shared.src.render.utility_render_code_builder import (
 )
 from modules.shared.src.render.utility_render_result_parser import parse_render_result
 from modules.shared.src.security.contract_validate_path_protocol import (
-    ValidatePathProtocol,
+    IValidatePathProtocol,
 )
 from modules.shared.src.security.taxonomy_security_vo import (
     AccessMode,
@@ -65,11 +65,11 @@ logger = logging.getLogger("BlenderMCPServer")
 class RenderSceneImageExecutor(IRenderSceneImageProtocol):
     """Capability for FR-RND-002: scene render."""
 
-    # ─── Block 1: definition + constructor ─────────────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         code_executor: ICodeExecutionProtocol,
-        security_validator: ValidatePathProtocol | None = None,
+        security_validator: IValidatePathProtocol | None = None,
         job_capacity: IJobCapacity | None = None,
         event_emitter: object | None = None,
     ) -> None:
@@ -78,7 +78,7 @@ class RenderSceneImageExecutor(IRenderSceneImageProtocol):
         self._job_capacity = job_capacity
         self._event_emitter = event_emitter
 
-    # ─── Block 2: protocol methods only ───────────────────────
+    # ─── Block 2: Module Contract ───
     async def render_scene(self, request: RenderSceneVO) -> RenderSceneVO:
         """Render scene to image artifact."""
         normalized = self._normalize(request)
@@ -173,7 +173,7 @@ class RenderSceneImageExecutor(IRenderSceneImageProtocol):
                 Prompt(f"[{RenderErrorCategory.RENDER_OUTPUT.value}] Scene render failed"),
             )
 
-    # ─── Block 3: dunders / factories / helpers ───────────────
+    # ─── Block 3: Module Helpers ───
     def _normalize(self, request: RenderSceneVO) -> RenderSceneVO:
         engine = str(request.render_engine).upper()
 

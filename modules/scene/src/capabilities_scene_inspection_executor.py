@@ -11,11 +11,7 @@ Capabilities layer:
 from __future__ import annotations
 
 import logging
-
-# ─── Taxonomy imports ─────────────────────────────────────
 from modules.shared.src.common.taxonomy_core_vo import Prompt, PythonCode, SuccessFlag
-
-# ─── Contract imports ─────────────────────────────────────
 from modules.shared.src.gateway.contract_code_execution_protocol import (
     ICodeExecutionProtocol,
 )
@@ -25,8 +21,6 @@ from modules.shared.src.scene.taxonomy_scene_event import (
     SceneInspectionCompletedEvent,
 )
 from modules.shared.src.scene.taxonomy_scene_vo import SceneInspectionVO
-
-# ─── Utility imports ──────────────────────────────────────
 from modules.shared.src.scene.utility_scene_code_builder import build_inspection_code
 from modules.shared.src.scene.utility_scene_result_parser import parse_scene_state_summary
 
@@ -39,7 +33,7 @@ _ = SceneErrorCategory
 class SceneInspectionExecutor(ISceneInspectionProtocol):
     """Capability for FR-SCN-001: scene inspection."""
 
-    # ─── Block 1: definition + constructor ─────────────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         code_executor: ICodeExecutionProtocol,
@@ -50,7 +44,7 @@ class SceneInspectionExecutor(ISceneInspectionProtocol):
         self._code_executor = code_executor
         self._event_emitter = event_emitter
 
-    # ─── Block 2: protocol methods only ───────────────────────
+    # ─── Block 2: Module Contract ───
     async def get_scene_info(self, request: SceneInspectionVO) -> SceneInspectionVO:
         """Retrieve scene state summary."""
         try:
@@ -130,7 +124,7 @@ class SceneInspectionExecutor(ISceneInspectionProtocol):
                 message=Prompt(f"[{SceneErrorCategory.SCENE_STATE.value}] Scene inspection failed"),
             )
 
-    # ─── Block 3: dunders / factories / helpers ───────────────
+    # ─── Block 3: Module Helpers ───
     async def _execute_blender_code(self, code: PythonCode) -> str:
         """Execute code via injected code executor."""
         result = await self._code_executor.execute_blender_code(code)

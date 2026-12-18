@@ -3,7 +3,7 @@
 Wires concrete capabilities to the agent orchestrator and bootstraps the
 launcher module: Capabilities → Agent Orchestrator → (exposed as LauncherOrchestrator).
 
-Security integration: injects ValidatePathProtocol and RedactSensitiveProtocol
+Security integration: injects IValidatePathProtocol and IRedactSensitiveProtocol
 from the security module per PRD data flow diagram (Security -->|path validation| Launcher).
 """
 
@@ -12,20 +12,20 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from modules.shared.src.launcher.contract_launch_protocol import LaunchProtocol
+from modules.shared.src.launcher.contract_launch_protocol import ILaunchProtocol
 from modules.shared.src.launcher.contract_launcher_operate_aggregate import (
     ILauncherOperateAggregate,
 )
 from modules.shared.src.launcher.contract_locate_register_protocol import (
-    LocateRegisterProtocol,
+    ILocateRegisterProtocol,
 )
 from modules.shared.src.launcher.contract_persist_state_protocol import (
-    PersistStateProtocol,
+    IPersistStateProtocol,
 )
 from modules.shared.src.launcher.contract_runtime_status_protocol import (
-    RuntimeStatusProtocol,
+    IRuntimeStatusProtocol,
 )
-from modules.shared.src.launcher.contract_shutdown_protocol import ShutdownProtocol
+from modules.shared.src.launcher.contract_shutdown_protocol import IShutdownProtocol
 from modules.shared.src.launcher.taxonomy_launcher_vo import (
     LauncherConfigVO,
 )
@@ -37,7 +37,7 @@ from modules.shared.src.launcher.utility_process_ops import (
     process_spawn,
     process_version_check,
 )
-from modules.shared.src.security.contract_validate_path_protocol import ValidatePathProtocol
+from modules.shared.src.security.contract_validate_path_protocol import IValidatePathProtocol
 from modules.shared.src.security.taxonomy_security_vo import SecurityPolicyVO
 
 from .agent_launcher_orchestrator import LauncherOrchestrator
@@ -54,7 +54,7 @@ class LauncherContainer:
     """Dependency injection container for the launcher feature module.
 
     Security integration (per PRD + FR-LAU "Depends On"):
-      - Injects ValidatePathProtocol for executable + persistence path validation
+      - Injects IValidatePathProtocol for executable + persistence path validation
       - Uses security module's redaction for event reasons and bridge endpoints
     """
 
@@ -70,7 +70,7 @@ class LauncherContainer:
         self._security_policy = security_policy or SecurityPolicyVO()
         self._orchestrator: LauncherOrchestrator | None = None
         self._wired: bool = False
-        self._path_validator: ValidatePathProtocol | None = None
+        self._path_validator: IValidatePathProtocol | None = None
 
     def wire(self) -> None:
         if self._wired:
@@ -88,12 +88,12 @@ class LauncherContainer:
         self._audit_emitter = getattr(sec_container, "_emit_audit_cap", None)
 
         # ─── Persistence with security path validation ───
-        persist_cap: PersistStateProtocol = StatePersistence(
+        persist_cap: IPersistStateProtocol = StatePersistence(
             path_resolver=lambda: self._state_path,
             path_validator=self._path_validator,
         )
 
-        status_cap: RuntimeStatusProtocol = RuntimeStatusChecker(
+        status_cap: IRuntimeStatusProtocol = RuntimeStatusChecker(
             liveness_checker=process_alive,
             pid_resolver=lambda: self._resolve_persisted_pid(persist_cap),
             bridge_probe=None,
@@ -102,14 +102,14 @@ class LauncherContainer:
         )
 
         # ─── Executable locator with security path validation ───
-        locate_cap: LocateRegisterProtocol = ExecutableLocator(
+        locate_cap: ILocateRegisterProtocol = ExecutableLocator(
             config_provider=lambda: self._config,
             command_runner=lambda args, timeout=5.0: process_version_check(args, timeout),
             path_validator=self._path_validator,
             persist_cap=persist_cap,
         )
 
-        launch_cap: LaunchProtocol = ProcessLauncher(
+        launch_cap: ILaunchProtocol = ProcessLauncher(
             executable_resolver=lambda: self._resolve_persisted_executable(persist_cap),
             status_protocol=status_cap,
             spawner=lambda executable, mode, _timeout, host="localhost", port=9876: process_spawn(
@@ -121,7 +121,7 @@ class LauncherContainer:
             audit_event_sink=self._audit_emitter,
         )
 
-        shutdown_cap: ShutdownProtocol = ProcessShutdown(
+        shutdown_cap: IShutdownProtocol = ProcessShutdown(
             status_protocol=status_cap,
             signal_sender=process_signal_term,
             killer=process_kill,
@@ -141,11 +141,11 @@ class LauncherContainer:
         self._wired = True
         logger.info("Launcher feature module wired successfully (with security integration)")
 
-    def _resolve_persisted_pid(self, persist_cap: PersistStateProtocol) -> int | None:
+    def _resolve_persisted_pid(self, persist_cap: IPersistStateProtocol) -> int | None:
         state = persist_cap.load()
         return state.process_id if state is not None else None
 
-    def _resolve_persisted_executable(self, persist_cap: PersistStateProtocol) -> str | None:
+    def _resolve_persisted_executable(self, persist_cap: IPersistStateProtocol) -> str | None:
         if self._config.executable_path:
             return self._config.executable_path
         state = persist_cap.load()

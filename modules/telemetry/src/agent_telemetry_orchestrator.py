@@ -17,16 +17,16 @@ from modules.shared.src.common.taxonomy_core_vo import (
 )
 from modules.shared.src.telemetry.contract_telemetry_aggregate import ITelemetryAggregate
 from modules.shared.src.telemetry.contract_telemetry_classification_protocol import (
-    TelemetryClassificationProtocol,
+    ITelemetryClassificationProtocol,
 )
 from modules.shared.src.telemetry.contract_telemetry_enrichment_protocol import (
-    TelemetryEnrichmentProtocol,
+    ITelemetryEnrichmentProtocol,
 )
 from modules.shared.src.telemetry.contract_telemetry_recording_protocol import (
-    TelemetryRecordingProtocol,
+    ITelemetryRecordingProtocol,
 )
 from modules.shared.src.telemetry.contract_telemetry_session_protocol import (
-    TelemetrySessionProtocol,
+    ITelemetrySessionProtocol,
 )
 from modules.shared.src.telemetry.taxonomy_telemetry_event import (
     DurationBucket,
@@ -39,19 +39,21 @@ from modules.shared.src.telemetry.taxonomy_telemetry_event import (
 logger = logging.getLogger("blender-arwaky.telemetry")
 
 
+# ─── Block 1: Module Declaration ───
 class TelemetryOrchestrator(ITelemetryAggregate):
     def __init__(
         self,
-        recorder: TelemetryRecordingProtocol,
-        classifier: TelemetryClassificationProtocol,
-        session_manager: TelemetrySessionProtocol,
-        enricher: TelemetryEnrichmentProtocol,
+        recorder: ITelemetryRecordingProtocol,
+        classifier: ITelemetryClassificationProtocol,
+        session_manager: ITelemetrySessionProtocol,
+        enricher: ITelemetryEnrichmentProtocol,
     ) -> None:
         self._recorder = recorder
         self._classifier = classifier
         self._session_manager = session_manager
         self._enricher = enricher
 
+# ─── Block 2: Module Contract ───
     def record_startup_event(self) -> None:
         self._record(ActionName("startup"), OutcomeCategory("success"), None)
 
@@ -85,6 +87,7 @@ class TelemetryOrchestrator(ITelemetryAggregate):
     def get_environment_metadata(self) -> EnvironmentMetadata:
         return self._enricher.get_environment_metadata()
 
+# ─── Block 3: Module Helpers ───
     def _record(
         self,
         action_type: ActionName,

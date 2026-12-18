@@ -7,7 +7,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_diagnostics_vo import MetricsSampleVO, MetricsSnapshotVO
 
 
-class MetricsCollectionProtocol(ABC):
+class IMetricsCollectionProtocol(ABC):
     """Contract protocol for performance metrics collection.
 
     FR-DIA-002: Performance metrics collection capturing latency,

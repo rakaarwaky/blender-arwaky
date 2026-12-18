@@ -13,7 +13,7 @@ from .taxonomy_action_command_vo import ActionCommandVO
 from .taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
 
 
-class BackgroundSubmitProtocol(ABC):
+class IBackgroundSubmitProtocol(ABC):
     """Protocol for submitting long-running actions as background jobs."""
 
     @abstractmethod

@@ -13,7 +13,7 @@ from .taxonomy_raw_outcome_vo import RawOutcomeVO
 from .taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
 
 
-class ResultNormalizationProtocol(ABC):
+class IResultNormalizationProtocol(ABC):
     """Protocol for normalizing all dispatcher outcomes into unified envelopes."""
 
     @abstractmethod

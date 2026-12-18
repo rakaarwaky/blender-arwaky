@@ -19,7 +19,7 @@ from modules.shared.src.common.taxonomy_core_vo import (
 )
 
 
-class AssetSearchProtocol(ABC):
+class IAssetSearchProtocol(ABC):
     """Protocol for unified multi-provider asset search.
 
     FR-AST-001: Single search operation regardless of provider count.

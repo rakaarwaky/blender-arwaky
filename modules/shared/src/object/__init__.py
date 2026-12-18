@@ -12,24 +12,24 @@ from . import (
     taxonomy_object_policy_vo,
     taxonomy_object_vo,
 )
-from .contract_apply_modifier_protocol import ApplyModifierProtocol
-from .contract_create_primitive_protocol import CreatePrimitiveProtocol
-from .contract_delete_object_protocol import DeleteObjectProtocol
-from .contract_get_object_info_protocol import GetObjectInfoProtocol
+from .contract_apply_modifier_protocol import IApplyModifierProtocol
+from .contract_create_primitive_protocol import ICreatePrimitiveProtocol
+from .contract_delete_object_protocol import IDeleteObjectProtocol
+from .contract_get_object_info_protocol import IGetObjectInfoProtocol
 from .contract_object_operate_aggregate import IObjectOperateAggregate
-from .contract_place_asset_protocol import PlaceAssetProtocol
-from .contract_set_material_protocol import SetMaterialProtocol
-from .contract_set_transform_protocol import SetObjectTransformProtocol
+from .contract_place_asset_protocol import IPlaceAssetProtocol
+from .contract_set_material_protocol import ISetMaterialProtocol
+from .contract_set_transform_protocol import ISetObjectTransformProtocol
 
 __all__ = [
-    "ApplyModifierProtocol",
-    "CreatePrimitiveProtocol",
-    "DeleteObjectProtocol",
-    "GetObjectInfoProtocol",
+    "IApplyModifierProtocol",
+    "ICreatePrimitiveProtocol",
+    "IDeleteObjectProtocol",
+    "IGetObjectInfoProtocol",
     "IObjectOperateAggregate",
-    "PlaceAssetProtocol",
-    "SetMaterialProtocol",
-    "SetObjectTransformProtocol",
+    "IPlaceAssetProtocol",
+    "ISetMaterialProtocol",
+    "ISetObjectTransformProtocol",
     "taxonomy_blender_object_entity",
     "taxonomy_object_constant",
     "taxonomy_object_error",

@@ -8,15 +8,15 @@ from collections.abc import Mapping
 from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatureProtocol
 from modules.shared.src.vse.taxonomy_vse_vo import SequenceMutationVO, SequenceStateVO, SequenceStripVO
 
-_ALLOWED_STRIP_TYPES = {"COLOR", "IMAGE", "MOVIE", "SOUND"}
-
-
+# ─── Block 1: Module Declaration ───
 class VseExecutor(IWaveFeatureProtocol):
+
     """Delegate VSE operations to the injected Blender gateway."""
 
     def __init__(self, code_executor: object) -> None:
         self._code_executor = code_executor
 
+# ─── Block 2: Module Contract ───
     async def inspect(self, limit: int = 100) -> SequenceStateVO:
         limit = self._bounded_limit(limit)
         code = """
@@ -60,7 +60,7 @@ result = {"sequence_present": editor is not None, "strips": strips}
         frame_end: int | None = None,
     ) -> SequenceMutationVO:
         strip_type = str(strip_type).upper()
-        if strip_type not in _ALLOWED_STRIP_TYPES:
+        if strip_type not in self._ALLOWED_STRIP_TYPES:
             raise ValueError(f"Unsupported sequence strip type: {strip_type}")
         name = str(strip_name).strip()
         if not name or len(name) > 128:
@@ -185,6 +185,9 @@ finally:
             message=str(result.get("message", "")),
         )
 
+# ─── Block 3: Module Helpers ───
+    _ALLOWED_STRIP_TYPES = {"COLOR", "IMAGE", "MOVIE", "SOUND"}
+
     async def _execute(self, code: str) -> Mapping[str, object]:
         result = await self._code_executor.execute_blender_code(code)
         if not isinstance(result, Mapping):
@@ -211,3 +214,4 @@ finally:
         if not -100000 <= frame <= 100000:
             raise ValueError("frame must be between -100000 and 100000")
         return frame
+

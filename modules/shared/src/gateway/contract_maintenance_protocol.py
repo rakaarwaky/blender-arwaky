@@ -11,7 +11,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_gateway_vo import ConnectionState, ConnectionStatusVO
 
 
-class ConnectionMaintenanceProtocol(ABC):
+class IConnectionMaintenanceProtocol(ABC):
     """Protocol interface for heartbeat, liveness detection, and reconnection."""
 
     @abstractmethod

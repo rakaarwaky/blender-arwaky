@@ -7,12 +7,14 @@ from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatur
 from modules.shared.src.common.taxonomy_core_vo import ObjectName
 
 
+# ─── Block 1: Module Declaration ───
 class GeometryNodesOrchestrator(IWaveFeatureAggregate):
     """Coordinate Geometry Nodes operations without owning transport concerns."""
 
     def __init__(self, executor: IWaveFeatureProtocol) -> None:
         self._executor = executor
 
+# ─── Block 2: Module Contract ───
     async def inspect_group(self, group_name: ObjectName):
         return await self._executor.inspect_group(group_name)
 
@@ -23,4 +25,5 @@ class GeometryNodesOrchestrator(IWaveFeatureAggregate):
         return await self._executor.set_link(group_name, from_node, from_socket, to_node, to_socket)
 
     async def bind_modifier(self, object_name: ObjectName, group_name: ObjectName):
+# ─── Block 3: Module Helpers ───
         return await self._executor.bind_modifier(object_name, group_name)

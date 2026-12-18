@@ -1,10 +1,10 @@
 """Capabilities: Executable locator — FR-LAU-001.
 
 Discovers, validates, and registers the Blender executable following the
-deterministic discovery order. Implements LocateRegisterProtocol.
+deterministic discovery order. Implements ILocateRegisterProtocol.
 
 Security integration (per PRD + FR-LAU "Depends On"):
-  - Delegates path validation to security module's ValidatePathProtocol
+  - Delegates path validation to security module's IValidatePathProtocol
   - Redacts full paths in events using security module's _redact_path utility
 
 Dependencies are injected (config provider, command runner, path_validator) so the logic is
@@ -20,8 +20,8 @@ from collections.abc import Callable
 from typing import Protocol
 
 from modules.shared.src.common.taxonomy_core_vo import FilePath
-from modules.shared.src.launcher.contract_locate_register_protocol import LocateRegisterProtocol
-from modules.shared.src.launcher.contract_persist_state_protocol import PersistStateProtocol
+from modules.shared.src.launcher.contract_locate_register_protocol import ILocateRegisterProtocol
+from modules.shared.src.launcher.contract_persist_state_protocol import IPersistStateProtocol
 from modules.shared.src.launcher.taxonomy_launcher_constant import LAUNCHER_EVENT_EXECUTABLE_REGISTERED
 from modules.shared.src.launcher.taxonomy_launcher_error import (
     ExecutableValidationError,
@@ -36,7 +36,7 @@ from modules.shared.src.launcher.taxonomy_launcher_vo import (
     RuntimeStateVO,
     VersionCompatibility,
 )
-from modules.shared.src.security.contract_validate_path_protocol import ValidatePathProtocol
+from modules.shared.src.security.contract_validate_path_protocol import IValidatePathProtocol
 
 
 class _CommandRunner(Protocol):
@@ -45,20 +45,20 @@ class _CommandRunner(Protocol):
     def __call__(self, args: list[str], timeout: float = 5.0) -> tuple[int, str]: ...
 
 
-class ExecutableLocator(LocateRegisterProtocol):
+class ExecutableLocator(ILocateRegisterProtocol):
     """Locates and registers the Blender executable per FR-LAU-001.
 
     Security integration (FR-SEC-001): delegates path validation to security module.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         config_provider: Callable[[], LauncherConfigVO] | None = None,
         command_runner: _CommandRunner | None = None,
-        path_validator: ValidatePathProtocol | None = None,
+        path_validator: IValidatePathProtocol | None = None,
         env_resolver: Callable[[str, str | None], str | None] | None = None,
-        persist_cap: PersistStateProtocol | None = None,
+        persist_cap: IPersistStateProtocol | None = None,
         event_sink: Callable[[LauncherLifecycleEvent], None] | None = None,
     ) -> None:
         self._config_provider = config_provider or (lambda: LauncherConfigVO())
@@ -68,7 +68,7 @@ class ExecutableLocator(LocateRegisterProtocol):
         self._persist = persist_cap
         self._events = event_sink
 
-    # ─── Block 2: Public Contract ────────────────────────────
+    # ─── Block 2: Module Contract ───
     def locate_and_register(self, config: LauncherConfigVO, override: FilePath | None = None) -> RegistrationOutcomeVO:
         """Discover, validate, and register a Blender executable."""
         candidates = self._build_candidate_order(config, override)
@@ -88,7 +88,7 @@ class ExecutableLocator(LocateRegisterProtocol):
 
         return RegistrationOutcomeVO(registered=False, error="No valid Blender executable found")
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ─────
+    # ─── Block 3: Module Helpers ───
     def _build_candidate_order(
         self, config: LauncherConfigVO, override: FilePath | None
     ) -> list[tuple[RegistrationSource, str]]:

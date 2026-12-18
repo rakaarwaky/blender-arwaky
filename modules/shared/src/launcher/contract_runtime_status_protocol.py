@@ -11,7 +11,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_launcher_vo import ProbeDepth, RuntimeStatusVO
 
 
-class RuntimeStatusProtocol(ABC):
+class IRuntimeStatusProtocol(ABC):
     """Protocol interface for verifying true process liveness and staleness."""
 
     @abstractmethod

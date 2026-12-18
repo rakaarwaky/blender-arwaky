@@ -41,10 +41,10 @@ logger = logging.getLogger("BlenderMCPServer")
 # files. Members reaching this point were already validated by the security
 # supervisor, so "data" adds defense-in-depth without changing approved output.
 # On Python < 3.12 the kwarg does not exist, so omit it entirely.
-_TAR_EXTRACT_FILTER = {"filter": "data"} if sys.version_info >= (3, 12) else {}
 
-
+# ─── Block 1: Module Declaration ───
 class AssetExtractCapability(AssetExtractProtocol):
+
     """Archive extraction capability with security delegation.
 
     FR-AST-003: All archive safety decisions delegated to security policy
@@ -66,6 +66,7 @@ class AssetExtractCapability(AssetExtractProtocol):
         """
         self.security_supervisor = security_supervisor
 
+# ─── Block 2: Module Contract ───
     async def extract_archive(
         self,
         artifact_path: FilePath,
@@ -197,6 +198,9 @@ class AssetExtractCapability(AssetExtractProtocol):
             "extraction_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
+# ─── Block 3: Module Helpers ───
+    _TAR_EXTRACT_FILTER = {"filter": "data"} if sys.version_info >= (3, 12) else {}
+
     def _list_entries(self, artifact_path: str) -> list[ArchiveEntryVO]:
         """Enumerate archive entries as ArchiveEntryVO for security review.
 
@@ -268,7 +272,7 @@ class AssetExtractCapability(AssetExtractProtocol):
                 for member in tf.getmembers():
                     if member.name in rejected_names:
                         continue
-                    tf.extract(member, dest, **_TAR_EXTRACT_FILTER)
+                    tf.extract(member, dest, **self._TAR_EXTRACT_FILTER)
                     extracted.append(str(Path(dest) / member.name))
 
         return extracted
@@ -290,3 +294,4 @@ class AssetExtractCapability(AssetExtractProtocol):
                     shutil.rmtree(p, ignore_errors=True)
             except OSError as e:
                 logger.warning("Failed to clean up extracted file %s: %s", file_path, e)
+

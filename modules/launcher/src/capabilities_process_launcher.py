@@ -1,7 +1,7 @@
 """Capabilities: Process launcher — FR-LAU-002.
 
 Spawns Blender, enforces idempotency, waits for readiness, and emits a
-lifecycle event. Implements LaunchProtocol.
+lifecycle event. Implements ILaunchProtocol.
 
 Security integration (per PRD + FR-SEC-004/005):
   - Emits SecurityAuditEventVO on launch failures
@@ -17,8 +17,8 @@ import time
 from collections.abc import Callable
 from typing import Protocol
 
-from modules.shared.src.launcher.contract_launch_protocol import LaunchProtocol
-from modules.shared.src.launcher.contract_runtime_status_protocol import RuntimeStatusProtocol
+from modules.shared.src.launcher.contract_launch_protocol import ILaunchProtocol
+from modules.shared.src.launcher.contract_runtime_status_protocol import IRuntimeStatusProtocol
 from modules.shared.src.launcher.taxonomy_launcher_constant import (
     LAUNCHER_EVENT_APPLICATION_STARTED,
     LAUNCHER_EVENT_LAUNCH_FAILED,
@@ -32,7 +32,7 @@ from modules.shared.src.launcher.taxonomy_launcher_vo import (
     ProbeDepth,
     RuntimeState,
 )
-from modules.shared.src.security.contract_emit_audit_protocol import EmitAuditProtocol
+from modules.shared.src.security.contract_emit_audit_protocol import IEmitAuditProtocol
 from modules.shared.src.security.taxonomy_security_vo import AuditSeverity, SecurityAuditEventVO, ViolationCategory
 from modules.shared.src.security.utility_security_path import redact_path
 
@@ -64,17 +64,17 @@ class _ReadinessProbe(Protocol):
     ) -> bool: ...
 
 
-class ProcessLauncher(LaunchProtocol):
+class ProcessLauncher(ILaunchProtocol):
     """Launches Blender with the integration component active and confirms readiness."""
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         executable_resolver: Callable[[], str | None],
-        status_protocol: RuntimeStatusProtocol,
+        status_protocol: IRuntimeStatusProtocol,
         spawner: _ProcessSpawner | None = None,
         readiness_probe: _ReadinessProbe | None = None,
-        audit_event_sink: EmitAuditProtocol | None = None,
+        audit_event_sink: IEmitAuditProtocol | None = None,
         event_sink: Callable[[LauncherLifecycleEvent], None] | None = None,
     ) -> None:
         self._resolve_executable = executable_resolver
@@ -84,7 +84,7 @@ class ProcessLauncher(LaunchProtocol):
         self._audit_events = audit_event_sink
         self._events = event_sink
 
-    # ─── Block 2: Public Contract ────────────────────────────
+    # ─── Block 2: Module Contract ───
     def launch(self, request: LaunchRequestVO | None = None) -> LaunchOutcomeVO:
         """Start Blender using the request mode and bridge endpoint."""
         launch_request = request or LaunchRequestVO()
@@ -155,7 +155,7 @@ class ProcessLauncher(LaunchProtocol):
             duration_ms=duration_ms,
         )
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ─────
+    # ─── Block 3: Module Helpers ───
     def _emit(
         self, category: str, before: RuntimeState, after: RuntimeState, process_reference: str = "", reason: str = ""
     ) -> None:

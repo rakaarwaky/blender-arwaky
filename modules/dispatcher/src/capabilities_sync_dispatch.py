@@ -12,7 +12,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 from modules.shared.src.dispatcher.contract_sync_dispatch_protocol import (
-    SyncDispatchProtocol,
+    ISyncDispatchProtocol,
 )
 from modules.shared.src.dispatcher.taxonomy_action_command_vo import ActionCommandVO
 from modules.shared.src.dispatcher.taxonomy_dispatch_error import DispatchErrorCategory
@@ -21,7 +21,7 @@ from modules.shared.src.dispatcher.taxonomy_unified_result_envelope_vo import Un
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class SyncDispatchExecutor(SyncDispatchProtocol):
+class SyncDispatchExecutor(ISyncDispatchProtocol):
     """Concrete implementation for synchronous action dispatch.
 
     FR-DSP-004: Routes to owning feature, enforces timeout, maps errors.
@@ -32,8 +32,7 @@ class SyncDispatchExecutor(SyncDispatchProtocol):
     this prevents fake-success responses (FR-DSP-004 routing integrity).
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
-
+    # ─── Block 1: Module Declaration ───
     def __init__(self, execute_action: object) -> None:
         if execute_action is None:
             raise ValueError(
@@ -51,8 +50,7 @@ class SyncDispatchExecutor(SyncDispatchProtocol):
         """Exit context manager — shut down the thread pool."""
         self._pool.shutdown(wait=True)
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     def dispatch_sync(self, request: ActionCommandVO) -> UnifiedResultEnvelopeVO:
         """Route a validated action to its owning feature and return normalized result.
 
@@ -121,8 +119,7 @@ class SyncDispatchExecutor(SyncDispatchProtocol):
                 },
             )
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     def _map_error_category(self, error: Exception) -> str:
         """Map domain error to unified error category (FR-DSP-004).
 

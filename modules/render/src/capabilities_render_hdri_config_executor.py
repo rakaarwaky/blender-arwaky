@@ -38,7 +38,7 @@ from modules.shared.src.render.utility_render_result_parser import (
     parse_hdri_config_result,
 )
 from modules.shared.src.security.contract_validate_path_protocol import (
-    ValidatePathProtocol,
+    IValidatePathProtocol,
 )
 from modules.shared.src.security.taxonomy_security_vo import (
     AccessMode,
@@ -51,18 +51,18 @@ logger = logging.getLogger("BlenderMCPServer")
 class RenderHdriConfigExecutor(IRenderHdriConfigProtocol):
     """Capability for FR-RND-004: HDRI configuration."""
 
-    # ─── Block 1: definition + constructor ─────────────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         code_executor: ICodeExecutionProtocol,
-        security_validator: ValidatePathProtocol | None = None,
+        security_validator: IValidatePathProtocol | None = None,
         event_emitter: object | None = None,
     ) -> None:
         self._code_executor = code_executor
         self._security_validator = security_validator
         self._event_emitter = event_emitter
 
-    # ─── Block 2: protocol methods only ───────────────────────
+    # ─── Block 2: Module Contract ───
     async def configure_hdri(self, request: HdriConfigVO) -> HdriConfigVO:
         """Configure HDRI-based environment lighting."""
         normalized = self._normalize(request)
@@ -127,7 +127,7 @@ class RenderHdriConfigExecutor(IRenderHdriConfigProtocol):
                 Prompt(f"[{RenderErrorCategory.ENVIRONMENT_STATE.value}] HDRI configuration failed"),
             )
 
-    # ─── Block 3: dunders / factories / helpers ───────────────
+    # ─── Block 3: Module Helpers ───
     def _normalize(self, request: HdriConfigVO) -> HdriConfigVO:
         normalized_rotation = float(request.rotation) % 360.0
 

@@ -1,6 +1,6 @@
 """CLI status command — Show active Blender status."""
 
-from modules.shared.src.cli.capabilities_cli_registry import Registry
+from modules.cli.src.capabilities_cli_registry import Registry
 from modules.shared.src.cli.utility_cli_process import is_running
 
 

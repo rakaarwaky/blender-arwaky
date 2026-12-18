@@ -11,7 +11,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_security_vo import PathValidationVO
 
 
-class ValidatePathProtocol(ABC):
+class IValidatePathProtocol(ABC):
     """Protocol interface for validating filesystem path access."""
 
     @abstractmethod

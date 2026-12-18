@@ -5,11 +5,11 @@ FR-GWY-005: Execute Raw Python Code
 - Enforces execution timeout
 - Truncates oversized output with truncation indicator
 - Does not manage background task lifecycle
-- Delegates security validation to gateway-local CodeValidationProtocol (wired to security validator)
-- Delegates code transport to gateway transport feature (TransportProtocol)
+- Delegates security validation to gateway-local ICodeValidationProtocol (wired to security validator)
+- Delegates code transport to gateway transport feature (ITransportProtocol)
 
 Contains CodeExecutionAdapter (asyncio-based, ICodeExecutionProtocol)
-and CodeExecutionExecutor (sync socket-based, CodeExecutionProtocol).
+and CodeExecutionExecutor (sync socket-based, ICodeExecutionProtocol).
 """
 
 from __future__ import annotations
@@ -20,11 +20,11 @@ import time
 import uuid
 
 from modules.shared.src.gateway.contract_code_execution_protocol import (
-    CodeExecutionProtocol,
+    ICodeExecutionProtocol,
     ICodeExecutionProtocol,
 )
 from modules.shared.src.gateway.contract_code_validation_protocol import (
-    CodeValidationProtocol,
+    ICodeValidationProtocol,
 )
 from modules.shared.src.gateway.contract_connection_protocol import (
     IBlenderConnectionProtocol,
@@ -33,7 +33,7 @@ from modules.shared.src.gateway.contract_event_protocol import (
     IEventPublisher,
 )
 from modules.shared.src.gateway.contract_transport_protocol import (
-    TransportProtocol,
+    ITransportProtocol,
 )
 from modules.shared.src.gateway.taxonomy_gateway_constant import (
     DEFAULT_EXECUTION_TIMEOUT_MS,
@@ -63,6 +63,7 @@ from modules.shared.src.security.taxonomy_security_vo import (
 logger = logging.getLogger("BlenderMCPServer")
 
 
+# ─── Block 1: Module Declaration ───
 class CodeExecutionAdapter(ICodeExecutionProtocol):
     """Async code execution adapter delegating to connection and events."""
 
@@ -133,27 +134,28 @@ class CodeExecutionAdapter(ICodeExecutionProtocol):
         return f"CodeExecutionAdapter(timeout={self._default_timeout_ms}ms)"
 
 
-class CodeExecutionExecutor(CodeExecutionProtocol):
+class CodeExecutionExecutor(ICodeExecutionProtocol):
     """Concrete implementation for raw Python code execution.
 
     FR-GWY-005: Validates via security policy before transport. Enforces timeout.
     Truncates oversized output. Does not manage background task lifecycle.
-    Delegates security validation to CodeValidationProtocol (gateway-local).
-    Delegates code transport to TransportProtocol.
+    Delegates security validation to ICodeValidationProtocol (gateway-local).
+    Delegates code transport to ITransportProtocol.
     """
 
     def __init__(
         self,
-        security_policy: CodeValidationProtocol | None = None,
-        transport: TransportProtocol | None = None,
+        security_policy: ICodeValidationProtocol | None = None,
+        transport: ITransportProtocol | None = None,
         max_output_bytes: int = 1_048_576,
         execution_timeout_seconds: float = 30.0,
     ) -> None:
-        self._security_policy: CodeValidationProtocol | None = security_policy
-        self._transport: TransportProtocol | None = transport
+        self._security_policy: ICodeValidationProtocol | None = security_policy
+        self._transport: ITransportProtocol | None = transport
         self._max_output_bytes: int = max_output_bytes
         self._execution_timeout_seconds: float = execution_timeout_seconds
 
+    # ─── Block 2: Module Contract ───
     def execute_blender_code(self, request: CodeExecutionVO) -> CodeExecutionOutcomeVO:
         if self._security_policy is None:
             return CodeExecutionOutcomeVO(
@@ -210,6 +212,7 @@ class CodeExecutionExecutor(CodeExecutionProtocol):
                 duration_ms=(time.time() - start_time) * 1000,
             )
 
+    # ─── Block 3: Module Helpers ───
     def _validate_code(self, request: CodeExecutionVO) -> None:
         security_request = CodeValidationVO(
             code_text=request.code,

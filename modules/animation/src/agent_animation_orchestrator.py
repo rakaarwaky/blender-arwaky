@@ -7,6 +7,7 @@ from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatur
 from modules.shared.src.common.taxonomy_core_vo import ObjectName
 
 
+# ─── Block 1: Module Declaration ───
 class AnimationOrchestrator(IWaveFeatureAggregate):
     """Coordinate animation operations without owning gateway transport."""
 
@@ -18,6 +19,7 @@ class AnimationOrchestrator(IWaveFeatureAggregate):
         self._executor = executor
         self._nla_executor = nla_executor or executor
 
+# ─── Block 2: Module Contract ───
     async def get_state(self, object_name: ObjectName, limit: int = 100):
         return await self._executor.get_state(object_name, limit)
 
@@ -167,4 +169,5 @@ class AnimationOrchestrator(IWaveFeatureAggregate):
         )
 
     async def validate_nla_assembly(self, armature_name: str, limit: int = 100):
+# ─── Block 3: Module Helpers ───
         return await self._nla_executor.validate_nla_assembly(armature_name, limit)

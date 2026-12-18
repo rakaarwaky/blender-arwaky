@@ -49,7 +49,7 @@ logger = logging.getLogger(__name__)
 class SceneCleanupExecutor(ISceneCleanupProtocol):
     """Capability for FR-SCN-002: scene cleanup execution and parsing."""
 
-    # ─── Block 1: definition + constructor ─────────────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         code_executor: ICodeExecutionProtocol,
@@ -60,7 +60,7 @@ class SceneCleanupExecutor(ISceneCleanupProtocol):
         self._code_executor = code_executor
         self._event_emitter = event_emitter
 
-    # ─── Block 2: protocol methods only ───────────────────────
+    # ─── Block 2: Module Contract ───
     async def cleanup_scene(self, request: SceneCleanupVO) -> SceneCleanupVO:
         """Execute cleanup or dry-run preview."""
         # Pre-flight validation — FR-SCN-002 confirmation rule
@@ -195,7 +195,7 @@ class SceneCleanupExecutor(ISceneCleanupProtocol):
                 Prompt(f"[{SceneErrorCategory.SCENE_STATE.value}] Scene cleanup failed"),
             )
 
-    # ─── Block 3: dunders / factories / helpers ───────────────
+    # ─── Block 3: Module Helpers ───
     def _pre_flight_check(self, request: SceneCleanupVO) -> SceneError | None:
         """Pre-flight validation — no business logic, just checks."""
         # FR-SCN-002: confirmation required only for destructive operations (not dry-run)

@@ -3,9 +3,9 @@
 from .capabilities_response_formatter import McpResponseImpl
 from .capabilities_routing_proxy import McpRoutingImpl
 from .contract_mcp_protocol import (
-    McpResponseProtocol,
-    McpRoutingProtocol,
-    McpSchemaProtocol,
+    IMcpResponseProtocol,
+    IMcpRoutingProtocol,
+    IMcpSchemaProtocol,
 )
 from .taxonomy_mcp_constant import (
     DEFAULT_HOST,
@@ -35,9 +35,9 @@ __all__ = [
     "McpServerConfig",
     "McpServerBootstrapVO",
     "McpResponse",
-    "McpResponseProtocol",
-    "McpRoutingProtocol",
-    "McpSchemaProtocol",
+    "IMcpResponseProtocol",
+    "IMcpRoutingProtocol",
+    "IMcpSchemaProtocol",
     "McpResponseImpl",
     "McpRoutingImpl",
     "envelope_with_tracking",

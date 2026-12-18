@@ -6,23 +6,23 @@ Facade for action dispatch operations: discovery, validation, dispatch, normaliz
 
 from __future__ import annotations
 
-from .contract_action_discovery_protocol import ActionDiscoveryProtocol
-from .contract_background_submit_protocol import BackgroundSubmitProtocol
-from .contract_catalog_registration_protocol import CatalogRegistrationProtocol
-from .contract_request_validation_protocol import RequestValidationProtocol
-from .contract_result_normalization_protocol import ResultNormalizationProtocol
-from .contract_sync_dispatch_protocol import SyncDispatchProtocol
+from .contract_action_discovery_protocol import IActionDiscoveryProtocol
+from .contract_background_submit_protocol import IBackgroundSubmitProtocol
+from .contract_catalog_registration_protocol import ICatalogRegistrationProtocol
+from .contract_request_validation_protocol import IRequestValidationProtocol
+from .contract_result_normalization_protocol import IResultNormalizationProtocol
+from .contract_sync_dispatch_protocol import ISyncDispatchProtocol
 from .taxonomy_action_command_vo import ActionCommandVO
 from .taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
 
 
 class IDispatcherAggregate(
-    CatalogRegistrationProtocol,
-    ActionDiscoveryProtocol,
-    RequestValidationProtocol,
-    SyncDispatchProtocol,
-    BackgroundSubmitProtocol,
-    ResultNormalizationProtocol,
+    ICatalogRegistrationProtocol,
+    IActionDiscoveryProtocol,
+    IRequestValidationProtocol,
+    ISyncDispatchProtocol,
+    IBackgroundSubmitProtocol,
+    IResultNormalizationProtocol,
 ):
     """Aggregate facade for dispatcher operations.
 

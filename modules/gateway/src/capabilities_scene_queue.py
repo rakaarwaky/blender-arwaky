@@ -7,7 +7,7 @@ FR-GWY-004: Serialize Scene-Mutating Operations
 - Processes one operation at a time in FIFO order
 
 Contains OperationQueue (asyncio-based, IOperationQueueProtocol)
-and SceneQueueExecutor (sync queue-based, SceneQueueProtocol).
+and SceneQueueExecutor (sync queue-based, ISceneQueueProtocol).
 """
 
 from __future__ import annotations
@@ -25,10 +25,10 @@ from modules.shared.src.gateway.contract_event_protocol import (
 )
 from modules.shared.src.gateway.contract_scene_queue_protocol import (
     IOperationQueueProtocol,
-    SceneQueueProtocol,
+    ISceneQueueProtocol,
 )
 from modules.shared.src.gateway.contract_transport_protocol import (
-    TransportProtocol,
+    ITransportProtocol,
 )
 from modules.shared.src.gateway.taxonomy_gateway_error import (
     ChannelConflictError,
@@ -53,6 +53,7 @@ from modules.shared.src.gateway.taxonomy_gateway_vo import (
 logger = logging.getLogger("BlenderMCPServer")
 
 
+# ─── Block 1: Module Declaration ───
 class OperationQueue(IOperationQueueProtocol):
     """FIFO operation queue with depth limits and cancellation support.
 
@@ -217,7 +218,7 @@ class OperationState:
     error: Exception | None = None
 
 
-class SceneQueueExecutor(SceneQueueProtocol):
+class SceneQueueExecutor(ISceneQueueProtocol):
     """Concrete implementation for serialized scene operation queue.
 
     FR-GWY-004: FIFO queue for mutating operations. Read-only skips queue.
@@ -226,7 +227,7 @@ class SceneQueueExecutor(SceneQueueProtocol):
 
     def __init__(
         self,
-        transport: TransportProtocol,
+        transport: ITransportProtocol,
         max_depth: int = 50,
         wait_timeout_seconds: float = 30.0,
     ) -> None:
@@ -237,6 +238,7 @@ class SceneQueueExecutor(SceneQueueProtocol):
         self._execution_lock = threading.Lock()
         self._processing: bool = False
 
+    # ─── Block 2: Module Contract ───
     def enqueue_operation(self, operation: SceneOperationVO) -> SceneOperationOutcomeVO:
         if not operation.is_mutation:
             logger.debug("Read-only operation bypasses queue")
@@ -275,6 +277,7 @@ class SceneQueueExecutor(SceneQueueProtocol):
             max_depth=self._max_depth,
         )
 
+    # ─── Block 3: Module Helpers ───
     def _execute_directly(self, operation: SceneOperationVO) -> SceneOperationOutcomeVO:
         logger.debug("Read-only bypass for operation class=%s", operation.operation_class)
         return SceneOperationOutcomeVO(

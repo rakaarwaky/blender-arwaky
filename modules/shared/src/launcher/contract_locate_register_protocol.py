@@ -13,7 +13,7 @@ from modules.shared.src.common.taxonomy_core_vo import FilePath
 from .taxonomy_launcher_vo import LauncherConfigVO, RegistrationOutcomeVO
 
 
-class LocateRegisterProtocol(ABC):
+class ILocateRegisterProtocol(ABC):
     """Protocol interface for discovering and registering the Blender executable."""
 
     @abstractmethod

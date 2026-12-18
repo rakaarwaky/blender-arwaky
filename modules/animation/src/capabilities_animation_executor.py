@@ -19,15 +19,15 @@ from modules.shared.src.animation.taxonomy_animation_vo import (
 )
 from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatureProtocol
 
-_ALLOWED_PATHS = {"location", "rotation_euler", "scale"}
-
-
+# ─── Block 1: Module Declaration ───
 class AnimationExecutor(IWaveFeatureProtocol):
+
     """Delegate validated animation behavior to the injected Blender gateway."""
 
     def __init__(self, code_executor: object) -> None:
         self._code_executor = code_executor
 
+# ─── Block 2: Module Contract ───
     async def get_state(self, object_name: str, limit: int = 100) -> AnimationStateVO:
         limit = self._bounded_limit(limit)
         code = """
@@ -55,7 +55,7 @@ result = {"object_name": obj.name, "action_name": action.name if action else Non
         self, object_name: str, frame: int, data_path: str, index: int | None = None
     ) -> AnimationMutationVO:
         path = str(data_path)
-        if path not in _ALLOWED_PATHS:
+        if path not in self._ALLOWED_PATHS:
             raise ValueError(f"Unsupported animation data path: {path}")
         frame = self._bounded_frame(frame)
         index_code = "None" if index is None else str(self._bounded_index(index))
@@ -328,6 +328,45 @@ result = {"name": action.name, "is_pose_asset": action.asset_data is not None,
     ) -> AnimationPoseAssetStateVO:
         return await self._apply_pose_asset(armature_name, asset_name, blend_factor, flipped, True)
 
+    async def set_shape_key_keyframe(
+        self, mesh_name: str, shape_key_name: str, value: float, frame: int
+    ) -> ShapeKeyKeyframeVO:
+        mesh_name = self._bounded_name(mesh_name, "mesh_name")
+        shape_key_name = self._bounded_name(shape_key_name, "shape_key_name")
+        value = float(value)
+        if not 0.0 <= value <= 1.0:
+            raise ValueError("value must be between 0.0 and 1.0")
+        frame = self._bounded_frame(frame)
+        code = (
+            """
+import bpy
+obj = bpy.data.objects.get(__MESH_NAME__)
+if obj is None or obj.type != "MESH" or obj.data.shape_keys is None:
+    raise ValueError("Mesh with shape keys not found: " + __MESH_NAME__)
+key = obj.data.shape_keys.key_blocks.get(__SHAPE_KEY_NAME__)
+if key is None:
+    raise ValueError("Shape key not found: " + __SHAPE_KEY_NAME__)
+bpy.context.scene.frame_set(__FRAME__)
+key.value = __VALUE__
+key.keyframe_insert(data_path="value", frame=__FRAME__)
+result = {"mesh_name": obj.name, "shape_key_name": key.name, "value": float(key.value), "frame": __FRAME__, "changed": True}
+""".replace("__MESH_NAME__", json.dumps(mesh_name))
+            .replace("__SHAPE_KEY_NAME__", json.dumps(shape_key_name))
+            .replace("__VALUE__", str(value))
+            .replace("__FRAME__", str(frame))
+        )
+        result = await self._execute(code)
+        return ShapeKeyKeyframeVO(
+            mesh_name=str(result.get("mesh_name", mesh_name)),
+            shape_key_name=str(result.get("shape_key_name", shape_key_name)),
+            value=float(result.get("value", value)),
+            frame=int(result.get("frame", frame)),
+            changed=bool(result.get("changed", True)),
+        )
+
+# ─── Block 3: Module Helpers ───
+    _ALLOWED_PATHS = {"location", "rotation_euler", "scale"}
+
     async def _apply_pose_asset(
         self, armature_name: str, asset_name: str, blend_factor: float, flipped: bool, blended: bool
     ) -> AnimationPoseAssetStateVO:
@@ -368,42 +407,6 @@ result = {"armature_name": obj.name, "asset_name": asset.name,
             asset_name=str(result.get("asset_name", asset_name)),
             blend_factor=float(result.get("blend_factor", factor)),
             flipped=bool(result.get("flipped", flipped)),
-            changed=bool(result.get("changed", True)),
-        )
-
-    async def set_shape_key_keyframe(
-        self, mesh_name: str, shape_key_name: str, value: float, frame: int
-    ) -> ShapeKeyKeyframeVO:
-        mesh_name = self._bounded_name(mesh_name, "mesh_name")
-        shape_key_name = self._bounded_name(shape_key_name, "shape_key_name")
-        value = float(value)
-        if not 0.0 <= value <= 1.0:
-            raise ValueError("value must be between 0.0 and 1.0")
-        frame = self._bounded_frame(frame)
-        code = (
-            """
-import bpy
-obj = bpy.data.objects.get(__MESH_NAME__)
-if obj is None or obj.type != "MESH" or obj.data.shape_keys is None:
-    raise ValueError("Mesh with shape keys not found: " + __MESH_NAME__)
-key = obj.data.shape_keys.key_blocks.get(__SHAPE_KEY_NAME__)
-if key is None:
-    raise ValueError("Shape key not found: " + __SHAPE_KEY_NAME__)
-bpy.context.scene.frame_set(__FRAME__)
-key.value = __VALUE__
-key.keyframe_insert(data_path="value", frame=__FRAME__)
-result = {"mesh_name": obj.name, "shape_key_name": key.name, "value": float(key.value), "frame": __FRAME__, "changed": True}
-""".replace("__MESH_NAME__", json.dumps(mesh_name))
-            .replace("__SHAPE_KEY_NAME__", json.dumps(shape_key_name))
-            .replace("__VALUE__", str(value))
-            .replace("__FRAME__", str(frame))
-        )
-        result = await self._execute(code)
-        return ShapeKeyKeyframeVO(
-            mesh_name=str(result.get("mesh_name", mesh_name)),
-            shape_key_name=str(result.get("shape_key_name", shape_key_name)),
-            value=float(result.get("value", value)),
-            frame=int(result.get("frame", frame)),
             changed=bool(result.get("changed", True)),
         )
 
@@ -471,3 +474,4 @@ result = {"mesh_name": obj.name, "shape_key_name": key.name, "value": float(key.
             current_frame=int(result.get("current_frame", 1)),
             curves=tuple(curves),
         )
+

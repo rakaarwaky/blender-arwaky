@@ -15,14 +15,11 @@ from modules.shared.src.job.taxonomy_job_vo import (
     JobStatusSnapshot,
 )
 
-# ─── Block 1: Class Definition & Constructor ─────────────────────────────────
-
-
+# ─── Block 1: Module Declaration ───
 class JobCleanupResolver(IJobCleanup):
     """Resolves cleanup decisions per FR-JOB-004."""
 
-    # ─── Block 2: Domain Protocol Method Implementation ──────────────────────
-
+    # ─── Block 2: Module Contract ───
     def resolve(
         self,
         terminal: tuple[JobStatusSnapshot, ...],
@@ -49,8 +46,7 @@ class JobCleanupResolver(IJobCleanup):
             warnings=tuple(warnings),
         )
 
-    # ─── Block 3: Dunder Methods, Factories, and Private Helpers ─────────────
-
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "<JobCleanupResolver>"
 

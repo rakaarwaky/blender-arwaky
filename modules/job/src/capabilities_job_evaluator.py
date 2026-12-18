@@ -24,14 +24,11 @@ from modules.shared.src.job.taxonomy_job_vo import (
 from modules.shared.src.job.utility_job_sanitizer import sanitize_cancellation_reason
 from modules.shared.src.job.utility_job_signaler import signal_executor
 
-# ─── Block 1: Class Definition & Constructor ─────────────────────────────────
-
-
+# ─── Block 1: Module Declaration ───
 class JobCancellationEvaluator(IJobCancellation):
     """Evaluates cancellation eligibility per FR-JOB-003."""
 
-    # ─── Block 2: Domain Protocol Method Implementation ──────────────────────
-
+    # ─── Block 2: Module Contract ───
     def evaluate(
         self,
         command: CancelTaskCommand,
@@ -69,8 +66,7 @@ class JobCancellationEvaluator(IJobCancellation):
             message=f"Cancellation not supported for state {current_state}",
         )
 
-    # ─── Block 3: Dunder Methods, Factories, and Private Helpers ─────────────
-
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "<JobCancellationEvaluator>"
 

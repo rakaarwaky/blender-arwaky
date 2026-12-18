@@ -16,7 +16,7 @@ from .taxonomy_gateway_vo import (
 )
 
 
-class ConnectionProtocol(ABC):
+class IConnectionProtocol(ABC):
     """Protocol interface for establishing and managing transport connection."""
 
     @abstractmethod

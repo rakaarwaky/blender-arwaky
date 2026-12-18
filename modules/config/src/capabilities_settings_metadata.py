@@ -14,7 +14,7 @@ from modules.shared.src.config.contract_settings_metadata_protocol import (
 from modules.shared.src.config.taxonomy_config_vo import EventPayload
 
 
-# ─── Block 1: Class Definition & Constructor ───────────────
+# ─── Block 1: Module Declaration ───
 class SettingsMetadataCapability(ISettingsMetadataProtocol):
     """FR-CFG-004: Provide settings metadata.
 
@@ -29,8 +29,7 @@ class SettingsMetadataCapability(ISettingsMetadataProtocol):
     def __init__(self, metadata_supplier: _IMetadataSource | None = None) -> None:
         self._metadata_supplier = metadata_supplier
 
-    # ─── Block 2: Protocol Method Implementation ──────────────
-
+    # ─── Block 2: Module Contract ───
     def get_metadata(self) -> ConfigMetadata:
         """Return current settings metadata (reflects latest load/reload)."""
         if self._metadata_supplier is None:
@@ -41,7 +40,6 @@ class SettingsMetadataCapability(ISettingsMetadataProtocol):
         """Serialize metadata for diagnostics output (secrets excluded)."""
         return metadata.to_dict()
 
-    # ─── Block 3: Dunder Methods, Factories, Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "SettingsMetadataCapability()"

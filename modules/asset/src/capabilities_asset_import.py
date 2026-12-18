@@ -1,6 +1,6 @@
 """Capability: Asset import into Blender (FR-AST-004).
 
-Implements AssetImportProtocol for importing locally available asset files
+Implements IAssetImportProtocol for importing locally available asset files
 into Blender with object reference handoff.
 """
 
@@ -10,7 +10,7 @@ import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
-from modules.shared.src.asset.contract_asset_import_protocol import AssetImportProtocol
+from modules.shared.src.asset.contract_asset_import_protocol import IAssetImportProtocol
 from modules.shared.src.asset.taxonomy_asset_constant import (
     DEFAULT_DUPLICATE_POLICY,
     SUPPORTED_IMPORT_FORMATS,
@@ -22,12 +22,13 @@ from modules.shared.src.common.taxonomy_core_vo import (
     AssetType,
     FilePath,
 )
-from modules.shared.src.gateway.contract_gateway_client_protocol import GatewayClientProtocol
+from modules.shared.src.gateway.contract_gateway_client_protocol import IGatewayClientProtocol
 
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class AssetImportCapability(AssetImportProtocol):
+# ─── Block 1: Module Declaration ───
+class AssetImportCapability(IAssetImportProtocol):
     """Asset import capability with object reference handoff.
 
     FR-AST-004: Transports import command through gateway feature,
@@ -38,7 +39,7 @@ class AssetImportCapability(AssetImportProtocol):
 
     def __init__(
         self,
-        gateway_client: GatewayClientProtocol | None = None,
+        gateway_client: IGatewayClientProtocol | None = None,
         config_getter: object | None = None,
         event_publisher: object | None = None,
     ) -> None:
@@ -53,6 +54,7 @@ class AssetImportCapability(AssetImportProtocol):
         self.config_getter = config_getter
         self.event_publisher = event_publisher
 
+    # ─── Block 2: Module Contract ───
     async def import_asset(
         self,
         file_path: FilePath,
@@ -169,6 +171,7 @@ class AssetImportCapability(AssetImportProtocol):
                 "error_summary": f"Blender import failed: {e}",
             }
 
+    # ─── Block 3: Module Helpers ───
     def _is_supported_format(self, file_path: str, asset_type: AssetType, format_hint: AssetFormatHint | None) -> bool:
         """Check if file format is supported for import.
 

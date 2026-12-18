@@ -1,6 +1,6 @@
 """Delete object capability — business logic and Blender external adaptation.
 
-Implements DeleteObjectProtocol for FR-OBJ-006: removing an object from
+Implements IDeleteObjectProtocol for FR-OBJ-006: removing an object from
 the scene with protected category checking, deletion policy handling,
 and idempotent deletion support.
 
@@ -13,7 +13,7 @@ Structure:
 import logging
 
 from modules.shared.src.common.taxonomy_core_vo import Prompt, SuccessFlag
-from modules.shared.src.object.contract_delete_object_protocol import DeleteObjectProtocol
+from modules.shared.src.object.contract_delete_object_protocol import IDeleteObjectProtocol
 from modules.shared.src.object.taxonomy_object_error import DeletionProtectionError, ObjectNotFoundError
 from modules.shared.src.object.taxonomy_object_vo import DeleteObjectVO
 
@@ -30,7 +30,7 @@ PROTECTED_CATEGORIES: frozenset[str] = frozenset(
 )
 
 
-class DeleteObjectExecutor(DeleteObjectProtocol):
+class DeleteObjectExecutor(IDeleteObjectProtocol):
     """Concrete implementation for deleting objects from the scene.
 
     FR-OBJ-006: Validates object exists, checks protected categories, handles
@@ -38,12 +38,11 @@ class DeleteObjectExecutor(DeleteObjectProtocol):
     and removes from collections before final removal.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(self, code_executor: object | None = None) -> None:
         self._executor = code_executor
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     async def delete_object(self, request: DeleteObjectVO) -> DeleteObjectVO:
         """Remove an object from the scene.
 
@@ -104,8 +103,7 @@ class DeleteObjectExecutor(DeleteObjectProtocol):
             logger.error("delete_object failed: %s", e)
             raise
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     async def _check_protected_categories(self, request: DeleteObjectVO) -> None:
         """Check if object belongs to protected categories.
 

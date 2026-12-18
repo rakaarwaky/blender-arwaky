@@ -1,11 +1,11 @@
 """Gateway domain — re-exports for contract protocols and taxonomy types."""
 
 from .capabilities_socket_client import BlenderSocketClient
-from .contract_code_execution_protocol import CodeExecutionProtocol
-from .contract_connection_protocol import ConnectionProtocol
-from .contract_maintenance_protocol import ConnectionMaintenanceProtocol
-from .contract_scene_queue_protocol import SceneQueueProtocol
-from .contract_transport_protocol import TransportProtocol
+from .contract_code_execution_protocol import ICodeExecutionProtocol
+from .contract_connection_protocol import IConnectionProtocol
+from .contract_maintenance_protocol import IConnectionMaintenanceProtocol
+from .contract_scene_queue_protocol import ISceneQueueProtocol
+from .contract_transport_protocol import ITransportProtocol
 from .taxonomy_gateway_error import (
     AuthenticationError,
     ChannelConflictError,
@@ -40,13 +40,13 @@ __all__ = [
     "BlenderSocketClient",
     "ChannelConflictError",
     "CodeExecutionOutcomeVO",
-    "CodeExecutionProtocol",
+    "ICodeExecutionProtocol",
     "CodeExecutionVO",
     "ConnectionConfigVO",
     "ConnectionError",
-    "ConnectionMaintenanceProtocol",
+    "IConnectionMaintenanceProtocol",
     "ConnectionOutcomeVO",
-    "ConnectionProtocol",
+    "IConnectionProtocol",
     "ConnectionState",
     "ConnectionStatusVO",
     "GatewayError",
@@ -59,12 +59,12 @@ __all__ = [
     "SceneOperationOutcomeVO",
     "SceneOperationProtocol",
     "SceneOperationVO",
-    "SceneQueueProtocol",
+    "ISceneQueueProtocol",
     "SecurityViolationError",
     "TimeoutError",
     "TransportMessageVO",
     "TransportOutcomeVO",
     "TransportParseError",
-    "TransportProtocol",
+    "ITransportProtocol",
     "TransportType",
 ]

@@ -1,6 +1,6 @@
 """Set material capability — business logic and Blender external adaptation.
 
-Implements SetMaterialProtocol for FR-OBJ-004: assigning or creating a
+Implements ISetMaterialProtocol for FR-OBJ-004: assigning or creating a
 material on an object with PBR property support, validation, and slot creation.
 
 Structure:
@@ -12,13 +12,13 @@ Structure:
 import logging
 
 from modules.shared.src.common.taxonomy_core_vo import Prompt, SuccessFlag
-from modules.shared.src.object.contract_set_material_protocol import SetMaterialProtocol
+from modules.shared.src.object.contract_set_material_protocol import ISetMaterialProtocol
 from modules.shared.src.object.taxonomy_object_vo import SetMaterialVO
 
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class SetMaterialExecutor(SetMaterialProtocol):
+class SetMaterialExecutor(ISetMaterialProtocol):
     """Concrete implementation for assigning materials to objects.
 
     FR-OBJ-004: Validates object supports materials, creates material if needed,
@@ -26,12 +26,11 @@ class SetMaterialExecutor(SetMaterialProtocol):
     Applies Principled BSDF node values for base_color, metallic, roughness, alpha.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(self, code_executor: object | None = None) -> None:
         self._executor = code_executor
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     async def set_material(self, request: SetMaterialVO) -> SetMaterialVO:
         """Assign or create a material on an object.
 
@@ -77,8 +76,7 @@ class SetMaterialExecutor(SetMaterialProtocol):
             logger.error("set_material failed: %s", e)
             raise
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     def _generate_material_code(self, request: SetMaterialVO) -> str:
         """Generate Blender Python code for material assignment with PBR properties.
 

@@ -1,11 +1,11 @@
 """Diagnostics domain — contracts (protocols + aggregate) for cross-feature use."""
 
-from .contract_audit_emission_protocol import AuditEmissionProtocol
+from .contract_audit_emission_protocol import IAuditEmissionProtocol
 from .contract_diagnostics_aggregate import IDiagnosticsAggregate
-from .contract_health_composition_protocol import HealthCompositionProtocol
-from .contract_logging_policy_protocol import LoggingPolicyProtocol
-from .contract_metrics_collection_protocol import MetricsCollectionProtocol
-from .contract_snapshot_provision_protocol import SnapshotProvisionProtocol
+from .contract_health_composition_protocol import IHealthCompositionProtocol
+from .contract_logging_policy_protocol import ILoggingPolicyProtocol
+from .contract_metrics_collection_protocol import IMetricsCollectionProtocol
+from .contract_snapshot_provision_protocol import ISnapshotProvisionProtocol
 from .taxonomy_diagnostics_vo import (
     AuditEventRequestVO,
     AuditRecordVO,
@@ -25,23 +25,23 @@ from .taxonomy_diagnostics_vo import (
 
 __all__ = [
     "AuditEventRequestVO",
-    "AuditEmissionProtocol",
+    "IAuditEmissionProtocol",
     "AuditRecordVO",
     "AuditSummaryVO",
     "DiagnosticsConfigVO",
     "DiagnosticsSnapshotVO",
-    "HealthCompositionProtocol",
+    "IHealthCompositionProtocol",
     "HealthCompositionRequestVO",
     "HealthDetailsVO",
     "IDiagnosticsAggregate",
     "LatencySummaryVO",
     "LogRecordRequestVO",
     "LogResultVO",
-    "LoggingPolicyProtocol",
-    "MetricsCollectionProtocol",
+    "ILoggingPolicyProtocol",
+    "IMetricsCollectionProtocol",
     "MetricsSampleVO",
     "MetricsSnapshotVO",
-    "SnapshotProvisionProtocol",
+    "ISnapshotProvisionProtocol",
     "SnapshotRequestVO",
     "SubsystemHealthVO",
 ]

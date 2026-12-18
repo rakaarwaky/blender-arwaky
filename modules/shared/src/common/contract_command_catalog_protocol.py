@@ -8,7 +8,7 @@ from .taxonomy_command_catalog_constant import CommandSpec
 from .taxonomy_core_vo import ActionName, DomainRef
 
 
-class CommandCatalogProtocol(ABC):
+class ICommandCatalogProtocol(ABC):
     """Port interface for querying the command catalog."""
 
     @abstractmethod

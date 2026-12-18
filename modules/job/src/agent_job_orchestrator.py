@@ -39,6 +39,7 @@ from modules.shared.src.job.taxonomy_job_vo import (
 )
 
 
+# ─── Block 1: Module Declaration ───
 class JobOrchestrator(IJobAggregate):
     def __init__(
         self,
@@ -58,6 +59,7 @@ class JobOrchestrator(IJobAggregate):
         self._policy = policy
         self._clock = clock
 
+# ─── Block 2: Module Contract ───
     def submit_task(self, command: CreateTaskCommand) -> JobStatusSnapshot:
         active = ActiveCount(self._lifecycle.active_count())
         decision = self._capacity.evaluate(active, self._policy)
@@ -158,4 +160,5 @@ class JobOrchestrator(IJobAggregate):
             active=decision.active,
             limit=decision.limit,
             available=decision.available,
+# ─── Block 3: Module Helpers ───
         )

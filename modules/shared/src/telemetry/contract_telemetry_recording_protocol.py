@@ -16,7 +16,7 @@ from modules.shared.src.telemetry.taxonomy_telemetry_event import (
 )
 
 
-class TelemetryRecordingProtocol(ABC):
+class ITelemetryRecordingProtocol(ABC):
     """Sync protocol for recording anonymous usage events without PII."""
 
     @abstractmethod

@@ -15,15 +15,15 @@ from modules.shared.src.physics.taxonomy_physics_vo import (
     SimulationStateVO,
 )
 
-_ALLOWED_BODY_TYPES = {"ACTIVE", "PASSIVE"}
-
-
+# ─── Block 1: Module Declaration ───
 class PhysicsExecutor(IWaveFeatureProtocol):
+
     """Delegate physics operations to the injected Blender gateway."""
 
     def __init__(self, code_executor: object) -> None:
         self._code_executor = code_executor
 
+# ─── Block 2: Module Contract ───
     async def get_state(self, object_name: str) -> PhysicsStateVO:
         code = """
 import bpy
@@ -65,7 +65,7 @@ result = {"object_name": obj.name,
         kinematic: bool = False,
     ) -> PhysicsMutationVO:
         body_type = str(body_type).upper()
-        if body_type not in _ALLOWED_BODY_TYPES:
+        if body_type not in self._ALLOWED_BODY_TYPES:
             raise ValueError(f"Unsupported rigid body type: {body_type}")
         mass = float(mass)
         if not 0.001 <= mass <= 1.0e6:
@@ -489,6 +489,9 @@ else:
             message=str(result.get("message", "")),
         )
 
+# ─── Block 3: Module Helpers ───
+    _ALLOWED_BODY_TYPES = {"ACTIVE", "PASSIVE"}
+
     @staticmethod
     def _bounded_count(value: int) -> int:
         count = int(value)
@@ -529,3 +532,4 @@ else:
         if not -100000 <= frame <= 100000:
             raise ValueError("frame must be between -100000 and 100000")
         return frame
+

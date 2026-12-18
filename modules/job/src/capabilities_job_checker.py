@@ -10,14 +10,11 @@ from __future__ import annotations
 from modules.shared.src.job.contract_job_capacity_protocol import IJobCapacity
 from modules.shared.src.job.taxonomy_job_vo import ActiveCount, CapacityDecision, JobPolicy
 
-# ─── Block 1: Class Definition & Constructor ─────────────────────────────────
-
-
+# ─── Block 1: Module Declaration ───
 class JobCapacityChecker(IJobCapacity):
     """Evaluates capacity decisions per FR-JOB-005."""
 
-    # ─── Block 2: Domain Protocol Method Implementation ──────────────────────
-
+    # ─── Block 2: Module Contract ───
     def evaluate(self, active_count: ActiveCount, policy: JobPolicy) -> CapacityDecision:
         """Evaluate whether capacity allows a new task submission.
 
@@ -43,7 +40,6 @@ class JobCapacityChecker(IJobCapacity):
             available=available,
         )
 
-    # ─── Block 3: Dunder Methods, Factories, and Private Helpers ─────────────
-
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "<JobCapacityChecker>"

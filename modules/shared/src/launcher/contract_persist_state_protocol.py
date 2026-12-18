@@ -11,7 +11,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_launcher_vo import PersistenceOutcomeVO, RuntimeStateVO
 
 
-class PersistStateProtocol(ABC):
+class IPersistStateProtocol(ABC):
     """Protocol interface for corruption-safe runtime state persistence."""
 
     @abstractmethod

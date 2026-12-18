@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from modules.shared.src.telemetry.taxonomy_telemetry_event import TelemetryRecord
 
 
-class TelemetryTransmissionProtocol(ABC):
+class ITelemetryTransmissionProtocol(ABC):
     """Port for transmitting already-scrubbed telemetry records."""
 
     @abstractmethod

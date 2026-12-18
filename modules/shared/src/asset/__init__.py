@@ -1,11 +1,11 @@
 """Asset domain — taxonomy types and contracts."""
 
 from .contract_asset_aggregate import IAssetAggregate
-from .contract_asset_download_protocol import AssetDownloadProtocol
-from .contract_asset_extract_protocol import AssetExtractProtocol
-from .contract_asset_import_protocol import AssetImportProtocol
-from .contract_asset_provider_protocol import AssetProviderProtocol
-from .contract_asset_search_protocol import AssetSearchProtocol
+from .contract_asset_download_protocol import IAssetDownloadProtocol
+from .contract_asset_extract_protocol import IAssetExtractProtocol
+from .contract_asset_import_protocol import IAssetImportProtocol
+from .contract_asset_provider_protocol import IAssetProviderProtocol
+from .contract_asset_search_protocol import IAssetSearchProtocol
 from .taxonomy_asset_constant import (
     ASSET_TYPE_HDRIS,
     ASSET_TYPE_MODELS,
@@ -52,11 +52,11 @@ __all__ = [
     "SearchResultVO",
     "create_asset_id",
     "create_provider_name",
-    "AssetSearchProtocol",
-    "AssetDownloadProtocol",
-    "AssetExtractProtocol",
-    "AssetImportProtocol",
-    "AssetProviderProtocol",
+    "IAssetSearchProtocol",
+    "IAssetDownloadProtocol",
+    "IAssetExtractProtocol",
+    "IAssetImportProtocol",
+    "IAssetProviderProtocol",
     "IAssetProviderConnection",
     "IAssetAggregate",
 ]

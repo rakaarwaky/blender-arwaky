@@ -7,7 +7,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_diagnostics_vo import LogRecordRequestVO, LogResultVO
 
 
-class LoggingPolicyProtocol(ABC):
+class ILoggingPolicyProtocol(ABC):
     """Contract protocol for diagnostic logging policy.
 
     FR-DIA-004: Diagnostic logging policy enforcing level filtering,

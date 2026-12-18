@@ -11,7 +11,7 @@ import logging
 from datetime import datetime, timezone
 
 from modules.shared.src.asset.contract_asset_provider_connection_protocol import IAssetProviderConnection
-from modules.shared.src.asset.contract_asset_search_protocol import AssetSearchProtocol
+from modules.shared.src.asset.contract_asset_search_protocol import IAssetSearchProtocol
 from modules.shared.src.asset.utility.utility_polyhaven_search import polyhaven_search
 from modules.shared.src.asset.utility.utility_sketchfab_search import sketchfab_search
 from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatureProtocol
@@ -22,7 +22,9 @@ logger = logging.getLogger("BlenderMCPServer")
 __all__ = ["AssetSearchHandler"]
 
 
-class AssetSearchHandler(AssetSearchProtocol, IWaveFeatureProtocol):
+# ─── Block 1: Module Declaration ───
+class AssetSearchHandler(IAssetSearchProtocol, IWaveFeatureProtocol):
+
     """Asset search handler with configurable provider list.
 
     FR-AST-001: Unified search across providers. Defaults to Polyhaven and Sketchfab.
@@ -40,6 +42,7 @@ class AssetSearchHandler(AssetSearchProtocol, IWaveFeatureProtocol):
         self._providers = providers if providers is not None else ["Polyhaven", "Sketchfab"]
         self._enabled_providers = enabled_providers
 
+# ─── Block 2: Module Contract ───
     async def search_all(
         self,
         query: SearchQuery,
@@ -148,3 +151,5 @@ class AssetSearchHandler(AssetSearchProtocol, IWaveFeatureProtocol):
             "errors": errors if all_failed else None,
             "search_timestamp": datetime.now(timezone.utc).isoformat(),
         }
+
+# ─── Block 3: Module Helpers ───

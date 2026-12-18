@@ -81,9 +81,7 @@ from modules.shared.src.job.utility_job_transition import (
 logger = logging.getLogger("BlenderMCPServer")
 
 
-# ─── Block 1: Class Definition & Constructor ─────────────────────────────────
-
-
+# ─── Block 1: Module Declaration ───
 class InMemoryJobLifecycleRepository(IJobLifecycle):
     """Thread-safe in-memory repository owning all job records."""
 
@@ -100,8 +98,7 @@ class InMemoryJobLifecycleRepository(IJobLifecycle):
         self._active_count: int = 0
         self._event_publisher = event_publisher
 
-    # ─── Block 2: Domain Protocol Method Implementation ──────────────────────
-
+    # ─── Block 2: Module Contract ───
     def create_task(self, command: CreateTaskCommand) -> JobStatusSnapshot:
         operation = sanitize_operation_type(str(command.operation_type))
         if not str(operation).strip():
@@ -237,8 +234,7 @@ class InMemoryJobLifecycleRepository(IJobLifecycle):
         with self._lock:
             return ActiveCount(count_active(self._records, self._policy))
 
-    # ─── Block 3: Dunder Methods, Factories, and Private Helpers ─────────────
-
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return f"<InMemoryJobLifecycleRepository records={len(self._records)} active={self._active_count}>"
 

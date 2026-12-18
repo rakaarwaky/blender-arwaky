@@ -1,6 +1,6 @@
 """Unified result envelope Value Object.
 
-Output of FR-DSP-006 ResultNormalizationProtocol — single envelope shape consumed
+Output of FR-DSP-006 IResultNormalizationProtocol — single envelope shape consumed
 by CLI and MCP layers for all dispatcher outcomes (success, error, background submission).
 """
 

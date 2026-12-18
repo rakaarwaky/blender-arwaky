@@ -16,7 +16,7 @@ from modules.shared.src.telemetry.taxonomy_telemetry_event import (
 )
 
 
-class TelemetryClassificationProtocol(ABC):
+class ITelemetryClassificationProtocol(ABC):
     """Sync protocol for classifying telemetry events into fixed taxonomy."""
 
     @abstractmethod

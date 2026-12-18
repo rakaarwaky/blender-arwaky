@@ -21,7 +21,7 @@ from modules.shared.src.common.taxonomy_core_vo import (
 )
 
 
-class AssetImportProtocol(ABC):
+class IAssetImportProtocol(ABC):
     """Protocol for importing asset files into Blender.
 
     FR-AST-004: Transports import command through gateway feature,

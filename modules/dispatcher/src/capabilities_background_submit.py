@@ -12,7 +12,7 @@ from __future__ import annotations
 import logging
 
 from modules.shared.src.dispatcher.contract_background_submit_protocol import (
-    BackgroundSubmitProtocol,
+    IBackgroundSubmitProtocol,
 )
 from modules.shared.src.dispatcher.taxonomy_action_command_vo import ActionCommandVO
 from modules.shared.src.dispatcher.taxonomy_unified_result_envelope_vo import (
@@ -28,15 +28,14 @@ from modules.shared.src.job.taxonomy_job_vo import (
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class BackgroundSubmitExecutor(BackgroundSubmitProtocol):
+class BackgroundSubmitExecutor(IBackgroundSubmitProtocol):
     """Concrete implementation for background action submission.
 
     FR-DSP-005: Enforces background eligibility and capacity limits, creates job, returns
     task reference. Returns envelope indicating polling is required for final outcome.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
-
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         job_tracker: IJobLifecycle | object,
@@ -52,8 +51,7 @@ class BackgroundSubmitExecutor(BackgroundSubmitProtocol):
         self._capacity = background_capacity
         self._max_data_size = max_result_data_size
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     def submit_background(self, request: ActionCommandVO) -> UnifiedResultEnvelopeVO:
         """Submit an action for background execution via job feature.
 
@@ -136,8 +134,7 @@ class BackgroundSubmitExecutor(BackgroundSubmitProtocol):
             warnings=["Polling required for final outcome"],
         )
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     def _get_active_job_count(self) -> int:
         tracker = self._job_tracker
         active_fn = getattr(tracker, "active_count", None)

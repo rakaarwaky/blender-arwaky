@@ -30,6 +30,7 @@ logger = logging.getLogger("BlenderMCPServer")
 HttpOpener = Callable[..., Any]
 
 
+# ─── Block 1: Module Declaration ───
 class AssetProviderConnectionImpl(IAssetProviderConnection):
     """Call real provider APIs through an injectable HTTP opener.
 
@@ -70,6 +71,7 @@ class AssetProviderConnectionImpl(IAssetProviderConnection):
             logger.exception("Unexpected asset provider command failure action=%s", action)
             return {"error": "provider_error", "message": str(exc)}
 
+    # ─── Block 3: Module Helpers ───
     def _send_command_sync(
         self,
         action: str,
@@ -223,6 +225,7 @@ class AssetProviderConnectionImpl(IAssetProviderConnection):
         preferred = ("hdr", "exr") if asset_type == "hdri" else ("glb", "gltf", "fbx", "obj", "zip")
         candidates: list[str] = []
 
+    # ─── Block 2: Module Contract ───
         def collect(node: object) -> None:
             if isinstance(node, str) and node.startswith(("http://", "https://")):
                 candidates.append(node)

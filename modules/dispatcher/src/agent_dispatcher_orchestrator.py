@@ -9,23 +9,23 @@ from __future__ import annotations
 import logging
 
 from modules.shared.src.dispatcher.contract_action_discovery_protocol import (
-    ActionDiscoveryProtocol,
+    IActionDiscoveryProtocol,
 )
 from modules.shared.src.dispatcher.contract_background_submit_protocol import (
-    BackgroundSubmitProtocol,
+    IBackgroundSubmitProtocol,
 )
 from modules.shared.src.dispatcher.contract_catalog_registration_protocol import (
-    CatalogRegistrationProtocol,
+    ICatalogRegistrationProtocol,
 )
 from modules.shared.src.dispatcher.contract_dispatcher_aggregate import IDispatcherAggregate
 from modules.shared.src.dispatcher.contract_request_validation_protocol import (
-    RequestValidationProtocol,
+    IRequestValidationProtocol,
 )
 from modules.shared.src.dispatcher.contract_result_normalization_protocol import (
-    ResultNormalizationProtocol,
+    IResultNormalizationProtocol,
 )
 from modules.shared.src.dispatcher.contract_sync_dispatch_protocol import (
-    SyncDispatchProtocol,
+    ISyncDispatchProtocol,
 )
 from modules.shared.src.dispatcher.taxonomy_action_command_vo import ActionCommandVO
 from modules.shared.src.dispatcher.taxonomy_action_metadata_vo import ActionMetadataVO
@@ -48,16 +48,15 @@ class DispatcherOrchestrator(IDispatcherAggregate):
     background submission, and result normalization for CLI and MCP consumers.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
-
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
-        catalog_registration: CatalogRegistrationProtocol,
-        action_discovery: ActionDiscoveryProtocol,
-        request_validation: RequestValidationProtocol,
-        sync_dispatch: SyncDispatchProtocol | None = None,
-        background_submit: BackgroundSubmitProtocol | None = None,
-        result_normalization: ResultNormalizationProtocol | None = None,
+        catalog_registration: ICatalogRegistrationProtocol,
+        action_discovery: IActionDiscoveryProtocol,
+        request_validation: IRequestValidationProtocol,
+        sync_dispatch: ISyncDispatchProtocol | None = None,
+        background_submit: IBackgroundSubmitProtocol | None = None,
+        result_normalization: IResultNormalizationProtocol | None = None,
     ) -> None:
         self._catalog_reg = catalog_registration
         self._discovery = action_discovery
@@ -66,15 +65,14 @@ class DispatcherOrchestrator(IDispatcherAggregate):
         self._bg_submit = background_submit
         self._normalization = result_normalization
 
-    # ─── Block 2: Protocol Method Implementation (Aggregate Facade) ──
-
+    # ─── Block 2: Module Contract ───
     def register_action(self, metadata: ActionMetadataVO) -> ActionMetadataVO:
         """Register an action in the catalog.
 
-        FR-DSP-001: Delegates to CatalogRegistrationProtocol.
+        FR-DSP-001: Delegates to ICatalogRegistrationProtocol.
         """
         if self._catalog_reg is None:
-            raise RuntimeError("CatalogRegistrationProtocol not configured")
+            raise RuntimeError("ICatalogRegistrationProtocol not configured")
         return self._catalog_reg.register_action(metadata)
 
     def discover_actions(
@@ -83,12 +81,12 @@ class DispatcherOrchestrator(IDispatcherAggregate):
     ) -> DiscoveryOutcomeVO:
         """Discover actions from the catalog.
 
-        FR-DSP-002: Delegates to ActionDiscoveryProtocol.
+        FR-DSP-002: Delegates to IActionDiscoveryProtocol.
         Uses typed filter criteria instead of inline primitives.
         Returns canonical shape to all consumers.
         """
         if self._discovery is None:
-            raise RuntimeError("ActionDiscoveryProtocol not configured")
+            raise RuntimeError("IActionDiscoveryProtocol not configured")
         if filter_criteria is not None:
             return self._discovery.discover_actions(
                 name_filter=filter_criteria.name_filter,
@@ -104,13 +102,13 @@ class DispatcherOrchestrator(IDispatcherAggregate):
     def dispatch_sync(self, request: ActionCommandVO) -> UnifiedResultEnvelopeVO:
         """FR-DSP-004: Dispatch a validated action synchronously."""
         if self._dispatch is None:
-            raise RuntimeError("SyncDispatchProtocol not configured")
+            raise RuntimeError("ISyncDispatchProtocol not configured")
         return self._dispatch.dispatch_sync(request)
 
     def submit_background(self, request: ActionCommandVO) -> UnifiedResultEnvelopeVO:
         """FR-DSP-005: Submit an action for background execution."""
         if self._bg_submit is None:
-            raise RuntimeError("BackgroundSubmitProtocol not configured")
+            raise RuntimeError("IBackgroundSubmitProtocol not configured")
         return self._bg_submit.submit_background(request)
 
     def normalize_result(
@@ -119,12 +117,12 @@ class DispatcherOrchestrator(IDispatcherAggregate):
     ) -> UnifiedResultEnvelopeVO:
         """Normalize any dispatcher outcome into a unified result envelope.
 
-        FR-DSP-006: Delegates to ResultNormalizationProtocol.
+        FR-DSP-006: Delegates to IResultNormalizationProtocol.
         Takes a typed RawOutcomeVO instead of primitive dict/str/bool.
         Never leaks secrets; truncates oversized data; falls back to safe error.
         """
         if self._normalization is None:
-            raise RuntimeError("ResultNormalizationProtocol not configured")
+            raise RuntimeError("IResultNormalizationProtocol not configured")
         return self._normalization.normalize_result(raw_outcome)
 
     def execute_action(self, request: ActionCommandVO) -> UnifiedResultEnvelopeVO:
@@ -177,8 +175,7 @@ class DispatcherOrchestrator(IDispatcherAggregate):
                 error_category=DispatchErrorCategory.EXECUTION,
             )
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     @staticmethod
     def _safe_message(_error: Exception) -> str:
         return "Action request could not be processed"

@@ -23,6 +23,7 @@ from .taxonomy_plugin_vo import (
 )
 
 
+# ─── Block 1: Module Declaration ───
 class PluginPackageCapability(PluginPackageProtocol):
     """Download, verify, install, and control explicit Blender plugin packages."""
 
@@ -38,6 +39,7 @@ class PluginPackageCapability(PluginPackageProtocol):
         "remove_plugin",
     }
 
+    # ─── Block 2: Module Contract ───
     def execute(
         self,
         action: PluginActionName,
@@ -75,6 +77,7 @@ class PluginPackageCapability(PluginPackageProtocol):
         ) as error:
             return self._result(request, action, False, str(error))
 
+    # ─── Block 3: Module Helpers ───
     def _download(self, request: PluginPackageRequestVO) -> None:
         """Download only from HTTPS and enforce a bounded package size."""
         url = str(request.source_url)

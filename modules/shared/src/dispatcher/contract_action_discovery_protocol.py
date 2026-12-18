@@ -12,7 +12,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_discovery_outcome_vo import DiscoveryOutcomeVO
 
 
-class ActionDiscoveryProtocol(ABC):
+class IActionDiscoveryProtocol(ABC):
     """Protocol for discovering and listing registered actions."""
 
     @abstractmethod

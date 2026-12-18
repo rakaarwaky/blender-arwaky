@@ -10,7 +10,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_object_vo import PlaceAssetVO
 
 
-class PlaceAssetProtocol(ABC):
+class IPlaceAssetProtocol(ABC):
     """Protocol interface for placing an asset or existing object in the scene.
 
     FR-OBJ-001: Place Existing Object

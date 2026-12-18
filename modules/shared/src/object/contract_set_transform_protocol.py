@@ -10,7 +10,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_object_vo import SetObjectTransformVO
 
 
-class SetObjectTransformProtocol(ABC):
+class ISetObjectTransformProtocol(ABC):
     """Protocol interface for modifying an object's transform.
 
     FR-OBJ-003: Set Transform

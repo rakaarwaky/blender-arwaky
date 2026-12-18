@@ -1,6 +1,6 @@
 """Set transform capability — business logic and Blender external adaptation.
 
-Implements SetObjectTransformProtocol for FR-OBJ-003: modifying location,
+Implements ISetObjectTransformProtocol for FR-OBJ-003: modifying location,
 rotation, or scale of an existing object with absolute/relative modes,
 transform component preservation, and locked channel respect.
 
@@ -13,13 +13,13 @@ Structure:
 import logging
 
 from modules.shared.src.common.taxonomy_core_vo import Prompt, SuccessFlag
-from modules.shared.src.object.contract_set_transform_protocol import SetObjectTransformProtocol
+from modules.shared.src.object.contract_set_transform_protocol import ISetObjectTransformProtocol
 from modules.shared.src.object.taxonomy_object_vo import SetObjectTransformVO
 
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class SetTransformExecutor(SetObjectTransformProtocol):
+class SetTransformExecutor(ISetObjectTransformProtocol):
     """Concrete implementation for modifying object transforms.
 
     FR-OBJ-003: Supports absolute and relative transform modes, preserves omitted
@@ -27,12 +27,11 @@ class SetTransformExecutor(SetObjectTransformProtocol):
     idempotency for identical absolute transforms.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(self, code_executor: object | None = None) -> None:
         self._executor = code_executor
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     async def set_object_transform(self, request: SetObjectTransformVO) -> SetObjectTransformVO:
         """Modify location, rotation, or scale of an existing object.
 
@@ -65,8 +64,7 @@ class SetTransformExecutor(SetObjectTransformProtocol):
             logger.error("set_object_transform failed: %s", e)
             raise
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     def _generate_transform_code(self, request: SetObjectTransformVO) -> str:
         """Generate Blender Python code for transform modification.
 

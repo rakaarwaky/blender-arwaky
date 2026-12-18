@@ -13,7 +13,7 @@ from typing import Any
 from ..common.taxonomy_core_vo import RequestId, ToolName
 
 
-class McpSchemaProtocol(ABC):
+class IMcpSchemaProtocol(ABC):
     """Protocol for exposing MCP tool schemas from dispatcher catalog."""
 
     @abstractmethod
@@ -31,7 +31,7 @@ class McpSchemaProtocol(ABC):
         ...
 
 
-class McpRoutingProtocol(ABC):
+class IMcpRoutingProtocol(ABC):
     """Protocol for routing tool calls to owning aggregates."""
 
     @abstractmethod
@@ -63,7 +63,7 @@ class McpRoutingProtocol(ABC):
         ...
 
 
-class McpResponseProtocol(ABC):
+class IMcpResponseProtocol(ABC):
     """Protocol for formatting MCP-compliant responses."""
 
     @abstractmethod

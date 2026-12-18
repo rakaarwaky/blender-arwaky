@@ -7,7 +7,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_diagnostics_vo import HealthCompositionRequestVO, HealthDetailsVO
 
 
-class HealthCompositionProtocol(ABC):
+class IHealthCompositionProtocol(ABC):
     """Contract protocol for health status composition."""
 
     @abstractmethod

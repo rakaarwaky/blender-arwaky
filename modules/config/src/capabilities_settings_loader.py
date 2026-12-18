@@ -67,8 +67,6 @@ from modules.shared.src.config.utility_config_helpers import (
     set_nested_value,
     validate_settings_schema,
 )
-
-# ─── Module-Level Constants ────────────────────────────────
 # Cached defaults and schema copies to avoid per-instantiation deepcopy overhead.
 # Thread-safety: CPython's GIL makes dict assignment atomic. Under concurrent
 # first-access, one extra deepcopy may execute — benign since the result is
@@ -93,7 +91,7 @@ def _get_schema_cache() -> SettingsSchema:
     return dict(_SCHEMA_CACHE)
 
 
-# ─── Block 1: Class Definition & Constructor ───────────────
+# ─── Block 1: Module Declaration ───
 class SettingsLoaderCapability(ISettingsLoaderProtocol):
     """FR-CFG-001: Load and apply settings.
 
@@ -121,8 +119,7 @@ class SettingsLoaderCapability(ISettingsLoaderProtocol):
         self._cached_data: SettingsData | None = None
         self._last_metadata: ConfigMetadata = ConfigMetadata()
 
-    # ─── Block 2: Protocol Method Implementation ──────────────
-
+    # ─── Block 2: Module Contract ───
     def load_settings(
         self,
         path: ConfigPath | None = None,
@@ -248,8 +245,7 @@ class SettingsLoaderCapability(ISettingsLoaderProtocol):
             timestamp=Timestamp(time.time()),
         )
 
-    # ─── Block 3: Core Build ───────────────────────────────────
-
+    # ─── Block 3: Module Helpers ───
     def _build_core(self, path: ConfigPath | None) -> tuple[SettingsData, SettingsData, ConfigMetadata]:
         """Build merged settings + raw file data + metadata.
 

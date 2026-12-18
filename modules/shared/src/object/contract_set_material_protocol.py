@@ -10,7 +10,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_object_vo import SetMaterialVO
 
 
-class SetMaterialProtocol(ABC):
+class ISetMaterialProtocol(ABC):
     """Protocol interface for assigning or creating a material on an object.
 
     FR-OBJ-004: Set Material

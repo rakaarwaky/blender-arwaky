@@ -3,7 +3,7 @@
 FR-TLM-003: Manages anonymous session identifiers with persistence,
 rotation, and consent withdrawal support.
 
-Implements TelemetrySessionProtocol — sync protocol with file-based
+Implements ITelemetrySessionProtocol — sync protocol with file-based
 persistence and consent-aware session retrieval.
 """
 
@@ -22,18 +22,20 @@ from modules.shared.src.common.taxonomy_core_vo import (
     SuccessFlag,
 )
 from modules.shared.src.telemetry.contract_telemetry_session_protocol import (
-    TelemetrySessionProtocol,
+    ITelemetrySessionProtocol,
 )
 
 logger = logging.getLogger("blender-arwaky.telemetry")
 
 
-class TelemetrySessionManager(TelemetrySessionProtocol):
+# ─── Block 1: Module Declaration ───
+class TelemetrySessionManager(ITelemetrySessionProtocol):
     def __init__(self, persistence_path: FilePath) -> None:
         self._session_id: SessionId | None = None
         self._persistence_path = Path(str(persistence_path))
         self._lock = threading.Lock()
 
+    # ─── Block 2: Module Contract ───
     def get_session_id(self, consent_active: EnabledFlag) -> SessionId | None:
         if not consent_active:
             return None
@@ -60,6 +62,7 @@ class TelemetrySessionManager(TelemetrySessionProtocol):
             self._session_id = None
             self._delete_persistence()
 
+    # ─── Block 3: Module Helpers ───
     def _load_or_generate(self) -> SessionId:
         try:
             if self._persistence_path.exists():

@@ -13,7 +13,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_diagnostics_vo import DiagnosticsSnapshotVO, SnapshotRequestVO
 
 
-class SnapshotProvisionProtocol(ABC):
+class ISnapshotProvisionProtocol(ABC):
     """Protocol for providing diagnostics snapshots to CLI/MCP consumers."""
 
     @abstractmethod

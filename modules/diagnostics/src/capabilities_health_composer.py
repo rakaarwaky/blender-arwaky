@@ -4,7 +4,7 @@ FR-DIA-001: Compose System Health
 Aggregates subsystem states into one composed health view with bounded
 probes and explicit staleness. Probe timeout and freshness tolerance are
 configured at construction via the container (FRD config keys).
-Implements HealthCompositionProtocol.
+Implements IHealthCompositionProtocol.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import asyncio
 from datetime import datetime, timezone
 
 from modules.shared.src.diagnostics.contract_health_composition_protocol import (
-    HealthCompositionProtocol,
+    IHealthCompositionProtocol,
 )
 from modules.shared.src.diagnostics.taxonomy_diagnostics_vo import (
     HealthCompositionRequestVO,
@@ -22,15 +22,14 @@ from modules.shared.src.diagnostics.taxonomy_diagnostics_vo import (
 )
 
 
-class HealthComposer(HealthCompositionProtocol):
+class HealthComposer(IHealthCompositionProtocol):
     """Compose system health from subsystem states.
 
     Aggregates launcher, gateway, config, and job capacity into a single
     health view with bounded probes and explicit staleness.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
-
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         probe_timeout_seconds: float = 5.0,
@@ -42,8 +41,7 @@ class HealthComposer(HealthCompositionProtocol):
         self._cache_time: float = 0.0
         self._cache_key: tuple | None = None
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     async def compose_health(
         self,
         request: HealthCompositionRequestVO,
@@ -164,8 +162,7 @@ class HealthComposer(HealthCompositionProtocol):
         """Return the most recently composed health state for snapshot provider contract."""
         return self._composition_cache
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     async def _probe_launcher(self, status: str) -> str:
         """Simulate launcher probe — returns status."""
         return status

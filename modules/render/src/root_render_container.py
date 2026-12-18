@@ -15,7 +15,7 @@ from modules.shared.src.job.contract_job_capacity_protocol import (
     IJobCapacity,
 )
 from modules.shared.src.security.contract_validate_path_protocol import (
-    ValidatePathProtocol,
+    IValidatePathProtocol,
 )
 
 if TYPE_CHECKING:
@@ -28,7 +28,7 @@ class RenderContainer:
     def __init__(
         self,
         code_executor: ICodeExecutionProtocol,
-        security_validator: ValidatePathProtocol | None = None,
+        security_validator: IValidatePathProtocol | None = None,
         job_capacity: IJobCapacity | None = None,
         event_emitter: object | None = None,
     ) -> None:
@@ -103,7 +103,7 @@ class RenderContainer:
 
 def create_render_container(
     code_executor: ICodeExecutionProtocol,
-    security_validator: ValidatePathProtocol | None = None,
+    security_validator: IValidatePathProtocol | None = None,
     job_capacity: IJobCapacity | None = None,
     event_emitter: object | None = None,
 ) -> RenderContainer:

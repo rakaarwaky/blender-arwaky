@@ -16,7 +16,7 @@ from modules.shared.src.common.taxonomy_core_vo import (
 )
 
 
-class TelemetrySessionProtocol(ABC):
+class ITelemetrySessionProtocol(ABC):
     """Sync protocol for managing anonymous telemetry sessions."""
 
     @abstractmethod

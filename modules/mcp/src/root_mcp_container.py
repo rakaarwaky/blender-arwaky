@@ -13,14 +13,14 @@ from modules.cli.src.surface_cli_action_router import CliActionRouter
 from modules.config.src.root_config_container import ConfigContainer
 from modules.job.src.root_job_container import create_job_feature
 from modules.launcher.src.root_launcher_container import create_launcher_feature
-from modules.mcp.src.capabilities_schema_provider import McpSchemaImpl
+from modules.shared.src.mcp.capabilities_schema_provider import McpSchemaImpl
 from modules.security.src.root_security_container import create_security_feature
-from modules.shared.src.mcp.capabilities_response_formatter import McpResponseImpl
-from modules.shared.src.mcp.capabilities_routing_proxy import McpRoutingImpl
-from modules.shared.src.mcp.contract_mcp_protocol import (
-    McpResponseProtocol,
-    McpRoutingProtocol,
-    McpSchemaProtocol,
+from modules.shared.src.mcp.formatters import McpResponseImpl
+from modules.mcp.src.capabilities_routing_proxy import McpRoutingImpl
+from modules.shared.src.mcp.contract_mcp_aggregate import (
+    IMcpResponseProtocol,
+    IMcpRoutingProtocol,
+    IMcpSchemaProtocol,
 )
 
 logger = logging.getLogger("BlenderMCPServer")
@@ -33,9 +33,9 @@ class McpContainer:
     """
 
     def __init__(self) -> None:
-        self._routing: McpRoutingProtocol | None = None
-        self._schema: McpSchemaProtocol | None = None
-        self._response: McpResponseProtocol | None = None
+        self._routing: IMcpRoutingProtocol | None = None
+        self._schema: IMcpSchemaProtocol | None = None
+        self._response: IMcpResponseProtocol | None = None
         self._asset = None
         self._wired: bool = False
 
@@ -79,13 +79,13 @@ class McpContainer:
         logger.info("MCP surface module wired successfully")
 
     @property
-    def routing(self) -> McpRoutingProtocol:
+    def routing(self) -> IMcpRoutingProtocol:
         if not self._wired or self._routing is None:
             raise RuntimeError("McpContainer not wired — call wire() first")
         return self._routing
 
     @property
-    def schema(self) -> McpSchemaProtocol:
+    def schema(self) -> IMcpSchemaProtocol:
         if not self._wired or self._schema is None:
             raise RuntimeError("McpContainer not wired — call wire() first")
         return self._schema
@@ -97,7 +97,7 @@ class McpContainer:
         return self._asset
 
     @property
-    def response(self) -> McpResponseProtocol:
+    def response(self) -> IMcpResponseProtocol:
         if not self._wired or self._response is None:
             raise RuntimeError("McpContainer not wired — call wire() first")
         return self._response

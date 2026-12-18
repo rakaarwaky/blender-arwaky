@@ -14,7 +14,7 @@ from modules.shared.src.config.taxonomy_config_constant import (
 from modules.shared.src.config.taxonomy_config_vo import RedactionRule, SettingsData, SettingsValue
 
 
-# ─── Block 1: Class Definition & Constructor ───────────────
+# ─── Block 1: Module Declaration ───
 class RedactionRulesCapability(IRedactionRulesProtocol):
     """FR-CFG-005: Provide redaction rules.
 
@@ -39,8 +39,7 @@ class RedactionRulesCapability(IRedactionRulesProtocol):
             full_redact=True,
         )
 
-    # ─── Block 2: Protocol Method Implementation ──────────────
-
+    # ─── Block 2: Module Contract ───
     def get_redaction_rule(self) -> RedactionRule:
         """Return the authoritative redaction rule."""
         return self._rule
@@ -65,7 +64,6 @@ class RedactionRulesCapability(IRedactionRulesProtocol):
                 result[key] = value
         return result
 
-    # ─── Block 3: Dunder Methods, Factories, Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "RedactionRulesCapability()"

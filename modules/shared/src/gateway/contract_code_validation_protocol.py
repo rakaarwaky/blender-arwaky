@@ -13,7 +13,7 @@ from abc import ABC, abstractmethod
 from modules.shared.src.security.taxonomy_security_vo import CodeValidationVO
 
 
-class CodeValidationProtocol(ABC):
+class ICodeValidationProtocol(ABC):
     """Synchronous gateway-local abstraction for security code validation."""
 
     @abstractmethod

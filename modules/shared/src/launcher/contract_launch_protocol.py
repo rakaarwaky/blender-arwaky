@@ -11,7 +11,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_launcher_vo import LaunchOutcomeVO, LaunchRequestVO
 
 
-class LaunchProtocol(ABC):
+class ILaunchProtocol(ABC):
     """Protocol interface for launching the Blender process with readiness wait."""
 
     @abstractmethod

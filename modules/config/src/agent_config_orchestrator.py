@@ -50,7 +50,7 @@ from modules.shared.src.config.taxonomy_config_vo import (
 logger = logging.getLogger("BlenderMCPServer")
 
 
-# ─── Block 1: Class Definition & Constructor ───────────────
+# ─── Block 1: Module Declaration ───
 class ConfigOrchestrator(IConfigAggregate):
     """Orchestrator for the config feature.
 
@@ -74,8 +74,7 @@ class ConfigOrchestrator(IConfigAggregate):
         self._snapshot: SettingsSnapshot | None = None
         self._event_buffer: deque[EventPayload] = deque(maxlen=EVENT_RING_BUFFER_SIZE)
 
-    # ─── Block 2: Aggregate Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     def _ensure_loaded(self) -> SettingsSnapshot:
         """Lazy-load: populate snapshot + events if not yet loaded."""
         if self._snapshot is None:
@@ -170,8 +169,7 @@ class ConfigOrchestrator(IConfigAggregate):
         """Delegate dictionary redaction."""
         return self._redaction_rules.redact_dict(data)
 
-    # ─── Block 3: Event Recording ─────────────────────────────
-
+    # ─── Block 3: Module Helpers ───
     def _record_event(
         self,
         event: SettingsLoadedEvent | SettingsReloadEvent | SettingsValidationWarningEvent | WorkspaceResolvedEvent,

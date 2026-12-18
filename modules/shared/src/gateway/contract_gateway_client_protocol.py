@@ -12,7 +12,7 @@ from typing import Any
 from .taxonomy_gateway_vo import CommandResult
 
 
-class GatewayClientProtocol(ABC):
+class IGatewayClientProtocol(ABC):
     """Protocol for gateway transport layer.
 
     Implemented by gateway socket client or mock implementations.

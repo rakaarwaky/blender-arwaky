@@ -5,11 +5,11 @@ FR-GWY-001: Establish Connection
 - Performs handshake and protocol version negotiation
 - Authenticates when required
 - Idempotent when already connected
-- Delegates transport messaging to TransportProtocol
+- Delegates transport messaging to ITransportProtocol
 - Uses configured auth material for authentication
 
 Contains BlenderConnection (asyncio stream-based, IBlenderConnectionProtocol)
-and ConnectionExecutor (sync socket-based, ConnectionProtocol).
+and ConnectionExecutor (sync socket-based, IConnectionProtocol).
 """
 
 from __future__ import annotations
@@ -25,14 +25,14 @@ from contextlib import suppress
 from socket import SocketType, create_connection
 
 from modules.shared.src.gateway.contract_connection_protocol import (
-    ConnectionProtocol,
+    IConnectionProtocol,
     IBlenderConnectionProtocol,
 )
 from modules.shared.src.gateway.contract_event_protocol import (
     IEventPublisher,
 )
 from modules.shared.src.gateway.contract_transport_protocol import (
-    TransportProtocol,
+    ITransportProtocol,
 )
 from modules.shared.src.gateway.taxonomy_gateway_constant import (
     DEFAULT_PROTOCOL_VERSION,
@@ -66,8 +66,7 @@ logger = logging.getLogger("BlenderMCPServer")
 class BlenderConnection(IBlenderConnectionProtocol):
     """Asyncio-based persistent connection to Blender addon."""
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
-
+    # ─── Block 1: Module Declaration ───
     def __init__(self, event_publisher: IEventPublisher) -> None:
         self._event_publisher = event_publisher
         self._config: ConnectionConfig | None = None
@@ -88,8 +87,7 @@ class BlenderConnection(IBlenderConnectionProtocol):
         self._consecutive_failures: int = 0
         self._lock: asyncio.Lock = asyncio.Lock()
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     async def connect(self, config: ConnectionConfig) -> ConnectionStatus:
         self._config = config
         self._host = config.host or "localhost"
@@ -237,8 +235,7 @@ class BlenderConnection(IBlenderConnectionProtocol):
         payload = await self._reader.readexactly(msg_len)
         return payload
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     def set_active_operation_in_progress(self, active: bool) -> None:
         self._active_operation = active
 
@@ -413,14 +410,12 @@ class BlenderConnection(IBlenderConnectionProtocol):
         self._writer = None
 
 
-class ConnectionExecutor(ConnectionProtocol):
+class ConnectionExecutor(IConnectionProtocol):
     """Concrete implementation for transport connection establishment."""
-
-    # ─── Block 1: Class Definition & Constructor ──────────────
 
     def __init__(
         self,
-        transport: TransportProtocol,
+        transport: ITransportProtocol,
         config: ConnectionConfigVO | None = None,
     ) -> None:
         validated_config = config or ConnectionConfigVO()
@@ -430,14 +425,12 @@ class ConnectionExecutor(ConnectionProtocol):
                 details={"host": validated_config.host, "port": validated_config.port},
             )
         self._socket: SocketType | None = None
-        self._transport: TransportProtocol = transport
+        self._transport: ITransportProtocol = transport
         self._config: ConnectionConfigVO = validated_config
         self._state: ConnectionState = ConnectionState.DISCONNECTED
         self._protocol_version: str = ""
         self._endpoint_summary: str = ""
         self._capabilities: tuple[str, ...] = ()
-
-    # ─── Block 2: Protocol Method Implementation ─────────────
 
     def establish_connection(self) -> ConnectionOutcomeVO:
         if self._state == ConnectionState.CONNECTED:
@@ -511,8 +504,6 @@ class ConnectionExecutor(ConnectionProtocol):
             self._state = ConnectionState.CLOSED
             self._socket = None
             logger.info("Connection closed")
-
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
 
     def _safe_close_socket(self, sock: SocketType | None) -> None:
         with suppress(Exception):

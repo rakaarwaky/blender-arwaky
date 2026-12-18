@@ -10,7 +10,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_object_vo import CreatePrimitiveVO
 
 
-class CreatePrimitiveProtocol(ABC):
+class ICreatePrimitiveProtocol(ABC):
     """Protocol interface for creating a basic geometric primitive.
 
     FR-OBJ-002: Create Primitive

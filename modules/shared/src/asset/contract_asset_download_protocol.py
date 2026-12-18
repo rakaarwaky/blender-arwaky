@@ -22,7 +22,7 @@ from modules.shared.src.common.taxonomy_core_vo import (
 )
 
 
-class AssetDownloadProtocol(ABC):
+class IAssetDownloadProtocol(ABC):
     """Protocol for downloading asset files to local cache.
 
     FR-AST-002: Validates cache destination through security policy,

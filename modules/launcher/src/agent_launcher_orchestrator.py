@@ -10,7 +10,7 @@ Coordinates the 5 launcher operations through the individual capability
 protocols. Implements LauncherOperateAggregate.
 
 Orchestration only — no business logic; depends on individual capability
-protocols. Wires the shared RuntimeStatusProtocol into the launcher and
+protocols. Wires the shared IRuntimeStatusProtocol into the launcher and
 shutdown capabilities so status is consistent across operations.
 """
 
@@ -20,12 +20,12 @@ import logging
 import time
 
 from modules.shared.src.common.taxonomy_core_vo import FilePath
-from modules.shared.src.launcher.contract_launch_protocol import LaunchProtocol
+from modules.shared.src.launcher.contract_launch_protocol import ILaunchProtocol
 from modules.shared.src.launcher.contract_launcher_operate_aggregate import ILauncherOperateAggregate
-from modules.shared.src.launcher.contract_locate_register_protocol import LocateRegisterProtocol
-from modules.shared.src.launcher.contract_persist_state_protocol import PersistStateProtocol
-from modules.shared.src.launcher.contract_runtime_status_protocol import RuntimeStatusProtocol
-from modules.shared.src.launcher.contract_shutdown_protocol import ShutdownProtocol
+from modules.shared.src.launcher.contract_locate_register_protocol import ILocateRegisterProtocol
+from modules.shared.src.launcher.contract_persist_state_protocol import IPersistStateProtocol
+from modules.shared.src.launcher.contract_runtime_status_protocol import IRuntimeStatusProtocol
+from modules.shared.src.launcher.contract_shutdown_protocol import IShutdownProtocol
 from modules.shared.src.launcher.taxonomy_launcher_vo import (
     LauncherConfigVO,
     LaunchOutcomeVO,
@@ -45,14 +45,14 @@ logger = logging.getLogger("BlenderMCPServer")
 class LauncherOrchestrator(ILauncherOperateAggregate):
     """Orchestrates launcher operations through 5 individual capability protocols."""
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
-        locate_register_cap: LocateRegisterProtocol,
-        launch_cap: LaunchProtocol,
-        shutdown_cap: ShutdownProtocol,
-        status_cap: RuntimeStatusProtocol,
-        persist_cap: PersistStateProtocol,
+        locate_register_cap: ILocateRegisterProtocol,
+        launch_cap: ILaunchProtocol,
+        shutdown_cap: IShutdownProtocol,
+        status_cap: IRuntimeStatusProtocol,
+        persist_cap: IPersistStateProtocol,
     ) -> None:
         self._locate = locate_register_cap
         self._launch = launch_cap
@@ -60,7 +60,7 @@ class LauncherOrchestrator(ILauncherOperateAggregate):
         self._status = status_cap
         self._persist = persist_cap
 
-    # ─── Block 2: Aggregate Implementation ───────────────────
+    # ─── Block 2: Module Contract ───
     def locate_and_register(self, config: LauncherConfigVO, override: FilePath | None = None) -> RegistrationOutcomeVO:
         """Delegate executable location/registration to the capabilities layer."""
         logger.info("Orchestrating locate_and_register")
@@ -109,8 +109,8 @@ class LauncherOrchestrator(ILauncherOperateAggregate):
         """Delegate state persistence to the capabilities layer."""
         return self._persist.persist(state)
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ─────
+    # ─── Block 3: Module Helpers ───
     @property
-    def status(self) -> RuntimeStatusProtocol:
+    def status(self) -> IRuntimeStatusProtocol:
         """Expose the status capability for health composition consumers."""
         return self._status

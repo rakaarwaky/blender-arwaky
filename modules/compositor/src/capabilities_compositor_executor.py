@@ -13,21 +13,15 @@ from modules.shared.src.compositor.taxonomy_compositor_vo import (
     CompositorNodeVO,
 )
 
-_ALLOWED_NODE_TYPES = {
-    "CompositorNodeRGB",
-    "CompositorNodeMixRGB",
-    "CompositorNodeBlur",
-    "CompositorNodeComposite",
-    "CompositorNodeViewer",
-}
-
-
+# ─── Block 1: Module Declaration ───
 class CompositorExecutor(IWaveFeatureProtocol):
+
     """Delegate compositor graph operations to the injected gateway."""
 
     def __init__(self, code_executor: object) -> None:
         self._code_executor = code_executor
 
+# ─── Block 2: Module Contract ───
     async def inspect_nodes(self, limit: int = 100) -> CompositorGraphVO:
         limit = self._bounded_limit(limit)
         code = """
@@ -88,7 +82,7 @@ result = {"changed": changed, "use_nodes": scene.use_nodes, "message": "Composit
 
     async def create_node(self, node_type: str, node_name: str | None = None) -> CompositorMutationVO:
         node_type = str(node_type)
-        if node_type not in _ALLOWED_NODE_TYPES:
+        if node_type not in self._ALLOWED_NODE_TYPES:
             raise ValueError(f"Unsupported compositor node type: {node_type}")
         code = """
 import bpy
@@ -140,6 +134,15 @@ else:
         result = await self._execute(code)
         return CompositorMutationVO(changed=bool(result.get("changed", False)), message=str(result.get("message", "")))
 
+# ─── Block 3: Module Helpers ───
+    _ALLOWED_NODE_TYPES = {
+    "CompositorNodeRGB",
+    "CompositorNodeMixRGB",
+    "CompositorNodeBlur",
+    "CompositorNodeComposite",
+    "CompositorNodeViewer",
+}
+
     async def _execute(self, code: str) -> Mapping[str, object]:
         result = await self._code_executor.execute_blender_code(code)
         if not isinstance(result, Mapping):
@@ -152,3 +155,4 @@ else:
         if not 1 <= limit <= 1000:
             raise ValueError("limit must be between 1 and 1000")
         return limit
+

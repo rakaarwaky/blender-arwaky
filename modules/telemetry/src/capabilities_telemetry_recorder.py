@@ -1,6 +1,6 @@
 """Capability: Telemetry event recorder.
 
-Implements TelemetryRecordingProtocol — captures anonymous usage records
+Implements ITelemetryRecordingProtocol — captures anonymous usage records
 with PII-free schema. Consent must be active; withdrawal stops immediately.
 
 FR-TLM-001: Record Anonymous Usage Event
@@ -21,10 +21,10 @@ from modules.shared.src.common.taxonomy_core_vo import (
     VersionString,
 )
 from modules.shared.src.telemetry.contract_telemetry_enrichment_protocol import (
-    TelemetryEnrichmentProtocol,
+    ITelemetryEnrichmentProtocol,
 )
 from modules.shared.src.telemetry.contract_telemetry_recording_protocol import (
-    TelemetryRecordingProtocol,
+    ITelemetryRecordingProtocol,
 )
 from modules.shared.src.telemetry.taxonomy_event_constant import ALLOWED_ACTIONS
 from modules.shared.src.telemetry.taxonomy_telemetry_event import (
@@ -37,16 +37,18 @@ from modules.shared.src.telemetry.taxonomy_telemetry_event import (
 logger = logging.getLogger("blender-arwaky.telemetry")
 
 
-class TelemetryRecordingCapability(TelemetryRecordingProtocol):
+# ─── Block 1: Module Declaration ───
+class TelemetryRecordingCapability(ITelemetryRecordingProtocol):
     def __init__(
         self,
         buffer_capacity: int = 1000,
-        enricher: TelemetryEnrichmentProtocol | None = None,
+        enricher: ITelemetryEnrichmentProtocol | None = None,
     ) -> None:
         self._buffer: deque[TelemetryRecord] = deque(maxlen=buffer_capacity)
         self._enabled = EnabledFlag(True)
         self._enricher = enricher
 
+    # ─── Block 2: Module Contract ───
     def is_enabled(self) -> SuccessFlag:
         return SuccessFlag(bool(self._enabled))
 
@@ -82,4 +84,5 @@ class TelemetryRecordingCapability(TelemetryRecordingProtocol):
         )
 
         self._buffer.append(record)
+# ─── Block 3: Module Helpers ───
         return RecordingResult(recorded=SuccessFlag(True))

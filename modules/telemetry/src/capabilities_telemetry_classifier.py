@@ -1,6 +1,7 @@
 """Capability: Telemetry event classifier.
+# ─── Block 3: Module Helpers ───
 
-Implements TelemetryClassificationProtocol — handles classifying and categorizing
+Implements ITelemetryClassificationProtocol — handles classifying and categorizing
 telemetry events into standardized categories per FR-TLM-002.
 """
 
@@ -10,7 +11,7 @@ import logging
 
 from modules.shared.src.common.taxonomy_core_vo import ActionName
 from modules.shared.src.telemetry.contract_telemetry_classification_protocol import (
-    TelemetryClassificationProtocol,
+    ITelemetryClassificationProtocol,
 )
 from modules.shared.src.telemetry.taxonomy_event_constant import FEATURE_AREAS
 from modules.shared.src.telemetry.taxonomy_telemetry_event import (
@@ -24,7 +25,9 @@ from modules.shared.src.telemetry.taxonomy_telemetry_event import (
 logger = logging.getLogger("blender-arwaky.telemetry")
 
 
-class TelemetryEventClassifier(TelemetryClassificationProtocol):
+# ─── Block 1: Module Declaration ───
+class TelemetryEventClassifier(ITelemetryClassificationProtocol):
+    # ─── Block 2: Module Contract ───
     def classify_event(
         self,
         action_type: ActionName,

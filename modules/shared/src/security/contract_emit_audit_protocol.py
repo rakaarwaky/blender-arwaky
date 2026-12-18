@@ -11,7 +11,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_security_vo import SecurityAuditEventVO
 
 
-class EmitAuditProtocol(ABC):
+class IEmitAuditProtocol(ABC):
     """Protocol interface for emitting structured security audit events."""
 
     @abstractmethod

@@ -15,7 +15,7 @@ from .taxonomy_gateway_vo import (
 )
 
 
-class CodeExecutionProtocol(ABC):
+class ICodeExecutionProtocol(ABC):
     """Protocol interface for raw Python code execution with security checks."""
 
     @abstractmethod

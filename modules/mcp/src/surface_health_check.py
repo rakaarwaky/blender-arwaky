@@ -10,9 +10,9 @@ import logging
 from modules.shared.src.diagnostics.contract_diagnostics_aggregate import (
     IDiagnosticsAggregate,
 )
-from modules.shared.src.mcp.contract_mcp_protocol import (
-    McpResponseProtocol,
-    McpRoutingProtocol,
+from modules.shared.src.mcp.contract_mcp_aggregate import (
+    IMcpResponseProtocol,
+    IMcpRoutingProtocol,
 )
 
 logger = logging.getLogger("BlenderMCPServer")
@@ -29,8 +29,8 @@ class HealthCheckSurface:
 
     def __init__(
         self,
-        routing: McpRoutingProtocol,
-        response: McpResponseProtocol,
+        routing: IMcpRoutingProtocol,
+        response: IMcpResponseProtocol,
         diagnostics: IDiagnosticsAggregate | None = None,
     ) -> None:
         self._routing = routing

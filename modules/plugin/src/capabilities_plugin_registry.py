@@ -20,6 +20,7 @@ from .taxonomy_plugin_vo import (
 )
 
 
+# ─── Block 1: Module Declaration ───
 class PluginRegistryCapability(PluginRegistryProtocol):
     """Maintain explicit provider and capability indexes."""
 
@@ -27,6 +28,7 @@ class PluginRegistryCapability(PluginRegistryProtocol):
         self._providers: dict[PluginId, PluginOperationProtocol] = {}
         self._capabilities: dict[PluginCapabilityId, PluginOperationProtocol] = {}
 
+    # ─── Block 2: Module Contract ───
     def register(
         self,
         plugin_id: PluginId,
@@ -121,4 +123,5 @@ class PluginRegistryCapability(PluginRegistryProtocol):
                     ),
                 )
             )
+# ─── Block 3: Module Helpers ───
         return tuple(results)

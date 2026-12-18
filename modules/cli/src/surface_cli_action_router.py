@@ -20,7 +20,7 @@ from modules.shared.src.asset.taxonomy_asset_vo import (
     AssetDownloadCacheVO,
     AssetExtractArchiveVO,
 )
-from modules.shared.src.cli.capabilities_cli_registry import Registry
+from modules.cli.src.capabilities_cli_registry import Registry
 from modules.shared.src.common.taxonomy_core_vo import (
     AssetId,
     AssetType,
@@ -30,7 +30,7 @@ from modules.shared.src.common.taxonomy_core_vo import (
     ProviderName,
     SearchQuery,
 )
-from modules.shared.src.gateway.capabilities_socket_client import BlenderSocketClient
+from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
 from modules.shared.src.job.taxonomy_job_vo import (
     CancellationReason,
     CancelTaskCommand,

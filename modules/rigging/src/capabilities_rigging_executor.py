@@ -13,15 +13,15 @@ from modules.shared.src.rigging.taxonomy_rigging_vo import (
     RiggingMutationVO,
 )
 
-_ALLOWED_CONSTRAINT_TYPES = {"COPY_LOCATION", "COPY_ROTATION", "LIMIT_LOCATION", "LIMIT_ROTATION"}
-
-
+# ─── Block 1: Module Declaration ───
 class RiggingExecutor(IWaveFeatureProtocol):
+
     """Delegate rigging operations to the injected Blender gateway."""
 
     def __init__(self, code_executor: object) -> None:
         self._code_executor = code_executor
 
+# ─── Block 2: Module Contract ───
     async def inspect_armature(self, object_name: str, limit: int = 100) -> ArmatureStateVO:
         limit = self._bounded_limit(limit)
         code = """
@@ -116,7 +116,7 @@ result = {"object_name": obj.name, "changed": changed, "operation": "set_pose_bo
         subtarget: str | None = None,
     ) -> RiggingMutationVO:
         constraint_type = str(constraint_type).upper()
-        if constraint_type not in _ALLOWED_CONSTRAINT_TYPES:
+        if constraint_type not in self._ALLOWED_CONSTRAINT_TYPES:
             raise ValueError(f"Unsupported bone constraint type: {constraint_type}")
         name = str(constraint_name or f"Arwaky_{constraint_type}").strip()
         if not name or len(name) > 128:
@@ -284,6 +284,9 @@ result = {"object_name": obj.name, "armature_modifiers": armature_modifiers,
             shape_keys=tuple(dict(item) for item in result.get("shape_keys", []) if isinstance(item, Mapping)),
         )
 
+# ─── Block 3: Module Helpers ───
+    _ALLOWED_CONSTRAINT_TYPES = {"COPY_LOCATION", "COPY_ROTATION", "LIMIT_LOCATION", "LIMIT_ROTATION"}
+
     async def _execute(self, code: str) -> Mapping[str, object]:
         result = await self._code_executor.execute_blender_code(code)
         if not isinstance(result, Mapping):
@@ -311,3 +314,4 @@ result = {"object_name": obj.name, "armature_modifiers": armature_modifiers,
         if len(value) != 3:
             raise ValueError(f"{name} must contain exactly 3 numbers")
         return [cls._bounded_scalar(item, name, lower, upper) for item in value]
+

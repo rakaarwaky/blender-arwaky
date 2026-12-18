@@ -1,6 +1,6 @@
 """Create primitive capability — business logic and Blender external adaptation.
 
-Implements CreatePrimitiveProtocol for FR-OBJ-002: creating basic geometric
+Implements ICreatePrimitiveProtocol for FR-OBJ-002: creating basic geometric
 primitives via Blender operators with extended primitive catalog, naming policy,
 size validation, and collection support.
 
@@ -19,7 +19,7 @@ from modules.shared.src.common.taxonomy_core_vo import (
 )
 
 # No utility imports needed — all string formatting done inline
-from modules.shared.src.object.contract_create_primitive_protocol import CreatePrimitiveProtocol
+from modules.shared.src.object.contract_create_primitive_protocol import ICreatePrimitiveProtocol
 from modules.shared.src.object.taxonomy_object_constant import NON_MESH_PRIMITIVES, PRIMITIVE_OPS_MAP
 from modules.shared.src.object.taxonomy_object_error import InvalidPrimitiveTypeError
 from modules.shared.src.object.taxonomy_object_vo import CreatePrimitiveVO
@@ -30,19 +30,18 @@ logger = logging.getLogger("BlenderMCPServer")
 ALL_SUPPORTED_PRIMITIVES: frozenset[str] = frozenset(set(PRIMITIVE_OPS_MAP.keys()) | set(NON_MESH_PRIMITIVES.keys()))
 
 
-class CreatePrimitiveExecutor(CreatePrimitiveProtocol):
+class CreatePrimitiveExecutor(ICreatePrimitiveProtocol):
     """Concrete implementation for creating geometric primitives.
 
     FR-OBJ-002: Extended primitive catalog, naming policy (reject/auto-suffix/overwrite),
     size validation, collection support, and rotation handling.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(self, code_executor: object | None = None) -> None:
         self._executor = code_executor
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     async def create_primitive(self, request: CreatePrimitiveVO) -> CreatePrimitiveVO:
         """Create a basic geometric primitive via Blender operator.
 
@@ -77,8 +76,7 @@ class CreatePrimitiveExecutor(CreatePrimitiveProtocol):
             logger.error("create_primitive failed: %s", e)
             raise
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     async def _resolve_name(self, request: CreatePrimitiveVO) -> str:
         """Resolve object name with naming policy.
 

@@ -9,20 +9,20 @@ from __future__ import annotations
 import logging
 
 from modules.shared.src.gateway.contract_code_execution_protocol import (
-    CodeExecutionProtocol,
+    ICodeExecutionProtocol,
 )
 from modules.shared.src.gateway.contract_connection_protocol import (
-    ConnectionProtocol,
+    IConnectionProtocol,
 )
 from modules.shared.src.gateway.contract_gateway_aggregate import IGatewayAggregate
 from modules.shared.src.gateway.contract_maintenance_protocol import (
-    ConnectionMaintenanceProtocol,
+    IConnectionMaintenanceProtocol,
 )
 from modules.shared.src.gateway.contract_scene_queue_protocol import (
-    SceneQueueProtocol,
+    ISceneQueueProtocol,
 )
 from modules.shared.src.gateway.contract_transport_protocol import (
-    TransportProtocol,
+    ITransportProtocol,
 )
 from modules.shared.src.gateway.taxonomy_gateway_error import (
     ConnectionClosedError,
@@ -46,6 +46,7 @@ from modules.shared.src.launcher.contract_launcher_operate_aggregate import (
 logger = logging.getLogger("BlenderMCPServer")
 
 
+# ─── Block 1: Module Declaration ───
 class GatewayOrchestrator(IGatewayAggregate):
     """Aggregate facade for the Gateway feature.
 
@@ -58,11 +59,11 @@ class GatewayOrchestrator(IGatewayAggregate):
 
     def __init__(
         self,
-        connection: ConnectionProtocol,
-        transport: TransportProtocol,
-        scene_queue: SceneQueueProtocol,
-        code_executor: CodeExecutionProtocol,
-        maintenance: ConnectionMaintenanceProtocol,
+        connection: IConnectionProtocol,
+        transport: ITransportProtocol,
+        scene_queue: ISceneQueueProtocol,
+        code_executor: ICodeExecutionProtocol,
+        maintenance: IConnectionMaintenanceProtocol,
         launcher: ILauncherOperateAggregate | None = None,
     ) -> None:
         self._connection = connection
@@ -77,6 +78,7 @@ class GatewayOrchestrator(IGatewayAggregate):
 
     # \u2500\u2500 Block 2: Protocol Method Implementation \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 
+# ─── Block 2: Module Contract ───
     def establish_connection(self) -> ConnectionOutcomeVO:
         """FR-GWY-001: Establish connection and wire transport layer."""
         logger.info("Establishing gateway connection")
@@ -131,6 +133,7 @@ class GatewayOrchestrator(IGatewayAggregate):
 
     # \u2500\u2500 Block 3: Dunder Methods, Factories & Helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 
+# ─── Block 3: Module Helpers ───
     def _reconnect_with_runtime(self) -> None:
         """FR-GWY-002 / FR-LAU-004: Reconnect consults Launcher runtime status.
 

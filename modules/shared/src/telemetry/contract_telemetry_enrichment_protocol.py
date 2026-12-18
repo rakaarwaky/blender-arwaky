@@ -12,7 +12,7 @@ from abc import ABC, abstractmethod
 from modules.shared.src.telemetry.taxonomy_telemetry_event import EnvironmentMetadata
 
 
-class TelemetryEnrichmentProtocol(ABC):
+class ITelemetryEnrichmentProtocol(ABC):
     """Sync protocol for enriching telemetry events with environment metadata."""
 
     @abstractmethod

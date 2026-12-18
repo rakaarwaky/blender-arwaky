@@ -10,7 +10,7 @@ import logging
 from datetime import datetime, timezone
 
 from modules.shared.src.asset.contract_asset_provider_protocol import (
-    AssetProviderProtocol,
+    IAssetProviderProtocol,
 )
 from modules.shared.src.asset.taxonomy_asset_metadata_vo import ProviderMetadataVO
 from modules.shared.src.common.taxonomy_core_vo import (
@@ -24,7 +24,8 @@ from modules.shared.src.common.taxonomy_core_vo import (
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class AssetProviderMetadataCapability(AssetProviderProtocol):
+# ─── Block 1: Module Declaration ───
+class AssetProviderMetadataCapability(IAssetProviderProtocol):
     """Provider metadata normalization capability.
 
     FR-AST-005: Normalized metadata includes name, provider, type,
@@ -43,6 +44,7 @@ class AssetProviderMetadataCapability(AssetProviderProtocol):
         self._metadata_cache: dict[str, dict[str, object]] = {}
         self._provider_capabilities: dict[str, dict[str, object]] = {}
 
+    # ─── Block 2: Module Contract ───
     async def normalize_metadata(
         self,
         raw_provider_data: dict[str, object],
@@ -137,6 +139,7 @@ class AssetProviderMetadataCapability(AssetProviderProtocol):
         self._provider_capabilities[provider_name] = capabilities
         return capabilities
 
+    # ─── Block 3: Module Helpers ───
     def _extract_name(self, data: dict[str, object]) -> str:
         """Extract asset name from raw provider data."""
         for key in ("name", "title", "asset_name", "filename"):

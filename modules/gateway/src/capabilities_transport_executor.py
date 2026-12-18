@@ -7,7 +7,7 @@ FR-GWY-003: Transport Request and Response
 - Discards uncorrelated/orphan responses safely
 
 Contains BlenderCommandAdapter (asyncio-based, IBlenderCommandProtocol)
-and TransportExecutor (sync socket-based, TransportProtocol).
+and TransportExecutor (sync socket-based, ITransportProtocol).
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from modules.shared.src.gateway.contract_event_protocol import (
 )
 from modules.shared.src.gateway.contract_transport_protocol import (
     IBlenderCommandProtocol,
-    TransportProtocol,
+    ITransportProtocol,
 )
 from modules.shared.src.gateway.taxonomy_gateway_error import (
     CommandTimeoutError,
@@ -55,6 +55,7 @@ from modules.shared.src.gateway.utility_schema_helper import (
 logger = logging.getLogger("BlenderMCPServer")
 
 
+# ─── Block 1: Module Declaration ───
 class BlenderCommandAdapter(IBlenderCommandProtocol):
     """Command dispatch capability for Blender TCP/stdio operations.
 
@@ -126,7 +127,7 @@ class BlenderCommandAdapter(IBlenderCommandProtocol):
             ) from None
 
 
-class TransportExecutor(TransportProtocol):
+class TransportExecutor(ITransportProtocol):
     """Concrete implementation for framed request/response transport.
 
     FR-GWY-003: Length-prefixed framing, UTF-8 encoding, tracking correlation.
@@ -138,6 +139,7 @@ class TransportExecutor(TransportProtocol):
         self._max_payload_bytes: int = max_payload_bytes
         self._pending_tracking_ids: dict[str, bool] = {}
 
+    # ─── Block 2: Module Contract ───
     def send_request(self, request: TransportMessageVO) -> TransportOutcomeVO:
         if not request.tracking_id:
             request = TransportMessageVO(
@@ -180,6 +182,7 @@ class TransportExecutor(TransportProtocol):
                 details={"tracking_id": request.tracking_id},
             ) from e
 
+    # ─── Block 3: Module Helpers ───
     def _create_frame(self, request: TransportMessageVO) -> bytes:
         message = json.dumps(
             {

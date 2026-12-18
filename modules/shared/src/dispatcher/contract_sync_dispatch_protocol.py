@@ -13,7 +13,7 @@ from .taxonomy_action_command_vo import ActionCommandVO
 from .taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
 
 
-class SyncDispatchProtocol(ABC):
+class ISyncDispatchProtocol(ABC):
     """Protocol for routing validated actions to owning features synchronously."""
 
     @abstractmethod

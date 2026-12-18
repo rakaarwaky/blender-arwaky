@@ -9,7 +9,7 @@ from collections.abc import Callable
 from modules.shared.src.asset.contract_asset_aggregate import IAssetAggregate
 from modules.shared.src.asset.taxonomy_asset_vo import AssetDownloadCacheVO
 from modules.shared.src.common.taxonomy_core_vo import RequestId, SearchQuery, StringList, ToolName
-from modules.shared.src.mcp.contract_mcp_protocol import McpResponseProtocol
+from modules.shared.src.mcp.contract_mcp_aggregate import IMcpResponseProtocol
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -21,7 +21,7 @@ class AssetToolsSurface:
     def register_asset_tools(
         mcp,
         aggregate_factory: Callable[[], IAssetAggregate | None] | None = None,
-        response_formatter: McpResponseProtocol | None = None,
+        response_formatter: IMcpResponseProtocol | None = None,
     ):
         """Register Asset tools with explicit aggregate and response dependencies."""
         aggregate: IAssetAggregate | None = aggregate_factory() if aggregate_factory is not None else None

@@ -11,7 +11,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_security_vo import CodeValidationVO
 
 
-class ValidateCodeProtocol(ABC):
+class IValidateCodeProtocol(ABC):
     """Protocol interface for validating untrusted code before execution."""
 
     @abstractmethod

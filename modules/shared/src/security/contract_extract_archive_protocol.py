@@ -11,7 +11,7 @@ from abc import ABC, abstractmethod
 from .taxonomy_security_vo import ArchiveExtractionVO
 
 
-class ExtractArchiveProtocol(ABC):
+class IExtractArchiveProtocol(ABC):
     """Protocol interface for validating archive extraction safety."""
 
     @abstractmethod
