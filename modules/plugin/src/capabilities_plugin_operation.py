@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .contract_plugin_operation_protocol import PluginOperationProtocol
+from .contract_plugin_operation_protocol import PluginOperationProtocol as IPluginOperationProtocol
 from .taxonomy_plugin_vo import (
     BlenderVersion,
     PluginActionName,
@@ -17,7 +17,7 @@ from .taxonomy_plugin_vo import (
 
 
 # ─── Block 1: Module Declaration ───
-class PluginOperationCapability(PluginOperationProtocol):
+class PluginOperationCapability(IPluginOperationProtocol):
     """Guard and normalize one provider operation port."""
 
     def __init__(self, plugin_id: PluginId, provider: PluginOperationProtocol) -> None:

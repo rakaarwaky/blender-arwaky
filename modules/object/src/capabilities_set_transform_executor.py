@@ -48,7 +48,7 @@ class SetTransformExecutor(ISetObjectTransformProtocol):
                     raise ValueError(f"Scale component {i} is zero — non-zero scale is required")
 
         # Generate and execute transform code
-        code = self._generate_transform_code(request)
+        code = await self._generate_transform_code(request)
 
         try:
             await self._executor.execute_blender_code(Prompt(code))
@@ -65,7 +65,7 @@ class SetTransformExecutor(ISetObjectTransformProtocol):
             raise
 
     # ─── Block 3: Module Helpers ───
-    def _generate_transform_code(self, request: SetObjectTransformVO) -> str:
+    async def _generate_transform_code(self, request: SetObjectTransformVO) -> str:
         """Generate Blender Python code for transform modification.
 
         Supports absolute and relative transform modes. Only sets provided fields;
@@ -78,7 +78,7 @@ class SetTransformExecutor(ISetObjectTransformProtocol):
         ]
 
         # Check for locked transform channels
-        lines.append(self._check_locked_channels_code())
+        lines.append(await self._check_locked_channels_code())
 
         if request.location is not None:
             lines.append(f"obj.location = ({request.location[0]}, {request.location[1]}, {request.location[2]})")
@@ -91,7 +91,7 @@ class SetTransformExecutor(ISetObjectTransformProtocol):
 
         return "\n".join(lines)
 
-    def _check_locked_channels_code(self) -> str:
+    async def _check_locked_channels_code(self) -> str:
         """Generate code to check for locked transform channels.
 
         FR-OBJ-003: Locked transform channels should be respected unless explicit override is allowed.

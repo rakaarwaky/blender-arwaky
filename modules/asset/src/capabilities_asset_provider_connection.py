@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from modules.shared.src.asset.contract_asset_provider_connection_protocol import (
-    IAssetProviderConnection,
+    IAssetProviderConnection as IAssetProviderConnectionProtocol,
 )
 from modules.shared.src.common.taxonomy_core_vo import ProviderName
 
@@ -31,7 +31,7 @@ HttpOpener = Callable[..., Any]
 
 
 # ─── Block 1: Module Declaration ───
-class AssetProviderConnectionImpl(IAssetProviderConnection):
+class AssetProviderConnectionImpl(IAssetProviderConnectionProtocol):
     """Call real provider APIs through an injectable HTTP opener.
 
     Poly Haven is public for search/details/files. Sketchfab search/details and
@@ -55,6 +55,7 @@ class AssetProviderConnectionImpl(IAssetProviderConnection):
         self._sketchfab_token = sketchfab_token or os.getenv("SKETCHFAB_API_TOKEN")
         self._opener = opener or urllib.request.urlopen
 
+# ─── Block 2: Module Contract ───
     async def send_command(
         self,
         action: str,
@@ -71,7 +72,7 @@ class AssetProviderConnectionImpl(IAssetProviderConnection):
             logger.exception("Unexpected asset provider command failure action=%s", action)
             return {"error": "provider_error", "message": str(exc)}
 
-    # ─── Block 3: Module Helpers ───
+# ─── Block 3: Module Helpers ───
     def _send_command_sync(
         self,
         action: str,
@@ -225,7 +226,6 @@ class AssetProviderConnectionImpl(IAssetProviderConnection):
         preferred = ("hdr", "exr") if asset_type == "hdri" else ("glb", "gltf", "fbx", "obj", "zip")
         candidates: list[str] = []
 
-    # ─── Block 2: Module Contract ───
         def collect(node: object) -> None:
             if isinstance(node, str) and node.startswith(("http://", "https://")):
                 candidates.append(node)

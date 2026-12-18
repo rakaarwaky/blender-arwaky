@@ -8,12 +8,12 @@ from __future__ import annotations
 
 import logging
 
-from modules.shared.src.job.contract_job_event_protocol import IJobEventPublisher
+from modules.shared.src.job.contract_job_event_protocol import IJobEventPublisher as IJobEventPublisherProtocol
 from modules.shared.src.job.taxonomy_job_event import JobEvent
 
 
 # ─── Block 1: Module Declaration ───
-class JobLoggingEventPublisher(IJobEventPublisher):
+class JobLoggingEventPublisher(IJobEventPublisherProtocol):
     def __init__(self, logger_name: str = "BlenderMCPServer") -> None:
         self._logger = logging.getLogger(logger_name)
 

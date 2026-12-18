@@ -20,7 +20,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from modules.shared.src.asset.contract_asset_extract_protocol import AssetExtractProtocol
+from modules.shared.src.asset.contract_asset_extract_protocol import AssetExtractProtocol as IAssetExtractProtocol
 from modules.shared.src.asset.taxonomy_asset_vo import (
     ArchiveEntryVO,
     ArchiveExtractionOptionsVO,
@@ -43,7 +43,7 @@ logger = logging.getLogger("BlenderMCPServer")
 # On Python < 3.12 the kwarg does not exist, so omit it entirely.
 
 # ─── Block 1: Module Declaration ───
-class AssetExtractCapability(AssetExtractProtocol):
+class AssetExtractCapability(IAssetExtractProtocol):
 
     """Archive extraction capability with security delegation.
 

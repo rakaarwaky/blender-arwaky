@@ -11,7 +11,7 @@ import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
 
-from .contract_plugin_package_protocol import PluginPackageProtocol
+from .contract_plugin_package_protocol import PluginPackageProtocol as IPluginPackageProtocol
 from .taxonomy_plugin_vo import (
     PluginActionName,
     PluginCachePath,
@@ -24,7 +24,7 @@ from .taxonomy_plugin_vo import (
 
 
 # ─── Block 1: Module Declaration ───
-class PluginPackageCapability(PluginPackageProtocol):
+class PluginPackageCapability(IPluginPackageProtocol):
     """Download, verify, install, and control explicit Blender plugin packages."""
 
     _MAX_PACKAGE_BYTES = 512 * 1024 * 1024

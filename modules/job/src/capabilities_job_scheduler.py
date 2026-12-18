@@ -1,6 +1,4 @@
 """Capability: Background job scheduler implementation (FR-JOB-005).
-# ─── Block 3: Module Helpers ───
-
 Provides JobSchedulerCapability for IJobSchedulerProtocol contract.
 """
 

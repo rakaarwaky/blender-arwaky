@@ -81,3 +81,10 @@ TASK_STATE_CANCELLED: str = "cancelled"
 OPERATION_TYPE_CODE_SYNC: str = "code_sync"
 OPERATION_TYPE_CODE_ASYNC: str = "code_async"
 OPERATION_TYPE_COMMAND: str = "command"
+
+# ============================================================
+# Socket Client Constants
+# ============================================================
+
+MAX_MESSAGE_SIZE: int = 10 * 1024 * 1024  # 10 MB binary
+DEFAULT_TIMEOUT: float = 30.0  # seconds

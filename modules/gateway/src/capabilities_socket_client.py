@@ -13,8 +13,10 @@ from typing import Any
 from modules.shared.src.gateway.contract_transport_protocol import ITransportProtocol
 from modules.shared.src.gateway.taxonomy_gateway_vo import TransportMessageVO, TransportOutcomeVO
 
-MAX_MESSAGE_SIZE = 10 * 1024 * 1024
-DEFAULT_TIMEOUT = 30.0
+from modules.shared.src.gateway.taxonomy_gateway_constant import (
+    MAX_MESSAGE_SIZE,
+    DEFAULT_TIMEOUT,
+)
 
 
 # ─── Block 1: Module Declaration ───

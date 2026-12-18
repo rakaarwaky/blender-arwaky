@@ -7,7 +7,7 @@ Applies redaction, visibility rules, and applicability flags.
 
 from __future__ import annotations
 
-from modules.shared.src.job.contract_job_monitor_protocol import IJobMonitor
+from modules.shared.src.job.contract_job_monitor_protocol import IJobMonitor as IJobMonitorProtocol
 from modules.shared.src.job.taxonomy_job_constant import (
     ACTIVE_JOB_STATES,
     JOB_STATE_COMPLETED,
@@ -19,7 +19,7 @@ from modules.shared.src.job.taxonomy_job_vo import JobStatusSnapshot
 from modules.shared.src.job.utility_job_sanitizer import redact_metadata
 
 # ─── Block 1: Module Declaration ───
-class JobStatusMonitor(IJobMonitor):
+class JobStatusMonitor(IJobMonitorProtocol):
     """Projects raw snapshots into safe, consumer-ready read models."""
 
     # ─── Block 2: Module Contract ───

@@ -17,12 +17,13 @@ class McpSchemaImpl(IMcpSchemaProtocol):
     def __init__(self, catalog: dict[str, dict[str, dict[str, object]]] | None = None) -> None:
         self._catalog = catalog if catalog is not None else DISPATCHER_ACTION_SCHEMAS
 
+# ─── Block 2: Module Contract ───
     async def get_tool_schemas(self) -> list[dict[str, Any]]:
         schemas: list[dict[str, Any]] = []
         for owner, actions in sorted(self._catalog.items()):
             for action_name, raw_spec in sorted(actions.items()):
                 parameters = raw_spec.get("parameters", {})
-                normalized_parameters = self._normalize_parameters(parameters if isinstance(parameters, dict) else {})
+                normalized_parameters = await self._normalize_parameters(parameters if isinstance(parameters, dict) else {})
                 schemas.append(
                     {
                         "name": action_name,
@@ -43,9 +44,16 @@ class McpSchemaImpl(IMcpSchemaProtocol):
                 )
         return schemas
 
+    def catalog_version(self) -> str:
+        canonical = json.dumps(self._catalog, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+        return hashlib.sha256(canonical).hexdigest()[:16]
+
+    async def get_catalog_version(self) -> str:
+        return self.catalog_version()
+
+# ─── Block 3: Module Helpers ───
     @staticmethod
-    # ─── Block 3: Module Helpers ───
-    def _normalize_parameters(parameters: dict[str, object]) -> dict[str, object]:
+    async def _normalize_parameters(parameters: dict[str, object]) -> dict[str, object]:
         properties: dict[str, dict[str, object]] = {}
         required: list[str] = []
         for name, raw_spec in parameters.items():
@@ -64,14 +72,6 @@ class McpSchemaImpl(IMcpSchemaProtocol):
                 required.append(str(name))
             spec.pop("required", None)
         return {"properties": properties, "required": required}
-
-    # ─── Block 2: Module Contract ───
-    def catalog_version(self) -> str:
-        canonical = json.dumps(self._catalog, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
-        return hashlib.sha256(canonical).hexdigest()[:16]
-
-    async def get_catalog_version(self) -> str:
-        return self.catalog_version()
 
     def __repr__(self) -> str:
         return "McpSchemaImpl()"

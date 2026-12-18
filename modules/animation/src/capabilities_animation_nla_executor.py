@@ -80,7 +80,6 @@ class AnimationNlaExecutor(IWaveFeatureProtocol):
             reversed=bool(result.get("reversed", False)),
             changed=bool(result.get("changed", True)),
         )
-    # ─── Block 2: Module Contract ───
 
     async def create_nla_track(
         self, armature_name: str, track_name: str, is_solo: bool = False, is_muted: bool = False

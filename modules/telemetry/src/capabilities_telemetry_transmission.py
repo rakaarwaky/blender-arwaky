@@ -18,7 +18,7 @@ logger = logging.getLogger("blender-arwaky.telemetry")
 
 
 @dataclass(frozen=True)
-# ─── Block 1: Module Declaration ───
+    # ─── Block 1: Module Declaration ───
 class TelemetryTransmissionResult:
     """Acknowledgment from the transmission boundary."""
 

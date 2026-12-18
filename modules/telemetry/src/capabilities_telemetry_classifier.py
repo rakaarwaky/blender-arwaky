@@ -1,6 +1,4 @@
 """Capability: Telemetry event classifier.
-# ─── Block 3: Module Helpers ───
-
 Implements ITelemetryClassificationProtocol — handles classifying and categorizing
 telemetry events into standardized categories per FR-TLM-002.
 """

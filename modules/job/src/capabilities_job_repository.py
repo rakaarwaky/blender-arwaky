@@ -24,7 +24,7 @@ from modules.shared.src.common.taxonomy_core_vo import (
     Timestamp,
 )
 from modules.shared.src.job.contract_job_event_protocol import IJobEventPublisher
-from modules.shared.src.job.contract_job_lifecycle_protocol import IJobLifecycle
+from modules.shared.src.job.contract_job_lifecycle_protocol import IJobLifecycle as IJobLifecycleProtocol
 from modules.shared.src.job.taxonomy_job_constant import (
     EVENT_TASK_CANCELLED,
     EVENT_TASK_COMPLETED,
@@ -82,7 +82,7 @@ logger = logging.getLogger("BlenderMCPServer")
 
 
 # ─── Block 1: Module Declaration ───
-class InMemoryJobLifecycleRepository(IJobLifecycle):
+class InMemoryJobLifecycleRepository(IJobLifecycleProtocol):
     """Thread-safe in-memory repository owning all job records."""
 
     def __init__(

@@ -12,8 +12,6 @@ from modules.shared.src.security import taxonomy_security_constant
 from modules.shared.src.security.contract_redact_sensitive_protocol import IRedactSensitiveProtocol
 from modules.shared.src.security.taxonomy_security_vo import RedactionVO
 
-KV_VALUE = taxonomy_security_constant.KV_VALUE
-REDACTION_SENSITIVE_PATTERNS = taxonomy_security_constant.REDACTION_SENSITIVE_PATTERNS
 
 
 class SensitiveRedactor(IRedactSensitiveProtocol):
@@ -25,7 +23,7 @@ class SensitiveRedactor(IRedactSensitiveProtocol):
         extra_patterns: tuple[str, ...] = (),
         extra_key_names: tuple[str, ...] = (),
     ) -> None:
-        self._patterns = REDACTION_SENSITIVE_PATTERNS + extra_patterns
+        self._patterns = taxonomy_security_constant.REDACTION_SENSITIVE_PATTERNS + extra_patterns
         self._key_names = extra_key_names
 
 # ─── Block 2: Module Contract ───
@@ -47,7 +45,7 @@ class SensitiveRedactor(IRedactSensitiveProtocol):
             all_keys = self._key_names + request.key_names
             for key in all_keys:
                 # Case-insensitive quoted-key aware matching
-                pattern = rf'((["\']?)(?i:{re.escape(key)})\2\s*[:=]\s*)' + KV_VALUE
+                pattern = rf'((["\']?)(?i:{re.escape(key)})\2\s*[:=]\s*)' + taxonomy_security_constant.KV_VALUE
                 text, count = re.subn(pattern, r"\1[REDACTED]", text)
                 redacted_count += count
 

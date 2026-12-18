@@ -30,10 +30,10 @@ logger = logging.getLogger(__name__)
 _ = SceneErrorCategory
 
 
+# ─── Block 1: Module Declaration ───
 class SceneInspectionExecutor(ISceneInspectionProtocol):
     """Capability for FR-SCN-001: scene inspection."""
 
-    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         code_executor: ICodeExecutionProtocol,
