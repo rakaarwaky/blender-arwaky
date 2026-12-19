@@ -1,8 +1,7 @@
 """CLI close command — Close active Blender instance."""
+from modules.cli.src import _registry, _socket_client
 
-from modules.cli.src.capabilities_cli_registry import Registry
 from modules.shared.src.cli.utility_cli_process import is_running, kill_blender
-from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
 
 
 def _mask_error(category: str, ref: str, message: str = "Operation failed") -> dict[str, object]:
@@ -11,7 +10,7 @@ def _mask_error(category: str, ref: str, message: str = "Operation failed") -> d
 
 def handle(args: object, _dispatcher: object | None = None) -> dict[str, object]:
     """Handle close command: close active Blender instance."""
-    registry = Registry()
+    registry = _registry()
 
     error, port = registry.assert_active(args.filepath), registry.get_port()
     if error:
@@ -21,7 +20,7 @@ def handle(args: object, _dispatcher: object | None = None) -> dict[str, object]
     save_failed = False
 
     try:
-        with BlenderSocketClient(port=port) as client:
+        with _socket_client(port) as client:
             client.send_command("execute_blender_code", {"code": "import bpy\nbpy.ops.wm.save_mainfile()"})
     except Exception:
         save_failed = True

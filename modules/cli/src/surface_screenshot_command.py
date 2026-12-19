@@ -1,9 +1,8 @@
 """CLI screenshot command — Capture viewport screenshot."""
+from modules.cli.src import _registry, _socket_client
 
 import os
 
-from modules.cli.src.capabilities_cli_registry import Registry
-from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
 
 
 def _mask_error(category: str, ref: str, message: str = "Operation failed") -> dict[str, object]:
@@ -12,7 +11,7 @@ def _mask_error(category: str, ref: str, message: str = "Operation failed") -> d
 
 def handle(args: object, _dispatcher: object | None = None) -> dict[str, object]:
     """Handle screenshot command: capture viewport screenshot."""
-    registry = Registry()
+    registry = _registry()
     error = registry.assert_active(args.filepath)
     if error:
         return _mask_error("state", "cli-409", error)
@@ -28,7 +27,7 @@ def handle(args: object, _dispatcher: object | None = None) -> dict[str, object]
     }
 
     try:
-        with BlenderSocketClient(port=port) as client:
+        with _socket_client(port) as client:
             response = client.send_command("get_viewport_screenshot", params)
             if response.get("status") != "success":
                 return _mask_error("upstream", "cli-502", response.get("message", "Screenshot failed"))

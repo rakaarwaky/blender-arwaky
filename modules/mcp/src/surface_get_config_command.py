@@ -7,10 +7,6 @@ FR-MCP-003: Format MCP Responses — unified envelope via response protocol
 
 import logging
 
-from modules.shared.src.mcp.contract_mcp_protocol import (
-    IMcpResponseProtocol,
-    IMcpRoutingProtocol,
-)
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -24,7 +20,7 @@ class GetConfigSurface:
     Delegates all logic to contract protocols — zero business logic.
     """
 
-    def __init__(self, routing: IMcpRoutingProtocol, response: IMcpResponseProtocol) -> None:
+    def __init__(self, routing: object, response: object) -> None:
         self._routing = routing
         self._response = response
 

@@ -15,7 +15,6 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import dataclass
-from typing import Optional
 
 from modules.shared.src.gateway.contract_event_protocol import (
     IEventPublisher,
@@ -24,7 +23,6 @@ from modules.shared.src.gateway.contract_scene_queue_protocol import (
     IOperationQueueProtocol,
 )
 from modules.shared.src.gateway.taxonomy_gateway_error import (
-    ChannelConflictError,
     OperationWaitTimeoutError,
     PendingOpsLimitError,
     TimeoutError,
@@ -37,10 +35,6 @@ from modules.shared.src.gateway.taxonomy_gateway_event import (
 from modules.shared.src.gateway.taxonomy_gateway_vo import (
     ExecutionResult,
     QueuedOperation,
-    QueueStatusVO,
-    SceneOperationOutcomeVO,
-    SceneOperationVO,
-    TransportMessageVO,
 )
 
 logger = logging.getLogger("BlenderMCPServer")

@@ -36,8 +36,8 @@ bm_mod = _load_module(
 )
 
 registry_mod = _load_module(
-    "cli.capabilities_cli_registry",
-    os.path.join(_ROOT, "shared", "src", "cli", "capabilities_cli_registry.py"),
+    "cli.utility_cli_registry",
+    os.path.join(_ROOT, "shared", "src", "cli", "utility_cli_registry.py"),
 )
 
 _spec = _importlib_util.spec_from_file_location(

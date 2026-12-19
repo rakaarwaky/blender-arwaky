@@ -26,6 +26,26 @@ Progress tracking for the scene module. Entries mirror the functional requiremen
 | Risk | None |
 | Updated | 2026-12-14 |
 
+### DS-Scene-001: Inspect Scene Hierarchy
+
+| Aspect | Detail |
+| --- | --- |
+| State | Ready |
+| Done | None |
+| In Progress | None |
+| Risk | None |
+| Updated | 2026-12-14 |
+
+### DS-Scene-002: Clean Up Scene and Navigate History
+
+| Aspect | Detail |
+| --- | --- |
+| State | Ready |
+| Done | None |
+| In Progress | None |
+| Risk | None |
+| Updated | 2026-12-14 |
+
 ## Reference
 30→
 | Artifact | Purpose | Link |

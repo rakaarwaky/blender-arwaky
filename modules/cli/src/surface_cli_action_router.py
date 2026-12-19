@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from modules.cli.src import _registry, _socket_client
 import asyncio
 import json
 from dataclasses import asdict, is_dataclass
@@ -20,7 +21,6 @@ from modules.shared.src.asset.taxonomy_asset_vo import (
     AssetDownloadCacheVO,
     AssetExtractArchiveVO,
 )
-from modules.cli.src.capabilities_cli_registry import Registry
 from modules.shared.src.common.taxonomy_core_vo import (
     AssetId,
     AssetType,
@@ -30,7 +30,6 @@ from modules.shared.src.common.taxonomy_core_vo import (
     ProviderName,
     SearchQuery,
 )
-from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
 from modules.shared.src.job.taxonomy_job_vo import (
     CancellationReason,
     CancelTaskCommand,
@@ -121,7 +120,7 @@ class CliActionRouter:
             return self._execute_plugin(action_name, params)
 
         wire_action = action_name
-        with BlenderSocketClient(port=Registry().get_port()) as client:
+        with BlenderSocketClient(port=_registry().get_port()) as client:
             response = client.send_command(wire_action, params)
         if response.get("status") != "success":
             raise RuntimeError(str(response.get("message", f"Action failed: {action_name}")))
@@ -303,7 +302,7 @@ class CliActionRouter:
             )
         else:
             raise ValueError(f"unsupported provider action: {action_name}")
-        with BlenderSocketClient(port=Registry().get_port()) as client:
+        with BlenderSocketClient(port=_registry().get_port()) as client:
             response = client.send_command(command["type"], command["params"])
         if response.get("status") != "success":
             raise RuntimeError(str(response.get("message", "MPFB2 character operation failed")))

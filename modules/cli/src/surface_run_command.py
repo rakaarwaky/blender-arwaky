@@ -1,11 +1,10 @@
 """CLI run command — Execute any action on active Blender via socket."""
+from modules.cli.src import _registry, _socket_client
 
 import json
 
-from modules.cli.src.capabilities_cli_registry import Registry
 from modules.shared.src.dispatcher.taxonomy_action_command_vo import ActionCommandVO
 from modules.shared.src.dispatcher.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
-from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
 
 
 def _flatten_schemas() -> dict[str, dict[str, object]]:
@@ -61,14 +60,14 @@ def handle(args: object, dispatcher: object | None = None) -> dict[str, object]:
         except Exception:
             return _mask_error("unexpected", "cli-500")
 
-    registry = Registry()
+    registry = _registry()
     error = registry.assert_active(args.filepath)
     if error:
         return _mask_error("state", "cli-409", error)
 
     port = registry.get_port()
     try:
-        with BlenderSocketClient(port=port) as client:
+        with _socket_client(port) as client:
             response = client.send_command(action, params)
             if response.get("status") == "success":
                 return {"success": True, "result": response.get("result")}

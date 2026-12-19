@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from modules.cli.src import surface_init_command, surface_launch_command
-from modules.cli.src.capabilities_cli_registry import Registry
+from modules.cli.src.utility_cli_registry import Registry
 
 
 @pytest.fixture(autouse=True)

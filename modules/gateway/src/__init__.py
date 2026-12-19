@@ -4,7 +4,7 @@ from .capabilities_code_execution_executor import CodeExecutionExecutor
 from .capabilities_connection_maintenance import MaintenanceExecutor
 from .capabilities_connection_executor import ConnectionExecutor
 from .capabilities_blender_connection import BlenderConnection
-from .capabilities_blender_command import BlenderCommandAdapter
+from .capabilities_blender_command_adapter import BlenderCommandAdapter
 from .capabilities_transport_executor import TransportExecutor
 from .capabilities_scene_queue import SceneQueueExecutor
 from .capabilities_operation_queue import OperationQueue, OperationState

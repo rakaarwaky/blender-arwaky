@@ -13,6 +13,7 @@ from . import (
     surface_start_command,
     surface_tool_command,
 )
+from .agent_mcp_orchestrator import McpOrchestrator
 from .surface_execute_command import ExecuteCommandSurface
 from .surface_get_config_command import GetConfigSurface
 from .surface_health_command import HealthCheckSurface
@@ -26,6 +27,7 @@ from .surface_tool_command import ToolRegistrySurface
 __all__ = [
     "AssetToolsSurface",
     "ExecuteCommandSurface",
+    "McpOrchestrator",
     "GetConfigSurface",
     "HealthCheckSurface",
     "HelpSurface",

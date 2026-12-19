@@ -18,9 +18,7 @@ import json
 import logging
 import struct
 import time
-import uuid
 from contextlib import suppress
-from socket import SocketType, create_connection
 
 from modules.shared.src.gateway.contract_connection_protocol import (
     IBlenderConnectionProtocol,
@@ -40,7 +38,6 @@ from modules.shared.src.gateway.taxonomy_gateway_error import (
     BlenderConnectionFailureError,
     ConnectionClosedError,
     ConnectionConfigError,
-    TransportParseError,
     VersionMismatchError,
 )
 from modules.shared.src.gateway.taxonomy_gateway_event import (
@@ -50,11 +47,8 @@ from modules.shared.src.gateway.taxonomy_gateway_event import (
 from modules.shared.src.gateway.taxonomy_gateway_vo import (
     CommandResult,
     ConnectionConfig,
-    ConnectionConfigVO,
-    ConnectionOutcomeVO,
     ConnectionState,
     ConnectionStatus,
-    TransportMessageVO,
 )
 
 logger = logging.getLogger("BlenderMCPServer")

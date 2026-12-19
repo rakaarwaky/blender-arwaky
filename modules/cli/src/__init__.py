@@ -1,17 +1,26 @@
 """CLI entry — Blender process management, commands, and utilities."""
 
-from modules.cli.src.capabilities_cli_registry import Registry
 from modules.shared.src.cli.utility_cli_process import (
     find_blender,
     is_running,
     kill_blender,
     launch_blender,
 )
-from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+
+
+def _registry() -> "Registry":
+    """Return the CLI registry singleton (lazy import to respect layer boundaries)."""
+    from modules.cli.src.utility_cli_registry import Registry
+    return Registry()
+
+
+def _socket_client(port: int) -> "BlenderSocketClient":
+    """Return a BlenderSocketClient for the given port (lazy import)."""
+    from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+    return BlenderSocketClient(port=port)
+
 
 __all__ = [
-    "BlenderSocketClient",
-    "Registry",
     "close_handle",
     "find_blender",
     "init_handle",
@@ -23,6 +32,8 @@ __all__ = [
     "run_handle",
     "screenshot_handle",
     "status_handle",
+    "_registry",
+    "_socket_client",
 ]
 
 # Command handlers — imported from surface_*_command modules for module-level access
