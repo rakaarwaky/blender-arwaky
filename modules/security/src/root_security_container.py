@@ -15,6 +15,13 @@ Structure:
 import logging
 
 from modules.security.src.contract_security_operate_aggregate import ISecurityOperateAggregate
+from modules.security.src.contract_security_protocol import (
+    IEmitAuditProtocol,
+    IExtractArchiveProtocol,
+    IRedactSensitiveProtocol,
+    IValidateCodeProtocol,
+    IValidatePathProtocol,
+)
 from modules.security.src.taxonomy_security_vo import SecurityPolicyVO
 from modules.security.src.utility_security_path import resolve_path
 
@@ -102,6 +109,40 @@ class SecurityContainer:
         if self._orchestrator is None:
             raise RuntimeError("Orchestrator not initialized — call wire() first")
         return self._orchestrator
+
+    @property
+    def validate_path(self) -> IValidatePathProtocol:
+        """Wired path-validation capability (FR-SEC-001)."""
+        self._require_wired()
+        return self._validate_path_cap
+
+    @property
+    def validate_archive(self) -> IExtractArchiveProtocol:
+        """Wired archive-extraction capability (FR-SEC-002)."""
+        self._require_wired()
+        return self._validate_archive_cap
+
+    @property
+    def validate_code(self) -> IValidateCodeProtocol:
+        """Wired code-validation capability (FR-SEC-003)."""
+        self._require_wired()
+        return self._validate_code_cap
+
+    @property
+    def redact(self) -> IRedactSensitiveProtocol:
+        """Wired redaction capability (FR-SEC-004)."""
+        self._require_wired()
+        return self._redact_cap
+
+    @property
+    def emit_audit(self) -> IEmitAuditProtocol:
+        """Wired audit-emitter capability (FR-SEC-005)."""
+        self._require_wired()
+        return self._emit_audit_cap
+
+    def _require_wired(self) -> None:
+        if not self._wired:
+            raise RuntimeError("SecurityContainer not wired — call wire() first")
 
 
 def create_security_feature(

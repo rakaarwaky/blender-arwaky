@@ -6,6 +6,7 @@ All errors subclass SecurityError with explicit error codes.
 from __future__ import annotations
 
 from modules.common import ErrorMessage
+
 from modules.security.src.taxonomy_security_vo import (
     ErrorCategory,
     FilePath,

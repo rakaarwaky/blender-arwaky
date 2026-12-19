@@ -16,7 +16,7 @@ from modules.job.src.contract_job_protocol import (
     IJobCleanup,
     IJobLifecycle,
 )
-from modules.job.src.contract_job_monitor_protocol import IJobMonitor
+from modules.job.src.contract_job_protocol import IJobMonitor
 from modules.job.src.taxonomy_job_constant import (
     CANCELLATION_ALREADY_TERMINAL,
     CANCELLATION_NOT_FOUND,

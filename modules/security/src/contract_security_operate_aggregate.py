@@ -16,35 +16,28 @@ from .taxonomy_security_vo import (
     SecurityAuditEventVO,
 )
 
+# One security operation request: the union of the 5 operation VOs.
+SecurityOperationRequest = (
+    PathValidationVO
+    | ArchiveExtractionVO
+    | CodeValidationVO
+    | RedactionVO
+    | SecurityAuditEventVO
+)
+
 
 class ISecurityOperateAggregate(ABC):
-    """Aggregate facade for all security operations.
+    """Security feature facade.
 
-    The Agent orchestrator implements this interface.
-    Surface layers call through this aggregate.
+    Single dispatch entry point: callers pass one security-operation request VO
+    and receive the matching operation result. The individual operations stay
+    capability seams in ``contract_security_protocol``; this aggregate is the
+    one entry point over the security feature.
     """
 
     @abstractmethod
-    async def validate_path(self, request: PathValidationVO) -> PathValidationVO:
-        """FR-SEC-001: Validate filesystem path access."""
-        ...
-
-    @abstractmethod
-    async def validate_extraction(self, request: ArchiveExtractionVO) -> ArchiveExtractionVO:
-        """FR-SEC-002: Validate archive extraction safety."""
-        ...
-
-    @abstractmethod
-    async def validate_code(self, request: CodeValidationVO) -> CodeValidationVO:
-        """FR-SEC-003: Validate untrusted code before execution."""
-        ...
-
-    @abstractmethod
-    async def redact(self, request: RedactionVO) -> RedactionVO:
-        """FR-SEC-004: Detect and redact sensitive values."""
-        ...
-
-    @abstractmethod
-    async def emit_audit(self, event: SecurityAuditEventVO) -> SecurityAuditEventVO:
-        """FR-SEC-005: Emit structured security audit event."""
+    async def execute(
+        self, request: SecurityOperationRequest
+    ) -> PathValidationVO | ArchiveExtractionVO | CodeValidationVO | RedactionVO | SecurityAuditEventVO:
+        """Dispatch one security operation by the request VO type and return its result."""
         ...

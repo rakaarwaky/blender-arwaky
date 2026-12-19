@@ -6,21 +6,6 @@ import asyncio
 import json
 from dataclasses import asdict, is_dataclass
 
-from modules.cli.src import _registry, _socket_client
-from modules.plugin.src.taxonomy_plugin_vo import (
-    PluginActionName,
-    PluginCachePath,
-    PluginId,
-    PluginInstallPath,
-    PluginMessage,
-    PluginPackageRequestVO,
-    PluginSha256,
-    PluginSourceUrl,
-)
-from modules.asset.src.taxonomy_asset_vo import (
-    AssetDownloadCacheVO,
-    AssetExtractArchiveVO,
-)
 from modules.common import (
     AssetId,
     AssetType,
@@ -30,6 +15,12 @@ from modules.common import (
     ProviderName,
     SearchQuery,
 )
+
+from modules.asset.src.taxonomy_asset_vo import (
+    AssetDownloadCacheVO,
+    AssetExtractArchiveVO,
+)
+from modules.cli.src import _registry, _socket_client
 from modules.job.src.taxonomy_job_vo import (
     CancellationReason,
     CancelTaskCommand,
@@ -44,6 +35,16 @@ from modules.launcher.src.taxonomy_launcher_vo import (
     LaunchMode,
     LaunchRequestVO,
     ProbeDepth,
+)
+from modules.plugin.src.taxonomy_plugin_vo import (
+    PluginActionName,
+    PluginCachePath,
+    PluginId,
+    PluginInstallPath,
+    PluginMessage,
+    PluginPackageRequestVO,
+    PluginSha256,
+    PluginSourceUrl,
 )
 
 
@@ -410,7 +411,7 @@ class CliActionRouter:
                 mode=mode,
                 bridge_endpoint=BridgeEndpointVO(port=port),
             )
-            result = self._launcher.launch(request)
+            result = self._launcher.launch_and_verify(request)
         elif action_name == "shutdown_blender":
             result = self._launcher.shutdown(force=bool(params.get("force", False)))
         elif action_name == "get_runtime_status":

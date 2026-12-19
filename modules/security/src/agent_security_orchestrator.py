@@ -15,6 +15,10 @@ Structure:
   3. Helpers moved to Block 3
 """
 
+from modules.security.src.contract_security_operate_aggregate import (
+    ISecurityOperateAggregate,
+    SecurityOperationRequest,
+)
 from modules.security.src.contract_security_protocol import (
     IEmitAuditProtocol,
     IExtractArchiveProtocol,
@@ -22,12 +26,13 @@ from modules.security.src.contract_security_protocol import (
     IValidateCodeProtocol,
     IValidatePathProtocol,
 )
-from modules.security.src.contract_security_operate_aggregate import ISecurityOperateAggregate
 from modules.security.src.taxonomy_security_constant import SECURITY_SOURCE_FEATURE
+from modules.security.src.taxonomy_security_error import SecurityError
 from modules.security.src.taxonomy_security_vo import (
     ArchiveExtractionVO,
     AuditSeverity,
     CodeValidationVO,
+    ErrorCategory,
     PathValidationVO,
     RedactionVO,
     SecurityAuditEventVO,
@@ -140,6 +145,26 @@ class SecurityOrchestrator(ISecurityOperateAggregate):
     async def emit_audit(self, event: SecurityAuditEventVO) -> SecurityAuditEventVO:
         """Delegate audit emission to the capabilities layer."""
         return await self._emit_audit.emit_audit(event)
+
+    # ─── Aggregate dispatch ───
+    async def execute(
+        self, request: SecurityOperationRequest
+    ) -> PathValidationVO | ArchiveExtractionVO | CodeValidationVO | RedactionVO | SecurityAuditEventVO:
+        """Dispatch one security operation by request VO type."""
+        if isinstance(request, PathValidationVO):
+            return await self.validate_path(request)
+        if isinstance(request, ArchiveExtractionVO):
+            return await self.validate_extraction(request)
+        if isinstance(request, CodeValidationVO):
+            return await self.validate_code(request)
+        if isinstance(request, RedactionVO):
+            return await self.redact(request)
+        if isinstance(request, SecurityAuditEventVO):
+            return await self.emit_audit(request)
+        raise SecurityError(
+            ErrorCategory("validation_error"),
+            f"Unsupported security operation request type: {type(request).__name__}",
+        )
 
     # ─── Block 3: Module Helpers ───
     @property

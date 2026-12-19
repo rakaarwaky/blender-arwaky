@@ -1,56 +1,40 @@
 """Launcher domain contract: launcher operate aggregate (ABC).
 
 The Agent implements this aggregate. Surface layers depend on it.
-Facade for all 5 launcher operations: locate/register, launch, shutdown,
-status, persist.
+Single entry point over the launcher feature; the per-operation capability
+seams live in the protocols it inherits from contract_launcher_protocol.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.common import FilePath
-
-from .taxonomy_launcher_vo import (
-    LauncherConfigVO,
-    LaunchOutcomeVO,
-    LaunchRequestVO,
-    PersistenceOutcomeVO,
-    ProbeDepth,
-    RegistrationOutcomeVO,
-    RuntimeStateVO,
-    RuntimeStatusVO,
-    ShutdownOutcomeVO,
+from .contract_launcher_protocol import (
+    ILaunchProtocol,
+    ILocateRegisterProtocol,
+    IPersistStateProtocol,
+    IRuntimeStatusProtocol,
+    IShutdownProtocol,
 )
+from .taxonomy_launcher_vo import LaunchOutcomeVO, LaunchRequestVO
 
 
-class ILauncherOperateAggregate(ABC):
-    """Aggregate facade for all launcher operations.
+class ILauncherOperateAggregate(ABC,
+    ILocateRegisterProtocol,
+    ILaunchProtocol,
+    IShutdownProtocol,
+    IRuntimeStatusProtocol,
+    IPersistStateProtocol,
+):
+    """Aggregate facade for the launcher feature.
 
+    Single entry point: launch_and_verify. The remaining launcher operations
+    (locate/register, shutdown, status, persist) are capability seams
+    inherited from the protocol ABCs in contract_launcher_protocol.
     The Agent orchestrator implements this interface.
     """
 
     @abstractmethod
-    def locate_and_register(self, config: LauncherConfigVO, override: FilePath | None = None) -> RegistrationOutcomeVO:
-        """FR-LAU-001: Locate and register the Blender executable."""
-        ...
-
-    @abstractmethod
-    def launch(self, request: LaunchRequestVO) -> LaunchOutcomeVO:
-        """FR-LAU-002: Launch Blender and confirm readiness. Accepts filepath, mode, bridge endpoint, and readiness timeout."""
-        ...
-
-    @abstractmethod
-    def shutdown(self, force: bool = False, allow_escalation: bool = True) -> ShutdownOutcomeVO:
-        """FR-LAU-003: Graceful-then-force shutdown."""
-        ...
-
-    @abstractmethod
-    def check_status(self, depth: ProbeDepth = ProbeDepth.LIGHTWEIGHT) -> RuntimeStatusVO:
-        """FR-LAU-004: Verify true runtime status."""
-        ...
-
-    @abstractmethod
-    def persist(self, state: RuntimeStateVO) -> PersistenceOutcomeVO:
-        """FR-LAU-005: Persist runtime state (corruption-safe)."""
+    def launch_and_verify(self, request: LaunchRequestVO | None = None) -> LaunchOutcomeVO:
+        """FR-LAU-002: Launch Blender, confirm readiness, and persist process state."""
         ...

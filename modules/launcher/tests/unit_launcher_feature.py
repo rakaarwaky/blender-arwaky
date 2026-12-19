@@ -88,7 +88,7 @@ def test_fr_lau_002_launch_idempotent_when_running():
     backend = _FakeStatus()
     backend.alive = True
     feat = _build_feature(backend)
-    res = feat.launch()
+    res = feat.launch_and_verify()
     assert res.success is True
     assert res.launch_method == "idempotent"
 
@@ -97,7 +97,7 @@ def test_fr_lau_002_launch_spawns_when_not_running():
     backend = _FakeStatus()
     backend.alive = False
     feat = _build_feature(backend)
-    res = feat.launch()
+    res = feat.launch_and_verify()
     assert res.success is True
     assert res.process_id == 1000
     assert res.ready is True

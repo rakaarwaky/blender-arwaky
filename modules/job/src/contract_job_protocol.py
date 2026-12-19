@@ -6,6 +6,7 @@ Merged from:
 - contract_job_cleanup_protocol (FR-JOB-004: Automatic task record cleanup)
 - contract_job_event_protocol (FR-JOB-006: Job event publisher)
 - contract_job_lifecycle_protocol (FR-JOB-001: Track and update task lifecycle)
+- contract_job_monitor_protocol (FR-JOB-002: Monitor task status)
 - contract_job_protocol (FR-JOB-005: Coordinate large downloads as background jobs)
 """
 
@@ -95,6 +96,11 @@ class IJobLifecycle(ABC):
     def delete_records(self, job_ids: tuple[JobId, ...]) -> DeletedCount: ...
     @abstractmethod
     def active_count(self) -> ActiveCount: ...
+
+
+class IJobMonitor(ABC):
+    @abstractmethod
+    def project(self, snapshot: JobStatusSnapshot) -> JobStatusSnapshot: ...
 
 
 class IJobSchedulerProtocol(ABC):

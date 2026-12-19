@@ -29,6 +29,7 @@ from modules.launcher.src.taxonomy_launcher_vo import (
 from modules.security.src.contract_security_protocol import IValidatePathProtocol
 from modules.security.src.taxonomy_security_vo import AccessMode, PathValidationVO
 
+
 # ─── Block 1: Module Declaration ───
 class StatePersistence(IPersistStateProtocol):
 

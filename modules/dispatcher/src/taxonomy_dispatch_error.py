@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Final
 
 from modules.common import ErrorString
+
 from modules.dispatcher.src.taxonomy_dispatch_constant import (
     DISPATCH_ERROR_CATEGORY_BLOCKED,
     DISPATCH_ERROR_CATEGORY_CAPACITY,

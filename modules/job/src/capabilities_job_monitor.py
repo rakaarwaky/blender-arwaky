@@ -7,7 +7,7 @@ Applies redaction, visibility rules, and applicability flags.
 
 from __future__ import annotations
 
-from modules.job.src.contract_job_monitor_protocol import IJobMonitor as IJobMonitorProtocol
+from modules.job.src.contract_job_protocol import IJobMonitor as IJobMonitorProtocol
 from modules.job.src.taxonomy_job_constant import (
     ACTIVE_JOB_STATES,
     JOB_STATE_COMPLETED,

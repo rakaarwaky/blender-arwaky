@@ -1,13 +1,13 @@
 """Job domain — contracts, taxonomy, and shared types."""
 
 from .contract_job_aggregate import IJobAggregate
-from .contract_job_monitor_protocol import IJobMonitor
 from .contract_job_protocol import (
     IJobCancellation,
     IJobCapacity,
     IJobCleanup,
     IJobEventPublisher,
     IJobLifecycle,
+    IJobMonitor,
     IJobSchedulerProtocol,
 )
 from .taxonomy_job_constant import (

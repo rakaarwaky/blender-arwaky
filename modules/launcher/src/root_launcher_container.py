@@ -79,9 +79,9 @@ class LauncherContainer:
 
         sec_container = SecurityContainer(policy=self._security_policy)
         sec_container.wire()
-        # Extract capabilities directly from security container (orchestrator wraps them privately)
-        self._path_validator = getattr(sec_container, "_validate_path_cap", None)
-        self._audit_emitter = getattr(sec_container, "_emit_audit_cap", None)
+        # Access the 5 security capabilities through the container's public accessors
+        self._path_validator = sec_container.validate_path
+        self._audit_emitter = sec_container.emit_audit
 
         # ─── Persistence with security path validation ───
         persist_cap: IPersistStateProtocol = StatePersistence(

@@ -20,6 +20,7 @@ from collections.abc import Callable
 from typing import Protocol
 
 from modules.common import FilePath
+
 from modules.launcher.src.contract_launcher_protocol import (
     ILocateRegisterProtocol,
     IPersistStateProtocol,

@@ -7,9 +7,17 @@ from __future__ import annotations
 
 from modules.common import ErrorMessage, ErrorString
 
+from .taxonomy_launcher_constant import (
+    LAUNCHER_EVENT_CORRUPT_STATE_DETECTED,
+    LAUNCHER_EVENT_SHUTDOWN_ESCALATION,
+    LAUNCHER_EVENT_STATUS_CHECKED,
+)
+
 
 class LauncherError(Exception):
     """Base error for all launcher-domain exceptions."""
+
+    _EVENT_CATEGORY: str = LAUNCHER_EVENT_STATUS_CHECKED
 
     def __init__(self, code: ErrorString, message: ErrorMessage, details: dict | None = None) -> None:
         self.code = code
@@ -64,6 +72,8 @@ class LaunchTimeoutError(LauncherError):
 class ShutdownTimeoutError(LauncherError):
     """Raised when graceful shutdown exceeds timeout and force is disallowed."""
 
+    _EVENT_CATEGORY: str = LAUNCHER_EVENT_SHUTDOWN_ESCALATION
+
     def __init__(self, message: ErrorMessage = "Shutdown timeout", details: dict | None = None) -> None:
         super().__init__("shutdown_timeout", message, details)
 
@@ -83,6 +93,8 @@ class LaunchError(LauncherError):
 
 class ExecutableValidationError(LauncherError):
     """Raised when a candidate executable fails authenticity/permission/version checks."""
+
+    _EVENT_CATEGORY: str = LAUNCHER_EVENT_CORRUPT_STATE_DETECTED
 
     def __init__(self, message: ErrorMessage = "Executable validation failed", details: dict | None = None) -> None:
         super().__init__("validation_error", message, details)

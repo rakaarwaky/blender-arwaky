@@ -20,6 +20,7 @@ import logging
 import time
 
 from modules.common import FilePath
+
 from modules.launcher.src.contract_launcher_operate_aggregate import ILauncherOperateAggregate
 from modules.launcher.src.contract_launcher_protocol import (
     ILaunchProtocol,
@@ -63,15 +64,10 @@ class LauncherOrchestrator(ILauncherOperateAggregate):
         self._persist = persist_cap
 
     # ─── Block 2: Module Contract ───
-    def locate_and_register(self, config: LauncherConfigVO, override: FilePath | None = None) -> RegistrationOutcomeVO:
-        """Delegate executable location/registration to the capabilities layer."""
-        logger.info("Orchestrating locate_and_register")
-        return self._locate.locate_and_register(config, override)
-
-    def launch(self, request: LaunchRequestVO | None = None) -> LaunchOutcomeVO:
-        """Delegate launch and persist process state for later status/shutdown calls."""
+    def launch_and_verify(self, request: LaunchRequestVO | None = None) -> LaunchOutcomeVO:
+        """FR-LAU-002: Launch Blender and persist process state for later status/shutdown calls."""
         req = request or LaunchRequestVO()
-        logger.info("Orchestrating launch (mode=%s)", req.mode.value)
+        logger.info("Orchestrating launch_and_verify (mode=%s)", req.mode.value)
         outcome = self._launch.launch(req)
         if outcome.success and outcome.process_id is not None:
             previous = self._persist.load()
@@ -85,6 +81,11 @@ class LauncherOrchestrator(ILauncherOperateAggregate):
                 )
             )
         return outcome
+
+    def locate_and_register(self, config: LauncherConfigVO, override: FilePath | None = None) -> RegistrationOutcomeVO:
+        """Delegate executable location/registration to the capabilities layer."""
+        logger.info("Orchestrating locate_and_register")
+        return self._locate.locate_and_register(config, override)
 
     def shutdown(self, force: bool = False, allow_escalation: bool = True) -> ShutdownOutcomeVO:
         """Delegate shutdown and persist the terminal runtime state."""
