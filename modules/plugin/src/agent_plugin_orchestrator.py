@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 from .contract_plugin_aggregate import PluginAggregate
-from .contract_plugin_operation_protocol import PluginOperationProtocol
-from .contract_plugin_registry_protocol import PluginRegistryProtocol
+from .contract_plugin_protocol import PluginOperationProtocol, PluginRegistryProtocol
 from .taxonomy_plugin_vo import (
     BlenderVersion,
     PluginActionName,
@@ -19,12 +18,14 @@ from .taxonomy_plugin_vo import (
 )
 
 
+# ─── Block 1: Module Declaration ───
 class PluginAgentOrchestrator(PluginAggregate):
     """Coordinate provider discovery, resolution, and operation execution."""
 
     def __init__(self, registry: PluginRegistryProtocol) -> None:
         self._registry = registry
 
+# ─── Block 2: Module Contract ───
     def discover(self, blender_version: BlenderVersion) -> PluginIdList:
         """Return providers that report an enabled and compatible discovery state."""
         discovered = self._registry.discover(blender_version)
@@ -87,4 +88,5 @@ class PluginAgentOrchestrator(PluginAggregate):
                 success=False,
                 message=PluginMessage(f"plugin is not executable in lifecycle state {health.state.value}"),
             )
+# ─── Block 3: Module Helpers ───
         return operation.execute(action, params)

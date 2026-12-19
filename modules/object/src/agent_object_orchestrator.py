@@ -18,15 +18,17 @@ Structure:
 
 import logging
 
-from modules.shared.src.object.contract_apply_modifier_protocol import ApplyModifierProtocol
-from modules.shared.src.object.contract_create_primitive_protocol import CreatePrimitiveProtocol
-from modules.shared.src.object.contract_delete_object_protocol import DeleteObjectProtocol
-from modules.shared.src.object.contract_get_object_info_protocol import GetObjectInfoProtocol
-from modules.shared.src.object.contract_object_operate_aggregate import IObjectOperateAggregate
-from modules.shared.src.object.contract_place_asset_protocol import PlaceAssetProtocol
-from modules.shared.src.object.contract_set_material_protocol import SetMaterialProtocol
-from modules.shared.src.object.contract_set_transform_protocol import SetObjectTransformProtocol
-from modules.shared.src.object.taxonomy_object_vo import (
+from modules.object.src.contract_object_operate_aggregate import IObjectOperateAggregate
+from modules.object.src.contract_object_protocol import (
+    IApplyModifierProtocol,
+    ICreatePrimitiveProtocol,
+    IDeleteObjectProtocol,
+    IGetObjectInfoProtocol,
+    IPlaceAssetProtocol,
+    ISetMaterialProtocol,
+    ISetObjectTransformProtocol,
+)
+from modules.object.src.taxonomy_object_vo import (
     ApplyModifierVO,
     CreatePrimitiveVO,
     DeleteObjectVO,
@@ -42,16 +44,16 @@ logger = logging.getLogger("BlenderMCPServer")
 class ObjectOrchestrator(IObjectOperateAggregate):
     """Orchestrates object operations through 7 individual capability protocols."""
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
-        place_asset_cap: PlaceAssetProtocol,
-        create_primitive_cap: CreatePrimitiveProtocol,
-        set_transform_cap: SetObjectTransformProtocol,
-        set_material_cap: SetMaterialProtocol,
-        apply_modifier_cap: ApplyModifierProtocol,
-        delete_object_cap: DeleteObjectProtocol,
-        get_object_info_cap: GetObjectInfoProtocol,
+        place_asset_cap: IPlaceAssetProtocol,
+        create_primitive_cap: ICreatePrimitiveProtocol,
+        set_transform_cap: ISetObjectTransformProtocol,
+        set_material_cap: ISetMaterialProtocol,
+        apply_modifier_cap: IApplyModifierProtocol,
+        delete_object_cap: IDeleteObjectProtocol,
+        get_object_info_cap: IGetObjectInfoProtocol,
         import_export_cap: object | None = None,
     ) -> None:
         self._place_asset = place_asset_cap
@@ -63,8 +65,7 @@ class ObjectOrchestrator(IObjectOperateAggregate):
         self._get_object_info = get_object_info_cap
         self._import_export_cap = import_export_cap
 
-    # ─── Block 2: Aggregate Implementation ───────────────────
-
+    # ─── Block 2: Module Contract ───
     async def place_asset(self, request: PlaceAssetVO) -> PlaceAssetVO:
         logger.info("Orchestrating place_asset for %s", request.asset_id)
         return await self._place_asset.place_asset(request)
@@ -93,8 +94,7 @@ class ObjectOrchestrator(IObjectOperateAggregate):
         logger.info("Orchestrating get_object_info for %s", request.object_name)
         return await self._get_object_info.get_object_info(request)
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ─────
-
+    # ─── Block 3: Module Helpers ───
     @property
     def object_operate_capability(self) -> IObjectOperateAggregate:
         return self

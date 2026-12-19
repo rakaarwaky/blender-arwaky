@@ -9,27 +9,25 @@ import logging
 from dataclasses import replace
 from pathlib import Path
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common import (
     FilePath,
     Prompt,
     PythonCode,
     RenderEngine,
     SuccessFlag,
 )
-from modules.shared.src.gateway.contract_code_execution_protocol import (
-    ICodeExecutionProtocol,
-)
-from modules.shared.src.job.contract_job_capacity_protocol import (
+from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
+from modules.job.src.contract_job_protocol import (
     IJobCapacity,
 )
-from modules.shared.src.job.taxonomy_job_vo import (
+from modules.job.src.taxonomy_job_vo import (
     CapacityDecision,
     JobPolicy,
 )
-from modules.shared.src.render.contract_render_scene_image_protocol import (
+from modules.render.src.contract_render_protocol import (
     IRenderSceneImageProtocol,
 )
-from modules.shared.src.render.taxonomy_render_constant import (
+from modules.render.src.taxonomy_render_constant import (
     MAX_RESOLUTION,
     MAX_SAMPLES,
     MIN_RESOLUTION,
@@ -38,23 +36,23 @@ from modules.shared.src.render.taxonomy_render_constant import (
     VALID_OVERWRITE_POLICIES,
     VALID_RENDER_ENGINES,
 )
-from modules.shared.src.render.taxonomy_render_error import (
+from modules.render.src.taxonomy_render_error import (
     RenderError,
     RenderErrorCategory,
 )
-from modules.shared.src.render.taxonomy_render_event import (
+from modules.render.src.taxonomy_render_event import (
     SceneRenderCompletedEvent,
     SceneRenderFailedEvent,
 )
-from modules.shared.src.render.taxonomy_render_vo import RenderSceneVO
-from modules.shared.src.render.utility_render_code_builder import (
+from modules.render.src.taxonomy_render_vo import RenderSceneVO
+from modules.render.src.utility_render_code_builder import (
     build_scene_render_code,
 )
-from modules.shared.src.render.utility_render_result_parser import parse_render_result
-from modules.shared.src.security.contract_validate_path_protocol import (
-    ValidatePathProtocol,
+from modules.render.src.utility_render_result_parser import parse_render_result
+from modules.security.src.contract_security_protocol import (
+    IValidatePathProtocol,
 )
-from modules.shared.src.security.taxonomy_security_vo import (
+from modules.security.src.taxonomy_security_vo import (
     AccessMode,
     PathValidationVO,
 )
@@ -65,11 +63,11 @@ logger = logging.getLogger("BlenderMCPServer")
 class RenderSceneImageExecutor(IRenderSceneImageProtocol):
     """Capability for FR-RND-002: scene render."""
 
-    # ─── Block 1: definition + constructor ─────────────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         code_executor: ICodeExecutionProtocol,
-        security_validator: ValidatePathProtocol | None = None,
+        security_validator: IValidatePathProtocol | None = None,
         job_capacity: IJobCapacity | None = None,
         event_emitter: object | None = None,
     ) -> None:
@@ -78,25 +76,25 @@ class RenderSceneImageExecutor(IRenderSceneImageProtocol):
         self._job_capacity = job_capacity
         self._event_emitter = event_emitter
 
-    # ─── Block 2: protocol methods only ───────────────────────
+    # ─── Block 2: Module Contract ───
     async def render_scene(self, request: RenderSceneVO) -> RenderSceneVO:
         """Render scene to image artifact."""
-        normalized = self._normalize(request)
+        normalized = await self._normalize(request)
 
-        validation_error = self._validate(normalized)
+        validation_error = await self._validate(normalized)
         if validation_error is not None:
-            return self._failure(normalized, validation_error.to_prompt())
+            return await self._failure(normalized, validation_error.to_prompt())
 
-        normalized, policy_error = self._apply_output_policy(normalized)
+        normalized, policy_error = await self._apply_output_policy(normalized)
         if policy_error is not None:
-            return self._failure(normalized, policy_error.to_prompt())
+            return await self._failure(normalized, policy_error.to_prompt())
 
         # FR-RND-002: Output destination validated through security before render begins
         try:
             await self._validate_security(str(normalized.output_path))
         except Exception as exc:
             logger.warning("Security path validation failed: %s", exc)
-            return self._failure(
+            return await self._failure(
                 normalized,
                 Prompt(f"[{RenderErrorCategory.SECURITY_VIOLATION.value}] Path validation failed: {exc}"),
             )
@@ -105,7 +103,7 @@ class RenderSceneImageExecutor(IRenderSceneImageProtocol):
         if bool(normalized.background):
             capacity_check = await self._check_job_capacity()
             if not capacity_check.accepted:
-                return self._failure(
+                return await self._failure(
                     normalized,
                     Prompt(f"[{RenderErrorCategory.CAPACITY.value}] {capacity_check.reason}"),
                 )
@@ -168,13 +166,13 @@ class RenderSceneImageExecutor(IRenderSceneImageProtocol):
 
             logger.info("scene_render_failed event=%s", failed_event)
 
-            return self._failure(
+            return await self._failure(
                 normalized,
                 Prompt(f"[{RenderErrorCategory.RENDER_OUTPUT.value}] Scene render failed"),
             )
 
-    # ─── Block 3: dunders / factories / helpers ───────────────
-    def _normalize(self, request: RenderSceneVO) -> RenderSceneVO:
+    # ─── Block 3: Module Helpers ───
+    async def _normalize(self, request: RenderSceneVO) -> RenderSceneVO:
         engine = str(request.render_engine).upper()
 
         if engine not in VALID_RENDER_ENGINES:
@@ -182,7 +180,7 @@ class RenderSceneImageExecutor(IRenderSceneImageProtocol):
 
         return replace(request, render_engine=RenderEngine(engine))
 
-    def _validate(self, request: RenderSceneVO) -> RenderError | None:
+    async def _validate(self, request: RenderSceneVO) -> RenderError | None:
         if not str(request.output_path).strip():
             return RenderError(
                 category=RenderErrorCategory.VALIDATION,
@@ -215,7 +213,7 @@ class RenderSceneImageExecutor(IRenderSceneImageProtocol):
 
         return None
 
-    def _apply_output_policy(self, request: RenderSceneVO) -> tuple[RenderSceneVO, RenderError | None]:
+    async def _apply_output_policy(self, request: RenderSceneVO) -> tuple[RenderSceneVO, RenderError | None]:
         """Resolve overwrite behavior before security validation and execution."""
         target = Path(str(request.output_path))
         if request.overwrite_policy == "reject" and target.exists():
@@ -268,7 +266,7 @@ class RenderSceneImageExecutor(IRenderSceneImageProtocol):
     async def _execute_blender_code(self, code: PythonCode) -> Prompt:
         return await self._code_executor.execute_python(code)
 
-    def _failure(self, request: RenderSceneVO, message: Prompt) -> RenderSceneVO:
+    async def _failure(self, request: RenderSceneVO, message: Prompt) -> RenderSceneVO:
         return replace(
             request,
             success=SuccessFlag(False),

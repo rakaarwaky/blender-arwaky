@@ -2,17 +2,19 @@
 
 from __future__ import annotations
 
-from modules.shared.src.common.contract_wave_feature_aggregate import IWaveFeatureAggregate
-from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatureProtocol
-from modules.shared.src.common.taxonomy_core_vo import ObjectName
+from modules.common import IWaveFeatureAggregate
+from modules.common import IWaveFeatureProtocol
+from modules.common import ObjectName
 
 
+# ─── Block 1: Module Declaration ───
 class VseOrchestrator(IWaveFeatureAggregate):
     """Coordinate VSE operations without owning transport or job storage."""
 
     def __init__(self, executor: IWaveFeatureProtocol) -> None:
         self._executor = executor
 
+# ─── Block 2: Module Contract ───
     async def inspect(self, limit: int = 100):
         return await self._executor.inspect(limit)
 
@@ -31,4 +33,5 @@ class VseOrchestrator(IWaveFeatureAggregate):
         return await self._executor.remove_strip(strip_name)
 
     async def render(self, output_path: str, frame_start: int | None = None, frame_end: int | None = None):
+# ─── Block 3: Module Helpers ───
         return await self._executor.render(output_path, frame_start, frame_end)

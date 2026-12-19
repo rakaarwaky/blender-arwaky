@@ -2,7 +2,7 @@
 
 Graceful shutdown first, escalating to force termination when allowed.
 Idempotent for absent processes; reports termination method. Implements
-ShutdownProtocol.
+IShutdownProtocol.
 
 Security integration (per PRD + FR-SEC-005):
   - Emits SecurityAuditEventVO on shutdown failures and escalations
@@ -16,50 +16,40 @@ import time
 from collections.abc import Callable
 from typing import Protocol
 
-from modules.shared.src.launcher.contract_runtime_status_protocol import RuntimeStatusProtocol
-from modules.shared.src.launcher.contract_shutdown_protocol import ShutdownProtocol
-from modules.shared.src.launcher.taxonomy_launcher_constant import (
+from modules.launcher.src.contract_launcher_protocol import (
+    IRuntimeStatusProtocol,
+    IShutdownProtocol,
+)
+from modules.launcher.src.taxonomy_launcher_constant import (
     LAUNCHER_EVENT_APPLICATION_STOPPED,
     LAUNCHER_EVENT_SHUTDOWN_ESCALATION,
 )
-from modules.shared.src.launcher.taxonomy_launcher_event import LauncherLifecycleEvent
-from modules.shared.src.launcher.taxonomy_launcher_vo import (
+from modules.launcher.src.taxonomy_launcher_event import LauncherLifecycleEvent
+from modules.launcher.src.taxonomy_launcher_vo import (
     ProbeDepth,
     RuntimeState,
     ShutdownOutcomeVO,
     TerminationMethod,
 )
-from modules.shared.src.security.contract_emit_audit_protocol import EmitAuditProtocol
-from modules.shared.src.security.taxonomy_security_vo import AuditSeverity, SecurityAuditEventVO, ViolationCategory
-from modules.shared.src.security.utility_security_path import redact_path
+from modules.security.src.contract_security_protocol import IEmitAuditProtocol
+from modules.security.src.taxonomy_security_vo import AuditSeverity, SecurityAuditEventVO, ViolationCategory
+from modules.security.src.utility_security_path import redact_path
 
 from .utility_audit_dispatch import emit_audit_sync
 
 
-class _SignalSender(Protocol):
-    """Sends a graceful signal to a process. DI boundary."""
-
-    def __call__(self, process_id: int) -> bool: ...
-
-
-class _ProcessKiller(Protocol):
-    """Force-kills a process. DI boundary."""
-
-    def __call__(self, process_id: int) -> bool: ...
-
-
-class ProcessShutdown(ShutdownProtocol):
+class ProcessShutdown(IShutdownProtocol):
     """Graceful-then-force shutdown of the Blender process."""
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
-        status_protocol: RuntimeStatusProtocol,
+        status_protocol: IRuntimeStatusProtocol,
         signal_sender: _SignalSender | None = None,
         killer: _ProcessKiller | None = None,
         timeout_seconds: float = 10.0,
         force_enabled: bool = True,
-        audit_event_sink: EmitAuditProtocol | None = None,
+        audit_event_sink: IEmitAuditProtocol | None = None,
         event_sink: Callable[[LauncherLifecycleEvent], None] | None = None,
     ) -> None:
         self._status = status_protocol
@@ -70,7 +60,7 @@ class ProcessShutdown(ShutdownProtocol):
         self._audit_events = audit_event_sink
         self._events = event_sink
 
-    # ─── Block 2: Public Contract ────────────────────────────
+    # ─── Block 2: Module Contract ───
     def shutdown(self, force: bool = False, allow_escalation: bool = True) -> ShutdownOutcomeVO:
         """Stop Blender gracefully, escalating to force when allowed."""
         current = self._status.check_status(depth=ProbeDepth.LIGHTWEIGHT)
@@ -136,7 +126,7 @@ class ProcessShutdown(ShutdownProtocol):
             escalated=escalated,
         )
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ─────
+    # ─── Block 3: Module Helpers ───
     def _wait_exit(self, _process_id: int) -> bool:
         deadline = time.monotonic() + self._timeout
         while time.monotonic() < deadline:
@@ -173,3 +163,15 @@ class ProcessShutdown(ShutdownProtocol):
                     severity=AuditSeverity.WARNING,
                 ),
             )
+
+
+class _SignalSender(Protocol):
+    """Sends a graceful signal to a process. DI boundary."""
+
+    def __call__(self, process_id: int) -> bool: ...
+
+
+class _ProcessKiller(Protocol):
+    """Force-kills a process. DI boundary."""
+
+    def __call__(self, process_id: int) -> bool: ...

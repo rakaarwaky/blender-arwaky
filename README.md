@@ -1,17 +1,11 @@
-# Blender Arwaky
-
+# README — Blender Arwaky
+## Project Overview
 [![CI](https://github.com/rakaarwaky/blender-arwaky/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/rakaarwaky/blender-arwaky/actions/workflows/ci.yml) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](https://www.python.org/downloads/) [![Blender 5.2+](https://img.shields.io/badge/Blender-5.2%2B-E87D0D.svg)](https://www.blender.org/download/) [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
 
 **Blender Arwaky** is an open-source Blender automation runtime for MCP clients, agentic coding workflows, and technical artists. A validated dispatcher connects MCP and CLI clients to the same action catalog.
-
-## Why use it?
-
+### Why Use It
 Blender Arwaky is designed for **deterministic Blender automation, discoverable schemas, CLI/MCP parity, and governed local execution**. It is not a hosted SaaS product, bundled LLM, or complete wrapper for every Blender operator.
-
-## Installation
-
-### Requirements
-
+## Prerequisites
 Install Blender 5.2+, Python 3.10+, and [`uv`](https://docs.astral.sh/uv/). Blender 5.2 LTS is the supported runtime baseline for Arwaky.
 
 ```bash
@@ -27,7 +21,15 @@ uv run blender-mcp
 ```
 
 The MCP server uses stdio for the client connection and communicates with the Blender addon through the local bridge. The default bridge port is `9876`.
-
+## Quick Start
+| Step | Action | Command |
+| --- | --- | --- |
+| 1 | Clone the repository | `git clone https://github.com/rakaarwaky/blender-arwaky.git` |
+| 2 | Sync dependencies | `cd blender-arwaky && uv sync` |
+| 3 | Build and install the Blender addon | Install the generated ZIP via **Edit → Preferences → Add-ons → Install…** |
+| 4 | Start the MCP server | `uv run blender-mcp` |
+### Installation Details
+### MCP Client Configuration
 ### MCP client configuration
 
 Use an absolute checkout path in the client configuration:
@@ -42,9 +44,7 @@ Use an absolute checkout path in the client configuration:
   }
 }
 ```
-
-## MCP surface
-
+### MCP Surface
 The MCP registry intentionally exposes only five stable tools. Feature actions are not duplicated as separate MCP tools; they are dispatched through `execute_command`.
 
 | Tool | Purpose |
@@ -62,9 +62,7 @@ health_check()
 list_commands()
 execute_command(action="create_primitive", args={"primitive_type": "CUBE", "name": "DemoCube"})
 ```
-
-## CLI surface
-
+### CLI Surface
 The CLI exposes every canonical action exactly once. Start with:
 
 ```bash
@@ -81,9 +79,7 @@ uv run blender-arwaky configure-camera --focal-length 50 --set-active
 uv run blender-arwaky render --output-path /tmp/render.png
 uv run blender-arwaky get-runtime-status --json
 ```
-
-## Canonical action catalog
-
+### Canonical Action Catalog
 The catalog below lists every valid CLI action and its action-specific parameters. Names use CLI `kebab-case`; MCP/API clients use the corresponding `snake_case` action name. Common flags are documented separately below the table. Optional Blender-Python providers are managed through the same catalog; they are not imported or executed implicitly.
 
 | No. | Category | Action | Parameters | Description |
@@ -177,9 +173,7 @@ The catalog below lists every valid CLI action and its action-specific parameter
 | 87 | plugin | `enable-plugin` | `--plugin-id` (string; required)<br>`--sha256` (string; required)<br>`--cache-path` (absolute path; required)<br>`--blender-path` (absolute path; required)<br>`--repository-id` (string; default: user_default)<br>`--extension-id` (string; required) | Enable an installed Blender extension through its explicit extension id |
 | 88 | plugin | `disable-plugin` | `--plugin-id` (string; required)<br>`--blender-path` (absolute path; required)<br>`--extension-id` (string; required)<br>`--confirm` (global; required for destructive actions) | Disable an installed Blender extension |
 | 89 | plugin | `remove-plugin` | `--plugin-id` (string; required)<br>`--blender-path` (absolute path; required)<br>`--extension-id` (string; required)<br>`--confirm` (global; required for destructive actions) | Remove an installed Blender extension |
-
-## Global and common flags
-
+### Global and Common Flags
 These flags are available across the CLI surface and are intentionally kept outside the action table:
 
 | Flag | Purpose |
@@ -211,9 +205,7 @@ uv run blender-arwaky inspect-mpfb-assets --plugin-id mpfb2
 ```
 
 The package boundary enforces HTTPS, SHA-256 verification, absolute traversal-free paths, ZIP traversal protection, symlink rejection, atomic installation, and Blender 5.2 Extension System lifecycle control. Repeating a valid legacy install or removal command is idempotent; invalid existing paths are still rejected. Provider capabilities are statically declared, while runtime availability is reported separately through lifecycle states: `unavailable`, `installed`, `enabled`, or `incompatible`. Provider operations remain explicitly mapped actions; character creation and seeded randomization use MPFB2's public service APIs and never accept arbitrary Python source. **MPFB2 is intentionally limited to character generation and character asset assembly; rigging, pose, and deformation are outside its supported provider scope and are not mapped through the MPFB2 integration.**
-
-## Configuration
-
+### Configuration
 Configuration is loaded from project files and environment variables with the `BLENDERMCP_` prefix. Use the dispatcher or CLI to inspect redacted settings:
 
 ```bash
@@ -221,15 +213,11 @@ uv run blender-arwaky get-config --json
 ```
 
 Do not commit credentials or local configuration files.
-
-## Security and scope
-
+### Security and Scope
 Shared boundaries validate paths, archives, configuration, and response data. Secret-like values are redacted, and destructive CLI actions require confirmation. These controls reduce operational risk but do not sandbox arbitrary Blender Python. Use a disposable workspace and isolate workflows that handle untrusted code or sensitive data.
 
 Current core scope is deterministic Blender automation. LLM providers, local Ollama/llama.cpp adapters, VRM workflows, and broad capability packs are not bundled core features unless explicitly represented in the catalog and tested through the project gates.
-
-## Comparison with other Blender MCP projects
-
+### Comparison with Other Blender MCP Projects
 The matrix below uses values and capabilities stated in each project's current public repository or official documentation. `√` means documented support, `×` means explicitly unavailable or outside the project's stated scope, and `?` means unknown or not published. `CLI` means the project documents a command-line interface as an access surface; it does not count the number of commands. Numeric values are kept only where the source publishes them. Counts are not perfectly equivalent because projects may expose one tool per operation or group many operations behind one tool.
 
 | Project | MCP tools | Actions / operations | Namespaces | CLI | `.mcpb` | Min. Blender | Headless | Addon/bridge | Dashboard | Async jobs | Assets | 3D generation | Geometry Nodes | VSE | VRM | Gaussian splats | Safety controls |
@@ -241,18 +229,17 @@ The matrix below uses values and capabilities stated in each project's current p
 | [Blender Lab MCP Server][2] | ? | ? | ? | ? | √ | 5.1+ | ? | √ | ? | ? | ? | ? | √ | ? | ? | ? | × |
 
 * The sandraschi repository headline states 41 portmanteau tools and 150+ operations; another README section states 48+ MCP tools. The published values are shown as reported, not normalized. `MCP tools` and `Actions / operations` remain separate because they measure interface entries versus grouped operations.
-
-## Contributing
-
+### Contributing
 Bug reports, feature requests, and code contributions are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the developer workflow.
-
-## License
-
+### License
 Blender Arwaky is released under the [MIT License](LICENSE).
-
-## References
-
+## Reference
 [1]: https://github.com/ahujasid/blender-mcp "BlenderMCP by ahujasid"
 [2]: https://www.blender.org/lab/mcp-server/ "Blender Lab MCP Server"
 [3]: https://github.com/djeada/blender-mcp-server "Blender MCP Server by djeada"
 [4]: https://github.com/sandraschi/blender-mcp "Blender MCP by sandraschi"
+| Artifact | Purpose | Link |
+| --- | --- | --- |
+| PRD | Business goals and scope | [PRD.md](PRD.md) |
+| Architecture | System boundaries, tech stack, and infra | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Contributing | How to set up and ship a change | [CONTRIBUTING.md](CONTRIBUTING.md) |

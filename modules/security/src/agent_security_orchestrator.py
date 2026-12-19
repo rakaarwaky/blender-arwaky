@@ -15,14 +15,16 @@ Structure:
   3. Helpers moved to Block 3
 """
 
-from modules.shared.src.security.contract_emit_audit_protocol import EmitAuditProtocol
-from modules.shared.src.security.contract_extract_archive_protocol import ExtractArchiveProtocol
-from modules.shared.src.security.contract_redact_sensitive_protocol import RedactSensitiveProtocol
-from modules.shared.src.security.contract_security_operate_aggregate import ISecurityOperateAggregate
-from modules.shared.src.security.contract_validate_code_protocol import ValidateCodeProtocol
-from modules.shared.src.security.contract_validate_path_protocol import ValidatePathProtocol
-from modules.shared.src.security.taxonomy_security_constant import SECURITY_SOURCE_FEATURE
-from modules.shared.src.security.taxonomy_security_vo import (
+from modules.security.src.contract_security_protocol import (
+    IEmitAuditProtocol,
+    IExtractArchiveProtocol,
+    IRedactSensitiveProtocol,
+    IValidateCodeProtocol,
+    IValidatePathProtocol,
+)
+from modules.security.src.contract_security_operate_aggregate import ISecurityOperateAggregate
+from modules.security.src.taxonomy_security_constant import SECURITY_SOURCE_FEATURE
+from modules.security.src.taxonomy_security_vo import (
     ArchiveExtractionVO,
     AuditSeverity,
     CodeValidationVO,
@@ -36,14 +38,14 @@ from modules.shared.src.security.taxonomy_security_vo import (
 class SecurityOrchestrator(ISecurityOperateAggregate):
     """Orchestrates security operations through 5 individual capability protocols."""
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
-        validate_path_cap: ValidatePathProtocol,
-        validate_archive_cap: ExtractArchiveProtocol,
-        validate_code_cap: ValidateCodeProtocol,
-        redact_cap: RedactSensitiveProtocol,
-        emit_audit_cap: EmitAuditProtocol,
+        validate_path_cap: IValidatePathProtocol,
+        validate_archive_cap: IExtractArchiveProtocol,
+        validate_code_cap: IValidateCodeProtocol,
+        redact_cap: IRedactSensitiveProtocol,
+        emit_audit_cap: IEmitAuditProtocol,
     ) -> None:
         self._validate_path = validate_path_cap
         self._validate_archive = validate_archive_cap
@@ -51,8 +53,7 @@ class SecurityOrchestrator(ISecurityOperateAggregate):
         self._redact = redact_cap
         self._emit_audit = emit_audit_cap
 
-    # ─── Block 2: Aggregate Implementation ───────────────────
-
+    # ─── Block 2: Module Contract ───
     async def validate_path(self, request: PathValidationVO) -> PathValidationVO:
         """Delegate path validation to the capabilities layer and emit audit on denial."""
         result = await self._validate_path.validate_path(request)
@@ -140,8 +141,7 @@ class SecurityOrchestrator(ISecurityOperateAggregate):
         """Delegate audit emission to the capabilities layer."""
         return await self._emit_audit.emit_audit(event)
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ─────
-
+    # ─── Block 3: Module Helpers ───
     @property
     def security_operate_capability(self) -> ISecurityOperateAggregate:
         """Expose self as the security operate aggregate facade for dispatch."""

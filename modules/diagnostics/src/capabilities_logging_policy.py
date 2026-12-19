@@ -3,7 +3,7 @@
 FR-DIA-004: Structured Logging Policy
 All features log through diagnostics policy. Logs are structured.
 Redaction applied at ingestion. Backpressure handling via bounded buffer.
-Implements LoggingPolicyProtocol.
+Implements ILoggingPolicyProtocol.
 """
 
 from __future__ import annotations
@@ -12,31 +12,29 @@ import logging
 from collections import deque
 from datetime import datetime, timezone
 
-from modules.shared.src.diagnostics.contract_logging_policy_protocol import (
-    LoggingPolicyProtocol,
+from modules.diagnostics.src.contract_diagnostics_protocol import (
+    ILoggingPolicyProtocol,
 )
-from modules.shared.src.diagnostics.taxonomy_diagnostics_vo import LogRecordRequestVO, LogResultVO
-from modules.shared.src.security.taxonomy_security_constant import (
+from modules.diagnostics.src.taxonomy_diagnostics_vo import LogRecordRequestVO, LogResultVO
+from modules.security.src.taxonomy_security_constant import (
     REDACTION_SENSITIVE_PATTERNS,
 )
-from modules.shared.src.security.utility_security_redactor import redact_sensitive
+from modules.security.src.utility_security_redactor import redact_sensitive
 
 logger = logging.getLogger(__name__)
 
 
-class LoggingPolicy(LoggingPolicyProtocol):
+class LoggingPolicy(ILoggingPolicyProtocol):
     """Enforce structured logging policy with redaction at ingestion."""
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
-
+    # ─── Block 1: Module Declaration ───
     def __init__(self, max_buffer_size: int = 10000) -> None:
         self._buffer: deque[dict[str, object]] = deque(maxlen=max_buffer_size)
         self._drop_counter: int = 0
         self._max_buffer_size = max_buffer_size
         self._min_level: str = "info"
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     async def log_record(
         self,
         request: LogRecordRequestVO,
@@ -50,7 +48,7 @@ class LoggingPolicy(LoggingPolicyProtocol):
         redacted_message = raw_msg if isinstance(raw_msg, str) else str(raw_msg)
         raw_fields = redact_sensitive(request.fields) if request.fields else {}
         redacted_fields = raw_fields if isinstance(raw_fields, dict) else {}
-        redacted_count = self._count_redactions(request.message, request.fields)
+        redacted_count = await self._count_redactions(request.message, request.fields)
 
         entry: dict[str, object] = {
             "level": request.level,
@@ -85,9 +83,8 @@ class LoggingPolicy(LoggingPolicyProtocol):
         """Set minimum logging severity level threshold."""
         self._min_level = level.lower()
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
-    def _count_redactions(self, message: str, fields: dict | None) -> int:
+    # ─── Block 3: Module Helpers ───
+    async def _count_redactions(self, message: str, fields: dict | None) -> int:
         count = 0
         for pattern_str in REDACTION_SENSITIVE_PATTERNS:
             import re

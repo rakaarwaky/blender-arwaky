@@ -8,29 +8,25 @@ FR-DSP-002: Discover Actions
 
 import logging
 
-from modules.shared.src.dispatcher.contract_action_discovery_protocol import (
-    ActionDiscoveryProtocol,
-)
-from modules.shared.src.dispatcher.taxonomy_action_metadata_vo import ActionMetadataVO
-from modules.shared.src.dispatcher.taxonomy_discovery_outcome_vo import DiscoveryOutcomeVO
+from modules.dispatcher.src.contract_dispatcher_protocol import IActionDiscoveryProtocol
+from modules.dispatcher.src.taxonomy_action_metadata_vo import ActionMetadataVO
+from modules.dispatcher.src.taxonomy_discovery_outcome_vo import DiscoveryOutcomeVO
 
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class ActionDiscoveryExecutor(ActionDiscoveryProtocol):
+class ActionDiscoveryExecutor(IActionDiscoveryProtocol):
     """Concrete implementation for action discovery.
 
     FR-DSP-002: Returns canonical shape to all consumers with optional filtering.
     Filter matching nothing returns empty list, not error.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
-
+    # ─── Block 1: Module Declaration ───
     def __init__(self, catalog: dict[str, ActionMetadataVO] | None = None) -> None:
         self._catalog: dict[str, ActionMetadataVO] = catalog if catalog is not None else {}
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     def discover_actions(
         self,
         name_filter: str | None = None,
@@ -69,8 +65,7 @@ class ActionDiscoveryExecutor(ActionDiscoveryProtocol):
         )
         return result
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     def _format_action(self, metadata: ActionMetadataVO, detail_level: str) -> dict[str, object]:
         """Format action metadata for discovery output."""
         base = {

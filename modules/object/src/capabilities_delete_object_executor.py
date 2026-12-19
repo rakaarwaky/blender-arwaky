@@ -1,6 +1,6 @@
 """Delete object capability — business logic and Blender external adaptation.
 
-Implements DeleteObjectProtocol for FR-OBJ-006: removing an object from
+Implements IDeleteObjectProtocol for FR-OBJ-006: removing an object from
 the scene with protected category checking, deletion policy handling,
 and idempotent deletion support.
 
@@ -12,10 +12,10 @@ Structure:
 
 import logging
 
-from modules.shared.src.common.taxonomy_core_vo import Prompt, SuccessFlag
-from modules.shared.src.object.contract_delete_object_protocol import DeleteObjectProtocol
-from modules.shared.src.object.taxonomy_object_error import DeletionProtectionError, ObjectNotFoundError
-from modules.shared.src.object.taxonomy_object_vo import DeleteObjectVO
+from modules.common import Prompt, SuccessFlag
+from modules.object.src.contract_object_protocol import IDeleteObjectProtocol
+from modules.object.src.taxonomy_object_error import DeletionProtectionError, ObjectNotFoundError
+from modules.object.src.taxonomy_object_vo import DeleteObjectVO
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -30,7 +30,7 @@ PROTECTED_CATEGORIES: frozenset[str] = frozenset(
 )
 
 
-class DeleteObjectExecutor(DeleteObjectProtocol):
+class DeleteObjectExecutor(IDeleteObjectProtocol):
     """Concrete implementation for deleting objects from the scene.
 
     FR-OBJ-006: Validates object exists, checks protected categories, handles
@@ -38,12 +38,11 @@ class DeleteObjectExecutor(DeleteObjectProtocol):
     and removes from collections before final removal.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(self, code_executor: object | None = None) -> None:
         self._executor = code_executor
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     async def delete_object(self, request: DeleteObjectVO) -> DeleteObjectVO:
         """Remove an object from the scene.
 
@@ -88,7 +87,7 @@ class DeleteObjectExecutor(DeleteObjectProtocol):
         await self._check_protected_categories(request)
 
         # Generate and execute deletion code
-        code = self._generate_deletion_code(request)
+        code = await self._generate_deletion_code(request)
 
         try:
             await self._executor.execute_blender_code(Prompt(code))
@@ -104,8 +103,7 @@ class DeleteObjectExecutor(DeleteObjectProtocol):
             logger.error("delete_object failed: %s", e)
             raise
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     async def _check_protected_categories(self, request: DeleteObjectVO) -> None:
         """Check if object belongs to protected categories.
 
@@ -145,7 +143,7 @@ class DeleteObjectExecutor(DeleteObjectProtocol):
             # Object doesn't exist or error already handled — not a protected category issue
             logger.debug("Protected categories check failed for object %s: %s", request.object_name, e)
 
-    def _generate_deletion_code(self, request: DeleteObjectVO) -> str:
+    async def _generate_deletion_code(self, request: DeleteObjectVO) -> str:
         """Generate Blender Python code for object deletion.
 
         Removes object from collections before final removal. Handles children

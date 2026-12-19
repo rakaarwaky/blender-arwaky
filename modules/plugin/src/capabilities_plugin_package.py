@@ -11,7 +11,7 @@ import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
 
-from .contract_plugin_package_protocol import PluginPackageProtocol
+from .contract_plugin_protocol import PluginPackageProtocol as IPluginPackageProtocol
 from .taxonomy_plugin_vo import (
     PluginActionName,
     PluginCachePath,
@@ -23,7 +23,8 @@ from .taxonomy_plugin_vo import (
 )
 
 
-class PluginPackageCapability(PluginPackageProtocol):
+# ─── Block 1: Module Declaration ───
+class PluginPackageCapability(IPluginPackageProtocol):
     """Download, verify, install, and control explicit Blender plugin packages."""
 
     _MAX_PACKAGE_BYTES = 512 * 1024 * 1024
@@ -38,6 +39,7 @@ class PluginPackageCapability(PluginPackageProtocol):
         "remove_plugin",
     }
 
+    # ─── Block 2: Module Contract ───
     def execute(
         self,
         action: PluginActionName,
@@ -75,6 +77,7 @@ class PluginPackageCapability(PluginPackageProtocol):
         ) as error:
             return self._result(request, action, False, str(error))
 
+    # ─── Block 3: Module Helpers ───
     def _download(self, request: PluginPackageRequestVO) -> None:
         """Download only from HTTPS and enforce a bounded package size."""
         url = str(request.source_url)

@@ -3,7 +3,7 @@
 FR-DIA-002: Collect Operational Metrics
 Pulls operational counters, gauges, and latency summaries from features
 and exposes them as immutable snapshots.
-Implements MetricsCollectionProtocol.
+Implements IMetricsCollectionProtocol.
 """
 
 from __future__ import annotations
@@ -11,10 +11,10 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timezone
 
-from modules.shared.src.diagnostics.contract_metrics_collection_protocol import (
-    MetricsCollectionProtocol,
+from modules.diagnostics.src.contract_diagnostics_protocol import (
+    IMetricsCollectionProtocol,
 )
-from modules.shared.src.diagnostics.taxonomy_diagnostics_vo import (
+from modules.diagnostics.src.taxonomy_diagnostics_vo import (
     LatencySummaryVO,
     MetricsSampleVO,
     MetricsSnapshotVO,
@@ -23,15 +23,14 @@ from modules.shared.src.diagnostics.taxonomy_diagnostics_vo import (
 logger = logging.getLogger(__name__)
 
 
-class MetricsCollector(MetricsCollectionProtocol):
+class MetricsCollector(IMetricsCollectionProtocol):
     """Collect operational metrics from features.
 
     Pulls counters, gauges, and latency summaries from features at
     configured interval and exposes immutable snapshots.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
-
+    # ─── Block 1: Module Declaration ───
     def __init__(self) -> None:
         self._counters: dict[str, int] = {}
         self._latency_buffers: dict[str, list[float]] = {}
@@ -39,8 +38,7 @@ class MetricsCollector(MetricsCollectionProtocol):
         self._counter_reset_indicator: bool = False
         self._last_snapshot: MetricsSnapshotVO | None = None
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     async def collect_metrics_snapshot(
         self,
         sample: MetricsSampleVO | None = None,
@@ -106,7 +104,6 @@ class MetricsCollector(MetricsCollectionProtocol):
         """Return the latest metrics snapshot for snapshot provider contract."""
         return self._last_snapshot
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "MetricsCollector()"

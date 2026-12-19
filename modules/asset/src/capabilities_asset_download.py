@@ -1,6 +1,6 @@
 """Capability: Asset download to cache (FR-AST-002).
 
-Implements AssetDownloadProtocol for downloading asset files to local cache
+Implements IAssetDownloadProtocol for downloading asset files to local cache
 with integrity verification, overwrite policy, and background coordination.
 """
 
@@ -13,9 +13,11 @@ import logging
 import os
 from pathlib import Path
 
-from modules.shared.src.asset.contract_asset_download_protocol import AssetDownloadProtocol
-from modules.shared.src.asset.contract_asset_provider_connection_protocol import IAssetProviderConnection
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.asset.src.contract_asset_protocol import (
+    IAssetDownloadProtocol,
+    IAssetProviderConnection,
+)
+from modules.common import (
     AssetId,
     AssetType,
     DuplicatePolicy,
@@ -24,20 +26,21 @@ from modules.shared.src.common.taxonomy_core_vo import (
     ProviderName,
     ResolutionPreference,
 )
-from modules.shared.src.common.taxonomy_domain_error import (
+from modules.common import (
     ProviderError,
     ValidationError,
 )
-from modules.shared.src.config.contract_config_aggregate import IConfigAggregate
-from modules.shared.src.job.contract_job_protocol import JobSchedulerProtocol
-from modules.shared.src.security.contract_validate_path_protocol import (
-    ValidatePathProtocol,
+from modules.config.src.contract_config_aggregate import IConfigAggregate
+from modules.job.src.contract_job_protocol import IJobSchedulerProtocol
+from modules.security.src.contract_security_protocol import (
+    IValidatePathProtocol,
 )
 
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class AssetDownloadCapability(AssetDownloadProtocol):
+# ─── Block 1: Module Declaration ───
+class AssetDownloadCapability(IAssetDownloadProtocol):
     """Asset download capability with cache management.
 
     FR-AST-002: Validates cache destination through security policy,
@@ -48,8 +51,8 @@ class AssetDownloadCapability(AssetDownloadProtocol):
 
     def __init__(
         self,
-        security_validator: ValidatePathProtocol | None = None,
-        job_scheduler: JobSchedulerProtocol | None = None,
+        security_validator: IValidatePathProtocol | None = None,
+        job_scheduler: IJobSchedulerProtocol | None = None,
         config_aggregate: IConfigAggregate | None = None,
         provider_connection: IAssetProviderConnection | None = None,
     ) -> None:
@@ -70,6 +73,7 @@ class AssetDownloadCapability(AssetDownloadProtocol):
         # Concurrency control: lock per asset_id during download
         self._download_locks: dict[str, asyncio.Lock] = {}
 
+    # ─── Block 2: Module Contract ───
     async def download_to_cache(
         self,
         provider: ProviderName,
@@ -137,13 +141,13 @@ class AssetDownloadCapability(AssetDownloadProtocol):
         # FR-AST-002: Concurrent same-asset downloads resolve to one transfer
         lock = await self._get_download_lock(cache_key)
         async with lock:
-            cached_path = self._get_cache_path(cache_key)
+            cached_path = await self._get_cache_path(cache_key)
 
             if cached_path and os.path.exists(cached_path):
                 # Check overwrite policy
                 if overwrite_policy == DuplicatePolicy("reuse"):
                     # Verify integrity of cached artifact
-                    if self._verify_integrity(cached_path, expected_checksum):
+                    if await self._verify_integrity(cached_path, expected_checksum):
                         logger.info("Cache hit: %s", cache_key)
                         return {
                             "success": True,
@@ -160,7 +164,7 @@ class AssetDownloadCapability(AssetDownloadProtocol):
                             os.remove(cached_path)
 
                 elif overwrite_policy == DuplicatePolicy("create_unique"):
-                    cached_path = self._get_unique_cache_path(cache_key)
+                    cached_path = await self._get_unique_cache_path(cache_key)
 
         # All overwrite policies are handled above; no further branching needed.
 
@@ -195,7 +199,7 @@ class AssetDownloadCapability(AssetDownloadProtocol):
                 "success": True,
                 "file_path": file_path,
                 "cached": False,
-                "integrity_ok": self._verify_integrity(file_path, expected_checksum),
+                "integrity_ok": await self._verify_integrity(file_path, expected_checksum),
                 "message": f"Downloaded to cache: {file_path}",
                 "cache_key": cache_key,
             }
@@ -240,12 +244,13 @@ class AssetDownloadCapability(AssetDownloadProtocol):
                 "error": str(e),
             }
 
-    def _get_cache_path(self, cache_key: str) -> str:
+    # ─── Block 3: Module Helpers ───
+    async def _get_cache_path(self, cache_key: str) -> str:
         """Get deterministic cache path for a cache key."""
         hash_value = hashlib.sha256(cache_key.encode()).hexdigest()[:16]
         return str(Path(self._cache_dir) / f"{hash_value}.cache")
 
-    def _get_unique_cache_path(self, cache_key: str) -> str:
+    async def _get_unique_cache_path(self, cache_key: str) -> str:
         """Get unique cache path with random suffix."""
         hash_value = hashlib.sha256(f"{cache_key}:{os.urandom(8).hex()}".encode()).hexdigest()[:16]
         return str(Path(self._cache_dir) / f"{hash_value}.cache")
@@ -256,7 +261,7 @@ class AssetDownloadCapability(AssetDownloadProtocol):
             self._download_locks[cache_key] = asyncio.Lock()
         return self._download_locks[cache_key]
 
-    def _verify_integrity(self, file_path: str, expected_checksum: str | None = None) -> bool:
+    async def _verify_integrity(self, file_path: str, expected_checksum: str | None = None) -> bool:
         """Verify cached artifact integrity.
 
         Checks file existence, non-zero size, and optional checksum match.

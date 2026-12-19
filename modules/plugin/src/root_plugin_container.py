@@ -6,7 +6,7 @@ from .agent_plugin_orchestrator import PluginAgentOrchestrator
 from .capabilities_plugin_package import PluginPackageCapability
 from .capabilities_plugin_registry import PluginRegistryCapability
 from .contract_plugin_aggregate import PluginAggregate
-from .contract_plugin_operation_protocol import PluginOperationProtocol
+from .contract_plugin_protocol import PluginOperationProtocol
 from .taxonomy_plugin_vo import PluginId, PluginRegistrationVO
 
 

@@ -1,45 +1,45 @@
-"""MCP module public surface."""
+"""MCP taxonomy — VOs, constants, contracts, and implementations for MCP surface type safety."""
 
-from . import (
-    surface_execute_command,
-    surface_get_config,
-    surface_health_check,
-    surface_help_content,
-    surface_list_commands,
-    surface_prompt_register,
-    surface_scene_tools,
-    surface_server_instance,
-    surface_server_start,
-    surface_tool_registry,
+from .contract_mcp_protocol import (
+    IMcpResponseProtocol,
+    IMcpRoutingProtocol,
+    IMcpSchemaProtocol,
 )
-from .surface_execute_command import ExecuteCommandSurface
-from .surface_get_config import GetConfigSurface
-from .surface_health_check import HealthCheckSurface
-from .surface_help_content import HelpSurface
-from .surface_list_commands import ListCommandsSurface
-from .surface_prompt_register import PromptRegistrationModule
-from .surface_server_instance import ServerInstanceSurface
-from .surface_server_start import ServerStartSurface
-from .surface_tool_registry import ToolRegistrySurface
+from .taxonomy_mcp_constant import (
+    DEFAULT_HOST,
+    DEFAULT_PORT,
+    DEFAULT_SERVER_NAME,
+    TOOL_EXECUTE_COMMAND,
+    TOOL_HEALTH_CHECK,
+    TOOL_HELP,
+    TOOL_LIST_COMMANDS,
+)
+from .taxonomy_mcp_event import McpEvent, McpEventKind
+from .taxonomy_mcp_vo import McpResponse, McpServerBootstrapVO, McpServerConfig, McpToolDef
+from .utility_response_formatter import envelope_with_tracking, mask_secrets, truncate_oversized
+from .utility_routing_proxy import normalize_payload, route_tool_call, validate_execute_command_input
 
 __all__ = [
-    "ExecuteCommandSurface",
-    "GetConfigSurface",
-    "HealthCheckSurface",
-    "HelpSurface",
-    "ListCommandsSurface",
-    "PromptRegistrationModule",
-    "ServerInstanceSurface",
-    "ServerStartSurface",
-    "ToolRegistrySurface",
-    "surface_execute_command",
-    "surface_get_config",
-    "surface_health_check",
-    "surface_help_content",
-    "surface_list_commands",
-    "surface_prompt_register",
-    "surface_server_instance",
-    "surface_server_start",
-    "surface_tool_registry",
-    "surface_scene_tools",
+    "DEFAULT_SERVER_NAME",
+    "DEFAULT_HOST",
+    "DEFAULT_PORT",
+    "TOOL_EXECUTE_COMMAND",
+    "TOOL_HEALTH_CHECK",
+    "TOOL_LIST_COMMANDS",
+    "TOOL_HELP",
+    "McpEventKind",
+    "McpEvent",
+    "McpToolDef",
+    "McpServerConfig",
+    "McpServerBootstrapVO",
+    "McpResponse",
+    "IMcpResponseProtocol",
+    "IMcpRoutingProtocol",
+    "IMcpSchemaProtocol",
+    "envelope_with_tracking",
+    "truncate_oversized",
+    "mask_secrets",
+    "normalize_payload",
+    "route_tool_call",
+    "validate_execute_command_input",
 ]

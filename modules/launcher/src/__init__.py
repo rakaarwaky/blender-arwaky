@@ -1,28 +1,34 @@
-"""Launcher feature module — AES implementation.
+"""Launcher domain — taxonomy types and contracts for the launcher feature.
 
-Layers:
-  - Taxonomy (shared/src/launcher/)   → VOs, Errors, Events, Constants
-  - Contract (shared/src/launcher/)   → 5 individual protocols + Aggregate ABC
-  - Capabilities (5 executors)        → One per FR-LAU operation
-  - Agent                             → LauncherOrchestrator (implements Aggregate facade)
-  - Root                              → LauncherContainer (DI wiring)
+Provides Value Objects, Errors, Constants, Events, 5 individual Protocol
+interfaces, and the Aggregate facade for all 5 launcher operations per the
+Launcher FRD (FR-LAU-001..005).
 """
 
-from .agent_launcher_orchestrator import LauncherOrchestrator
-from .capabilities_executable_locator import ExecutableLocator
-from .capabilities_process_launcher import ProcessLauncher
-from .capabilities_process_shutdown import ProcessShutdown
-from .capabilities_runtime_status import RuntimeStatusChecker
-from .capabilities_state_persistence import StatePersistence
-from .root_launcher_container import LauncherContainer, create_launcher_feature
+from . import (
+    taxonomy_launcher_constant,
+    taxonomy_launcher_error,
+    taxonomy_launcher_event,
+    taxonomy_launcher_vo,
+)
+from .contract_launcher_operate_aggregate import ILauncherOperateAggregate
+from .contract_launcher_protocol import (
+    ILaunchProtocol,
+    ILocateRegisterProtocol,
+    IPersistStateProtocol,
+    IRuntimeStatusProtocol,
+    IShutdownProtocol,
+)
 
 __all__ = [
-    "ExecutableLocator",
-    "LauncherOrchestrator",
-    "ProcessLauncher",
-    "ProcessShutdown",
-    "RuntimeStatusChecker",
-    "StatePersistence",
-    "LauncherContainer",
-    "create_launcher_feature",
+    "ILauncherOperateAggregate",
+    "ILaunchProtocol",
+    "ILocateRegisterProtocol",
+    "IPersistStateProtocol",
+    "IRuntimeStatusProtocol",
+    "IShutdownProtocol",
+    "taxonomy_launcher_constant",
+    "taxonomy_launcher_error",
+    "taxonomy_launcher_event",
+    "taxonomy_launcher_vo",
 ]

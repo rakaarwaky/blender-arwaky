@@ -20,7 +20,7 @@ from pathlib import Path
 
 import yaml
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common import (
     ConfigMetadata,
     ConfigPath,
     OverrideCount,
@@ -29,8 +29,8 @@ from modules.shared.src.common.taxonomy_core_vo import (
     Timestamp,
     ValidationWarning,
 )
-from modules.shared.src.config.contract_settings_loader_protocol import ISettingsLoaderProtocol
-from modules.shared.src.config.taxonomy_config_constant import (
+from modules.config.src.contract_config_protocol import ISettingsLoaderProtocol
+from modules.config.src.taxonomy_config_constant import (
     DEFAULT_POLICY_MODE,
     DEFAULT_SETTINGS,
     ENV_PREFIX_PRODUCT,
@@ -40,18 +40,18 @@ from modules.shared.src.config.taxonomy_config_constant import (
     RESERVED_ENV_KEYS,
     SETTINGS_SCHEMA,
 )
-from modules.shared.src.config.taxonomy_config_error import (
+from modules.config.src.taxonomy_config_error import (
     ConfigLoadError,
     ConfigParseError,
     ConfigPathError,
     ConfigValidationError,
 )
-from modules.shared.src.config.taxonomy_config_event import (
+from modules.config.src.taxonomy_config_event import (
     SettingsLoadedEvent,
     SettingsReloadEvent,
     SettingsValidationWarningEvent,
 )
-from modules.shared.src.config.taxonomy_config_vo import (
+from modules.config.src.taxonomy_config_vo import (
     ConfigFileLoader,
     SettingsData,
     SettingsOverrides,
@@ -59,7 +59,7 @@ from modules.shared.src.config.taxonomy_config_vo import (
     SettingsSnapshot,
     SettingsValue,
 )
-from modules.shared.src.config.utility_config_helpers import (
+from modules.config.src.utility_config_helpers import (
     apply_env_overrides,
     deep_merge_dicts,
     load_yaml_safe,
@@ -68,7 +68,6 @@ from modules.shared.src.config.utility_config_helpers import (
     validate_settings_schema,
 )
 
-# ─── Module-Level Constants ────────────────────────────────
 # Cached defaults and schema copies to avoid per-instantiation deepcopy overhead.
 # Thread-safety: CPython's GIL makes dict assignment atomic. Under concurrent
 # first-access, one extra deepcopy may execute — benign since the result is
@@ -77,23 +76,7 @@ _DEFAULTS_CACHE: SettingsOverrides | None = None
 _SCHEMA_CACHE: SettingsSchema | None = None
 
 
-def _get_defaults_cache() -> SettingsOverrides:
-    """Return a cached deep copy of DEFAULT_SETTINGS, creating it once."""
-    global _DEFAULTS_CACHE
-    if _DEFAULTS_CACHE is None:
-        _DEFAULTS_CACHE = copy.deepcopy(DEFAULT_SETTINGS)
-    return dict(_DEFAULTS_CACHE)
-
-
-def _get_schema_cache() -> SettingsSchema:
-    """Return a cached deep copy of SETTINGS_SCHEMA, creating it once."""
-    global _SCHEMA_CACHE
-    if _SCHEMA_CACHE is None:
-        _SCHEMA_CACHE = copy.deepcopy(SETTINGS_SCHEMA)
-    return dict(_SCHEMA_CACHE)
-
-
-# ─── Block 1: Class Definition & Constructor ───────────────
+# ─── Block 1: Module Declaration ───
 class SettingsLoaderCapability(ISettingsLoaderProtocol):
     """FR-CFG-001: Load and apply settings.
 
@@ -113,16 +96,14 @@ class SettingsLoaderCapability(ISettingsLoaderProtocol):
         self._file_loader = config_file_loader or load_yaml_safe
         self._policy_mode = policy_mode
         # Use cached copies when no custom defaults/schema provided (Finding #2/#14)
-        self._defaults = dict(defaults) if defaults is not None else _get_defaults_cache()
-        self._schema = dict(schema) if schema is not None else _get_schema_cache()
+        self._defaults = dict(defaults) if defaults is not None else self._get_defaults_cache()
+        self._schema = dict(schema) if schema is not None else self._get_schema_cache()
         self._lock = threading.Lock()
         # cached state
         self._cached: SettingsSnapshot | None = None
-        self._cached_data: SettingsData | None = None
         self._last_metadata: ConfigMetadata = ConfigMetadata()
 
-    # ─── Block 2: Protocol Method Implementation ──────────────
-
+    # ─── Block 2: Module Contract ───
     def load_settings(
         self,
         path: ConfigPath | None = None,
@@ -135,8 +116,7 @@ class SettingsLoaderCapability(ISettingsLoaderProtocol):
                 return self._cached
 
             if path is not None or self._cached is None:
-                merged, filedata, metadata = self._build_core(path)
-                self._cached_data = filedata
+                merged, metadata = self._build_core(path)
                 self._cached = SettingsSnapshot(_data=merged)
                 self._last_metadata = metadata
 
@@ -158,9 +138,8 @@ class SettingsLoaderCapability(ISettingsLoaderProtocol):
         """Atomically replace cached snapshot. Retains previous on failure (permissive)."""
         with self._lock:
             try:
-                merged, filedata, metadata = self._build_core(path)
+                merged, metadata = self._build_core(path)
                 # build-then-swap = atomic; never set cache to None before build
-                self._cached_data = filedata
                 self._cached = SettingsSnapshot(_data=merged)
                 self._last_metadata = metadata
                 return self._cached
@@ -185,7 +164,7 @@ class SettingsLoaderCapability(ISettingsLoaderProtocol):
             if target.is_file():
                 base = load_yaml_safe(ConfigPath(str(target)))
             else:
-                base = copy.deepcopy(self._cached_data or _get_defaults_cache())
+                base = copy.deepcopy(self._cached.to_dict() if self._cached is not None else self._get_defaults_cache())
             set_nested_value(base, segments, value)
             errors, _warnings = validate_settings_schema(base, self._schema)
             if errors:
@@ -248,13 +227,28 @@ class SettingsLoaderCapability(ISettingsLoaderProtocol):
             timestamp=Timestamp(time.time()),
         )
 
-    # ─── Block 3: Core Build ───────────────────────────────────
+    # ─── Block 3: Module Helpers ───
+    @staticmethod
+    def _get_defaults_cache() -> SettingsOverrides:
+        """Return a cached deep copy of DEFAULT_SETTINGS, creating it once."""
+        global _DEFAULTS_CACHE
+        if _DEFAULTS_CACHE is None:
+            _DEFAULTS_CACHE = copy.deepcopy(DEFAULT_SETTINGS)
+        return dict(_DEFAULTS_CACHE)
 
-    def _build_core(self, path: ConfigPath | None) -> tuple[SettingsData, SettingsData, ConfigMetadata]:
-        """Build merged settings + raw file data + metadata.
+    @staticmethod
+    def _get_schema_cache() -> SettingsSchema:
+        """Return a cached deep copy of SETTINGS_SCHEMA, creating it once."""
+        global _SCHEMA_CACHE
+        if _SCHEMA_CACHE is None:
+            _SCHEMA_CACHE = copy.deepcopy(SETTINGS_SCHEMA)
+        return dict(_SCHEMA_CACHE)
 
-        Returns (merged, filedata, metadata). ``filedata`` is what gets cached
-        (used as base for caller-scoped runtime overrides).
+    def _build_core(self, path: ConfigPath | None) -> tuple[SettingsData, ConfigMetadata]:
+        """Build merged settings + metadata.
+
+        Returns (merged, metadata). ``merged`` is the precedence-merged
+        result of defaults < file < env overrides.
         """
         resolved = resolve_default_config_path(path)
         p = Path(str(resolved))
@@ -311,4 +305,4 @@ class SettingsLoaderCapability(ISettingsLoaderProtocol):
             parse_warnings=tuple(parse_warnings),
             validation_warnings=tuple(validation_warnings),
         )
-        return merged, file_data, metadata
+        return merged, metadata

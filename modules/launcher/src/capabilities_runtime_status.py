@@ -1,7 +1,7 @@
 """Capabilities: Runtime status — FR-LAU-004.
 
 Verifies true process liveness (not persisted state) and classifies runtime
-state, guarding against PID reuse. Implements RuntimeStatusProtocol.
+state, guarding against PID reuse. Implements IRuntimeStatusProtocol.
 
 Liveness and process-info lookup are injected DI boundaries.
 """
@@ -14,13 +14,13 @@ import time
 from collections.abc import Callable
 from typing import Protocol
 
-from modules.shared.src.launcher.contract_runtime_status_protocol import RuntimeStatusProtocol
-from modules.shared.src.launcher.taxonomy_launcher_constant import (
+from modules.launcher.src.contract_launcher_protocol import IRuntimeStatusProtocol
+from modules.launcher.src.taxonomy_launcher_constant import (
     LAUNCHER_EVENT_STALE_STATE_DETECTED,
     LAUNCHER_EVENT_STATUS_CHECKED,
 )
-from modules.shared.src.launcher.taxonomy_launcher_event import LauncherLifecycleEvent
-from modules.shared.src.launcher.taxonomy_launcher_vo import (
+from modules.launcher.src.taxonomy_launcher_event import LauncherLifecycleEvent
+from modules.launcher.src.taxonomy_launcher_vo import (
     ProbeDepth,
     RuntimeState,
     RuntimeStateVO,
@@ -28,22 +28,10 @@ from modules.shared.src.launcher.taxonomy_launcher_vo import (
 )
 
 
-class _LivenessChecker(Protocol):
-    """Returns True if the pid is actually alive. DI boundary."""
-
-    def __call__(self, process_id: int) -> bool: ...
-
-
-class _BridgeProbe(Protocol):
-    """Returns True if the bridge endpoint is responsive. DI boundary."""
-
-    def __call__(self, timeout_seconds: float) -> bool: ...
-
-
-class RuntimeStatusChecker(RuntimeStatusProtocol):
+class RuntimeStatusChecker(IRuntimeStatusProtocol):
     """Verifies actual liveness and classifies runtime state with staleness guard."""
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         liveness_checker: _LivenessChecker,
@@ -61,7 +49,7 @@ class RuntimeStatusChecker(RuntimeStatusProtocol):
         self._events = event_sink
         self._launch_time: float | None = None
 
-    # ─── Block 2: Public Contract ────────────────────────────
+    # ─── Block 2: Module Contract ───
     def check_status(self, depth: ProbeDepth = ProbeDepth.LIGHTWEIGHT) -> RuntimeStatusVO:
         """Verify actual process liveness and classify runtime state."""
         pid = self._resolve_pid()
@@ -102,7 +90,7 @@ class RuntimeStatusChecker(RuntimeStatusProtocol):
 
         return RuntimeStatusVO(state=state, process_id=pid, ready=ready, uptime_seconds=uptime, depth=depth)
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ─────
+    # ─── Block 3: Module Helpers ───
     def mark_launched(self, launch_time: float) -> None:
         """Record launch time so uptime can be derived (called by launcher)."""
         self._launch_time = launch_time
@@ -139,3 +127,15 @@ class RuntimeStatusChecker(RuntimeStatusProtocol):
                     reason_summary="stale_state_detected",
                 )
             )
+
+
+class _LivenessChecker(Protocol):
+    """Returns True if the pid is actually alive. DI boundary."""
+
+    def __call__(self, process_id: int) -> bool: ...
+
+
+class _BridgeProbe(Protocol):
+    """Returns True if the bridge endpoint is responsive. DI boundary."""
+
+    def __call__(self, timeout_seconds: float) -> bool: ...

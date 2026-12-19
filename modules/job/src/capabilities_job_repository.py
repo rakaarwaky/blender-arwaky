@@ -16,16 +16,18 @@ import threading
 from collections.abc import Callable
 from pathlib import Path
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common import (
     ErrorString,
     JobId,
     JobState,
     Progress,
     Timestamp,
 )
-from modules.shared.src.job.contract_job_event_protocol import IJobEventPublisher
-from modules.shared.src.job.contract_job_lifecycle_protocol import IJobLifecycle
-from modules.shared.src.job.taxonomy_job_constant import (
+from modules.job.src.contract_job_protocol import (
+    IJobEventPublisher,
+    IJobLifecycle as IJobLifecycleProtocol,
+)
+from modules.job.src.taxonomy_job_constant import (
     EVENT_TASK_CANCELLED,
     EVENT_TASK_COMPLETED,
     EVENT_TASK_CREATED,
@@ -41,14 +43,14 @@ from modules.shared.src.job.taxonomy_job_constant import (
     JOB_STATE_TIMED_OUT,
     TERMINAL_JOB_STATES,
 )
-from modules.shared.src.job.taxonomy_job_entity import JobRecord
-from modules.shared.src.job.taxonomy_job_error import (
+from modules.job.src.taxonomy_job_entity import JobRecord
+from modules.job.src.taxonomy_job_error import (
     InvalidStateTransitionError,
     JobValidationError,
     TaskNotFoundError,
 )
-from modules.shared.src.job.taxonomy_job_event import JobEvent
-from modules.shared.src.job.taxonomy_job_vo import (
+from modules.job.src.taxonomy_job_event import JobEvent
+from modules.job.src.taxonomy_job_vo import (
     ActiveCount,
     CancellationReason,
     CompleteTaskCommand,
@@ -64,7 +66,7 @@ from modules.shared.src.job.taxonomy_job_vo import (
     ProgressUpdateCommand,
     ResultUrl,
 )
-from modules.shared.src.job.utility_job_sanitizer import (
+from modules.job.src.utility_job_sanitizer import (
     redact_metadata,
     sanitize_cancellation_reason,
     sanitize_error,
@@ -72,7 +74,7 @@ from modules.shared.src.job.utility_job_sanitizer import (
     sanitize_operation_type,
     sanitize_progress_message,
 )
-from modules.shared.src.job.utility_job_transition import (
+from modules.job.src.utility_job_transition import (
     count_active,
     create_record,
     transition_record,
@@ -81,10 +83,8 @@ from modules.shared.src.job.utility_job_transition import (
 logger = logging.getLogger("BlenderMCPServer")
 
 
-# ─── Block 1: Class Definition & Constructor ─────────────────────────────────
-
-
-class InMemoryJobLifecycleRepository(IJobLifecycle):
+# ─── Block 1: Module Declaration ───
+class InMemoryJobLifecycleRepository(IJobLifecycleProtocol):
     """Thread-safe in-memory repository owning all job records."""
 
     def __init__(
@@ -100,8 +100,7 @@ class InMemoryJobLifecycleRepository(IJobLifecycle):
         self._active_count: int = 0
         self._event_publisher = event_publisher
 
-    # ─── Block 2: Domain Protocol Method Implementation ──────────────────────
-
+    # ─── Block 2: Module Contract ───
     def create_task(self, command: CreateTaskCommand) -> JobStatusSnapshot:
         operation = sanitize_operation_type(str(command.operation_type))
         if not str(operation).strip():
@@ -237,8 +236,7 @@ class InMemoryJobLifecycleRepository(IJobLifecycle):
         with self._lock:
             return ActiveCount(count_active(self._records, self._policy))
 
-    # ─── Block 3: Dunder Methods, Factories, and Private Helpers ─────────────
-
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return f"<InMemoryJobLifecycleRepository records={len(self._records)} active={self._active_count}>"
 

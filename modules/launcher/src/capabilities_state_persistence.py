@@ -1,10 +1,10 @@
 """Capabilities: State persistence — FR-LAU-005.
 
 Persists runtime state with atomic (temp + rename) writes and corruption-safe
-reads that fall back to empty state. Implements PersistStateProtocol.
+reads that fall back to empty state. Implements IPersistStateProtocol.
 
 Security integration (per PRD + FR-SEC-001):
-  - Delegates path validation to security module's ValidatePathProtocol
+  - Delegates path validation to security module's IValidatePathProtocol
   - Validates persistence file path before writing
 
 The store path and I/O are injected DI boundaries; no secrets are persisted.
@@ -19,27 +19,25 @@ import tempfile
 import threading
 from collections.abc import Callable
 
-from modules.shared.src.launcher.contract_persist_state_protocol import PersistStateProtocol
-from modules.shared.src.launcher.taxonomy_launcher_event import LauncherLifecycleEvent
-from modules.shared.src.launcher.taxonomy_launcher_vo import (
+from modules.launcher.src.contract_launcher_protocol import IPersistStateProtocol
+from modules.launcher.src.taxonomy_launcher_event import LauncherLifecycleEvent
+from modules.launcher.src.taxonomy_launcher_vo import (
     PersistenceOutcomeVO,
     RuntimeState,
     RuntimeStateVO,
 )
-from modules.shared.src.security.contract_validate_path_protocol import ValidatePathProtocol
-from modules.shared.src.security.taxonomy_security_vo import AccessMode, PathValidationVO
+from modules.security.src.contract_security_protocol import IValidatePathProtocol
+from modules.security.src.taxonomy_security_vo import AccessMode, PathValidationVO
 
-_SECRET_KEYS = ("secret", "token", "password", "credential", "auth")
+# ─── Block 1: Module Declaration ───
+class StatePersistence(IPersistStateProtocol):
 
-
-class StatePersistence(PersistStateProtocol):
     """Corruption-safe runtime state persistence with concurrent access safety."""
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
     def __init__(
         self,
         path_resolver: Callable[[], str | None],
-        path_validator: ValidatePathProtocol | None = None,
+        path_validator: IValidatePathProtocol | None = None,
         event_sink: Callable[[LauncherLifecycleEvent], None] | None = None,
     ) -> None:
         self._resolve_path = path_resolver
@@ -47,7 +45,7 @@ class StatePersistence(PersistStateProtocol):
         self._lock = threading.Lock()
         self._events = event_sink
 
-    # ─── Block 2: Public Contract ────────────────────────────
+# ─── Block 2: Module Contract ───
     def persist(self, state: RuntimeStateVO) -> PersistenceOutcomeVO:
         """Atomically write runtime state; degrade gracefully on failure."""
         with self._lock:
@@ -58,7 +56,9 @@ class StatePersistence(PersistStateProtocol):
         with self._lock:
             return self._load_impl()
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ─────
+# ─── Block 3: Module Helpers ───
+    _SECRET_KEYS = ("secret", "token", "password", "credential", "auth")
+
     def _persist_impl(self, state: RuntimeStateVO) -> PersistenceOutcomeVO:
         """Atomic write with security path validation and secret detection (FR-LAU-005)."""
         warnings: list[str] = []
@@ -105,8 +105,8 @@ class StatePersistence(PersistStateProtocol):
     def _emit_corrupt_state(self, path: str, reason: str) -> None:
         events = getattr(self, "_events", None)
         if events is not None:
-            from modules.shared.src.launcher.taxonomy_launcher_constant import LAUNCHER_EVENT_CORRUPT_STATE_DETECTED
-            from modules.shared.src.launcher.taxonomy_launcher_event import LauncherLifecycleEvent
+            from modules.launcher.src.taxonomy_launcher_constant import LAUNCHER_EVENT_CORRUPT_STATE_DETECTED
+            from modules.launcher.src.taxonomy_launcher_event import LauncherLifecycleEvent
 
             with contextlib.suppress(Exception):
                 events(
@@ -119,11 +119,10 @@ class StatePersistence(PersistStateProtocol):
                     )
                 )
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ─────
     def _contains_secret(self, state: RuntimeStateVO) -> bool:
         """Check if state contains secret-like field names."""
         data = self._to_dict(state)
-        return bool([key for key in _SECRET_KEYS if key in data])
+        return bool([key for key in self._SECRET_KEYS if key in data])
 
     def _to_dict(self, state: RuntimeStateVO) -> dict:
         return {
@@ -161,3 +160,4 @@ class StatePersistence(PersistStateProtocol):
             if os.path.exists(tmp):
                 os.unlink(tmp)
             raise
+

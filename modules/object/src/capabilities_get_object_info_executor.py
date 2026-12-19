@@ -1,6 +1,6 @@
 """Get object info capability — business logic and Blender external adaptation.
 
-Implements GetObjectInfoProtocol for FR-OBJ-007: retrieving detailed object
+Implements IGetObjectInfoProtocol for FR-OBJ-007: retrieving detailed object
 information from the scene with detail levels, comprehensive data collection,
 mesh statistics, and capability flags.
 
@@ -12,14 +12,14 @@ Structure:
 
 import logging
 
-from modules.shared.src.common.taxonomy_core_vo import ObjectName, Prompt, SuccessFlag
-from modules.shared.src.object.contract_get_object_info_protocol import GetObjectInfoProtocol
-from modules.shared.src.object.taxonomy_object_vo import GetObjectInfoVO
+from modules.common import ObjectName, Prompt, SuccessFlag
+from modules.object.src.contract_object_protocol import IGetObjectInfoProtocol
+from modules.object.src.taxonomy_object_vo import GetObjectInfoVO
 
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class GetObjectInfoExecutor(GetObjectInfoProtocol):
+class GetObjectInfoExecutor(IGetObjectInfoProtocol):
     """Concrete implementation for retrieving object information.
 
     FR-OBJ-007: Retrieves comprehensive object data including name, type, transform,
@@ -27,12 +27,11 @@ class GetObjectInfoExecutor(GetObjectInfoProtocol):
     Supports detail levels and avoids cyclic references.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(self, code_executor: object | None = None) -> None:
         self._executor = code_executor
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     async def get_object_info(self, request: GetObjectInfoVO) -> GetObjectInfoVO:
         """Retrieve detailed information about an object.
 
@@ -43,7 +42,7 @@ class GetObjectInfoExecutor(GetObjectInfoProtocol):
         logger.info("Retrieving info for object %s", request.object_name)
 
         # Generate and execute info retrieval code
-        code = self._generate_info_code(request)
+        code = await self._generate_info_code(request)
 
         try:
             result_data = await self._executor.execute_blender_code(Prompt(code))
@@ -75,9 +74,8 @@ class GetObjectInfoExecutor(GetObjectInfoProtocol):
             logger.error("get_object_info failed: %s", e)
             raise
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
-    def _generate_info_code(self, request: GetObjectInfoVO) -> str:
+    # ─── Block 3: Module Helpers ───
+    async def _generate_info_code(self, request: GetObjectInfoVO) -> str:
         """Generate Blender Python code for object information retrieval.
 
         Collects comprehensive data. Avoids cyclic references.

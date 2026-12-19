@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from modules.shared.src.dispatcher.taxonomy_action_metadata_vo import ActionMetadataVO
-from modules.shared.src.dispatcher.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
+from modules.dispatcher.src.taxonomy_action_metadata_vo import ActionMetadataVO
+from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
 
 
 def _property_schema(raw: dict[str, object]) -> dict[str, object]:

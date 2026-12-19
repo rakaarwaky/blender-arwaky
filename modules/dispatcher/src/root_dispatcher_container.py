@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import logging
 
-from modules.shared.src.dispatcher.contract_sync_dispatch_protocol import SyncDispatchProtocol
-from modules.shared.src.job.contract_job_lifecycle_protocol import IJobLifecycle
+from modules.dispatcher.src.contract_dispatcher_protocol import ISyncDispatchProtocol
+from modules.job.src.contract_job_protocol import IJobLifecycle
 
 from .agent_dispatcher_orchestrator import DispatcherOrchestrator
 from .capabilities_action_discovery import ActionDiscoveryExecutor
@@ -69,7 +69,7 @@ class DispatcherContainer:
         )
         result_normalization = ResultNormalizationExecutor()
 
-        sync_dispatch: SyncDispatchProtocol | None = None
+        sync_dispatch: ISyncDispatchProtocol | None = None
         if self._launcher_router is not None:
             sync_dispatch = SyncDispatchExecutor(self._launcher_router)
 

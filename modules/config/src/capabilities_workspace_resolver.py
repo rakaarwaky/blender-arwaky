@@ -12,21 +12,21 @@ import threading
 import time
 from pathlib import Path
 
-from modules.shared.src.common.taxonomy_core_vo import ConfigPath, Timestamp
-from modules.shared.src.config.contract_workspace_resolver_protocol import IWorkspaceResolverProtocol
-from modules.shared.src.config.taxonomy_config_constant import (
+from modules.common import ConfigPath, Timestamp
+from modules.config.src.contract_config_protocol import IWorkspaceResolverProtocol
+from modules.config.src.taxonomy_config_constant import (
     PROJECT_MARKERS,
     WORKSPACE_ROOT_ENV,
 )
-from modules.shared.src.config.taxonomy_config_error import ConfigRootResolutionError
-from modules.shared.src.config.taxonomy_config_event import WorkspaceResolvedEvent
-from modules.shared.src.config.taxonomy_config_vo import WorkspacePath
-from modules.shared.src.config.utility_config_helpers import search_project_root
+from modules.config.src.taxonomy_config_error import ConfigRootResolutionError
+from modules.config.src.taxonomy_config_event import WorkspaceResolvedEvent
+from modules.config.src.taxonomy_config_vo import WorkspacePath
+from modules.config.src.utility_config_helpers import search_project_root
 
 logger = logging.getLogger(__name__)
 
 
-# ─── Block 1: Class Definition & Constructor ───────────────
+# ─── Block 1: Module Declaration ───
 class WorkspaceResolverCapability(IWorkspaceResolverProtocol):
     """FR-CFG-003: Resolve project workspace directory.
 
@@ -46,8 +46,7 @@ class WorkspaceResolverCapability(IWorkspaceResolverProtocol):
         self._lock = threading.Lock()
         self._cached: WorkspacePath | None = None
 
-    # ─── Block 2: Protocol Method Implementation ──────────────
-
+    # ─── Block 2: Module Contract ───
     def resolve(self) -> WorkspacePath:
         """Resolve workspace using deterministic strategy order (cached)."""
         with self._lock:
@@ -65,8 +64,7 @@ class WorkspaceResolverCapability(IWorkspaceResolverProtocol):
             timestamp=Timestamp(time.time()),
         )
 
-    # ─── Block 3: Resolution Strategy ─────────────────────────
-
+    # ─── Block 3: Module Helpers ───
     def _resolve_uncached(self) -> WorkspacePath:
         # 1. Explicit override
         if self._explicit_override:

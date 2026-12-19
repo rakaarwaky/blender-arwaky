@@ -1,6 +1,6 @@
 """Place asset capability — business logic and Blender external adaptation.
 
-Implements PlaceAssetProtocol for FR-OBJ-001: positioning an asset or existing
+Implements IPlaceAssetProtocol for FR-OBJ-001: positioning an asset or existing
 object at target transform with full object resolution, ambiguity detection,
 and idempotent placement.
 
@@ -12,19 +12,19 @@ Structure:
 
 import logging
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common import (
     ObjectName,
     Prompt,
     SuccessFlag,
 )
-from modules.shared.src.object.contract_place_asset_protocol import PlaceAssetProtocol
-from modules.shared.src.object.taxonomy_object_error import ObjectAmbiguityError, ObjectNotFoundError
-from modules.shared.src.object.taxonomy_object_vo import PlaceAssetVO
+from modules.object.src.contract_object_protocol import IPlaceAssetProtocol
+from modules.object.src.taxonomy_object_error import ObjectAmbiguityError, ObjectNotFoundError
+from modules.object.src.taxonomy_object_vo import PlaceAssetVO
 
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class PlaceAssetExecutor(PlaceAssetProtocol):
+class PlaceAssetExecutor(IPlaceAssetProtocol):
     """Concrete implementation for placing assets and existing objects.
 
     FR-OBJ-001: Supports deterministic object resolution (identifier → name → path),
@@ -32,12 +32,11 @@ class PlaceAssetExecutor(PlaceAssetProtocol):
     and transform mode handling.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(self, code_executor: object | None = None) -> None:
         self._executor = code_executor
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     async def place_asset(self, request: PlaceAssetVO) -> PlaceAssetVO:
         """Position an existing object or imported asset at target transform.
 
@@ -57,7 +56,7 @@ class PlaceAssetExecutor(PlaceAssetProtocol):
                     raise ValueError(f"Scale component {i} is zero — non-zero scale is required")
 
         # Generate and execute placement code
-        code = self._generate_placement_code(resolved_name, request)
+        code = await self._generate_placement_code(resolved_name, request)
 
         try:
             await self._executor.execute_blender_code(Prompt(code))
@@ -74,8 +73,7 @@ class PlaceAssetExecutor(PlaceAssetProtocol):
             logger.error("Failed to place asset: %s", e)
             raise
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     async def _resolve_object(self, request: PlaceAssetVO) -> str:
         """Resolve object reference with deterministic fallback strategy.
 
@@ -131,7 +129,7 @@ class PlaceAssetExecutor(PlaceAssetProtocol):
             except Exception:
                 raise ObjectNotFoundError(str(request.asset_id)) from None
 
-    def _generate_placement_code(self, object_name: str, request: PlaceAssetVO) -> str:
+    async def _generate_placement_code(self, object_name: str, request: PlaceAssetVO) -> str:
         """Generate Blender Python code for asset placement.
 
         Supports location, rotation, and scale transforms with proper formatting.

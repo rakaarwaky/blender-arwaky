@@ -1,7 +1,7 @@
 """Capabilities: Code validator — FR-SEC-003.
 
 Validates untrusted code using AST analysis and blocked construct policy.
-Implements ValidateCodeProtocol.
+Implements IValidateCodeProtocol.
 """
 
 from __future__ import annotations
@@ -10,18 +10,18 @@ import ast
 import asyncio
 import logging
 
-from modules.shared.src.security.contract_validate_code_protocol import ValidateCodeProtocol
-from modules.shared.src.security.taxonomy_security_vo import (
+from modules.security.src.contract_security_protocol import IValidateCodeProtocol
+from modules.security.src.taxonomy_security_vo import (
     CodeValidationVO,
     CodeViolationVO,
     SecurityPolicyVO,
 )
 
 
-class CodeValidator(ValidateCodeProtocol):
+class CodeValidator(IValidateCodeProtocol):
     """Validates untrusted code before execution using static AST analysis."""
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         policy: SecurityPolicyVO | None = None,
@@ -29,7 +29,7 @@ class CodeValidator(ValidateCodeProtocol):
         self._policy = policy
         self._logger = logging.getLogger(__name__)
 
-    # ─── Block 2: Public Contract  ────────────────────────
+    # ─── Block 2: Module Contract ───
     async def validate_code(self, request: CodeValidationVO) -> CodeValidationVO:
         """Validate untrusted code using static analysis and blocked construct policy."""
         violations: list[CodeViolationVO] = []
@@ -107,7 +107,7 @@ class CodeValidator(ValidateCodeProtocol):
                 audit_metadata={"rule": "syntax_error", "line": exc.lineno},
             )
 
-        blocked_modules, blocked_functions = self._build_blocked_set()
+        blocked_modules, blocked_functions = await self._build_blocked_set()
 
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
@@ -154,8 +154,8 @@ class CodeValidator(ValidateCodeProtocol):
             audit_metadata={"violation_count": len(violations)},
         )
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ─────
-    def _build_blocked_set(self) -> tuple[frozenset[str], frozenset[str]]:
+    # ─── Block 3: Module Helpers ───
+    async def _build_blocked_set(self) -> tuple[frozenset[str], frozenset[str]]:
         """Build blocked modules/functions from policy, falling back to defaults."""
         if self._policy and self._policy.blocked_code_constructs:
             modules = set()

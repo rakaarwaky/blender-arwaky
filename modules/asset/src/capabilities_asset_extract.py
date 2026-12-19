@@ -20,16 +20,16 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from modules.shared.src.asset.contract_asset_extract_protocol import AssetExtractProtocol
-from modules.shared.src.asset.taxonomy_asset_vo import (
+from modules.asset.src.contract_asset_protocol import IAssetExtractProtocol
+from modules.asset.src.taxonomy_asset_vo import (
     ArchiveEntryVO,
     ArchiveExtractionOptionsVO,
     ArchiveExtractionVO,
 )
-from modules.shared.src.common.taxonomy_core_vo import FilePath
-from modules.shared.src.common.taxonomy_domain_error import ValidationError
-from modules.shared.src.security.contract_extract_archive_protocol import (
-    ExtractArchiveProtocol,
+from modules.common import FilePath
+from modules.common import ValidationError
+from modules.security.src.contract_security_protocol import (
+    IExtractArchiveProtocol as ExtractArchiveProtocol,
 )
 
 logger = logging.getLogger("BlenderMCPServer")
@@ -41,10 +41,10 @@ logger = logging.getLogger("BlenderMCPServer")
 # files. Members reaching this point were already validated by the security
 # supervisor, so "data" adds defense-in-depth without changing approved output.
 # On Python < 3.12 the kwarg does not exist, so omit it entirely.
-_TAR_EXTRACT_FILTER = {"filter": "data"} if sys.version_info >= (3, 12) else {}
 
+# ─── Block 1: Module Declaration ───
+class AssetExtractCapability(IAssetExtractProtocol):
 
-class AssetExtractCapability(AssetExtractProtocol):
     """Archive extraction capability with security delegation.
 
     FR-AST-003: All archive safety decisions delegated to security policy
@@ -66,6 +66,7 @@ class AssetExtractCapability(AssetExtractProtocol):
         """
         self.security_supervisor = security_supervisor
 
+# ─── Block 2: Module Contract ───
     async def extract_archive(
         self,
         artifact_path: FilePath,
@@ -107,7 +108,7 @@ class AssetExtractCapability(AssetExtractProtocol):
 
         # Enumerate entries for the security supervisor to evaluate.
         try:
-            entries = self._list_entries(str(artifact_path))
+            entries = await self._list_entries(str(artifact_path))
         except ValidationError as e:
             return {
                 "success": False,
@@ -177,11 +178,11 @@ class AssetExtractCapability(AssetExtractProtocol):
 
         extracted_files: list[str] = []
         try:
-            extracted_files = self._extract_allowed(str(artifact_path), dest, rejected_names)
+            extracted_files = await self._extract_allowed(str(artifact_path), dest, rejected_names)
         except (zipfile.BadZipFile, tarfile.TarError) as e:
             # FR-AST-003: partial extraction cleanup on failure
             logger.error("Extraction failed for %s: %s", artifact_path, e)
-            self._cleanup_extracted_files(extracted_files)
+            await self._cleanup_extracted_files(extracted_files)
             return {
                 "success": False,
                 "extracted_files": [],
@@ -197,7 +198,10 @@ class AssetExtractCapability(AssetExtractProtocol):
             "extraction_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    def _list_entries(self, artifact_path: str) -> list[ArchiveEntryVO]:
+# ─── Block 3: Module Helpers ───
+    _TAR_EXTRACT_FILTER = {"filter": "data"} if sys.version_info >= (3, 12) else {}
+
+    async def _list_entries(self, artifact_path: str) -> list[ArchiveEntryVO]:
         """Enumerate archive entries as ArchiveEntryVO for security review.
 
         Raises ValidationError for unsupported archive formats.
@@ -245,7 +249,7 @@ class AssetExtractCapability(AssetExtractProtocol):
 
         raise ValidationError(f"Unsupported archive format: {path.suffix or name_lower}")
 
-    def _extract_allowed(self, artifact_path: str, dest: str, rejected_names: set[str]) -> list[str]:
+    async def _extract_allowed(self, artifact_path: str, dest: str, rejected_names: set[str]) -> list[str]:
         """Extract only the entries the security supervisor approved.
 
         No local path/symlink/size checks are performed here; safety has
@@ -268,12 +272,12 @@ class AssetExtractCapability(AssetExtractProtocol):
                 for member in tf.getmembers():
                     if member.name in rejected_names:
                         continue
-                    tf.extract(member, dest, **_TAR_EXTRACT_FILTER)
+                    tf.extract(member, dest, **self._TAR_EXTRACT_FILTER)
                     extracted.append(str(Path(dest) / member.name))
 
         return extracted
 
-    def _cleanup_extracted_files(self, extracted_files: list[str]) -> None:
+    async def _cleanup_extracted_files(self, extracted_files: list[str]) -> None:
         """Clean up partially extracted files on failure.
 
         FR-AST-003: Partial extraction is cleaned up on failure to avoid
@@ -290,3 +294,4 @@ class AssetExtractCapability(AssetExtractProtocol):
                     shutil.rmtree(p, ignore_errors=True)
             except OSError as e:
                 logger.warning("Failed to clean up extracted file %s: %s", file_path, e)
+

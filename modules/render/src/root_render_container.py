@@ -8,14 +8,12 @@ from __future__ import annotations
 import threading
 from typing import TYPE_CHECKING
 
-from modules.shared.src.gateway.contract_code_execution_protocol import (
-    ICodeExecutionProtocol,
-)
-from modules.shared.src.job.contract_job_capacity_protocol import (
+from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
+from modules.job.src.contract_job_protocol import (
     IJobCapacity,
 )
-from modules.shared.src.security.contract_validate_path_protocol import (
-    ValidatePathProtocol,
+from modules.security.src.contract_security_protocol import (
+    IValidatePathProtocol,
 )
 
 if TYPE_CHECKING:
@@ -28,7 +26,7 @@ class RenderContainer:
     def __init__(
         self,
         code_executor: ICodeExecutionProtocol,
-        security_validator: ValidatePathProtocol | None = None,
+        security_validator: IValidatePathProtocol | None = None,
         job_capacity: IJobCapacity | None = None,
         event_emitter: object | None = None,
     ) -> None:
@@ -103,7 +101,7 @@ class RenderContainer:
 
 def create_render_container(
     code_executor: ICodeExecutionProtocol,
-    security_validator: ValidatePathProtocol | None = None,
+    security_validator: IValidatePathProtocol | None = None,
     job_capacity: IJobCapacity | None = None,
     event_emitter: object | None = None,
 ) -> RenderContainer:

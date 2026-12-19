@@ -7,25 +7,22 @@ Applies redaction, visibility rules, and applicability flags.
 
 from __future__ import annotations
 
-from modules.shared.src.job.contract_job_monitor_protocol import IJobMonitor
-from modules.shared.src.job.taxonomy_job_constant import (
+from modules.job.src.contract_job_monitor_protocol import IJobMonitor as IJobMonitorProtocol
+from modules.job.src.taxonomy_job_constant import (
     ACTIVE_JOB_STATES,
     JOB_STATE_COMPLETED,
     JOB_STATE_FAILED,
     JOB_STATE_RUNNING,
     TERMINAL_JOB_STATES,
 )
-from modules.shared.src.job.taxonomy_job_vo import JobStatusSnapshot
-from modules.shared.src.job.utility_job_sanitizer import redact_metadata
+from modules.job.src.taxonomy_job_vo import JobStatusSnapshot
+from modules.job.src.utility_job_sanitizer import redact_metadata
 
-# ─── Block 1: Class Definition & Constructor ─────────────────────────────────
-
-
-class JobStatusMonitor(IJobMonitor):
+# ─── Block 1: Module Declaration ───
+class JobStatusMonitor(IJobMonitorProtocol):
     """Projects raw snapshots into safe, consumer-ready read models."""
 
-    # ─── Block 2: Domain Protocol Method Implementation ──────────────────────
-
+    # ─── Block 2: Module Contract ───
     def project(self, snapshot: JobStatusSnapshot) -> JobStatusSnapshot:
         """Project a raw snapshot into a consumer-safe read model.
 
@@ -57,8 +54,7 @@ class JobStatusMonitor(IJobMonitor):
             progress_applicable=snapshot.state == JOB_STATE_RUNNING,
         )
 
-    # ─── Block 3: Dunder Methods, Factories, and Private Helpers ─────────────
-
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "<JobStatusMonitor>"
 

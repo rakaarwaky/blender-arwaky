@@ -1,66 +1,90 @@
-# FRD — MCP Surface
+# FRD — Blender MCP Feature
 
-## System Overview
-The MCP Surface provides Model Context Protocol tools for AI clients. It is the machine-facing counterpart of the CLI surface, routing tool calls to the same aggregates CLI uses. It contains zero business logic and strictly adheres to MCP protocol specifications.
+## Feature Overview
+The MCP feature is the public tool boundary of BlenderArwaky. It exposes deterministic tool schemas, routes tool calls to the owning feature aggregates, and formats aggregate outcomes into MCP-compliant responses with tracking IDs, bounded payloads, and masked secrets.
 
 ## Functional Requirements
 
-### FR-001: Expose MCP Tools and Route Calls
-- **Description**: Publish tool schemas derived from the dispatcher catalog and route incoming tool calls to the correct aggregate.
-- **Input**: Tool discovery request, Tool call (name, structured payload, session context).
-- **Output**: Tool schema list, Aggregate call dispatched with tracking ID.
-- **Business Rules**: Five stable MCP tools exposed: `execute_command`, `list_commands`, `health_check`, `get_config`, `help`. Feature actions executed via `execute_command`. Surface validates shape only. Unknown tools return `unsupported`.
-- **Edge Cases**: Empty catalog; degraded owning feature; malformed payload; unknown extra fields; oversized input.
-- **Error Handling**: `unsupported` for incompatible protocol/unknown tools; `validation_error` for malformed input; upstream errors passed through.
+### FR-MCP-001: Expose MCP Tools
 
-### FR-002: Format MCP Responses
-- **Description**: Serialize aggregate outcomes into MCP-compliant structured responses.
-- **Input**: Aggregate result/error + tracking ID.
-- **Output**: MCP response (structured content, tracking ID, protocol-compliant status).
-- **Business Rules**: Every response structured per MCP spec. Tracking ID in every response. Payload size bounded; oversized outcomes summarized, substituted, or truncated. Secrets masked via `security`.
-- **Edge Cases**: Oversized payload; binary content; non-serializable value; masking failure.
-- **Error Handling**: Serialization failure falls back to safe summarized envelope; masking failure suppresses fragment.
+#### Business Logic
+Assemble tool schemas from the canonical dispatcher catalog and publish them with names, descriptions, parameters, examples, and availability so clients can discover the public surface.
 
-## API Contract
-| Operation | Input | Output | Description |
-|---|---|---|---|
-| `execute_command` | `action`, `args` | `ActionOutcome | TaskRecord` | Universal action executor routed via Dispatcher; 1:1 parity with CLI; raises `validation_error` on malformed payload, upstream errors passed through unchanged |
-| `list_commands` | `domain`, `format` | `ActionCatalog` | Discover available actions; degraded owning features indicated in schema, not hidden |
-| `health_check` | None | `HealthSnapshot` | Verify system health via Diagnostics |
-| `get_config` | `key` | `ConfigSnapshot` | Retrieve configuration; raises `validation_error` on malformed key |
-| `help` | `topic` | `HelpContent` | Embedded documentation (no runtime filesystem reads); raises `unsupported` on unknown topic |
-## Integration Points
+#### Edge Cases
+TBD
 
-- **3rd Party**: AI Clients (via Model Context Protocol).
-- **Internal**: `dispatcher` (catalog/routing), `diagnostics` (health), `config` (settings), `security` (redaction).
+#### Technical Specification
+| Aspect | Detail |
+| --- | --- |
+| Input | TBD |
+| Output | TBD |
+| Protocol | TBD |
+| Method | TBD |
+| Event | TBD |
+| Error | TBD |
 
-## Non-functional Requirements (Detailed)
+#### Test
+TBD
 
-- **Performance**: Schema assembly from in-memory catalog. Concurrent calls accepted; serialization delegated to Gateway.
-- **Security**: Secrets/tokens/credentials masked in every response path. Oversized input rejected before routing.
-- **Scalability**: Client disconnect mid-call doesn't cancel aggregate execution. Binary content returned as bounded excerpt or reference.
+#### Metric
+TBD
 
-## Test Scenarios / QA Checklist
+### FR-MCP-002: Route Tool Calls
 
-- [ ] Verify tool schemas include names, descriptions, param schemas, and catalog version.
-- [ ] Verify degraded features are indicated in schema, not hidden.
-- [ ] Verify unknown tool returns `unsupported` error per MCP spec.
-- [ ] Verify tracking ID is injected and present in all responses.
-- [ ] Verify 1:1 parity with CLI (same aggregates, same semantics).
+#### Business Logic
+Route every tool call to the same feature aggregate that serves the equivalent CLI command, validating surface-level input shape before dispatch.
 
-## Assumptions & Constraints
+#### Edge Cases
+TBD
 
-- MCP Surface contains zero business logic (no retries, composition, or reinterpretation).
-- Help content is embedded in source code and does not read filesystem files at runtime.
+#### Technical Specification
+| Aspect | Detail |
+| --- | --- |
+| Input | TBD |
+| Output | TBD |
+| Protocol | TBD |
+| Method | TBD |
+| Event | TBD |
+| Error | TBD |
 
-## Glossary
+#### Test
+TBD
 
-- **MCP (Model Context Protocol)**: Standardized protocol for AI agents to interact with external tools.
-- **MCPResponse**: Protocol-compliant structured response containing content, tracking ID, and status.
-- **UnifiedEnvelope**: The internal standardized wrapper that MCPResponse wraps for transport.
-- **TrackingID**: UUIDv4 string for request correlation across logs, metrics, and audit events.
+#### Metric
+TBD
+
+### FR-MCP-003: Format MCP Responses
+
+#### Business Logic
+Format aggregate outcomes into a unified MCP envelope with a tracking ID, oversized-response protection, and recursive secret masking before transmission.
+
+#### Edge Cases
+TBD
+
+#### Technical Specification
+| Aspect | Detail |
+| --- | --- |
+| Input | TBD |
+| Output | TBD |
+| Protocol | TBD |
+| Method | TBD |
+| Event | TBD |
+| Error | TBD |
+
+#### Test
+TBD
+
+#### Metric
+TBD
+
+## Public Interface
+
+The module exposes its bounded operations through the contract protocols declared in the shared MCP module. Implementations live in the feature capability files and are wired by the root container.
 
 ## Reference
 
-- PRD: `./PRD.md`
-- Depends On: `dispatcher`, `diagnostics`, `config`, `job`, `security`
+- [PRD.md](../../PRD.md)
+- Depends On: `asset`, `cli`, `config`, `job`, `launcher`, `security`
+- [ARCHITECTURE.md](../../ARCHITECTURE.md)
+- [BACKLOG.md](BACKLOG.md)
+- [ROADMAP.md](../../ROADMAP.md)

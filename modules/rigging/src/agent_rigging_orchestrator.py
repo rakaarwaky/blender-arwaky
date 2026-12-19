@@ -2,17 +2,19 @@
 
 from __future__ import annotations
 
-from modules.shared.src.common.contract_wave_feature_aggregate import IWaveFeatureAggregate
-from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatureProtocol
-from modules.shared.src.common.taxonomy_core_vo import ObjectName
+from modules.common import IWaveFeatureAggregate
+from modules.common import IWaveFeatureProtocol
+from modules.common import ObjectName
 
 
+# ─── Block 1: Module Declaration ───
 class RiggingOrchestrator(IWaveFeatureAggregate):
     """Coordinate rigging operations without owning Blender transport."""
 
     def __init__(self, executor: IWaveFeatureProtocol) -> None:
         self._executor = executor
 
+# ─── Block 2: Module Contract ───
     async def inspect_armature(self, object_name: ObjectName, limit: int = 100):
         return await self._executor.inspect_armature(object_name, limit)
 
@@ -54,4 +56,5 @@ class RiggingOrchestrator(IWaveFeatureAggregate):
         )
 
     async def get_deformation_state(self, object_name: ObjectName):
+# ─── Block 3: Module Helpers ───
         return await self._executor.get_deformation_state(object_name)

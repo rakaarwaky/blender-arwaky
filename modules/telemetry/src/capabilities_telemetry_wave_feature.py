@@ -1,0 +1,22 @@
+"""Telemetry wave feature protocol implementation.
+
+Implements IWaveFeatureProtocol for telemetry domain.
+This is a marker protocol - the actual transmission is handled by TelemetryTransmissionCapability.
+"""
+
+from __future__ import annotations
+
+from modules.common import IWaveFeatureProtocol
+from modules.common import ObjectName
+
+
+# ─── Block 1: Module Declaration ───
+class TelemetryWaveFeature(IWaveFeatureProtocol):
+    """Marker capability binding the telemetry domain to the wave-feature contract."""
+
+    _taxonomy_type = ObjectName
+
+    # ─── Block 2: Module Contract ───
+
+    # ─── Block 3: Module Helpers ───
+

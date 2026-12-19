@@ -7,10 +7,8 @@ from __future__ import annotations
 
 import threading
 
-from modules.shared.src.gateway.contract_code_execution_protocol import (
-    ICodeExecutionProtocol,
-)
-from modules.shared.src.scene.contract_scene_aggregate import ISceneAggregate
+from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
+from modules.scene.src.contract_scene_aggregate import ISceneAggregate
 
 
 class SceneContainer:

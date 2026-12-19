@@ -5,23 +5,23 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatureProtocol
-from modules.shared.src.mesh.taxonomy_mesh_vo import (
+from modules.common import IWaveFeatureProtocol
+from modules.mesh.src.taxonomy_mesh_vo import (
     MeshMutationVO,
     MeshStatisticsVO,
     MeshValidationFindingVO,
     MeshValidationVO,
 )
 
-_ALLOWED_OPERATIONS = {"recalculate_normals", "triangulate", "remove_doubles"}
-
-
+# ─── Block 1: Module Declaration ───
 class MeshExecutor(IWaveFeatureProtocol):
+
     """Delegate validated mesh behavior to the injected Blender gateway."""
 
     def __init__(self, code_executor: object) -> None:
         self._code_executor = code_executor
 
+# ─── Block 2: Module Contract ───
     async def get_statistics(self, object_name: str) -> MeshStatisticsVO:
         code = """
 import bpy
@@ -79,7 +79,7 @@ result = {"object_name": obj.name, "valid": not findings, "findings": findings}
 
     async def edit(self, object_name: str, operation: str) -> MeshMutationVO:
         operation = str(operation)
-        if operation not in _ALLOWED_OPERATIONS:
+        if operation not in self._ALLOWED_OPERATIONS:
             raise ValueError(f"Unsupported mesh operation: {operation}")
         code = """
 import bmesh
@@ -143,6 +143,9 @@ result = {"object_name": obj.name, "operation": "ensure_mesh_uv_layer", "changed
             message=str(result.get("message", "")),
         )
 
+# ─── Block 3: Module Helpers ───
+    _ALLOWED_OPERATIONS = {"recalculate_normals", "triangulate", "remove_doubles"}
+
     async def _execute(self, code: str) -> Mapping[str, object]:
         result = await self._code_executor.execute_blender_code(code)
         if not isinstance(result, Mapping):
@@ -155,3 +158,4 @@ result = {"object_name": obj.name, "operation": "ensure_mesh_uv_layer", "changed
         if not 1 <= limit <= 1000:
             raise ValueError("limit must be between 1 and 1000")
         return limit
+

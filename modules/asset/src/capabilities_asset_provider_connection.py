@@ -20,17 +20,18 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from modules.shared.src.asset.contract_asset_provider_connection_protocol import (
-    IAssetProviderConnection,
+from modules.asset.src.contract_asset_protocol import (
+    IAssetProviderConnection as IAssetProviderConnectionProtocol,
 )
-from modules.shared.src.common.taxonomy_core_vo import ProviderName
+from modules.common import ProviderName
 
 logger = logging.getLogger("BlenderMCPServer")
 
 HttpOpener = Callable[..., Any]
 
 
-class AssetProviderConnectionImpl(IAssetProviderConnection):
+# ─── Block 1: Module Declaration ───
+class AssetProviderConnectionImpl(IAssetProviderConnectionProtocol):
     """Call real provider APIs through an injectable HTTP opener.
 
     Poly Haven is public for search/details/files. Sketchfab search/details and
@@ -54,6 +55,7 @@ class AssetProviderConnectionImpl(IAssetProviderConnection):
         self._sketchfab_token = sketchfab_token or os.getenv("SKETCHFAB_API_TOKEN")
         self._opener = opener or urllib.request.urlopen
 
+# ─── Block 2: Module Contract ───
     async def send_command(
         self,
         action: str,
@@ -70,6 +72,18 @@ class AssetProviderConnectionImpl(IAssetProviderConnection):
             logger.exception("Unexpected asset provider command failure action=%s", action)
             return {"error": "provider_error", "message": str(exc)}
 
+    def supported_actions(self) -> list[str]:
+        """Return the list of provider actions supported by this implementation."""
+        return [
+            "search_polyhaven_assets",
+            "get_polyhaven_asset_details",
+            "download_polyhaven_asset",
+            "search_sketchfab_models",
+            "get_sketchfab_model_preview",
+            "download_sketchfab_model",
+        ]
+
+# ─── Block 3: Module Helpers ───
     def _send_command_sync(
         self,
         action: str,

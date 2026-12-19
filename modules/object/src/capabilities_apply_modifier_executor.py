@@ -1,6 +1,6 @@
 """Apply modifier capability — business logic and Blender external adaptation.
 
-Implements ApplyModifierProtocol for FR-OBJ-005: adding, updating, removing,
+Implements IApplyModifierProtocol for FR-OBJ-005: adding, updating, removing,
 or applying a modifier on an object with action types, destructive apply
 confirmation, and parameter validation.
 
@@ -12,10 +12,10 @@ Structure:
 
 import logging
 
-from modules.shared.src.common.taxonomy_core_vo import ObjectType, Prompt, SuccessFlag
-from modules.shared.src.object.contract_apply_modifier_protocol import ApplyModifierProtocol
-from modules.shared.src.object.taxonomy_object_error import InvalidModifierTypeError, ModifierActionConfirmationError
-from modules.shared.src.object.taxonomy_object_vo import ApplyModifierVO
+from modules.common import ObjectType, Prompt, SuccessFlag
+from modules.object.src.contract_object_protocol import IApplyModifierProtocol
+from modules.object.src.taxonomy_object_error import InvalidModifierTypeError, ModifierActionConfirmationError
+from modules.object.src.taxonomy_object_vo import ApplyModifierVO
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -48,19 +48,18 @@ MODIFIER_ACTIONS: frozenset[str] = frozenset({"add", "update", "remove", "apply"
 DESTRUCTIVE_ACTIONS: frozenset[str] = frozenset({"apply"})
 
 
-class ApplyModifierExecutor(ApplyModifierProtocol):
+class ApplyModifierExecutor(IApplyModifierProtocol):
     """Concrete implementation for applying modifiers to objects.
 
     FR-OBJ-005: Supports add/update/remove/apply actions, validates parameters,
     requires confirmation for destructive apply, and respects stack order.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(self, code_executor: object | None = None) -> None:
         self._executor = code_executor
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     async def apply_modifier(self, request: ApplyModifierVO) -> ApplyModifierVO:
         """Add, update, remove, or apply a modifier on an object.
 
@@ -87,7 +86,7 @@ class ApplyModifierExecutor(ApplyModifierProtocol):
             raise InvalidModifierTypeError(str(request.modifier_name))
 
         # Generate and execute modifier code
-        code = self._generate_modifier_code(request, mod_type_enum)
+        code = await self._generate_modifier_code(request, mod_type_enum)
 
         try:
             await self._executor.execute_blender_code(Prompt(code))
@@ -104,9 +103,8 @@ class ApplyModifierExecutor(ApplyModifierProtocol):
             logger.error("apply_modifier failed: %s", e)
             raise
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
-    def _generate_modifier_code(self, request: ApplyModifierVO, mod_type_enum: str) -> str:
+    # ─── Block 3: Module Helpers ───
+    async def _generate_modifier_code(self, request: ApplyModifierVO, mod_type_enum: str) -> str:
         """Generate Blender Python code for modifier operations.
 
         Handles add, update, remove, and destructive apply actions.

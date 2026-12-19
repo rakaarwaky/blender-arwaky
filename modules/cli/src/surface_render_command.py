@@ -1,9 +1,8 @@
 """CLI render command — Execute full frame render."""
+from modules.cli.src import _registry, _socket_client
 
 import os
 
-from modules.shared.src.cli.capabilities_cli_registry import Registry
-from modules.shared.src.gateway.capabilities_socket_client import BlenderSocketClient
 
 
 def _mask_error(category: str, ref: str, message: str = "Operation failed") -> dict[str, object]:
@@ -12,7 +11,7 @@ def _mask_error(category: str, ref: str, message: str = "Operation failed") -> d
 
 def handle(args: object, _dispatcher: object | None = None) -> dict[str, object]:
     """Handle render command: execute full frame render."""
-    registry = Registry()
+    registry = _registry()
     error = registry.assert_active(args.filepath)
     if error:
         return _mask_error("state", "cli-409", error)
@@ -24,7 +23,7 @@ def handle(args: object, _dispatcher: object | None = None) -> dict[str, object]
         "resolution_y": args.resolution_y,
     }
     try:
-        with BlenderSocketClient(port=port) as client:
+        with _socket_client(port) as client:
             response = client.send_command("render", params)
             if response.get("status") != "success":
                 return _mask_error("upstream", "cli-502", response.get("message", "Render failed"))

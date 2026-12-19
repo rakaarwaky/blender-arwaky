@@ -8,32 +8,30 @@ from __future__ import annotations
 import logging
 from dataclasses import replace
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common import (
     Prompt,
     PythonCode,
     SuccessFlag,
 )
-from modules.shared.src.gateway.contract_code_execution_protocol import (
-    ICodeExecutionProtocol,
-)
-from modules.shared.src.render.contract_render_camera_config_protocol import (
+from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
+from modules.render.src.contract_render_protocol import (
     IRenderCameraConfigProtocol,
 )
-from modules.shared.src.render.taxonomy_render_constant import (
+from modules.render.src.taxonomy_render_constant import (
     MAX_FOCAL_LENGTH,
     MIN_FOCAL_LENGTH,
     VALID_SENSOR_FITS,
 )
-from modules.shared.src.render.taxonomy_render_error import (
+from modules.render.src.taxonomy_render_error import (
     RenderError,
     RenderErrorCategory,
 )
-from modules.shared.src.render.taxonomy_render_event import CameraConfiguredEvent
-from modules.shared.src.render.taxonomy_render_vo import CameraConfigVO
-from modules.shared.src.render.utility_render_code_builder import (
+from modules.render.src.taxonomy_render_event import CameraConfiguredEvent
+from modules.render.src.taxonomy_render_vo import CameraConfigVO
+from modules.render.src.utility_render_code_builder import (
     build_camera_config_code,
 )
-from modules.shared.src.render.utility_render_result_parser import (
+from modules.render.src.utility_render_result_parser import (
     parse_camera_config_result,
 )
 
@@ -43,7 +41,7 @@ logger = logging.getLogger("BlenderMCPServer")
 class RenderCameraConfigExecutor(IRenderCameraConfigProtocol):
     """Capability for FR-RND-003: camera configuration."""
 
-    # ─── Block 1: definition + constructor ─────────────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         code_executor: ICodeExecutionProtocol,
@@ -52,12 +50,12 @@ class RenderCameraConfigExecutor(IRenderCameraConfigProtocol):
         self._code_executor = code_executor
         self._event_emitter = event_emitter
 
-    # ─── Block 2: protocol methods only ───────────────────────
+    # ─── Block 2: Module Contract ───
     async def configure_camera(self, request: CameraConfigVO) -> CameraConfigVO:
         """Configure camera optical and selection behavior."""
-        validation_error = self._validate(request)
+        validation_error = await self._validate(request)
         if validation_error is not None:
-            return self._failure(request, validation_error.to_prompt())
+            return await self._failure(request, validation_error.to_prompt())
 
         try:
             code = build_camera_config_code(request)
@@ -65,7 +63,7 @@ class RenderCameraConfigExecutor(IRenderCameraConfigProtocol):
             metrics = parse_camera_config_result(raw)
 
             if not str(metrics.resolved_camera_ref).strip():
-                return self._failure(
+                return await self._failure(
                     request,
                     Prompt(
                         f"[{RenderErrorCategory.CAMERA_SETUP.value}] Camera configuration failed: camera not resolved"
@@ -102,13 +100,13 @@ class RenderCameraConfigExecutor(IRenderCameraConfigProtocol):
 
         except Exception:
             logger.exception("Camera configuration failed")
-            return self._failure(
+            return await self._failure(
                 request,
                 Prompt(f"[{RenderErrorCategory.CAMERA_SETUP.value}] Camera configuration failed"),
             )
 
-    # ─── Block 3: dunders / factories / helpers ───────────────
-    def _validate(self, request: CameraConfigVO) -> RenderError | None:
+    # ─── Block 3: Module Helpers ───
+    async def _validate(self, request: CameraConfigVO) -> RenderError | None:
         focal_length = float(request.focal_length)
 
         if not (MIN_FOCAL_LENGTH <= focal_length <= MAX_FOCAL_LENGTH):
@@ -128,7 +126,7 @@ class RenderCameraConfigExecutor(IRenderCameraConfigProtocol):
     async def _execute_blender_code(self, code: PythonCode) -> Prompt:
         return await self._code_executor.execute_python(code)
 
-    def _failure(self, request: CameraConfigVO, message: Prompt) -> CameraConfigVO:
+    async def _failure(self, request: CameraConfigVO, message: Prompt) -> CameraConfigVO:
         return replace(
             request,
             success=SuccessFlag(False),

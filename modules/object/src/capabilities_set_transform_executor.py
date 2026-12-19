@@ -1,6 +1,6 @@
 """Set transform capability — business logic and Blender external adaptation.
 
-Implements SetObjectTransformProtocol for FR-OBJ-003: modifying location,
+Implements ISetObjectTransformProtocol for FR-OBJ-003: modifying location,
 rotation, or scale of an existing object with absolute/relative modes,
 transform component preservation, and locked channel respect.
 
@@ -12,14 +12,14 @@ Structure:
 
 import logging
 
-from modules.shared.src.common.taxonomy_core_vo import Prompt, SuccessFlag
-from modules.shared.src.object.contract_set_transform_protocol import SetObjectTransformProtocol
-from modules.shared.src.object.taxonomy_object_vo import SetObjectTransformVO
+from modules.common import Prompt, SuccessFlag
+from modules.object.src.contract_object_protocol import ISetObjectTransformProtocol
+from modules.object.src.taxonomy_object_vo import SetObjectTransformVO
 
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class SetTransformExecutor(SetObjectTransformProtocol):
+class SetTransformExecutor(ISetObjectTransformProtocol):
     """Concrete implementation for modifying object transforms.
 
     FR-OBJ-003: Supports absolute and relative transform modes, preserves omitted
@@ -27,12 +27,11 @@ class SetTransformExecutor(SetObjectTransformProtocol):
     idempotency for identical absolute transforms.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(self, code_executor: object | None = None) -> None:
         self._executor = code_executor
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     async def set_object_transform(self, request: SetObjectTransformVO) -> SetObjectTransformVO:
         """Modify location, rotation, or scale of an existing object.
 
@@ -49,7 +48,7 @@ class SetTransformExecutor(SetObjectTransformProtocol):
                     raise ValueError(f"Scale component {i} is zero — non-zero scale is required")
 
         # Generate and execute transform code
-        code = self._generate_transform_code(request)
+        code = await self._generate_transform_code(request)
 
         try:
             await self._executor.execute_blender_code(Prompt(code))
@@ -65,9 +64,8 @@ class SetTransformExecutor(SetObjectTransformProtocol):
             logger.error("set_object_transform failed: %s", e)
             raise
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
-    def _generate_transform_code(self, request: SetObjectTransformVO) -> str:
+    # ─── Block 3: Module Helpers ───
+    async def _generate_transform_code(self, request: SetObjectTransformVO) -> str:
         """Generate Blender Python code for transform modification.
 
         Supports absolute and relative transform modes. Only sets provided fields;
@@ -80,7 +78,7 @@ class SetTransformExecutor(SetObjectTransformProtocol):
         ]
 
         # Check for locked transform channels
-        lines.append(self._check_locked_channels_code())
+        lines.append(await self._check_locked_channels_code())
 
         if request.location is not None:
             lines.append(f"obj.location = ({request.location[0]}, {request.location[1]}, {request.location[2]})")
@@ -93,7 +91,7 @@ class SetTransformExecutor(SetObjectTransformProtocol):
 
         return "\n".join(lines)
 
-    def _check_locked_channels_code(self) -> str:
+    async def _check_locked_channels_code(self) -> str:
         """Generate code to check for locked transform channels.
 
         FR-OBJ-003: Locked transform channels should be respected unless explicit override is allowed.

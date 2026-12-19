@@ -1,25 +1,41 @@
-"""Job feature module — AES implementation.
+"""Job domain — contracts, taxonomy, and shared types."""
 
-5 FRs → 5 protocols → 5 capabilities → 1 agent → 1 root.
-"""
-
-from .agent_job_orchestrator import JobOrchestrator
-from .capabilities_job_checker import JobCapacityChecker
-from .capabilities_job_evaluator import JobCancellationEvaluator
-from .capabilities_job_event_publisher import JobLoggingEventPublisher
-from .capabilities_job_monitor import JobStatusMonitor
-from .capabilities_job_repository import InMemoryJobLifecycleRepository
-from .capabilities_job_resolver import JobCleanupResolver
-from .root_job_container import JobContainer, create_job_feature
+from .contract_job_aggregate import IJobAggregate
+from .contract_job_monitor_protocol import IJobMonitor
+from .contract_job_protocol import (
+    IJobCancellation,
+    IJobCapacity,
+    IJobCleanup,
+    IJobEventPublisher,
+    IJobLifecycle,
+    IJobSchedulerProtocol,
+)
+from .taxonomy_job_constant import (
+    JOB_STATE_CANCELLED,
+    JOB_STATE_COMPLETED,
+    JOB_STATE_FAILED,
+    JOB_STATE_PENDING,
+    JOB_STATE_RUNNING,
+    JOB_STATE_TIMED_OUT,
+)
+from .taxonomy_job_error import JobValidationError
+from .taxonomy_job_event import JobEvent
 
 __all__ = [
-    "JobCapacityChecker",
-    "JobCancellationEvaluator",
-    "JobLoggingEventPublisher",
-    "JobOrchestrator",
-    "JobStatusMonitor",
-    "JobCleanupResolver",
-    "InMemoryJobLifecycleRepository",
-    "JobContainer",
-    "create_job_feature",
+    "IJobAggregate",
+    "IJobCancellation",
+    "IJobCapacity",
+    "IJobCleanup",
+    "IJobEventPublisher",
+    "IJobLifecycle",
+    "IJobMonitor",
+    "IJobSchedulerProtocol",
+    "JOB_STATE_CANCELLED",
+    "JOB_STATE_COMPLETED",
+    "JOB_STATE_FAILED",
+    "JOB_STATE_PENDING",
+    "JOB_STATE_RUNNING",
+    "JOB_STATE_TIMED_OUT",
+    "JobEvent",
+    "JobValidationError",
 ]

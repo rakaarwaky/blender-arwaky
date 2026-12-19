@@ -1,23 +1,74 @@
+"""Gateway domain — re-exports for contract protocols and taxonomy types."""
+
 from .agent_gateway_orchestrator import GatewayOrchestrator
-from .capabilities_code_execution import CodeExecutionAdapter, CodeExecutionExecutor
-from .capabilities_connection_maintenance import MaintenanceExecutor
-from .capabilities_connection_manager import BlenderConnection, ConnectionExecutor
-from .capabilities_scene_queue import OperationQueue, OperationState, SceneQueueExecutor
-from .capabilities_transport_executor import BlenderCommandAdapter, TransportExecutor
-from .root_gateway_container import GatewayContainer, create_gateway_feature
+from .capabilities_socket_client import BlenderSocketClient
+from .contract_gateway_protocol import (
+    ICodeExecutionProtocol,
+    IConnectionMaintenanceProtocol,
+    IConnectionProtocol,
+    ISceneQueueProtocol,
+    ITransportProtocol,
+)
+from .taxonomy_gateway_error import (
+    AuthenticationError,
+    ChannelConflictError,
+    ConnectionError,
+    GatewayError,
+    GatewayExecutionError,
+    GatewayProviderError,
+    GatewayValidationError,
+    PayloadLimitError,
+    ProtocolVersionMismatchError,
+    SecurityViolationError,
+    TimeoutError,
+    TransportParseError,
+)
+from .taxonomy_gateway_vo import (
+    CodeExecutionOutcomeVO,
+    CodeExecutionVO,
+    ConnectionConfigVO,
+    ConnectionOutcomeVO,
+    ConnectionState,
+    ConnectionStatusVO,
+    QueueStatusVO,
+    SceneOperationOutcomeVO,
+    SceneOperationVO,
+    TransportMessageVO,
+    TransportOutcomeVO,
+    TransportType,
+)
 
 __all__ = [
-    "BlenderCommandAdapter",
-    "BlenderConnection",
-    "CodeExecutionAdapter",
-    "CodeExecutionExecutor",
-    "ConnectionExecutor",
-    "GatewayContainer",
     "GatewayOrchestrator",
-    "MaintenanceExecutor",
-    "OperationQueue",
-    "OperationState",
-    "SceneQueueExecutor",
-    "TransportExecutor",
-    "create_gateway_feature",
+    "AuthenticationError",
+    "BlenderSocketClient",
+    "ChannelConflictError",
+    "CodeExecutionOutcomeVO",
+    "ICodeExecutionProtocol",
+    "CodeExecutionVO",
+    "ConnectionConfigVO",
+    "ConnectionError",
+    "IConnectionMaintenanceProtocol",
+    "ConnectionOutcomeVO",
+    "IConnectionProtocol",
+    "ConnectionState",
+    "ConnectionStatusVO",
+    "GatewayError",
+    "GatewayExecutionError",
+    "GatewayProviderError",
+    "GatewayValidationError",
+    "PayloadLimitError",
+    "ProtocolVersionMismatchError",
+    "QueueStatusVO",
+    "SceneOperationOutcomeVO",
+    "SceneOperationProtocol",
+    "SceneOperationVO",
+    "ISceneQueueProtocol",
+    "SecurityViolationError",
+    "TimeoutError",
+    "TransportMessageVO",
+    "TransportOutcomeVO",
+    "TransportParseError",
+    "ITransportProtocol",
+    "TransportType",
 ]

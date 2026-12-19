@@ -6,15 +6,16 @@ and redaction rules used by consuming features for masking.
 
 from __future__ import annotations
 
-from modules.shared.src.config.contract_redaction_rules_protocol import IRedactionRulesProtocol
-from modules.shared.src.config.taxonomy_config_constant import (
+from modules.common import ConfigPath
+from modules.config.src.contract_config_protocol import IRedactionRulesProtocol
+from modules.config.src.taxonomy_config_constant import (
     REDACTION_PLACEHOLDER,
     SENSITIVE_KEY_PATTERNS,
 )
-from modules.shared.src.config.taxonomy_config_vo import RedactionRule, SettingsData, SettingsValue
+from modules.config.src.taxonomy_config_vo import RedactionRule, SettingsData, SettingsValue
 
 
-# ─── Block 1: Class Definition & Constructor ───────────────
+# ─── Block 1: Module Declaration ───
 class RedactionRulesCapability(IRedactionRulesProtocol):
     """FR-CFG-005: Provide redaction rules.
 
@@ -39,15 +40,14 @@ class RedactionRulesCapability(IRedactionRulesProtocol):
             full_redact=True,
         )
 
-    # ─── Block 2: Protocol Method Implementation ──────────────
-
+    # ─── Block 2: Module Contract ───
     def get_redaction_rule(self) -> RedactionRule:
         """Return the authoritative redaction rule."""
         return self._rule
 
-    def redact_value(self, key: str, value: SettingsValue) -> SettingsValue:
+    def redact_value(self, key: ConfigPath, value: SettingsValue) -> SettingsValue:
         """Redact a value if its key matches a sensitive pattern."""
-        if self._rule.matches_key(key):
+        if self._rule.matches_key(str(key)):
             return self._rule.placeholder
         return value
 
@@ -65,7 +65,6 @@ class RedactionRulesCapability(IRedactionRulesProtocol):
                 result[key] = value
         return result
 
-    # ─── Block 3: Dunder Methods, Factories, Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "RedactionRulesCapability()"

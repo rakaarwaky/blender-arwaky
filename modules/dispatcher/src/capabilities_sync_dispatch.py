@@ -11,17 +11,15 @@ import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from modules.shared.src.dispatcher.contract_sync_dispatch_protocol import (
-    SyncDispatchProtocol,
-)
-from modules.shared.src.dispatcher.taxonomy_action_command_vo import ActionCommandVO
-from modules.shared.src.dispatcher.taxonomy_dispatch_error import DispatchErrorCategory
-from modules.shared.src.dispatcher.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
+from modules.dispatcher.src.contract_dispatcher_protocol import ISyncDispatchProtocol
+from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
+from modules.dispatcher.src.taxonomy_dispatch_error import DispatchErrorCategory
+from modules.dispatcher.src.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
 
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class SyncDispatchExecutor(SyncDispatchProtocol):
+class SyncDispatchExecutor(ISyncDispatchProtocol):
     """Concrete implementation for synchronous action dispatch.
 
     FR-DSP-004: Routes to owning feature, enforces timeout, maps errors.
@@ -32,8 +30,7 @@ class SyncDispatchExecutor(SyncDispatchProtocol):
     this prevents fake-success responses (FR-DSP-004 routing integrity).
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
-
+    # ─── Block 1: Module Declaration ───
     def __init__(self, execute_action: object) -> None:
         if execute_action is None:
             raise ValueError(
@@ -43,16 +40,7 @@ class SyncDispatchExecutor(SyncDispatchProtocol):
         self._execute = execute_action
         self._pool = ThreadPoolExecutor(max_workers=1)
 
-    def __enter__(self) -> "SyncDispatchExecutor":
-        """Enter context manager."""
-        return self
-
-    def __exit__(self, exc_type: object, exc_val: object, exc_tb: object) -> None:
-        """Exit context manager — shut down the thread pool."""
-        self._pool.shutdown(wait=True)
-
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     def dispatch_sync(self, request: ActionCommandVO) -> UnifiedResultEnvelopeVO:
         """Route a validated action to its owning feature and return normalized result.
 
@@ -121,8 +109,7 @@ class SyncDispatchExecutor(SyncDispatchProtocol):
                 },
             )
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     def _map_error_category(self, error: Exception) -> str:
         """Map domain error to unified error category (FR-DSP-004).
 
@@ -148,3 +135,11 @@ class SyncDispatchExecutor(SyncDispatchProtocol):
 
     def __repr__(self) -> str:
         return f"SyncDispatchExecutor(execute={self._execute is not None})"
+
+    def __enter__(self) -> "SyncDispatchExecutor":
+        """Enter context manager."""
+        return self
+
+    def __exit__(self, exc_type: object, exc_val: object, exc_tb: object) -> None:
+        """Exit context manager — shut down the thread pool."""
+        self._pool.shutdown(wait=True)

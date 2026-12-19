@@ -1,6 +1,6 @@
 """Create primitive capability — business logic and Blender external adaptation.
 
-Implements CreatePrimitiveProtocol for FR-OBJ-002: creating basic geometric
+Implements ICreatePrimitiveProtocol for FR-OBJ-002: creating basic geometric
 primitives via Blender operators with extended primitive catalog, naming policy,
 size validation, and collection support.
 
@@ -12,17 +12,17 @@ Structure:
 
 import logging
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common import (
     ObjectName,
     Prompt,
     SuccessFlag,
 )
 
 # No utility imports needed — all string formatting done inline
-from modules.shared.src.object.contract_create_primitive_protocol import CreatePrimitiveProtocol
-from modules.shared.src.object.taxonomy_object_constant import NON_MESH_PRIMITIVES, PRIMITIVE_OPS_MAP
-from modules.shared.src.object.taxonomy_object_error import InvalidPrimitiveTypeError
-from modules.shared.src.object.taxonomy_object_vo import CreatePrimitiveVO
+from modules.object.src.contract_object_protocol import ICreatePrimitiveProtocol
+from modules.object.src.taxonomy_object_constant import NON_MESH_PRIMITIVES, PRIMITIVE_OPS_MAP
+from modules.object.src.taxonomy_object_error import InvalidPrimitiveTypeError
+from modules.object.src.taxonomy_object_vo import CreatePrimitiveVO
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -30,19 +30,18 @@ logger = logging.getLogger("BlenderMCPServer")
 ALL_SUPPORTED_PRIMITIVES: frozenset[str] = frozenset(set(PRIMITIVE_OPS_MAP.keys()) | set(NON_MESH_PRIMITIVES.keys()))
 
 
-class CreatePrimitiveExecutor(CreatePrimitiveProtocol):
+class CreatePrimitiveExecutor(ICreatePrimitiveProtocol):
     """Concrete implementation for creating geometric primitives.
 
     FR-OBJ-002: Extended primitive catalog, naming policy (reject/auto-suffix/overwrite),
     size validation, collection support, and rotation handling.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(self, code_executor: object | None = None) -> None:
         self._executor = code_executor
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     async def create_primitive(self, request: CreatePrimitiveVO) -> CreatePrimitiveVO:
         """Create a basic geometric primitive via Blender operator.
 
@@ -60,7 +59,7 @@ class CreatePrimitiveExecutor(CreatePrimitiveProtocol):
         resolved_name = await self._resolve_name(request)
 
         # Generate and execute creation code
-        code = self._generate_creation_code(op, request, resolved_name)
+        code = await self._generate_creation_code(op, request, resolved_name)
 
         try:
             await self._executor.execute_blender_code(Prompt(code))
@@ -77,8 +76,7 @@ class CreatePrimitiveExecutor(CreatePrimitiveProtocol):
             logger.error("create_primitive failed: %s", e)
             raise
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     async def _resolve_name(self, request: CreatePrimitiveVO) -> str:
         """Resolve object name with naming policy.
 
@@ -134,7 +132,7 @@ class CreatePrimitiveExecutor(CreatePrimitiveProtocol):
         except Exception:
             return f"Primitive_{id(request)}"
 
-    def _generate_creation_code(self, op: str, request: CreatePrimitiveVO, resolved_name: str) -> str:
+    async def _generate_creation_code(self, op: str, request: CreatePrimitiveVO, resolved_name: str) -> str:
         """Generate Blender Python code for primitive creation.
 
         Handles size parameters, location, rotation, scale, and naming.
@@ -165,7 +163,7 @@ class CreatePrimitiveExecutor(CreatePrimitiveProtocol):
         return "\n".join(lines)
 
     @staticmethod
-    def _resolve_primitive_op(primitive_type: str) -> str | None:
+    async def _resolve_primitive_op(primitive_type: str) -> str | None:
         """Resolve a primitive type string to a Blender operator string.
 
         Handles Enum-style strings like 'primitivetype.sphere' by extracting the part after '.'.

@@ -1,7 +1,7 @@
 """Capabilities: Archive guard — FR-SEC-002.
 
 Validates archive extraction safety: path traversal, symlink, depth, size, count limits.
-Implements ExtractArchiveProtocol.
+Implements IExtractArchiveProtocol.
 """
 
 from __future__ import annotations
@@ -9,26 +9,26 @@ from __future__ import annotations
 import os
 from urllib.parse import unquote
 
-from modules.shared.src.security.contract_extract_archive_protocol import ExtractArchiveProtocol
-from modules.shared.src.security.taxonomy_security_vo import (
+from modules.security.src.contract_security_protocol import IExtractArchiveProtocol
+from modules.security.src.taxonomy_security_vo import (
     ArchiveExtractionVO,
     RejectedEntryVO,
     SecurityPolicyVO,
 )
-from modules.shared.src.security.utility_security_path import (
+from modules.security.src.utility_security_path import (
     is_within_allowed_dirs,
     normalize_path,
 )
 
 
-class ArchiveGuard(ExtractArchiveProtocol):
+class ArchiveGuard(IExtractArchiveProtocol):
     """Validates archive extraction against safety policy."""
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(self, policy: SecurityPolicyVO | None = None) -> None:
         self._policy = policy or SecurityPolicyVO()
 
-    # ─── Block 2: Public Contract  ────────────────────────
+    # ─── Block 2: Module Contract ───
     async def validate_extraction(self, request: ArchiveExtractionVO) -> ArchiveExtractionVO:
         """Validate and guard archive extraction against safety policy."""
         opts = request.options
@@ -141,6 +141,6 @@ class ArchiveGuard(ExtractArchiveProtocol):
             audit_metadata={"entry_count": entry_count, "total_size": total_size},
         )
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ─────
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "ArchiveGuard()"

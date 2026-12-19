@@ -4,17 +4,17 @@ Wires capabilities to protocols and bootstraps the orchestrator.
 All dependencies injected — zero cross-feature imports, zero business logic.
 """
 
-from modules.shared.src.gateway.contract_code_validation_protocol import (
-    CodeValidationProtocol,
+from modules.gateway.src.contract_gateway_aggregate import IGatewayAggregate
+from modules.gateway.src.contract_gateway_protocol import (
+    ICodeValidationProtocol,
 )
-from modules.shared.src.gateway.contract_gateway_aggregate import IGatewayAggregate
-from modules.shared.src.gateway.taxonomy_gateway_vo import ConnectionConfigVO
-from modules.shared.src.launcher.contract_launcher_operate_aggregate import (
+from modules.gateway.src.taxonomy_gateway_vo import ConnectionConfigVO
+from modules.launcher.src.contract_launcher_operate_aggregate import (
     ILauncherOperateAggregate,
 )
 
 from .agent_gateway_orchestrator import GatewayOrchestrator
-from .capabilities_code_execution import CodeExecutionExecutor
+from .capabilities_code_execution_executor import CodeExecutionExecutor
 from .capabilities_connection_maintenance import MaintenanceExecutor
 from .capabilities_connection_manager import ConnectionExecutor
 from .capabilities_scene_queue import SceneQueueExecutor
@@ -38,7 +38,7 @@ class GatewayContainer:
         self,
         launcher: ILauncherOperateAggregate | None = None,
         connection_config: ConnectionConfigVO | None = None,
-        code_validation: CodeValidationProtocol | None = None,
+        code_validation: ICodeValidationProtocol | None = None,
     ) -> None:
         self._launcher = launcher
         self._connection_config = connection_config or ConnectionConfigVO(
@@ -49,7 +49,7 @@ class GatewayContainer:
 
         if code_validation is None:
             raise ValueError(
-                "GatewayContainer requires a CodeValidationProtocol instance. "
+                "GatewayContainer requires a ICodeValidationProtocol instance. "
                 "The caller (entry point) must provide one."
             )
 
@@ -95,7 +95,7 @@ class GatewayContainer:
 def create_gateway_feature(
     launcher: ILauncherOperateAggregate | None = None,
     connection_config: ConnectionConfigVO | None = None,
-    code_validation: CodeValidationProtocol | None = None,
+    code_validation: ICodeValidationProtocol | None = None,
 ) -> IGatewayAggregate:
     """Factory function to create the gateway orchestrator."""
     container = GatewayContainer(

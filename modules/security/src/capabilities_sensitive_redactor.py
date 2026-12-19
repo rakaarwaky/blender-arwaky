@@ -1,34 +1,31 @@
 """Capabilities: Sensitive redactor — FR-SEC-004.
 
 Detects and redacts sensitive values from text and structured data.
-Implements RedactSensitiveProtocol.
+Implements IRedactSensitiveProtocol.
 """
 
 from __future__ import annotations
 
 import re
 
-from modules.shared.src.security import taxonomy_security_constant
-from modules.shared.src.security.contract_redact_sensitive_protocol import RedactSensitiveProtocol
-from modules.shared.src.security.taxonomy_security_vo import RedactionVO
-
-KV_VALUE = taxonomy_security_constant.KV_VALUE
-REDACTION_SENSITIVE_PATTERNS = taxonomy_security_constant.REDACTION_SENSITIVE_PATTERNS
+from modules.security.src import taxonomy_security_constant
+from modules.security.src.contract_security_protocol import IRedactSensitiveProtocol
+from modules.security.src.taxonomy_security_vo import RedactionVO
 
 
-class SensitiveRedactor(RedactSensitiveProtocol):
+class SensitiveRedactor(IRedactSensitiveProtocol):
     """Detects and redacts sensitive values from text using pattern and key-based detection."""
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+# ─── Block 1: Module Declaration ───
     def __init__(
         self,
         extra_patterns: tuple[str, ...] = (),
         extra_key_names: tuple[str, ...] = (),
     ) -> None:
-        self._patterns = REDACTION_SENSITIVE_PATTERNS + extra_patterns
+        self._patterns = taxonomy_security_constant.REDACTION_SENSITIVE_PATTERNS + extra_patterns
         self._key_names = extra_key_names
 
-    # ─── Block 2: Public Contract  ────────────────────────
+# ─── Block 2: Module Contract ───
     async def redact(self, request: RedactionVO) -> RedactionVO:
         """Detect and redact sensitive values from text.
 
@@ -47,7 +44,7 @@ class SensitiveRedactor(RedactSensitiveProtocol):
             all_keys = self._key_names + request.key_names
             for key in all_keys:
                 # Case-insensitive quoted-key aware matching
-                pattern = rf'((["\']?)(?i:{re.escape(key)})\2\s*[:=]\s*)' + KV_VALUE
+                pattern = rf'((["\']?)(?i:{re.escape(key)})\2\s*[:=]\s*)' + taxonomy_security_constant.KV_VALUE
                 text, count = re.subn(pattern, r"\1[REDACTED]", text)
                 redacted_count += count
 
@@ -71,6 +68,6 @@ class SensitiveRedactor(RedactSensitiveProtocol):
                 failure_reason=str(exc),
             )
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ─────
+# ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "SensitiveRedactor()"

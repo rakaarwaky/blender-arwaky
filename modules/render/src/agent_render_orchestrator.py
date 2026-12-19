@@ -12,12 +12,14 @@ Agent layer:
 
 from __future__ import annotations
 
-from modules.shared.src.render.contract_render_aggregate import IRenderAggregate
-from modules.shared.src.render.contract_render_camera_config_protocol import IRenderCameraConfigProtocol
-from modules.shared.src.render.contract_render_hdri_config_protocol import IRenderHdriConfigProtocol
-from modules.shared.src.render.contract_render_scene_image_protocol import IRenderSceneImageProtocol
-from modules.shared.src.render.contract_render_viewport_capture_protocol import IRenderViewportCaptureProtocol
-from modules.shared.src.render.taxonomy_render_vo import (
+from modules.render.src.contract_render_aggregate import IRenderAggregate
+from modules.render.src.contract_render_protocol import (
+    IRenderCameraConfigProtocol,
+    IRenderHdriConfigProtocol,
+    IRenderSceneImageProtocol,
+    IRenderViewportCaptureProtocol,
+)
+from modules.render.src.taxonomy_render_vo import (
     CameraConfigVO,
     HdriConfigVO,
     RenderSceneVO,
@@ -28,7 +30,7 @@ from modules.shared.src.render.taxonomy_render_vo import (
 class RenderOrchestrator(IRenderAggregate):
     """Orchestrates render capabilities."""
 
-    # ─── Block 1: definition + constructor ─────────────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         viewport_capture: IRenderViewportCaptureProtocol,
@@ -41,7 +43,7 @@ class RenderOrchestrator(IRenderAggregate):
         self._camera_config = camera_config
         self._hdri_config = hdri_config
 
-    # ─── Block 2: aggregate methods only ──────────────────────
+    # ─── Block 2: Module Contract ───
     async def capture_viewport(self, request: ViewportCaptureVO) -> ViewportCaptureVO:
         """FR-RND-001: delegate to viewport capture capability."""
         return await self._viewport_capture.capture_viewport(request)
@@ -58,6 +60,6 @@ class RenderOrchestrator(IRenderAggregate):
         """FR-RND-004: delegate to HDRI configuration capability."""
         return await self._hdri_config.configure_hdri(request)
 
-    # ─── Block 3: dunders / factories / helpers ───────────────
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "RenderOrchestrator()"

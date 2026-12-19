@@ -5,20 +5,20 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatureProtocol
-from modules.shared.src.vse.taxonomy_vse_vo import SequenceMutationVO, SequenceStateVO, SequenceStripVO
+from modules.common import IWaveFeatureProtocol
+from modules.vse.src.taxonomy_vse_vo import SequenceMutationVO, SequenceStateVO, SequenceStripVO
 
-_ALLOWED_STRIP_TYPES = {"COLOR", "IMAGE", "MOVIE", "SOUND"}
-
-
+# ─── Block 1: Module Declaration ───
 class VseExecutor(IWaveFeatureProtocol):
+
     """Delegate VSE operations to the injected Blender gateway."""
 
     def __init__(self, code_executor: object) -> None:
         self._code_executor = code_executor
 
+# ─── Block 2: Module Contract ───
     async def inspect(self, limit: int = 100) -> SequenceStateVO:
-        limit = self._bounded_limit(limit)
+        limit = await self._bounded_limit(limit)
         code = """
 import bpy
 scene = bpy.context.scene
@@ -60,14 +60,14 @@ result = {"sequence_present": editor is not None, "strips": strips}
         frame_end: int | None = None,
     ) -> SequenceMutationVO:
         strip_type = str(strip_type).upper()
-        if strip_type not in _ALLOWED_STRIP_TYPES:
+        if strip_type not in self._ALLOWED_STRIP_TYPES:
             raise ValueError(f"Unsupported sequence strip type: {strip_type}")
         name = str(strip_name).strip()
         if not name or len(name) > 128:
             raise ValueError("strip_name must be 1-128 characters")
-        channel = self._bounded_channel(channel)
-        start = self._bounded_frame(frame_start)
-        end = start + 1 if frame_end is None else self._bounded_frame(frame_end)
+        channel = await self._bounded_channel(channel)
+        start = await self._bounded_frame(frame_start)
+        end = start + 1 if frame_end is None else await self._bounded_frame(frame_end)
         if end <= start:
             raise ValueError("frame_end must be greater than frame_start")
         if strip_type != "COLOR" and not filepath:
@@ -145,8 +145,8 @@ result = {"changed": True, "strip_name": __STRIP_NAME__, "message": "Sequence st
     async def render(
         self, output_path: str, frame_start: int | None = None, frame_end: int | None = None
     ) -> SequenceMutationVO:
-        start = None if frame_start is None else self._bounded_frame(frame_start)
-        end = None if frame_end is None else self._bounded_frame(frame_end)
+        start = None if frame_start is None else await self._bounded_frame(frame_start)
+        end = None if frame_end is None else await self._bounded_frame(frame_end)
         if start is not None and end is not None and end < start:
             raise ValueError("frame_end must be greater than or equal to frame_start")
         code = """
@@ -185,6 +185,9 @@ finally:
             message=str(result.get("message", "")),
         )
 
+# ─── Block 3: Module Helpers ───
+    _ALLOWED_STRIP_TYPES = {"COLOR", "IMAGE", "MOVIE", "SOUND"}
+
     async def _execute(self, code: str) -> Mapping[str, object]:
         result = await self._code_executor.execute_blender_code(code)
         if not isinstance(result, Mapping):
@@ -192,22 +195,23 @@ finally:
         return result
 
     @staticmethod
-    def _bounded_limit(value: int) -> int:
+    async def _bounded_limit(value: int) -> int:
         limit = int(value)
         if not 1 <= limit <= 1000:
             raise ValueError("limit must be between 1 and 1000")
         return limit
 
     @staticmethod
-    def _bounded_channel(value: int) -> int:
+    async def _bounded_channel(value: int) -> int:
         channel = int(value)
         if not 1 <= channel <= 128:
             raise ValueError("channel must be between 1 and 128")
         return channel
 
     @staticmethod
-    def _bounded_frame(value: int) -> int:
+    async def _bounded_frame(value: int) -> int:
         frame = int(value)
         if not -100000 <= frame <= 100000:
             raise ValueError("frame must be between -100000 and 100000")
         return frame
+

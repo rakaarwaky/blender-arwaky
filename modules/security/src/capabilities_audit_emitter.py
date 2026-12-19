@@ -1,7 +1,7 @@
 """Capabilities: Audit emitter — FR-SEC-005.
 
 Emits structured security audit events for violations, suspicious activity, and policy overrides.
-Implements EmitAuditProtocol.
+Implements IEmitAuditProtocol.
 
 FR-SEC-004: tokens/credentials/auth tokens must not appear in logs. Audit events are
 observability output, so a sensitive value nested in `target_metadata` (or
@@ -16,9 +16,9 @@ import time
 import uuid
 from typing import Protocol
 
-from modules.shared.src.security.contract_emit_audit_protocol import EmitAuditProtocol
-from modules.shared.src.security.taxonomy_security_vo import AuditSeverity, SecurityAuditEventVO
-from modules.shared.src.security.utility_security_redactor import redact_sensitive
+from modules.security.src.contract_security_protocol import IEmitAuditProtocol
+from modules.security.src.taxonomy_security_vo import AuditSeverity, SecurityAuditEventVO
+from modules.security.src.utility_security_redactor import redact_sensitive
 
 logger = logging.getLogger(__name__)
 
@@ -29,10 +29,10 @@ class _AuditSink(Protocol):
     def deliver(self, event: SecurityAuditEventVO) -> None: ...
 
 
-class AuditEmitter(EmitAuditProtocol):
+class AuditEmitter(IEmitAuditProtocol):
     """Emits structured security audit events with fallback on sink failure."""
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         sink: _AuditSink | None = None,
@@ -41,7 +41,7 @@ class AuditEmitter(EmitAuditProtocol):
         self._sink = sink
         self._fallback_buffer: list[SecurityAuditEventVO] = fallback_buffer if fallback_buffer is not None else []
 
-    # ─── Block 2: Public Contract  ────────────────────────
+    # ─── Block 2: Module Contract ───
     async def emit_audit(self, event: SecurityAuditEventVO) -> SecurityAuditEventVO:
         """Emit a structured security audit event for violations and policy activity.
 
@@ -98,6 +98,6 @@ class AuditEmitter(EmitAuditProtocol):
 
         return emitted
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ─────
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "AuditEmitter()"

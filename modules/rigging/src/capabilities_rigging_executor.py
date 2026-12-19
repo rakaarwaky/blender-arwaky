@@ -6,24 +6,24 @@ import json
 import math
 from collections.abc import Mapping
 
-from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatureProtocol
-from modules.shared.src.rigging.taxonomy_rigging_vo import (
+from modules.common import IWaveFeatureProtocol
+from modules.rigging.src.taxonomy_rigging_vo import (
     ArmatureStateVO,
     DeformationStateVO,
     RiggingMutationVO,
 )
 
-_ALLOWED_CONSTRAINT_TYPES = {"COPY_LOCATION", "COPY_ROTATION", "LIMIT_LOCATION", "LIMIT_ROTATION"}
-
-
+# ─── Block 1: Module Declaration ───
 class RiggingExecutor(IWaveFeatureProtocol):
+
     """Delegate rigging operations to the injected Blender gateway."""
 
     def __init__(self, code_executor: object) -> None:
         self._code_executor = code_executor
 
+# ─── Block 2: Module Contract ───
     async def inspect_armature(self, object_name: str, limit: int = 100) -> ArmatureStateVO:
-        limit = self._bounded_limit(limit)
+        limit = await self._bounded_limit(limit)
         code = """
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
@@ -59,9 +59,9 @@ result = {"object_name": obj.name, "bone_count": len(obj.data.bones), "bones": b
         rotation_euler: list[float] | None = None,
         scale: list[float] | None = None,
     ) -> RiggingMutationVO:
-        location = self._bounded_vector(location, "location", -100000.0, 100000.0)
-        rotation_euler = self._bounded_vector(rotation_euler, "rotation_euler", -math.tau * 1000.0, math.tau * 1000.0)
-        scale = self._bounded_vector(scale, "scale", -1000.0, 1000.0)
+        location = await self._bounded_vector(location, "location", -100000.0, 100000.0)
+        rotation_euler = await self._bounded_vector(rotation_euler, "rotation_euler", -math.tau * 1000.0, math.tau * 1000.0)
+        scale = await self._bounded_vector(scale, "scale", -1000.0, 1000.0)
         if location is None and rotation_euler is None and scale is None:
             raise ValueError("at least one pose transform vector is required")
         code = """
@@ -116,7 +116,7 @@ result = {"object_name": obj.name, "changed": changed, "operation": "set_pose_bo
         subtarget: str | None = None,
     ) -> RiggingMutationVO:
         constraint_type = str(constraint_type).upper()
-        if constraint_type not in _ALLOWED_CONSTRAINT_TYPES:
+        if constraint_type not in self._ALLOWED_CONSTRAINT_TYPES:
             raise ValueError(f"Unsupported bone constraint type: {constraint_type}")
         name = str(constraint_name or f"Arwaky_{constraint_type}").strip()
         if not name or len(name) > 128:
@@ -193,9 +193,9 @@ else:
         name = str(shape_key_name).strip()
         if not name or len(name) > 128:
             raise ValueError("shape_key_name must be 1-128 characters")
-        value = self._bounded_scalar(value, "value", -10.0, 10.0)
-        slider_min = self._bounded_scalar(slider_min, "slider_min", -10.0, 10.0)
-        slider_max = self._bounded_scalar(slider_max, "slider_max", -10.0, 10.0)
+        value = await self._bounded_scalar(value, "value", -10.0, 10.0)
+        slider_min = await self._bounded_scalar(slider_min, "slider_min", -10.0, 10.0)
+        slider_max = await self._bounded_scalar(slider_max, "slider_max", -10.0, 10.0)
         if slider_min > slider_max:
             raise ValueError("slider_min must be less than or equal to slider_max")
         if not slider_min <= value <= slider_max:
@@ -284,6 +284,9 @@ result = {"object_name": obj.name, "armature_modifiers": armature_modifiers,
             shape_keys=tuple(dict(item) for item in result.get("shape_keys", []) if isinstance(item, Mapping)),
         )
 
+# ─── Block 3: Module Helpers ───
+    _ALLOWED_CONSTRAINT_TYPES = {"COPY_LOCATION", "COPY_ROTATION", "LIMIT_LOCATION", "LIMIT_ROTATION"}
+
     async def _execute(self, code: str) -> Mapping[str, object]:
         result = await self._code_executor.execute_blender_code(code)
         if not isinstance(result, Mapping):
@@ -291,23 +294,24 @@ result = {"object_name": obj.name, "armature_modifiers": armature_modifiers,
         return result
 
     @staticmethod
-    def _bounded_limit(value: int) -> int:
+    async def _bounded_limit(value: int) -> int:
         limit = int(value)
         if not 1 <= limit <= 1000:
             raise ValueError("limit must be between 1 and 1000")
         return limit
 
     @staticmethod
-    def _bounded_scalar(value: float, name: str, lower: float, upper: float) -> float:
+    async def _bounded_scalar(value: float, name: str, lower: float, upper: float) -> float:
         scalar = float(value)
         if not math.isfinite(scalar) or not lower <= scalar <= upper:
             raise ValueError(f"{name} must be between {lower} and {upper}")
         return scalar
 
     @classmethod
-    def _bounded_vector(cls, value: list[float] | None, name: str, lower: float, upper: float) -> list[float] | None:
+    async def _bounded_vector(cls, value: list[float] | None, name: str, lower: float, upper: float) -> list[float] | None:
         if value is None:
             return None
         if len(value) != 3:
             raise ValueError(f"{name} must contain exactly 3 numbers")
         return [cls._bounded_scalar(item, name, lower, upper) for item in value]
+

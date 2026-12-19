@@ -1,7 +1,7 @@
 """Capabilities: Path validator — FR-SEC-001.
 
 Validates filesystem path access: traversal, symlink escape, allowed directories.
-Implements ValidatePathProtocol.
+Implements IValidatePathProtocol.
 """
 
 from __future__ import annotations
@@ -10,12 +10,12 @@ import os
 from typing import Protocol
 from urllib.parse import unquote
 
-from modules.shared.src.security.contract_validate_path_protocol import ValidatePathProtocol
-from modules.shared.src.security.taxonomy_security_vo import (
+from modules.security.src.contract_security_protocol import IValidatePathProtocol
+from modules.security.src.taxonomy_security_vo import (
     PathValidationVO,
     SecurityPolicyVO,
 )
-from modules.shared.src.security.utility_security_path import (
+from modules.security.src.utility_security_path import (
     is_within_allowed_dirs,
     normalize_path,
     redact_path,
@@ -36,10 +36,10 @@ class _OsPathResolver:
         return resolve_path(path)
 
 
-class PathValidator(ValidatePathProtocol):
+class PathValidator(IValidatePathProtocol):
     """Validates filesystem path access against security policy."""
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         policy: SecurityPolicyVO,
@@ -48,7 +48,7 @@ class PathValidator(ValidatePathProtocol):
         self._policy = policy
         self._resolver = path_resolver or _OsPathResolver()
 
-    # ─── Block 2: Public Contract  ────────────────────────
+    # ─── Block 2: Module Contract ───
     async def validate_path(self, request: PathValidationVO) -> PathValidationVO:
         """Validate whether a filesystem path is allowed for the requested access mode."""
         target = request.target_path
@@ -133,7 +133,7 @@ class PathValidator(ValidatePathProtocol):
             audit_metadata={"path": redact_path(resolved), "mode": request.access_mode.value},
         )
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ─────
+    # ─── Block 3: Module Helpers ───
     def validate_path_sync(self, request: PathValidationVO) -> PathValidationVO:
         """Synchronous wrapper for async validate_path (for use in sync contexts)."""
         import asyncio

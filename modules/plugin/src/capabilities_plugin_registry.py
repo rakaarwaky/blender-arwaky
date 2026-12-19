@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from .contract_plugin_operation_protocol import PluginOperationProtocol
-from .contract_plugin_registry_protocol import PluginRegistryProtocol
+from .contract_plugin_protocol import (
+    PluginOperationProtocol as IPluginOperationProtocol,
+    PluginRegistryProtocol as IPluginRegistryProtocol,
+)
 from .taxonomy_plugin_vo import (
     BlenderVersion,
     PluginCapabilityId,
@@ -20,13 +22,15 @@ from .taxonomy_plugin_vo import (
 )
 
 
-class PluginRegistryCapability(PluginRegistryProtocol):
+# ─── Block 1: Module Declaration ───
+class PluginRegistryCapability(IPluginRegistryProtocol):
     """Maintain explicit provider and capability indexes."""
 
     def __init__(self) -> None:
         self._providers: dict[PluginId, PluginOperationProtocol] = {}
         self._capabilities: dict[PluginCapabilityId, PluginOperationProtocol] = {}
 
+    # ─── Block 2: Module Contract ───
     def register(
         self,
         plugin_id: PluginId,
@@ -121,4 +125,5 @@ class PluginRegistryCapability(PluginRegistryProtocol):
                     ),
                 )
             )
+# ─── Block 3: Module Helpers ───
         return tuple(results)

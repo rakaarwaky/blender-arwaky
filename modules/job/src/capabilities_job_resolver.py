@@ -7,22 +7,19 @@ records to time out. Stateless — receives data, returns decision.
 
 from __future__ import annotations
 
-from modules.shared.src.common.taxonomy_core_vo import JobId, Timestamp
-from modules.shared.src.job.contract_job_cleanup_protocol import IJobCleanup
-from modules.shared.src.job.taxonomy_job_vo import (
+from modules.common import JobId, Timestamp
+from modules.job.src.contract_job_protocol import IJobCleanup as IJobCleanupProtocol
+from modules.job.src.taxonomy_job_vo import (
     CleanupDecision,
     JobPolicy,
     JobStatusSnapshot,
 )
 
-# ─── Block 1: Class Definition & Constructor ─────────────────────────────────
-
-
-class JobCleanupResolver(IJobCleanup):
+# ─── Block 1: Module Declaration ───
+class JobCleanupResolver(IJobCleanupProtocol):
     """Resolves cleanup decisions per FR-JOB-004."""
 
-    # ─── Block 2: Domain Protocol Method Implementation ──────────────────────
-
+    # ─── Block 2: Module Contract ───
     def resolve(
         self,
         terminal: tuple[JobStatusSnapshot, ...],
@@ -49,8 +46,7 @@ class JobCleanupResolver(IJobCleanup):
             warnings=tuple(warnings),
         )
 
-    # ─── Block 3: Dunder Methods, Factories, and Private Helpers ─────────────
-
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "<JobCleanupResolver>"
 

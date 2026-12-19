@@ -8,23 +8,25 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from modules.shared.src.common.taxonomy_core_vo import JobId, Timestamp
-from modules.shared.src.job.contract_job_aggregate import IJobAggregate
-from modules.shared.src.job.contract_job_cancellation_protocol import IJobCancellation
-from modules.shared.src.job.contract_job_capacity_protocol import IJobCapacity
-from modules.shared.src.job.contract_job_cleanup_protocol import IJobCleanup
-from modules.shared.src.job.contract_job_lifecycle_protocol import IJobLifecycle
-from modules.shared.src.job.contract_job_monitor_protocol import IJobMonitor
-from modules.shared.src.job.taxonomy_job_constant import (
+from modules.common import JobId, Timestamp
+from modules.job.src.contract_job_aggregate import IJobAggregate
+from modules.job.src.contract_job_protocol import (
+    IJobCancellation,
+    IJobCapacity,
+    IJobCleanup,
+    IJobLifecycle,
+)
+from modules.job.src.contract_job_monitor_protocol import IJobMonitor
+from modules.job.src.taxonomy_job_constant import (
     CANCELLATION_ALREADY_TERMINAL,
     CANCELLATION_NOT_FOUND,
 )
-from modules.shared.src.job.taxonomy_job_error import (
+from modules.job.src.taxonomy_job_error import (
     CapacityError,
     InvalidStateTransitionError,
     TaskNotFoundError,
 )
-from modules.shared.src.job.taxonomy_job_vo import (
+from modules.job.src.taxonomy_job_vo import (
     ActiveCount,
     CancellationResult,
     CancelTaskCommand,
@@ -39,6 +41,7 @@ from modules.shared.src.job.taxonomy_job_vo import (
 )
 
 
+# ─── Block 1: Module Declaration ───
 class JobOrchestrator(IJobAggregate):
     def __init__(
         self,
@@ -58,6 +61,7 @@ class JobOrchestrator(IJobAggregate):
         self._policy = policy
         self._clock = clock
 
+# ─── Block 2: Module Contract ───
     def submit_task(self, command: CreateTaskCommand) -> JobStatusSnapshot:
         active = ActiveCount(self._lifecycle.active_count())
         decision = self._capacity.evaluate(active, self._policy)
@@ -158,4 +162,5 @@ class JobOrchestrator(IJobAggregate):
             active=decision.active,
             limit=decision.limit,
             available=decision.available,
+# ─── Block 3: Module Helpers ───
         )

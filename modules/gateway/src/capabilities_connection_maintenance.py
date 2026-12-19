@@ -7,14 +7,14 @@ and configurable retry with exponential backoff and jitter.
 from __future__ import annotations
 
 import logging
-import random
+import secrets
 import time
 from collections.abc import Callable
 
-from modules.shared.src.gateway.contract_maintenance_protocol import (
-    ConnectionMaintenanceProtocol,
+from modules.gateway.src.contract_gateway_protocol import (
+    IConnectionMaintenanceProtocol,
 )
-from modules.shared.src.gateway.taxonomy_gateway_vo import (
+from modules.gateway.src.taxonomy_gateway_vo import (
     ConnectionState,
     ConnectionStatusVO,
 )
@@ -22,10 +22,10 @@ from modules.shared.src.gateway.taxonomy_gateway_vo import (
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class MaintenanceExecutor(ConnectionMaintenanceProtocol):
+# ─── Block 1: Module Declaration ───
+class MaintenanceExecutor(IConnectionMaintenanceProtocol):
     """Concrete capability executor for gateway connection maintenance."""
 
-    # --- Block 1: Class Definition & Constructor ---
 
     def __init__(
         self,
@@ -44,7 +44,7 @@ class MaintenanceExecutor(ConnectionMaintenanceProtocol):
         self._base_backoff: float = base_backoff_seconds
         self._max_backoff: float = max_backoff_seconds
 
-    # --- Block 2: Protocol Method Implementation ---
+    # ─── Block 2: Module Contract ───
 
     def get_connection_status(self) -> ConnectionStatusVO:
         return ConnectionStatusVO(
@@ -112,15 +112,16 @@ class MaintenanceExecutor(ConnectionMaintenanceProtocol):
         """Wire the reconnect callback after composition (setter injection)."""
         self._reconnect_fn = reconnect_fn
 
-    # --- Block 3: Dunder Methods, Factories & Helpers ---
 
     def set_active_operation(self, active: bool) -> None:
         self._active_operation = active
 
+# ─── Block 3: Module Helpers ───
     def _calculate_backoff(self) -> float:
         exponential = self._base_backoff * (2 ** (self._reconnect_attempts - 1))
         capped = min(exponential, self._max_backoff)
-        jitter = random.uniform(0, capped * 0.5)
+        max_jitter = int(capped * 0.5)
+        jitter = secrets.randbelow(max_jitter + 1) / 1000.0 if max_jitter > 0 else 0.0
         return capped + jitter
 
     def __repr__(self) -> str:

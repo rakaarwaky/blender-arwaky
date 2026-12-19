@@ -12,25 +12,17 @@ from __future__ import annotations
 
 import logging
 
-from modules.shared.src.diagnostics.contract_audit_emission_protocol import (
-    AuditEmissionProtocol,
-)
-from modules.shared.src.diagnostics.contract_diagnostics_aggregate import (
+from modules.diagnostics.src.contract_diagnostics_aggregate import (
     IDiagnosticsAggregate,
 )
-from modules.shared.src.diagnostics.contract_health_composition_protocol import (
-    HealthCompositionProtocol,
+from modules.diagnostics.src.contract_diagnostics_protocol import (
+    IAuditEmissionProtocol,
+    IHealthCompositionProtocol,
+    ILoggingPolicyProtocol,
+    IMetricsCollectionProtocol,
+    ISnapshotProvisionProtocol,
 )
-from modules.shared.src.diagnostics.contract_logging_policy_protocol import (
-    LoggingPolicyProtocol,
-)
-from modules.shared.src.diagnostics.contract_metrics_collection_protocol import (
-    MetricsCollectionProtocol,
-)
-from modules.shared.src.diagnostics.contract_snapshot_provision_protocol import (
-    SnapshotProvisionProtocol,
-)
-from modules.shared.src.diagnostics.taxonomy_diagnostics_vo import (
+from modules.diagnostics.src.taxonomy_diagnostics_vo import (
     AuditEventRequestVO,
     AuditRecordVO,
     DiagnosticsSnapshotVO,
@@ -54,15 +46,14 @@ class DiagnosticsOrchestrator(IDiagnosticsAggregate):
     Delegates to 5 capabilities (FR-DIA-001..005) via contract protocols.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
-
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
-        health_composer: HealthCompositionProtocol,
-        metrics_collector: MetricsCollectionProtocol,
-        audit_emitter: AuditEmissionProtocol,
-        logging_policy: LoggingPolicyProtocol,
-        snapshot_provisioner: SnapshotProvisionProtocol,
+        health_composer: IHealthCompositionProtocol,
+        metrics_collector: IMetricsCollectionProtocol,
+        audit_emitter: IAuditEmissionProtocol,
+        logging_policy: ILoggingPolicyProtocol,
+        snapshot_provisioner: ISnapshotProvisionProtocol,
     ) -> None:
         self._health_composer = health_composer
         self._metrics_collector = metrics_collector
@@ -70,8 +61,7 @@ class DiagnosticsOrchestrator(IDiagnosticsAggregate):
         self._logging_policy = logging_policy
         self._snapshot_provisioner = snapshot_provisioner
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     async def compose_health(
         self,
         request: HealthCompositionRequestVO,
@@ -112,7 +102,6 @@ class DiagnosticsOrchestrator(IDiagnosticsAggregate):
         logger.debug("Getting diagnostics snapshot detail=%s", request.detail_level)
         return await self._snapshot_provisioner.get_snapshot(request)
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return f"DiagnosticsOrchestrator(health={self._health_composer is not None})"

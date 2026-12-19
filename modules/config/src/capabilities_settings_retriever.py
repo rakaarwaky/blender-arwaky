@@ -7,15 +7,15 @@ and escaped-separator path support.
 
 from __future__ import annotations
 
-from modules.shared.src.common.taxonomy_core_vo import ErrorString
-from modules.shared.src.config.contract_settings_retriever_protocol import ISettingsRetrieverProtocol
-from modules.shared.src.config.taxonomy_config_constant import POLICY_MODE_STRICT, SENTINEL_MISSING
-from modules.shared.src.config.taxonomy_config_error import ConfigTypeError
-from modules.shared.src.config.taxonomy_config_vo import SettingsSnapshot, SettingsValue
-from modules.shared.src.config.utility_config_helpers import parse_settings_path
+from modules.common import ErrorString
+from modules.config.src.contract_config_protocol import ISettingsRetrieverProtocol
+from modules.config.src.taxonomy_config_constant import POLICY_MODE_STRICT, SENTINEL_MISSING
+from modules.config.src.taxonomy_config_error import ConfigTypeError
+from modules.config.src.taxonomy_config_vo import SettingsSnapshot, SettingsValue
+from modules.config.src.utility_config_helpers import parse_settings_path
 
 
-# ─── Block 1: Class Definition & Constructor ───────────────
+# ─── Block 1: Module Declaration ───
 class SettingsRetrieverCapability(ISettingsRetrieverProtocol):
     """FR-CFG-002: Retrieve settings values.
 
@@ -27,8 +27,7 @@ class SettingsRetrieverCapability(ISettingsRetrieverProtocol):
     def __init__(self, policy_mode: str = POLICY_MODE_STRICT) -> None:
         self._policy_mode = policy_mode
 
-    # ─── Block 2: Protocol Method Implementation ──────────────
-
+    # ─── Block 2: Module Contract ───
     def get_value(
         self,
         snapshot: SettingsSnapshot,
@@ -60,8 +59,7 @@ class SettingsRetrieverCapability(ISettingsRetrieverProtocol):
         """Retrieve float value. Returns default on type mismatch. Int coerced."""
         return self._typed(snapshot, path, float, default, coerce_int=True)
 
-    # ─── Block 3: Typed Helper ─────────────────────────────────
-
+    # ─── Block 3: Module Helpers ───
     def _typed(
         self,
         snapshot: SettingsSnapshot,

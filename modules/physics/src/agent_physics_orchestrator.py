@@ -2,17 +2,19 @@
 
 from __future__ import annotations
 
-from modules.shared.src.common.contract_wave_feature_aggregate import IWaveFeatureAggregate
-from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatureProtocol
-from modules.shared.src.common.taxonomy_core_vo import ObjectName
+from modules.common import IWaveFeatureAggregate
+from modules.common import IWaveFeatureProtocol
+from modules.common import ObjectName
 
 
+# ─── Block 1: Module Declaration ───
 class PhysicsOrchestrator(IWaveFeatureAggregate):
     """Coordinate physics operations without owning transport or job storage."""
 
     def __init__(self, executor: IWaveFeatureProtocol) -> None:
         self._executor = executor
 
+# ─── Block 2: Module Contract ───
     async def get_state(self, object_name: ObjectName):
         return await self._executor.get_state(object_name)
 
@@ -79,4 +81,5 @@ class PhysicsOrchestrator(IWaveFeatureAggregate):
         resolution: int = 64,
         cache_type: str = "REPLAY",
     ):
+# ─── Block 3: Module Helpers ───
         return await self._executor.configure_fluid_domain(object_name, enabled, domain_type, resolution, cache_type)

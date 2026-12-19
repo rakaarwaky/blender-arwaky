@@ -1,45 +1,59 @@
-"""CLI entry — Blender process management, commands, and utilities."""
+"""CLI taxonomy — VOs, constants, and events for CLI surface type safety."""
 
-from modules.shared.src.cli.capabilities_cli_registry import Registry
-from modules.shared.src.cli.utility_cli_process import (
-    find_blender,
-    is_running,
-    kill_blender,
-    launch_blender,
+from .utility_cli_registry import Registry
+from .taxonomy_cli_constant import (
+    CATEGORY_CAPACITY,
+    CATEGORY_CONFIGURATION,
+    CATEGORY_CONNECTION,
+    CATEGORY_NOT_FOUND,
+    CATEGORY_SECURITY,
+    CATEGORY_STATE,
+    CATEGORY_TASK,
+    CATEGORY_TIMEOUT,
+    CATEGORY_UNEXPECTED,
+    CATEGORY_VALIDATION,
+    ERROR_CATEGORY_MAP,
+    EXIT_SUCCESS,
+    EXIT_UNEXPECTED,
+    EXIT_UPSTREAM,
+    EXIT_VALIDATION,
 )
-from modules.shared.src.gateway.capabilities_socket_client import BlenderSocketClient
+from .taxonomy_cli_event import CliEvent, CliEventKind
+from .taxonomy_cli_vo import CliErrorVo, CliResultVo
+
+from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+
+
+def _registry() -> Registry:
+    """Return a live Registry instance for the current CLI process."""
+    return Registry()
+
+
+def _socket_client(port: int) -> BlenderSocketClient:
+    """Return a socket client for the port on the active Blender instance."""
+    return BlenderSocketClient(port=port)
 
 __all__ = [
-    "BlenderSocketClient",
+    "EXIT_SUCCESS",
+    "EXIT_VALIDATION",
+    "EXIT_UPSTREAM",
+    "EXIT_UNEXPECTED",
+    "CATEGORY_VALIDATION",
+    "CATEGORY_CONFIGURATION",
+    "CATEGORY_NOT_FOUND",
+    "CATEGORY_CAPACITY",
+    "CATEGORY_TIMEOUT",
+    "CATEGORY_SECURITY",
+    "CATEGORY_CONNECTION",
+    "CATEGORY_STATE",
+    "CATEGORY_TASK",
+    "CATEGORY_UNEXPECTED",
+    "ERROR_CATEGORY_MAP",
+    "CliEventKind",
+    "CliEvent",
+    "CliResultVo",
+    "CliErrorVo",
     "Registry",
-    "close_handle",
-    "find_blender",
-    "init_handle",
-    "is_running",
-    "kill_blender",
-    "launch_blender",
-    "launch_handle",
-    "render_handle",
-    "run_handle",
-    "screenshot_handle",
-    "status_handle",
+    "_registry",
+    "_socket_client",
 ]
-
-# Command handlers — imported from surface_*_command modules for module-level access
-from . import (
-    surface_close_command,
-    surface_init_command,
-    surface_launch_command,
-    surface_render_command,
-    surface_run_command,
-    surface_screenshot_command,
-    surface_status_command,
-)
-
-close_handle = surface_close_command.handle
-init_handle = surface_init_command.handle
-launch_handle = surface_launch_command.handle
-render_handle = surface_render_command.handle
-run_handle = surface_run_command.handle
-screenshot_handle = surface_screenshot_command.handle
-status_handle = surface_status_command.handle

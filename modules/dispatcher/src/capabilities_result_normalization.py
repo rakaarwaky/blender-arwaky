@@ -15,17 +15,15 @@ import json
 import logging
 import sys
 
-from modules.shared.src.config.contract_redaction_rules_protocol import IRedactionRulesProtocol
-from modules.shared.src.dispatcher.contract_result_normalization_protocol import (
-    ResultNormalizationProtocol,
-)
-from modules.shared.src.dispatcher.taxonomy_raw_outcome_vo import RawOutcomeVO
-from modules.shared.src.dispatcher.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
+from modules.config.src.contract_config_protocol import IRedactionRulesProtocol
+from modules.dispatcher.src.contract_dispatcher_protocol import IResultNormalizationProtocol
+from modules.dispatcher.src.taxonomy_raw_outcome_vo import RawOutcomeVO
+from modules.dispatcher.src.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
 
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class ResultNormalizationExecutor(ResultNormalizationProtocol):
+class ResultNormalizationExecutor(IResultNormalizationProtocol):
     """Concrete implementation for result normalization.
 
     FR-DSP-006: Normalizes all outcomes into unified envelope.
@@ -35,8 +33,7 @@ class ResultNormalizationExecutor(ResultNormalizationProtocol):
     Falls back to built-in sanitization when no rules provided.
     """
 
-    # ─── Block 1: Class Definition & Constructor ──────────────
-
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         max_result_data_size: int = 1_000_000,
@@ -45,8 +42,7 @@ class ResultNormalizationExecutor(ResultNormalizationProtocol):
         self._max_size = max_result_data_size
         self._redaction_rules = redaction_rules
 
-    # ─── Block 2: Protocol Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     def normalize_result(
         self,
         raw_outcome: RawOutcomeVO,
@@ -116,8 +112,7 @@ class ResultNormalizationExecutor(ResultNormalizationProtocol):
                 f"Normalization failed: {e}",
             )
 
-    # ─── Block 3: Dunder Methods, Factories & Helpers ──────────
-
+    # ─── Block 3: Module Helpers ───
     def _sanitize_data(self, data: object) -> object:
         """Sanitize data payload — redact secrets, paths, raw code.
 

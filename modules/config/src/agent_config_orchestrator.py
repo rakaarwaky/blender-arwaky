@@ -15,22 +15,24 @@ import logging
 from collections import deque
 from dataclasses import asdict
 
-from modules.shared.src.common.taxonomy_core_vo import ConfigMetadata, ConfigPath
-from modules.shared.src.config.contract_config_aggregate import DEFAULT_CONFIG_EVENT_LIMIT, IConfigAggregate
-from modules.shared.src.config.contract_redaction_rules_protocol import IRedactionRulesProtocol
-from modules.shared.src.config.contract_settings_loader_protocol import ISettingsLoaderProtocol
-from modules.shared.src.config.contract_settings_metadata_protocol import ISettingsMetadataProtocol
-from modules.shared.src.config.contract_settings_retriever_protocol import ISettingsRetrieverProtocol
-from modules.shared.src.config.contract_workspace_resolver_protocol import IWorkspaceResolverProtocol
-from modules.shared.src.config.taxonomy_config_constant import EVENT_RING_BUFFER_SIZE
-from modules.shared.src.config.taxonomy_config_error import ConfigValidationError
-from modules.shared.src.config.taxonomy_config_event import (
+from modules.common import ConfigMetadata, ConfigPath
+from modules.config.src.contract_config_aggregate import DEFAULT_CONFIG_EVENT_LIMIT, IConfigAggregate
+from modules.config.src.contract_config_protocol import (
+    IRedactionRulesProtocol,
+    ISettingsLoaderProtocol,
+    ISettingsMetadataProtocol,
+    ISettingsRetrieverProtocol,
+    IWorkspaceResolverProtocol,
+)
+from modules.config.src.taxonomy_config_constant import EVENT_RING_BUFFER_SIZE
+from modules.config.src.taxonomy_config_error import ConfigValidationError
+from modules.config.src.taxonomy_config_event import (
     SettingsLoadedEvent,
     SettingsReloadEvent,
     SettingsValidationWarningEvent,
     WorkspaceResolvedEvent,
 )
-from modules.shared.src.config.taxonomy_config_vo import (
+from modules.config.src.taxonomy_config_vo import (
     DEFAULT_CONFIG_FLOAT,
     DEFAULT_CONFIG_INT,
     DEFAULT_CONFIG_STRING,
@@ -50,7 +52,7 @@ from modules.shared.src.config.taxonomy_config_vo import (
 logger = logging.getLogger("BlenderMCPServer")
 
 
-# ─── Block 1: Class Definition & Constructor ───────────────
+# ─── Block 1: Module Declaration ───
 class ConfigOrchestrator(IConfigAggregate):
     """Orchestrator for the config feature.
 
@@ -71,39 +73,38 @@ class ConfigOrchestrator(IConfigAggregate):
         self._workspace_resolver = workspace_resolver
         self._metadata_provider = metadata_provider
         self._redaction_rules = redaction_rules
-        self._snapshot: SettingsSnapshot | None = None
         self._event_buffer: deque[EventPayload] = deque(maxlen=EVENT_RING_BUFFER_SIZE)
 
-    # ─── Block 2: Aggregate Method Implementation ─────────────
-
+    # ─── Block 2: Module Contract ───
     def _ensure_loaded(self) -> SettingsSnapshot:
-        """Lazy-load: populate snapshot + events if not yet loaded."""
-        if self._snapshot is None:
-            self._snapshot = self._loader.load_settings()
+        """Lazy-load: populate events on first access."""
+        if self._loader.get_last_metadata().source is None:
+            snapshot = self._loader.load_settings()
             self._record_event(self._loader.emit_loaded_event())
             validation_ev = self._loader.emit_validation_warning_event()
             if validation_ev is not None:
                 self._record_event(validation_ev)
-        return self._snapshot
+            return snapshot
+        return self._loader.load_settings()
 
     def load(
         self,
         path: ConfigPath | None = None,
         overrides: SettingsOverrides | None = None,
     ) -> SettingsSnapshot:
-        """Load settings, record events, cache snapshot."""
-        self._snapshot = self._loader.load_settings(path, overrides)
+        """Load settings and record events."""
+        snapshot = self._loader.load_settings(path, overrides)
         self._record_event(self._loader.emit_loaded_event())
         validation_ev = self._loader.emit_validation_warning_event()
         if validation_ev is not None:
             self._record_event(validation_ev)
-        return self._snapshot
+        return snapshot
 
     def reload(self, path: ConfigPath | None = None) -> SettingsSnapshot:
         """Atomically replace cached snapshot, record reload event."""
-        self._snapshot = self._loader.reload_settings(path)
+        snapshot = self._loader.reload_settings(path)
         self._record_event(self._loader.emit_reload_event())
-        return self._snapshot
+        return snapshot
 
     def get_snapshot(self) -> SettingsSnapshot:
         """Return cached snapshot, lazy-loading if needed."""
@@ -121,8 +122,7 @@ class ConfigOrchestrator(IConfigAggregate):
         """Persist a typed config value through the loader mutation contract."""
         if self._redaction_rules.get_redaction_rule().matches_key(str(path)):
             raise ConfigValidationError("Secret-like configuration keys cannot be mutated through the CLI")
-        self._snapshot = self._loader.set_value(path, value)
-        return self._snapshot
+        return self._loader.set_value(path, value)
 
     def get_string(self, path: ConfigPath, default: ConfigStringValue = DEFAULT_CONFIG_STRING) -> ConfigStringValue:
         """Retrieve string value."""
@@ -170,8 +170,7 @@ class ConfigOrchestrator(IConfigAggregate):
         """Delegate dictionary redaction."""
         return self._redaction_rules.redact_dict(data)
 
-    # ─── Block 3: Event Recording ─────────────────────────────
-
+    # ─── Block 3: Module Helpers ───
     def _record_event(
         self,
         event: SettingsLoadedEvent | SettingsReloadEvent | SettingsValidationWarningEvent | WorkspaceResolvedEvent,

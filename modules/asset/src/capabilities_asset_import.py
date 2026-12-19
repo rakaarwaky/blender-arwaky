@@ -1,6 +1,6 @@
 """Capability: Asset import into Blender (FR-AST-004).
 
-Implements AssetImportProtocol for importing locally available asset files
+Implements IAssetImportProtocol for importing locally available asset files
 into Blender with object reference handoff.
 """
 
@@ -10,24 +10,25 @@ import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
-from modules.shared.src.asset.contract_asset_import_protocol import AssetImportProtocol
-from modules.shared.src.asset.taxonomy_asset_constant import (
+from modules.asset.src.contract_asset_protocol import IAssetImportProtocol
+from modules.asset.src.taxonomy_asset_constant import (
     DEFAULT_DUPLICATE_POLICY,
     SUPPORTED_IMPORT_FORMATS,
 )
-from modules.shared.src.asset.utility.utility_file_format_detector import detect_format_by_magic
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.asset.src.utility_file_format_detector import detect_format_by_magic
+from modules.common import (
     AssetCollectionName,
     AssetFormatHint,
     AssetType,
     FilePath,
 )
-from modules.shared.src.gateway.contract_gateway_client_protocol import GatewayClientProtocol
+from modules.gateway.src.contract_gateway_protocol import IGatewayClientProtocol
 
 logger = logging.getLogger("BlenderMCPServer")
 
 
-class AssetImportCapability(AssetImportProtocol):
+# ─── Block 1: Module Declaration ───
+class AssetImportCapability(IAssetImportProtocol):
     """Asset import capability with object reference handoff.
 
     FR-AST-004: Transports import command through gateway feature,
@@ -38,7 +39,7 @@ class AssetImportCapability(AssetImportProtocol):
 
     def __init__(
         self,
-        gateway_client: GatewayClientProtocol | None = None,
+        gateway_client: IGatewayClientProtocol | None = None,
         config_getter: object | None = None,
         event_publisher: object | None = None,
     ) -> None:
@@ -53,6 +54,7 @@ class AssetImportCapability(AssetImportProtocol):
         self.config_getter = config_getter
         self.event_publisher = event_publisher
 
+    # ─── Block 2: Module Contract ───
     async def import_asset(
         self,
         file_path: FilePath,
@@ -106,7 +108,7 @@ class AssetImportCapability(AssetImportProtocol):
             }
 
         # Validate supported format (extension + magic bytes)
-        if not self._is_supported_format(file_path, asset_type, format_hint):
+        if not await self._is_supported_format(file_path, asset_type, format_hint):
             return {
                 "success": False,
                 "object_names": [],
@@ -118,7 +120,7 @@ class AssetImportCapability(AssetImportProtocol):
             }
 
         # Build import command for gateway
-        import_command = self._build_import_command(
+        import_command = await self._build_import_command(
             file_path, asset_type, target_collection, scale_normalization, duplicate_policy, format_hint
         )
 
@@ -169,7 +171,8 @@ class AssetImportCapability(AssetImportProtocol):
                 "error_summary": f"Blender import failed: {e}",
             }
 
-    def _is_supported_format(self, file_path: str, asset_type: AssetType, format_hint: AssetFormatHint | None) -> bool:
+    # ─── Block 3: Module Helpers ───
+    async def _is_supported_format(self, file_path: str, asset_type: AssetType, format_hint: AssetFormatHint | None) -> bool:
         """Check if file format is supported for import.
 
         Validates both the file extension and the actual content
@@ -203,7 +206,7 @@ class AssetImportCapability(AssetImportProtocol):
         # format_hint can override format detection
         return format_hint is not None
 
-    def _build_import_command(
+    async def _build_import_command(
         self,
         file_path: str,
         asset_type: AssetType,

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .contract_plugin_operation_protocol import PluginOperationProtocol
+from .contract_plugin_protocol import PluginOperationProtocol as IPluginOperationProtocol
 from .taxonomy_plugin_vo import (
     BlenderVersion,
     PluginActionName,
@@ -16,13 +16,15 @@ from .taxonomy_plugin_vo import (
 )
 
 
-class PluginDiscoveryCapability(PluginOperationProtocol):
+# ─── Block 1: Module Declaration ───
+class PluginDiscoveryCapability(IPluginOperationProtocol):
     """Discover one provider through an injected provider probe."""
 
     def __init__(self, plugin_id: PluginId, probe: PluginOperationProtocol) -> None:
         self._plugin_id = plugin_id
         self._probe = probe
 
+    # ─── Block 2: Module Contract ───
     def discover(self, blender_version: BlenderVersion) -> PluginDiscoveryVO:
         """Delegate discovery to the provider boundary."""
         return self._probe.discover(blender_version)
@@ -54,4 +56,5 @@ class PluginDiscoveryCapability(PluginOperationProtocol):
             action=action,
             success=True,
             message=PluginMessage("provider discovery is available through discover"),
+# ─── Block 3: Module Helpers ───
         )

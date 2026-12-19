@@ -8,39 +8,37 @@ from __future__ import annotations
 import logging
 from dataclasses import replace
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common import (
     LightStrength,
     Prompt,
     PythonCode,
     SuccessFlag,
 )
-from modules.shared.src.gateway.contract_code_execution_protocol import (
-    ICodeExecutionProtocol,
-)
-from modules.shared.src.render.contract_render_hdri_config_protocol import (
+from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
+from modules.render.src.contract_render_protocol import (
     IRenderHdriConfigProtocol,
 )
-from modules.shared.src.render.taxonomy_render_constant import (
+from modules.render.src.taxonomy_render_constant import (
     MAX_HDRI_STRENGTH,
     MIN_HDRI_STRENGTH,
     VALID_OVERWRITE_POLICIES,
 )
-from modules.shared.src.render.taxonomy_render_error import (
+from modules.render.src.taxonomy_render_error import (
     RenderError,
     RenderErrorCategory,
 )
-from modules.shared.src.render.taxonomy_render_event import HdriLightingConfiguredEvent
-from modules.shared.src.render.taxonomy_render_vo import HdriConfigVO, RotationDegrees
-from modules.shared.src.render.utility_render_code_builder import (
+from modules.render.src.taxonomy_render_event import HdriLightingConfiguredEvent
+from modules.render.src.taxonomy_render_vo import HdriConfigVO, RotationDegrees
+from modules.render.src.utility_render_code_builder import (
     build_hdri_config_code,
 )
-from modules.shared.src.render.utility_render_result_parser import (
+from modules.render.src.utility_render_result_parser import (
     parse_hdri_config_result,
 )
-from modules.shared.src.security.contract_validate_path_protocol import (
-    ValidatePathProtocol,
+from modules.security.src.contract_security_protocol import (
+    IValidatePathProtocol,
 )
-from modules.shared.src.security.taxonomy_security_vo import (
+from modules.security.src.taxonomy_security_vo import (
     AccessMode,
     PathValidationVO,
 )
@@ -51,32 +49,32 @@ logger = logging.getLogger("BlenderMCPServer")
 class RenderHdriConfigExecutor(IRenderHdriConfigProtocol):
     """Capability for FR-RND-004: HDRI configuration."""
 
-    # ─── Block 1: definition + constructor ─────────────────────
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         code_executor: ICodeExecutionProtocol,
-        security_validator: ValidatePathProtocol | None = None,
+        security_validator: IValidatePathProtocol | None = None,
         event_emitter: object | None = None,
     ) -> None:
         self._code_executor = code_executor
         self._security_validator = security_validator
         self._event_emitter = event_emitter
 
-    # ─── Block 2: protocol methods only ───────────────────────
+    # ─── Block 2: Module Contract ───
     async def configure_hdri(self, request: HdriConfigVO) -> HdriConfigVO:
         """Configure HDRI-based environment lighting."""
-        normalized = self._normalize(request)
+        normalized = await self._normalize(request)
 
-        validation_error = self._validate(normalized)
+        validation_error = await self._validate(normalized)
         if validation_error is not None:
-            return self._failure(normalized, validation_error.to_prompt())
+            return await self._failure(normalized, validation_error.to_prompt())
 
         # FR-RND-004: Local HDRI file ref validated through security before use
         try:
             await self._validate_security(str(normalized.hdri_path))
         except Exception as exc:
             logger.warning("Security path validation failed: %s", exc)
-            return self._failure(
+            return await self._failure(
                 normalized,
                 Prompt(f"[{RenderErrorCategory.SECURITY_VIOLATION.value}] Path validation failed: {exc}"),
             )
@@ -87,7 +85,7 @@ class RenderHdriConfigExecutor(IRenderHdriConfigProtocol):
             metrics = parse_hdri_config_result(raw)
 
             if not str(metrics.environment_ref).strip():
-                return self._failure(
+                return await self._failure(
                     normalized,
                     Prompt(
                         f"[{RenderErrorCategory.ENVIRONMENT_STATE.value}] HDRI configuration failed: environment not resolved"
@@ -122,13 +120,13 @@ class RenderHdriConfigExecutor(IRenderHdriConfigProtocol):
 
         except Exception:
             logger.exception("HDRI configuration failed")
-            return self._failure(
+            return await self._failure(
                 normalized,
                 Prompt(f"[{RenderErrorCategory.ENVIRONMENT_STATE.value}] HDRI configuration failed"),
             )
 
-    # ─── Block 3: dunders / factories / helpers ───────────────
-    def _normalize(self, request: HdriConfigVO) -> HdriConfigVO:
+    # ─── Block 3: Module Helpers ───
+    async def _normalize(self, request: HdriConfigVO) -> HdriConfigVO:
         normalized_rotation = float(request.rotation) % 360.0
 
         return replace(
@@ -137,7 +135,7 @@ class RenderHdriConfigExecutor(IRenderHdriConfigProtocol):
             rotation=RotationDegrees(normalized_rotation),
         )
 
-    def _validate(self, request: HdriConfigVO) -> RenderError | None:
+    async def _validate(self, request: HdriConfigVO) -> RenderError | None:
         if not str(request.hdri_path).strip():
             return RenderError(
                 category=RenderErrorCategory.VALIDATION,
@@ -174,7 +172,7 @@ class RenderHdriConfigExecutor(IRenderHdriConfigProtocol):
     async def _execute_blender_code(self, code: PythonCode) -> Prompt:
         return await self._code_executor.execute_python(code)
 
-    def _failure(self, request: HdriConfigVO, message: Prompt) -> HdriConfigVO:
+    async def _failure(self, request: HdriConfigVO, message: Prompt) -> HdriConfigVO:
         return replace(
             request,
             success=SuccessFlag(False),
