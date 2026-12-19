@@ -5,8 +5,8 @@ import asyncio
 import pytest
 
 from modules.asset.src.capabilities_asset_search_handler import AssetSearchHandler
-from modules.shared.src.common.taxonomy_core_vo import AssetTypeFilter, ProviderName, SearchQuery
-from modules.shared.src.common.taxonomy_domain_error import ProviderError
+from modules.common.taxonomy_core_vo import AssetTypeFilter, ProviderName, SearchQuery
+from modules.common.taxonomy_domain_error import ProviderError
 
 
 class MockConnection:

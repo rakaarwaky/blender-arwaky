@@ -21,10 +21,10 @@ from unittest.mock import MagicMock, patch
 from modules.launcher.src.capabilities_executable_locator import ExecutableLocator
 from modules.launcher.src.capabilities_runtime_status import RuntimeStatusChecker
 from modules.launcher.src.capabilities_state_persistence import StatePersistence
-from modules.shared.src.launcher.taxonomy_launcher_constant import (
+from modules.launcher.taxonomy_launcher_constant import (
     LAUNCHER_EVENT_CORRUPT_STATE_DETECTED,
 )
-from modules.shared.src.launcher.taxonomy_launcher_vo import (
+from modules.launcher.taxonomy_launcher_vo import (
     LauncherConfigVO,
     ProbeDepth,
     RuntimeState,
@@ -33,7 +33,7 @@ from modules.shared.src.launcher.taxonomy_launcher_vo import (
 )
 
 # Import from shared module (injected via conftest shim)
-from modules.shared.src.launcher.utility_process_ops import process_alive
+from modules.launcher.utility_process_ops import process_alive
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
 

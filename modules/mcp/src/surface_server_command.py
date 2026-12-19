@@ -27,8 +27,8 @@ from contextlib import asynccontextmanager
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.server import Settings as FastMcpSettings
-from modules.shared.src.common.taxonomy_core_vo import Details, ServerName
-from modules.shared.src.mcp.utility_mcp_bootstrap import (
+from modules.common.taxonomy_core_vo import Details, ServerName
+from modules.mcp.utility_mcp_bootstrap import (
     record_startup,
 )
 

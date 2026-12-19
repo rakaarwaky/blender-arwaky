@@ -10,11 +10,11 @@ import uuid
 
 from modules.gateway.src import GatewayOrchestrator
 from modules.gateway.src.capabilities_connection_maintenance import MaintenanceExecutor
-from modules.shared.src.gateway.contract_code_execution_protocol import ICodeExecutionProtocol
-from modules.shared.src.gateway.contract_connection_protocol import IConnectionProtocol
-from modules.shared.src.gateway.contract_scene_queue_protocol import ISceneQueueProtocol
-from modules.shared.src.gateway.contract_transport_protocol import ITransportProtocol
-from modules.shared.src.gateway.taxonomy_gateway_vo import (
+from modules.gateway.contract_code_execution_protocol import ICodeExecutionProtocol
+from modules.gateway.contract_connection_protocol import IConnectionProtocol
+from modules.gateway.contract_scene_queue_protocol import ISceneQueueProtocol
+from modules.gateway.contract_transport_protocol import ITransportProtocol
+from modules.gateway.taxonomy_gateway_vo import (
     CodeExecutionVO,
     ConnectionOutcomeVO,
     ConnectionState,
@@ -54,12 +54,12 @@ class MockSceneQueue(ISceneQueueProtocol):
     """Mock scene queue for testing."""
 
     def enqueue_operation(self, _operation: SceneOperationVO) -> object:
-        from modules.shared.src.gateway.taxonomy_gateway_vo import SceneOperationOutcomeVO
+        from modules.gateway.taxonomy_gateway_vo import SceneOperationOutcomeVO
 
         return SceneOperationOutcomeVO(status="success")
 
     def get_queue_status(self) -> object:
-        from modules.shared.src.gateway.taxonomy_gateway_vo import QueueStatusVO
+        from modules.gateway.taxonomy_gateway_vo import QueueStatusVO
 
         return QueueStatusVO(current_depth=0, is_busy=False, max_depth=50)
 
@@ -68,7 +68,7 @@ class MockCodeExecutor(ICodeExecutionProtocol):
     """Mock code executor for testing."""
 
     def execute_blender_code(self, _request: CodeExecutionVO) -> object:
-        from modules.shared.src.gateway.taxonomy_gateway_vo import CodeExecutionOutcomeVO
+        from modules.gateway.taxonomy_gateway_vo import CodeExecutionOutcomeVO
 
         return CodeExecutionOutcomeVO(status="success", output="hello")
 
@@ -252,7 +252,7 @@ def test_gateway_code_execution_with_output():
 
     class OutputExecutor(ICodeExecutionProtocol):
         def execute_blender_code(self, _request: CodeExecutionVO) -> object:
-            from modules.shared.src.gateway.taxonomy_gateway_vo import CodeExecutionOutcomeVO
+            from modules.gateway.taxonomy_gateway_vo import CodeExecutionOutcomeVO
 
             return CodeExecutionOutcomeVO(status="success", output="42")
 
@@ -270,13 +270,13 @@ def test_gateway_multiple_queue_operations():
             self.enqueued_count = 0
 
         def enqueue_operation(self, _operation: SceneOperationVO) -> object:
-            from modules.shared.src.gateway.taxonomy_gateway_vo import SceneOperationOutcomeVO
+            from modules.gateway.taxonomy_gateway_vo import SceneOperationOutcomeVO
 
             self.enqueued_count += 1
             return SceneOperationOutcomeVO(status="success")
 
         def get_queue_status(self) -> object:
-            from modules.shared.src.gateway.taxonomy_gateway_vo import QueueStatusVO
+            from modules.gateway.taxonomy_gateway_vo import QueueStatusVO
 
             return QueueStatusVO(current_depth=self.enqueued_count, is_busy=False, max_depth=50)
 

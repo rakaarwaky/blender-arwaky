@@ -18,16 +18,16 @@ import time
 import uuid
 from dataclasses import replace
 
-from modules.shared.src.gateway.contract_transport_protocol import (
+from modules.gateway.contract_transport_protocol import (
     ITransportProtocol,
 )
-from modules.shared.src.gateway.taxonomy_gateway_error import (
+from modules.gateway.taxonomy_gateway_error import (
     GatewayProviderError,
     PayloadLimitError,
     TimeoutError,
     TransportParseError,
 )
-from modules.shared.src.gateway.taxonomy_gateway_vo import (
+from modules.gateway.taxonomy_gateway_vo import (
     TransportMessageVO,
     TransportOutcomeVO,
 )

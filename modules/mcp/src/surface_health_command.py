@@ -7,7 +7,7 @@ FR-MCP-003: Format MCP Responses — unified envelope via response protocol
 
 import logging
 
-from modules.shared.src.diagnostics.contract_diagnostics_aggregate import (
+from modules.diagnostics.contract_diagnostics_aggregate import (
     IDiagnosticsAggregate,
 )
 

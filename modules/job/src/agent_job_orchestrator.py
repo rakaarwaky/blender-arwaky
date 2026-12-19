@@ -8,23 +8,23 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from modules.shared.src.common.taxonomy_core_vo import JobId, Timestamp
-from modules.shared.src.job.contract_job_aggregate import IJobAggregate
-from modules.shared.src.job.contract_job_cancellation_protocol import IJobCancellation
-from modules.shared.src.job.contract_job_capacity_protocol import IJobCapacity
-from modules.shared.src.job.contract_job_cleanup_protocol import IJobCleanup
-from modules.shared.src.job.contract_job_lifecycle_protocol import IJobLifecycle
-from modules.shared.src.job.contract_job_monitor_protocol import IJobMonitor
-from modules.shared.src.job.taxonomy_job_constant import (
+from modules.common.taxonomy_core_vo import JobId, Timestamp
+from modules.job.contract_job_aggregate import IJobAggregate
+from modules.job.contract_job_cancellation_protocol import IJobCancellation
+from modules.job.contract_job_capacity_protocol import IJobCapacity
+from modules.job.contract_job_cleanup_protocol import IJobCleanup
+from modules.job.contract_job_lifecycle_protocol import IJobLifecycle
+from modules.job.contract_job_monitor_protocol import IJobMonitor
+from modules.job.taxonomy_job_constant import (
     CANCELLATION_ALREADY_TERMINAL,
     CANCELLATION_NOT_FOUND,
 )
-from modules.shared.src.job.taxonomy_job_error import (
+from modules.job.taxonomy_job_error import (
     CapacityError,
     InvalidStateTransitionError,
     TaskNotFoundError,
 )
-from modules.shared.src.job.taxonomy_job_vo import (
+from modules.job.taxonomy_job_vo import (
     ActiveCount,
     CancellationResult,
     CancelTaskCommand,

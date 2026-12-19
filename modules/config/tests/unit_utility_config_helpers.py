@@ -7,8 +7,8 @@ import tempfile
 
 import pytest
 
-from modules.shared.src.config.taxonomy_config_error import ConfigParseError
-from modules.shared.src.config.utility_config_helpers import (
+from modules.config.taxonomy_config_error import ConfigParseError
+from modules.config.utility_config_helpers import (
     apply_env_overrides,
     deep_merge_dicts,
     load_yaml_safe,

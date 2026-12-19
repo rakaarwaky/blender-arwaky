@@ -5,8 +5,8 @@ import json
 import pytest
 
 from modules.root_cli_main_entry import EXIT_SUCCESS, EXIT_VALIDATION, main
-from modules.shared.src.dispatcher.taxonomy_action_command_vo import ActionCommandVO
-from modules.shared.src.dispatcher.taxonomy_unified_result_envelope_vo import (
+from modules.dispatcher.taxonomy_action_command_vo import ActionCommandVO
+from modules.dispatcher.taxonomy_unified_result_envelope_vo import (
     UnifiedResultEnvelopeVO,
 )
 

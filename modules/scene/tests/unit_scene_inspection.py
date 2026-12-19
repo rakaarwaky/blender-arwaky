@@ -22,12 +22,12 @@ from modules.scene.tests.fixtures import (
     _empty_scene_result,
     _make_executor,
 )
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common.taxonomy_core_vo import (
     CleanupMode,
     ObjectCount,
     SuccessFlag,
 )
-from modules.shared.src.scene.taxonomy_scene_vo import (
+from modules.scene.taxonomy_scene_vo import (
     SceneCleanupVO,
     SceneInspectionVO,
     SceneStateSummaryVO,

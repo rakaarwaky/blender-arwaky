@@ -15,22 +15,22 @@ import logging
 from collections import deque
 from dataclasses import asdict
 
-from modules.shared.src.common.taxonomy_core_vo import ConfigMetadata, ConfigPath
-from modules.shared.src.config.contract_config_aggregate import DEFAULT_CONFIG_EVENT_LIMIT, IConfigAggregate
-from modules.shared.src.config.contract_redaction_rules_protocol import IRedactionRulesProtocol
-from modules.shared.src.config.contract_settings_loader_protocol import ISettingsLoaderProtocol
-from modules.shared.src.config.contract_settings_metadata_protocol import ISettingsMetadataProtocol
-from modules.shared.src.config.contract_settings_retriever_protocol import ISettingsRetrieverProtocol
-from modules.shared.src.config.contract_workspace_resolver_protocol import IWorkspaceResolverProtocol
-from modules.shared.src.config.taxonomy_config_constant import EVENT_RING_BUFFER_SIZE
-from modules.shared.src.config.taxonomy_config_error import ConfigValidationError
-from modules.shared.src.config.taxonomy_config_event import (
+from modules.common.taxonomy_core_vo import ConfigMetadata, ConfigPath
+from modules.config.contract_config_aggregate import DEFAULT_CONFIG_EVENT_LIMIT, IConfigAggregate
+from modules.config.contract_redaction_rules_protocol import IRedactionRulesProtocol
+from modules.config.contract_settings_loader_protocol import ISettingsLoaderProtocol
+from modules.config.contract_settings_metadata_protocol import ISettingsMetadataProtocol
+from modules.config.contract_settings_retriever_protocol import ISettingsRetrieverProtocol
+from modules.config.contract_workspace_resolver_protocol import IWorkspaceResolverProtocol
+from modules.config.taxonomy_config_constant import EVENT_RING_BUFFER_SIZE
+from modules.config.taxonomy_config_error import ConfigValidationError
+from modules.config.taxonomy_config_event import (
     SettingsLoadedEvent,
     SettingsReloadEvent,
     SettingsValidationWarningEvent,
     WorkspaceResolvedEvent,
 )
-from modules.shared.src.config.taxonomy_config_vo import (
+from modules.config.taxonomy_config_vo import (
     DEFAULT_CONFIG_FLOAT,
     DEFAULT_CONFIG_INT,
     DEFAULT_CONFIG_STRING,

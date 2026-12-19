@@ -8,8 +8,8 @@ import tempfile
 import pytest
 
 from modules.config.src.root_config_container import ConfigContainer
-from modules.shared.src.common.taxonomy_core_vo import ConfigPath
-from modules.shared.src.config.taxonomy_config_error import ConfigValidationError
+from modules.common.taxonomy_core_vo import ConfigPath
+from modules.config.taxonomy_config_error import ConfigValidationError
 
 
 @pytest.mark.unit

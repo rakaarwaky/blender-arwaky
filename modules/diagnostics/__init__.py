@@ -12,7 +12,7 @@ from modules.diagnostics.src.root_diagnostics_container import (
     DiagnosticsContainer,
     create_diagnostics_feature,
 )
-from modules.shared.src.diagnostics.taxonomy_diagnostics_vo import DiagnosticsConfigVO
+from modules.diagnostics.taxonomy_diagnostics_vo import DiagnosticsConfigVO
 
 __all__ = [
     "DiagnosticsConfigVO",

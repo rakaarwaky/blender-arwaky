@@ -12,14 +12,14 @@ Structure:
 
 import logging
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common.taxonomy_core_vo import (
     ObjectName,
     Prompt,
     SuccessFlag,
 )
-from modules.shared.src.object.contract_place_asset_protocol import IPlaceAssetProtocol
-from modules.shared.src.object.taxonomy_object_error import ObjectAmbiguityError, ObjectNotFoundError
-from modules.shared.src.object.taxonomy_object_vo import PlaceAssetVO
+from modules.object.contract_place_asset_protocol import IPlaceAssetProtocol
+from modules.object.taxonomy_object_error import ObjectAmbiguityError, ObjectNotFoundError
+from modules.object.taxonomy_object_vo import PlaceAssetVO
 
 logger = logging.getLogger("BlenderMCPServer")
 

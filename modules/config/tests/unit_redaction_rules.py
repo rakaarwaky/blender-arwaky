@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from modules.config.src.capabilities_redaction_rules import RedactionRulesCapability
-from modules.shared.src.config.taxonomy_config_constant import REDACTION_PLACEHOLDER
+from modules.config.taxonomy_config_constant import REDACTION_PLACEHOLDER
 
 
 @pytest.mark.unit

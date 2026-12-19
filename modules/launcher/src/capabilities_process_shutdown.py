@@ -16,22 +16,22 @@ import time
 from collections.abc import Callable
 from typing import Protocol
 
-from modules.shared.src.launcher.contract_runtime_status_protocol import IRuntimeStatusProtocol
-from modules.shared.src.launcher.contract_shutdown_protocol import IShutdownProtocol
-from modules.shared.src.launcher.taxonomy_launcher_constant import (
+from modules.launcher.contract_runtime_status_protocol import IRuntimeStatusProtocol
+from modules.launcher.contract_shutdown_protocol import IShutdownProtocol
+from modules.launcher.taxonomy_launcher_constant import (
     LAUNCHER_EVENT_APPLICATION_STOPPED,
     LAUNCHER_EVENT_SHUTDOWN_ESCALATION,
 )
-from modules.shared.src.launcher.taxonomy_launcher_event import LauncherLifecycleEvent
-from modules.shared.src.launcher.taxonomy_launcher_vo import (
+from modules.launcher.taxonomy_launcher_event import LauncherLifecycleEvent
+from modules.launcher.taxonomy_launcher_vo import (
     ProbeDepth,
     RuntimeState,
     ShutdownOutcomeVO,
     TerminationMethod,
 )
-from modules.shared.src.security.contract_emit_audit_protocol import IEmitAuditProtocol
-from modules.shared.src.security.taxonomy_security_vo import AuditSeverity, SecurityAuditEventVO, ViolationCategory
-from modules.shared.src.security.utility_security_path import redact_path
+from modules.security.contract_emit_audit_protocol import IEmitAuditProtocol
+from modules.security.taxonomy_security_vo import AuditSeverity, SecurityAuditEventVO, ViolationCategory
+from modules.security.utility_security_path import redact_path
 
 from .utility_audit_dispatch import emit_audit_sync
 

@@ -12,10 +12,10 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime, timezone
 
-from modules.shared.src.diagnostics.contract_health_composition_protocol import (
+from modules.diagnostics.contract_health_composition_protocol import (
     IHealthCompositionProtocol,
 )
-from modules.shared.src.diagnostics.taxonomy_diagnostics_vo import (
+from modules.diagnostics.taxonomy_diagnostics_vo import (
     HealthCompositionRequestVO,
     HealthDetailsVO,
     SubsystemHealthVO,

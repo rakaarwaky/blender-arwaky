@@ -8,7 +8,7 @@ Run via pytest from repo root.
 from __future__ import annotations
 
 from modules.security.src.capabilities_sensitive_redactor import SensitiveRedactor
-from modules.shared.src.security.taxonomy_security_vo import (
+from modules.security.taxonomy_security_vo import (
     RedactionVO,
     SensitivityLevel,
 )

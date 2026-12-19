@@ -8,27 +8,27 @@ from __future__ import annotations
 
 import logging
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common.taxonomy_core_vo import (
     ActionName,
     DurationMs,
     EnabledFlag,
     SessionId,
     SuccessFlag,
 )
-from modules.shared.src.telemetry.contract_telemetry_aggregate import ITelemetryAggregate
-from modules.shared.src.telemetry.contract_telemetry_classification_protocol import (
+from modules.telemetry.contract_telemetry_aggregate import ITelemetryAggregate
+from modules.telemetry.contract_telemetry_classification_protocol import (
     ITelemetryClassificationProtocol,
 )
-from modules.shared.src.telemetry.contract_telemetry_enrichment_protocol import (
+from modules.telemetry.contract_telemetry_enrichment_protocol import (
     ITelemetryEnrichmentProtocol,
 )
-from modules.shared.src.telemetry.contract_telemetry_recording_protocol import (
+from modules.telemetry.contract_telemetry_recording_protocol import (
     ITelemetryRecordingProtocol,
 )
-from modules.shared.src.telemetry.contract_telemetry_session_protocol import (
+from modules.telemetry.contract_telemetry_session_protocol import (
     ITelemetrySessionProtocol,
 )
-from modules.shared.src.telemetry.taxonomy_telemetry_event import (
+from modules.telemetry.taxonomy_telemetry_event import (
     DurationBucket,
     EnvironmentMetadata,
     OutcomeCategory,

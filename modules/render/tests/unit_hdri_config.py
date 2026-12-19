@@ -13,20 +13,20 @@ import pytest
 from modules.render.src.capabilities_render_hdri_config_executor import (
     RenderHdriConfigExecutor,
 )
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common.taxonomy_core_vo import (
     FilePath,
     LightStrength,
     Prompt,
 )
-from modules.shared.src.render.taxonomy_render_constant import (
+from modules.render.taxonomy_render_constant import (
     MAX_HDRI_STRENGTH,
     MIN_HDRI_STRENGTH,
 )
-from modules.shared.src.render.taxonomy_render_vo import HdriConfigVO, RotationDegrees
-from modules.shared.src.security.contract_validate_path_protocol import (
+from modules.render.taxonomy_render_vo import HdriConfigVO, RotationDegrees
+from modules.security.contract_validate_path_protocol import (
     IValidatePathProtocol,
 )
-from modules.shared.src.security.taxonomy_security_vo import PathValidationVO
+from modules.security.taxonomy_security_vo import PathValidationVO
 
 
 class MockCodeExecutor:

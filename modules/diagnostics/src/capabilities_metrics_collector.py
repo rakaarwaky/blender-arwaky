@@ -11,10 +11,10 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timezone
 
-from modules.shared.src.diagnostics.contract_metrics_collection_protocol import (
+from modules.diagnostics.contract_metrics_collection_protocol import (
     IMetricsCollectionProtocol,
 )
-from modules.shared.src.diagnostics.taxonomy_diagnostics_vo import (
+from modules.diagnostics.taxonomy_diagnostics_vo import (
     LatencySummaryVO,
     MetricsSampleVO,
     MetricsSnapshotVO,

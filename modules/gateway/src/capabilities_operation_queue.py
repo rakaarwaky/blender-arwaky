@@ -16,23 +16,23 @@ import asyncio
 import logging
 from dataclasses import dataclass
 
-from modules.shared.src.gateway.contract_event_protocol import (
+from modules.gateway.contract_event_protocol import (
     IEventPublisher,
 )
-from modules.shared.src.gateway.contract_scene_queue_protocol import (
+from modules.gateway.contract_scene_queue_protocol import (
     IOperationQueueProtocol,
 )
-from modules.shared.src.gateway.taxonomy_gateway_error import (
+from modules.gateway.taxonomy_gateway_error import (
     OperationWaitTimeoutError,
     PendingOpsLimitError,
     TimeoutError,
 )
-from modules.shared.src.gateway.taxonomy_gateway_event import (
+from modules.gateway.taxonomy_gateway_event import (
     ItemDequeued,
     ItemEnqueued,
     OperationRejected,
 )
-from modules.shared.src.gateway.taxonomy_gateway_vo import (
+from modules.gateway.taxonomy_gateway_vo import (
     ExecutionResult,
     QueuedOperation,
 )

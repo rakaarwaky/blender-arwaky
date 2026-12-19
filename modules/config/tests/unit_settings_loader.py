@@ -9,9 +9,9 @@ import threading
 import pytest
 
 from modules.config.src.capabilities_settings_loader import SettingsLoaderCapability
-from modules.shared.src.common.taxonomy_core_vo import ConfigPath
-from modules.shared.src.config.taxonomy_config_constant import MAX_CONFIG_SIZE_BYTES
-from modules.shared.src.config.taxonomy_config_error import (
+from modules.common.taxonomy_core_vo import ConfigPath
+from modules.config.taxonomy_config_constant import MAX_CONFIG_SIZE_BYTES
+from modules.config.taxonomy_config_error import (
     ConfigLoadError,
     ConfigParseError,
     ConfigPathError,

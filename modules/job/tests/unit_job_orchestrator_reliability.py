@@ -13,9 +13,9 @@ from modules.job.src.capabilities_job_event_publisher import JobLoggingEventPubl
 from modules.job.src.capabilities_job_monitor import JobStatusMonitor
 from modules.job.src.capabilities_job_repository import InMemoryJobLifecycleRepository
 from modules.job.src.capabilities_job_resolver import JobCleanupResolver
-from modules.shared.src.common.taxonomy_core_vo import Timestamp
-from modules.shared.src.job.taxonomy_job_error import CapacityError
-from modules.shared.src.job.taxonomy_job_vo import (
+from modules.common.taxonomy_core_vo import Timestamp
+from modules.job.taxonomy_job_error import CapacityError
+from modules.job.taxonomy_job_vo import (
     CompleteTaskCommand,
     CreateTaskCommand,
     JobPolicy,

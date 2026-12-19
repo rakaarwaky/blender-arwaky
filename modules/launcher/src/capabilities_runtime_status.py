@@ -14,13 +14,13 @@ import time
 from collections.abc import Callable
 from typing import Protocol
 
-from modules.shared.src.launcher.contract_runtime_status_protocol import IRuntimeStatusProtocol
-from modules.shared.src.launcher.taxonomy_launcher_constant import (
+from modules.launcher.contract_runtime_status_protocol import IRuntimeStatusProtocol
+from modules.launcher.taxonomy_launcher_constant import (
     LAUNCHER_EVENT_STALE_STATE_DETECTED,
     LAUNCHER_EVENT_STATUS_CHECKED,
 )
-from modules.shared.src.launcher.taxonomy_launcher_event import LauncherLifecycleEvent
-from modules.shared.src.launcher.taxonomy_launcher_vo import (
+from modules.launcher.taxonomy_launcher_event import LauncherLifecycleEvent
+from modules.launcher.taxonomy_launcher_vo import (
     ProbeDepth,
     RuntimeState,
     RuntimeStateVO,

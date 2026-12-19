@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from modules.shared.src.config.taxonomy_config_vo import SettingsSnapshot
+from modules.config.taxonomy_config_vo import SettingsSnapshot
 
 
 def _snap():

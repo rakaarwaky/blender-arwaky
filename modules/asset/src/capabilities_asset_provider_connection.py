@@ -20,10 +20,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from modules.shared.src.asset.contract_asset_provider_connection_protocol import (
+from modules.asset.contract_asset_provider_connection_protocol import (
     IAssetProviderConnection as IAssetProviderConnectionProtocol,
 )
-from modules.shared.src.common.taxonomy_core_vo import ProviderName
+from modules.common.taxonomy_core_vo import ProviderName
 
 logger = logging.getLogger("BlenderMCPServer")
 

@@ -14,9 +14,9 @@ from __future__ import annotations
 import pytest
 
 from modules.dispatcher.src.capabilities_background_submit import BackgroundSubmitExecutor
-from modules.shared.src.dispatcher.taxonomy_action_command_vo import ActionCommandVO
-from modules.shared.src.dispatcher.taxonomy_dispatch_error import DispatchErrorCategory
-from modules.shared.src.job.taxonomy_job_vo import (
+from modules.dispatcher.taxonomy_action_command_vo import ActionCommandVO
+from modules.dispatcher.taxonomy_dispatch_error import DispatchErrorCategory
+from modules.job.taxonomy_job_vo import (
     CreateTaskCommand,
     JobStatusSnapshot,
 )
@@ -52,7 +52,7 @@ class MockJobTracker:
         if self._should_fail:
             raise RuntimeError("Job creation failed")
 
-        from modules.shared.src.common.taxonomy_core_vo import JobId, Timestamp
+        from modules.common.taxonomy_core_vo import JobId, Timestamp
 
         return JobStatusSnapshot(
             job_id=JobId(self._job_id),

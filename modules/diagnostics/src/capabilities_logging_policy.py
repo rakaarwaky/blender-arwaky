@@ -12,14 +12,14 @@ import logging
 from collections import deque
 from datetime import datetime, timezone
 
-from modules.shared.src.diagnostics.contract_logging_policy_protocol import (
+from modules.diagnostics.contract_logging_policy_protocol import (
     ILoggingPolicyProtocol,
 )
-from modules.shared.src.diagnostics.taxonomy_diagnostics_vo import LogRecordRequestVO, LogResultVO
-from modules.shared.src.security.taxonomy_security_constant import (
+from modules.diagnostics.taxonomy_diagnostics_vo import LogRecordRequestVO, LogResultVO
+from modules.security.taxonomy_security_constant import (
     REDACTION_SENSITIVE_PATTERNS,
 )
-from modules.shared.src.security.utility_security_redactor import redact_sensitive
+from modules.security.utility_security_redactor import redact_sensitive
 
 logger = logging.getLogger(__name__)
 

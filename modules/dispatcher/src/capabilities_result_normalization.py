@@ -15,12 +15,12 @@ import json
 import logging
 import sys
 
-from modules.shared.src.config.contract_redaction_rules_protocol import IRedactionRulesProtocol
-from modules.shared.src.dispatcher.contract_result_normalization_protocol import (
+from modules.config.contract_redaction_rules_protocol import IRedactionRulesProtocol
+from modules.dispatcher.contract_result_normalization_protocol import (
     IResultNormalizationProtocol,
 )
-from modules.shared.src.dispatcher.taxonomy_raw_outcome_vo import RawOutcomeVO
-from modules.shared.src.dispatcher.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
+from modules.dispatcher.taxonomy_raw_outcome_vo import RawOutcomeVO
+from modules.dispatcher.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
 
 logger = logging.getLogger("BlenderMCPServer")
 

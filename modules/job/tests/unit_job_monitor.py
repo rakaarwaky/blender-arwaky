@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 
 from modules.job.src.capabilities_job_monitor import JobStatusMonitor
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common.taxonomy_core_vo import (
     ErrorString,
     JobId,
     JobState,
@@ -18,14 +18,14 @@ from modules.shared.src.common.taxonomy_core_vo import (
     ResultUrl,
     Timestamp,
 )
-from modules.shared.src.job.taxonomy_job_constant import (
+from modules.job.taxonomy_job_constant import (
     JOB_STATE_CANCELLED,
     JOB_STATE_COMPLETED,
     JOB_STATE_FAILED,
     JOB_STATE_PENDING,
     JOB_STATE_RUNNING,
 )
-from modules.shared.src.job.taxonomy_job_vo import (
+from modules.job.taxonomy_job_vo import (
     CorrelationId,
     ErrorCategory,
     JobStatusSnapshot,

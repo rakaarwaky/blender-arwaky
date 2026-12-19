@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import logging
 
-from modules.shared.src.job.contract_job_event_protocol import IJobEventPublisher as IJobEventPublisherProtocol
-from modules.shared.src.job.taxonomy_job_event import JobEvent
+from modules.job.contract_job_event_protocol import IJobEventPublisher as IJobEventPublisherProtocol
+from modules.job.taxonomy_job_event import JobEvent
 
 
 # ─── Block 1: Module Declaration ───

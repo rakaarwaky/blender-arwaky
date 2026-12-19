@@ -10,19 +10,19 @@ import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
-from modules.shared.src.asset.contract_asset_import_protocol import IAssetImportProtocol
-from modules.shared.src.asset.taxonomy_asset_constant import (
+from modules.asset.contract_asset_import_protocol import IAssetImportProtocol
+from modules.asset.taxonomy_asset_constant import (
     DEFAULT_DUPLICATE_POLICY,
     SUPPORTED_IMPORT_FORMATS,
 )
-from modules.shared.src.asset.utility.utility_file_format_detector import detect_format_by_magic
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.asset.utility.utility_file_format_detector import detect_format_by_magic
+from modules.common.taxonomy_core_vo import (
     AssetCollectionName,
     AssetFormatHint,
     AssetType,
     FilePath,
 )
-from modules.shared.src.gateway.contract_gateway_client_protocol import IGatewayClientProtocol
+from modules.gateway.contract_gateway_client_protocol import IGatewayClientProtocol
 
 logger = logging.getLogger("BlenderMCPServer")
 

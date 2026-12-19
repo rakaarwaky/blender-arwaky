@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 
 from modules.diagnostics.src.capabilities_metrics_collector import MetricsCollector
-from modules.shared.src.diagnostics.taxonomy_diagnostics_vo import MetricsSampleVO
+from modules.diagnostics.taxonomy_diagnostics_vo import MetricsSampleVO
 
 
 def _make_collector() -> MetricsCollector:

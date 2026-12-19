@@ -1,7 +1,7 @@
 """CLI status command — Show active Blender status."""
 from modules.cli.src import _registry, _socket_client
 
-from modules.shared.src.cli.utility_cli_process import is_running
+from modules.cli.utility_cli_process import is_running
 
 
 def handle(_args: object, _dispatcher: object | None = None) -> dict[str, object]:

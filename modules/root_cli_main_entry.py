@@ -23,7 +23,7 @@ from modules.cli.src import (
     surface_screenshot_command,
     surface_status_command,
 )
-from modules.shared.src.dispatcher.contract_dispatcher_aggregate import IDispatcherAggregate
+from modules.dispatcher.contract_dispatcher_aggregate import IDispatcherAggregate
 
 logger = logging.getLogger(__name__)
 
@@ -214,7 +214,7 @@ def _add_module_parser(
 
 def _build_parser() -> CliArgumentParser:
     """Build legacy flat actions and scoped module/tool actions."""
-    from modules.shared.src.dispatcher.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
+    from modules.dispatcher.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
 
     parser = CliArgumentParser(
         prog="blender-arwaky",
@@ -314,7 +314,7 @@ def _normalize_legacy_argv(argv: list[str] | None) -> list[str] | None:
     """Rewrite unambiguous legacy flat actions into the explicit action namespace."""
     if argv is None:
         return None
-    from modules.shared.src.dispatcher.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
+    from modules.dispatcher.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
 
     actions = {
         _snake_to_kebab(action_name)

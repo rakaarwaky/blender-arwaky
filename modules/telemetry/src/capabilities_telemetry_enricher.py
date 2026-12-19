@@ -10,15 +10,15 @@ import logging
 import platform
 import threading
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common.taxonomy_core_vo import (
     BlenderVersion,
     PlatformName,
     VersionString,
 )
-from modules.shared.src.telemetry.contract_telemetry_enrichment_protocol import (
+from modules.telemetry.contract_telemetry_enrichment_protocol import (
     ITelemetryEnrichmentProtocol,
 )
-from modules.shared.src.telemetry.taxonomy_telemetry_event import (
+from modules.telemetry.taxonomy_telemetry_event import (
     EnvironmentMetadata,
     OsFamily,
     RuntimeVersion,

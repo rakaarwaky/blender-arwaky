@@ -10,7 +10,7 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 from modules.security.src.capabilities_path_validator import PathValidator
-from modules.shared.src.security.taxonomy_security_vo import (
+from modules.security.taxonomy_security_vo import (
     AccessMode,
     PathValidationVO,
     SecurityPolicyVO,

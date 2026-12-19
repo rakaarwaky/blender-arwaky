@@ -6,15 +6,15 @@ Single composition root for the config module.
 
 from __future__ import annotations
 
-from modules.shared.src.config.contract_config_aggregate import IConfigAggregate
-from modules.shared.src.config.contract_redaction_rules_protocol import IRedactionRulesProtocol
-from modules.shared.src.config.contract_settings_loader_protocol import ISettingsLoaderProtocol
-from modules.shared.src.config.contract_settings_metadata_protocol import ISettingsMetadataProtocol
-from modules.shared.src.config.contract_settings_retriever_protocol import ISettingsRetrieverProtocol
-from modules.shared.src.config.contract_workspace_resolver_protocol import IWorkspaceResolverProtocol
-from modules.shared.src.config.taxonomy_config_constant import DEFAULT_POLICY_MODE
-from modules.shared.src.config.taxonomy_config_vo import ConfigFileLoader
-from modules.shared.src.config.utility_config_helpers import (
+from modules.config.contract_config_aggregate import IConfigAggregate
+from modules.config.contract_redaction_rules_protocol import IRedactionRulesProtocol
+from modules.config.contract_settings_loader_protocol import ISettingsLoaderProtocol
+from modules.config.contract_settings_metadata_protocol import ISettingsMetadataProtocol
+from modules.config.contract_settings_retriever_protocol import ISettingsRetrieverProtocol
+from modules.config.contract_workspace_resolver_protocol import IWorkspaceResolverProtocol
+from modules.config.taxonomy_config_constant import DEFAULT_POLICY_MODE
+from modules.config.taxonomy_config_vo import ConfigFileLoader
+from modules.config.utility_config_helpers import (
     load_yaml_safe,
     resolve_default_config_path,
 )

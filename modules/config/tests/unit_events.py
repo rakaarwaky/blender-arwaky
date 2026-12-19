@@ -12,7 +12,7 @@ from modules.config.src.capabilities_settings_loader import SettingsLoaderCapabi
 from modules.config.src.capabilities_settings_metadata import SettingsMetadataCapability
 from modules.config.src.capabilities_settings_retriever import SettingsRetrieverCapability
 from modules.config.src.capabilities_workspace_resolver import WorkspaceResolverCapability
-from modules.shared.src.config.taxonomy_config_constant import (
+from modules.config.taxonomy_config_constant import (
     EVENT_RING_BUFFER_SIZE,
     REDACTION_PLACEHOLDER,
 )

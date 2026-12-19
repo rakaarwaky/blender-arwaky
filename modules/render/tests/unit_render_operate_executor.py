@@ -16,7 +16,7 @@ from modules.render.src.capabilities_render_scene_image_executor import (
 from modules.render.src.capabilities_render_viewport_capture_executor import (
     RenderViewportCaptureExecutor,
 )
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common.taxonomy_core_vo import (
     FilePath,
     ImageFormat,
     Prompt,
@@ -26,14 +26,14 @@ from modules.shared.src.common.taxonomy_core_vo import (
     ResolutionY,
     UseDenoising,
 )
-from modules.shared.src.render.taxonomy_render_vo import (
+from modules.render.taxonomy_render_vo import (
     RenderSceneVO,
     ViewportCaptureVO,
 )
-from modules.shared.src.security.contract_validate_path_protocol import (
+from modules.security.contract_validate_path_protocol import (
     IValidatePathProtocol,
 )
-from modules.shared.src.security.taxonomy_security_vo import (
+from modules.security.taxonomy_security_vo import (
     AccessMode,
     PathValidationVO,
 )

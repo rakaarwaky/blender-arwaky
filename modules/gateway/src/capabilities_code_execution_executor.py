@@ -13,20 +13,20 @@ import logging
 import time
 import uuid
 
-from modules.shared.src.gateway.contract_code_execution_protocol import ICodeExecutionProtocol
-from modules.shared.src.gateway.contract_code_validation_protocol import ICodeValidationProtocol
-from modules.shared.src.gateway.contract_transport_protocol import ITransportProtocol
-from modules.shared.src.gateway.taxonomy_gateway_error import (
+from modules.gateway.contract_code_execution_protocol import ICodeExecutionProtocol
+from modules.gateway.contract_code_validation_protocol import ICodeValidationProtocol
+from modules.gateway.contract_transport_protocol import ITransportProtocol
+from modules.gateway.taxonomy_gateway_error import (
     SecurityViolationError,
     TimeoutError,
 )
-from modules.shared.src.gateway.taxonomy_gateway_vo import (
+from modules.gateway.taxonomy_gateway_vo import (
     CodeExecutionOutcomeVO,
     CodeExecutionVO,
     TransportMessageVO,
     TransportOutcomeVO,
 )
-from modules.shared.src.security.taxonomy_security_vo import (
+from modules.security.taxonomy_security_vo import (
     CodeValidationVO,
 )
 

@@ -16,20 +16,20 @@ import logging
 from datetime import datetime, timezone
 from typing import cast
 
-from modules.shared.src.asset.contract_asset_aggregate import IAssetAggregate
-from modules.shared.src.asset.contract_asset_download_protocol import IAssetDownloadProtocol
-from modules.shared.src.asset.contract_asset_extract_protocol import IAssetExtractProtocol
-from modules.shared.src.asset.contract_asset_import_protocol import IAssetImportProtocol
-from modules.shared.src.asset.contract_asset_provider_protocol import IAssetProviderProtocol
-from modules.shared.src.asset.contract_asset_search_protocol import IAssetSearchProtocol
-from modules.shared.src.asset.taxonomy_asset_data_vo import AssetMetadata
-from modules.shared.src.asset.taxonomy_asset_vo import (
+from modules.asset.contract_asset_aggregate import IAssetAggregate
+from modules.asset.contract_asset_download_protocol import IAssetDownloadProtocol
+from modules.asset.contract_asset_extract_protocol import IAssetExtractProtocol
+from modules.asset.contract_asset_import_protocol import IAssetImportProtocol
+from modules.asset.contract_asset_provider_protocol import IAssetProviderProtocol
+from modules.asset.contract_asset_search_protocol import IAssetSearchProtocol
+from modules.asset.taxonomy_asset_data_vo import AssetMetadata
+from modules.asset.taxonomy_asset_vo import (
     AssetDownloadCacheVO,
     AssetExtractArchiveVO,
     AssetImportBlenderVO,
 )
-from modules.shared.src.common.taxonomy_core_vo import AssetId, ProviderName, SearchQuery, StringList
-from modules.shared.src.common.taxonomy_domain_error import ValidationError
+from modules.common.taxonomy_core_vo import AssetId, ProviderName, SearchQuery, StringList
+from modules.common.taxonomy_domain_error import ValidationError
 
 logger = logging.getLogger("BlenderMCPServer")
 

@@ -23,15 +23,15 @@ from modules.object.src.capabilities_place_asset_executor import PlaceAssetExecu
 from modules.object.src.capabilities_set_material_executor import SetMaterialExecutor
 from modules.object.src.capabilities_set_transform_executor import SetTransformExecutor
 from modules.object.src.root_object_container import ObjectContainer
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common.taxonomy_core_vo import (
     CoordinateList,
     ObjectName,
     PrimitiveType,
     Prompt,
     ScaleVector,
 )
-from modules.shared.src.object.contract_object_operate_aggregate import IObjectOperateAggregate
-from modules.shared.src.object.taxonomy_object_error import (
+from modules.object.contract_object_operate_aggregate import IObjectOperateAggregate
+from modules.object.taxonomy_object_error import (
     DeletionProtectionError,
     InvalidModifierTypeError,
     InvalidPrimitiveTypeError,
@@ -39,7 +39,7 @@ from modules.shared.src.object.taxonomy_object_error import (
     ObjectAmbiguityError,
     ObjectNotFoundError,
 )
-from modules.shared.src.object.taxonomy_object_vo import (
+from modules.object.taxonomy_object_vo import (
     ApplyModifierVO,
     CreatePrimitiveVO,
     DeleteObjectVO,

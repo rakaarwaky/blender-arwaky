@@ -15,13 +15,13 @@ import threading
 import uuid
 from pathlib import Path
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common.taxonomy_core_vo import (
     EnabledFlag,
     FilePath,
     SessionId,
     SuccessFlag,
 )
-from modules.shared.src.telemetry.contract_telemetry_session_protocol import (
+from modules.telemetry.contract_telemetry_session_protocol import (
     ITelemetrySessionProtocol,
 )
 

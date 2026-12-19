@@ -6,8 +6,8 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from modules.shared.src.common.taxonomy_core_vo import ConfigMetadata
-from modules.shared.src.config import (
+from modules.common.taxonomy_core_vo import ConfigMetadata
+from modules.config import (
     DEFAULT_POLICY_MODE,
     DEFAULT_SETTINGS,
     ENV_PREFIX_PRODUCT,
@@ -19,11 +19,11 @@ from modules.shared.src.config import (
     SETTINGS_SCHEMA,
     WORKSPACE_ROOT_ENV,
 )
-from modules.shared.src.config.taxonomy_config_constant import (
+from modules.config.taxonomy_config_constant import (
     REDACTION_PLACEHOLDER,
     SENSITIVE_KEY_PATTERNS,
 )
-from modules.shared.src.config.taxonomy_config_vo import RedactionRule
+from modules.config.taxonomy_config_vo import RedactionRule
 
 
 @pytest.mark.unit

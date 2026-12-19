@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from modules.shared.src.animation.taxonomy_animation_vo import (
+from modules.animation.taxonomy_animation_vo import (
     NlaBakeVO,
     NlaLayerVO,
     NlaMaskVO,
@@ -14,7 +14,7 @@ from modules.shared.src.animation.taxonomy_animation_vo import (
     NlaTrackVO,
     NlaValidationVO,
 )
-from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatureProtocol
+from modules.common.contract_wave_feature_protocol import IWaveFeatureProtocol
 
 
 # ─── Block 1: Module Declaration ───

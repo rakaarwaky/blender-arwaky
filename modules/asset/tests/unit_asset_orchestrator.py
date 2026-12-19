@@ -5,8 +5,8 @@ from typing import Any
 import pytest
 
 from modules.asset.src.agent_asset_orchestrator import AssetOrchestrator
-from modules.shared.src.asset.contract_asset_search_protocol import IAssetSearchProtocol
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.asset.contract_asset_search_protocol import IAssetSearchProtocol
+from modules.common.taxonomy_core_vo import (
     ProviderName,
     SearchQuery,
 )
@@ -41,7 +41,7 @@ class MockSearchCollector(IAssetSearchProtocol):
 
 
 def test_orchestrator_implements_aggregate():
-    from modules.shared.src.asset.contract_asset_aggregate import IAssetAggregate
+    from modules.asset.contract_asset_aggregate import IAssetAggregate
 
     assert isinstance(AssetOrchestrator.__mro__[1], type) and issubclass(AssetOrchestrator, IAssetAggregate)
 

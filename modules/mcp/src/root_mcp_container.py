@@ -17,7 +17,7 @@ from modules.mcp.src.capabilities_schema_provider import McpSchemaImpl
 from modules.security.src.root_security_container import create_security_feature
 from modules.mcp.src.capabilities_mcp_formatter import McpResponseImpl
 from modules.mcp.src.capabilities_routing_proxy import McpRoutingImpl
-from modules.shared.src.mcp.contract_mcp_protocol import (
+from modules.mcp.contract_mcp_protocol import (
     IMcpResponseProtocol,
     IMcpRoutingProtocol,
     IMcpSchemaProtocol,
@@ -65,7 +65,7 @@ class McpContainer:
         self._routing = McpRoutingImpl(schema=schema, action_router=action_router)
 
         async def redact_text(text: str) -> str:
-            from modules.shared.src.security.taxonomy_security_vo import RedactionVO
+            from modules.security.taxonomy_security_vo import RedactionVO
 
             result = await security.redact(RedactionVO(text=text))
             return "[REDACTION_FAILED]" if result.failed else result.redacted_text

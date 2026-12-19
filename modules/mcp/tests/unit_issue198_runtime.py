@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 
 from modules.mcp.src.root_mcp_container import create_mcp_feature
-from modules.shared.src.common.taxonomy_core_vo import RequestId, ToolName
+from modules.common.taxonomy_core_vo import RequestId, ToolName
 
 
 @pytest.mark.asyncio

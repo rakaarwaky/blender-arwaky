@@ -10,7 +10,7 @@ import pathlib
 import pytest
 
 from modules.config.src.agent_config_orchestrator import ConfigOrchestrator
-from modules.shared.src.config.contract_config_aggregate import IConfigAggregate
+from modules.config.contract_config_aggregate import IConfigAggregate
 
 _CONFIG_SRC = pathlib.Path(__file__).resolve().parents[1] / "src"
 _CAPABILITIES = list(_CONFIG_SRC.glob("capabilities_*.py"))

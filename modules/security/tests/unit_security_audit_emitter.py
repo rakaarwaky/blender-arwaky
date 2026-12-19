@@ -14,7 +14,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from modules.security.src.capabilities_audit_emitter import AuditEmitter
-from modules.shared.src.security.taxonomy_security_vo import (
+from modules.security.taxonomy_security_vo import (
     AuditSeverity,
     SecurityAuditEventVO,
     ViolationCategory,

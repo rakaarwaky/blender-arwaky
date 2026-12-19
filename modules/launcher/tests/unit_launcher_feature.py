@@ -15,8 +15,8 @@ from modules.launcher.src.capabilities_process_launcher import ProcessLauncher
 from modules.launcher.src.capabilities_process_shutdown import ProcessShutdown
 from modules.launcher.src.capabilities_runtime_status import RuntimeStatusChecker
 from modules.launcher.src.capabilities_state_persistence import StatePersistence
-from modules.shared.src.launcher.contract_launcher_operate_aggregate import ILauncherOperateAggregate
-from modules.shared.src.launcher.taxonomy_launcher_vo import (
+from modules.launcher.contract_launcher_operate_aggregate import ILauncherOperateAggregate
+from modules.launcher.taxonomy_launcher_vo import (
     LauncherConfigVO,
     RegistrationSource,
     RuntimeState,

@@ -7,12 +7,12 @@ from __future__ import annotations
 
 import logging
 
-from modules.shared.src.common.taxonomy_core_vo import ActionName
-from modules.shared.src.telemetry.contract_telemetry_classification_protocol import (
+from modules.common.taxonomy_core_vo import ActionName
+from modules.telemetry.contract_telemetry_classification_protocol import (
     ITelemetryClassificationProtocol,
 )
-from modules.shared.src.telemetry.taxonomy_event_constant import FEATURE_AREAS
-from modules.shared.src.telemetry.taxonomy_telemetry_event import (
+from modules.telemetry.taxonomy_event_constant import FEATURE_AREAS
+from modules.telemetry.taxonomy_telemetry_event import (
     ClassificationResult,
     FeatureArea,
     OperationType,

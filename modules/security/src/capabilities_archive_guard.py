@@ -9,13 +9,13 @@ from __future__ import annotations
 import os
 from urllib.parse import unquote
 
-from modules.shared.src.security.contract_extract_archive_protocol import IExtractArchiveProtocol
-from modules.shared.src.security.taxonomy_security_vo import (
+from modules.security.contract_extract_archive_protocol import IExtractArchiveProtocol
+from modules.security.taxonomy_security_vo import (
     ArchiveExtractionVO,
     RejectedEntryVO,
     SecurityPolicyVO,
 )
-from modules.shared.src.security.utility_security_path import (
+from modules.security.utility_security_path import (
     is_within_allowed_dirs,
     normalize_path,
 )

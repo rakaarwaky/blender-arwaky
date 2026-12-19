@@ -7,16 +7,16 @@ Applies redaction, visibility rules, and applicability flags.
 
 from __future__ import annotations
 
-from modules.shared.src.job.contract_job_monitor_protocol import IJobMonitor as IJobMonitorProtocol
-from modules.shared.src.job.taxonomy_job_constant import (
+from modules.job.contract_job_monitor_protocol import IJobMonitor as IJobMonitorProtocol
+from modules.job.taxonomy_job_constant import (
     ACTIVE_JOB_STATES,
     JOB_STATE_COMPLETED,
     JOB_STATE_FAILED,
     JOB_STATE_RUNNING,
     TERMINAL_JOB_STATES,
 )
-from modules.shared.src.job.taxonomy_job_vo import JobStatusSnapshot
-from modules.shared.src.job.utility_job_sanitizer import redact_metadata
+from modules.job.taxonomy_job_vo import JobStatusSnapshot
+from modules.job.utility_job_sanitizer import redact_metadata
 
 # ─── Block 1: Module Declaration ───
 class JobStatusMonitor(IJobMonitorProtocol):

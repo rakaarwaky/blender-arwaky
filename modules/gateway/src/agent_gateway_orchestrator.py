@@ -8,26 +8,26 @@ from __future__ import annotations
 
 import logging
 
-from modules.shared.src.gateway.contract_code_execution_protocol import (
+from modules.gateway.contract_code_execution_protocol import (
     ICodeExecutionProtocol,
 )
-from modules.shared.src.gateway.contract_connection_protocol import (
+from modules.gateway.contract_connection_protocol import (
     IConnectionProtocol,
 )
-from modules.shared.src.gateway.contract_gateway_aggregate import IGatewayAggregate
-from modules.shared.src.gateway.contract_maintenance_protocol import (
+from modules.gateway.contract_gateway_aggregate import IGatewayAggregate
+from modules.gateway.contract_maintenance_protocol import (
     IConnectionMaintenanceProtocol,
 )
-from modules.shared.src.gateway.contract_scene_queue_protocol import (
+from modules.gateway.contract_scene_queue_protocol import (
     ISceneQueueProtocol,
 )
-from modules.shared.src.gateway.contract_transport_protocol import (
+from modules.gateway.contract_transport_protocol import (
     ITransportProtocol,
 )
-from modules.shared.src.gateway.taxonomy_gateway_error import (
+from modules.gateway.taxonomy_gateway_error import (
     ConnectionClosedError,
 )
-from modules.shared.src.gateway.taxonomy_gateway_vo import (
+from modules.gateway.taxonomy_gateway_vo import (
     CodeExecutionOutcomeVO,
     CodeExecutionVO,
     ConnectionOutcomeVO,
@@ -39,7 +39,7 @@ from modules.shared.src.gateway.taxonomy_gateway_vo import (
     TransportMessageVO,
     TransportOutcomeVO,
 )
-from modules.shared.src.launcher.contract_launcher_operate_aggregate import (
+from modules.launcher.contract_launcher_operate_aggregate import (
     ILauncherOperateAggregate,
 )
 
@@ -141,7 +141,7 @@ class GatewayOrchestrator(IGatewayAggregate):
         Moved from root container to agent layer (AES201 compliance).
         """
         if self._launcher is not None:
-            from modules.shared.src.launcher.taxonomy_launcher_vo import (
+            from modules.launcher.taxonomy_launcher_vo import (
                 LaunchRequestVO,
                 ProbeDepth,
                 RuntimeState,

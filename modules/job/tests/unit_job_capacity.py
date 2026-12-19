@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 
 from modules.job.src.capabilities_job_checker import JobCapacityChecker
-from modules.shared.src.job.taxonomy_job_vo import (
+from modules.job.taxonomy_job_vo import (
     JobPolicy,
 )
 

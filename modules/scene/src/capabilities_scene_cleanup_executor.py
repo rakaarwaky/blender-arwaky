@@ -14,12 +14,12 @@ from __future__ import annotations
 
 import logging
 
-from modules.shared.src.common.taxonomy_core_vo import Prompt, PythonCode, SuccessFlag
-from modules.shared.src.gateway.contract_code_execution_protocol import (
+from modules.common.taxonomy_core_vo import Prompt, PythonCode, SuccessFlag
+from modules.gateway.contract_code_execution_protocol import (
     ICodeExecutionProtocol,
 )
-from modules.shared.src.scene.contract_scene_cleanup_protocol import ISceneCleanupProtocol
-from modules.shared.src.scene.taxonomy_scene_constant import (
+from modules.scene.contract_scene_cleanup_protocol import ISceneCleanupProtocol
+from modules.scene.taxonomy_scene_constant import (
     CHILD_POLICY_DELETE,
     CHILD_POLICY_DETACH,
     CHILD_POLICY_REJECT,
@@ -28,20 +28,20 @@ from modules.shared.src.scene.taxonomy_scene_constant import (
     DEPENDENT_POLICY_REJECT,
     DEPENDENT_POLICY_REMOVE_SAFE,
 )
-from modules.shared.src.scene.taxonomy_scene_error import SceneError, SceneErrorCategory
-from modules.shared.src.scene.taxonomy_scene_event import (
+from modules.scene.taxonomy_scene_error import SceneError, SceneErrorCategory
+from modules.scene.taxonomy_scene_event import (
     SceneCleanupCompletedEvent,
     SceneCleanupDryRunCompletedEvent,
     SceneCleanupFailedEvent,
 )
-from modules.shared.src.scene.taxonomy_scene_vo import (
+from modules.scene.taxonomy_scene_vo import (
     ObjectCount,
     SceneCleanupMetricsVO,
     SceneCleanupPolicyVO,
     SceneCleanupVO,
 )
-from modules.shared.src.scene.utility_scene_code_builder import build_cleanup_code
-from modules.shared.src.scene.utility_scene_result_parser import parse_cleanup_metrics
+from modules.scene.utility_scene_code_builder import build_cleanup_code
+from modules.scene.utility_scene_result_parser import parse_cleanup_metrics
 
 logger = logging.getLogger(__name__)
 

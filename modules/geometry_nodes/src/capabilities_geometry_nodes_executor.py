@@ -9,8 +9,8 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatureProtocol
-from modules.shared.src.geometry_nodes.taxonomy_geometry_nodes_vo import (
+from modules.common.contract_wave_feature_protocol import IWaveFeatureProtocol
+from modules.geometry_nodes.taxonomy_geometry_nodes_vo import (
     GeometryNodeGroupVO,
     GeometryNodeLinkVO,
     GeometryNodeMutationVO,

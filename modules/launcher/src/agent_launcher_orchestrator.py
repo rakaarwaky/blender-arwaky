@@ -19,14 +19,14 @@ from __future__ import annotations
 import logging
 import time
 
-from modules.shared.src.common.taxonomy_core_vo import FilePath
-from modules.shared.src.launcher.contract_launch_protocol import ILaunchProtocol
-from modules.shared.src.launcher.contract_launcher_operate_aggregate import ILauncherOperateAggregate
-from modules.shared.src.launcher.contract_locate_register_protocol import ILocateRegisterProtocol
-from modules.shared.src.launcher.contract_persist_state_protocol import IPersistStateProtocol
-from modules.shared.src.launcher.contract_runtime_status_protocol import IRuntimeStatusProtocol
-from modules.shared.src.launcher.contract_shutdown_protocol import IShutdownProtocol
-from modules.shared.src.launcher.taxonomy_launcher_vo import (
+from modules.common.taxonomy_core_vo import FilePath
+from modules.launcher.contract_launch_protocol import ILaunchProtocol
+from modules.launcher.contract_launcher_operate_aggregate import ILauncherOperateAggregate
+from modules.launcher.contract_locate_register_protocol import ILocateRegisterProtocol
+from modules.launcher.contract_persist_state_protocol import IPersistStateProtocol
+from modules.launcher.contract_runtime_status_protocol import IRuntimeStatusProtocol
+from modules.launcher.contract_shutdown_protocol import IShutdownProtocol
+from modules.launcher.taxonomy_launcher_vo import (
     LauncherConfigVO,
     LaunchOutcomeVO,
     LaunchRequestVO,

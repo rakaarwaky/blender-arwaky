@@ -10,16 +10,16 @@ from __future__ import annotations
 import pytest
 
 from modules.job.src.capabilities_job_resolver import JobCleanupResolver
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common.taxonomy_core_vo import (
     JobId,
     JobState,
     Timestamp,
 )
-from modules.shared.src.job.taxonomy_job_constant import (
+from modules.job.taxonomy_job_constant import (
     JOB_STATE_COMPLETED,
     JOB_STATE_RUNNING,
 )
-from modules.shared.src.job.taxonomy_job_vo import (
+from modules.job.taxonomy_job_vo import (
     JobPolicy,
     JobStatusSnapshot,
     OperationType,

@@ -6,8 +6,8 @@ Delegates to ISceneAggregate (Contract layer).
 
 from __future__ import annotations
 
-from modules.shared.src.scene.contract_scene_aggregate import ISceneAggregate
-from modules.shared.src.scene.taxonomy_scene_vo import SceneCleanupVO, SceneInspectionVO
+from modules.scene.contract_scene_aggregate import ISceneAggregate
+from modules.scene.taxonomy_scene_vo import SceneCleanupVO, SceneInspectionVO
 
 
 class SceneCommand:

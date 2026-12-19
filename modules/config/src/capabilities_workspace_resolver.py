@@ -12,16 +12,16 @@ import threading
 import time
 from pathlib import Path
 
-from modules.shared.src.common.taxonomy_core_vo import ConfigPath, Timestamp
-from modules.shared.src.config.contract_workspace_resolver_protocol import IWorkspaceResolverProtocol
-from modules.shared.src.config.taxonomy_config_constant import (
+from modules.common.taxonomy_core_vo import ConfigPath, Timestamp
+from modules.config.contract_workspace_resolver_protocol import IWorkspaceResolverProtocol
+from modules.config.taxonomy_config_constant import (
     PROJECT_MARKERS,
     WORKSPACE_ROOT_ENV,
 )
-from modules.shared.src.config.taxonomy_config_error import ConfigRootResolutionError
-from modules.shared.src.config.taxonomy_config_event import WorkspaceResolvedEvent
-from modules.shared.src.config.taxonomy_config_vo import WorkspacePath
-from modules.shared.src.config.utility_config_helpers import search_project_root
+from modules.config.taxonomy_config_error import ConfigRootResolutionError
+from modules.config.taxonomy_config_event import WorkspaceResolvedEvent
+from modules.config.taxonomy_config_vo import WorkspacePath
+from modules.config.utility_config_helpers import search_project_root
 
 logger = logging.getLogger(__name__)
 

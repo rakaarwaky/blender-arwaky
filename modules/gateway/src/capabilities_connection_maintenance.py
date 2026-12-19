@@ -11,10 +11,10 @@ import random
 import time
 from collections.abc import Callable
 
-from modules.shared.src.gateway.contract_maintenance_protocol import (
+from modules.gateway.contract_maintenance_protocol import (
     IConnectionMaintenanceProtocol,
 )
-from modules.shared.src.gateway.taxonomy_gateway_vo import (
+from modules.gateway.taxonomy_gateway_vo import (
     ConnectionState,
     ConnectionStatusVO,
 )

@@ -8,35 +8,35 @@ from __future__ import annotations
 
 import logging
 
-from modules.shared.src.dispatcher.contract_action_discovery_protocol import (
+from modules.dispatcher.contract_action_discovery_protocol import (
     IActionDiscoveryProtocol,
 )
-from modules.shared.src.dispatcher.contract_background_submit_protocol import (
+from modules.dispatcher.contract_background_submit_protocol import (
     IBackgroundSubmitProtocol,
 )
-from modules.shared.src.dispatcher.contract_catalog_registration_protocol import (
+from modules.dispatcher.contract_catalog_registration_protocol import (
     ICatalogRegistrationProtocol,
 )
-from modules.shared.src.dispatcher.contract_dispatcher_aggregate import IDispatcherAggregate
-from modules.shared.src.dispatcher.contract_request_validation_protocol import (
+from modules.dispatcher.contract_dispatcher_aggregate import IDispatcherAggregate
+from modules.dispatcher.contract_request_validation_protocol import (
     IRequestValidationProtocol,
 )
-from modules.shared.src.dispatcher.contract_result_normalization_protocol import (
+from modules.dispatcher.contract_result_normalization_protocol import (
     IResultNormalizationProtocol,
 )
-from modules.shared.src.dispatcher.contract_sync_dispatch_protocol import (
+from modules.dispatcher.contract_sync_dispatch_protocol import (
     ISyncDispatchProtocol,
 )
-from modules.shared.src.dispatcher.taxonomy_action_command_vo import ActionCommandVO
-from modules.shared.src.dispatcher.taxonomy_action_metadata_vo import ActionMetadataVO
-from modules.shared.src.dispatcher.taxonomy_discovery_filter_vo import DiscoveryFilterVO
-from modules.shared.src.dispatcher.taxonomy_discovery_outcome_vo import DiscoveryOutcomeVO
-from modules.shared.src.dispatcher.taxonomy_dispatch_error import (
+from modules.dispatcher.taxonomy_action_command_vo import ActionCommandVO
+from modules.dispatcher.taxonomy_action_metadata_vo import ActionMetadataVO
+from modules.dispatcher.taxonomy_discovery_filter_vo import DiscoveryFilterVO
+from modules.dispatcher.taxonomy_discovery_outcome_vo import DiscoveryOutcomeVO
+from modules.dispatcher.taxonomy_dispatch_error import (
     DispatchError,
     DispatchErrorCategory,
 )
-from modules.shared.src.dispatcher.taxonomy_raw_outcome_vo import RawOutcomeVO
-from modules.shared.src.dispatcher.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
+from modules.dispatcher.taxonomy_raw_outcome_vo import RawOutcomeVO
+from modules.dispatcher.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
 
 logger = logging.getLogger("BlenderMCPServer")
 

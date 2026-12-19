@@ -12,9 +12,9 @@ Structure:
 
 import logging
 
-from modules.shared.src.common.taxonomy_core_vo import ObjectName, Prompt, SuccessFlag
-from modules.shared.src.object.contract_get_object_info_protocol import IGetObjectInfoProtocol
-from modules.shared.src.object.taxonomy_object_vo import GetObjectInfoVO
+from modules.common.taxonomy_core_vo import ObjectName, Prompt, SuccessFlag
+from modules.object.contract_get_object_info_protocol import IGetObjectInfoProtocol
+from modules.object.taxonomy_object_vo import GetObjectInfoVO
 
 logger = logging.getLogger("BlenderMCPServer")
 

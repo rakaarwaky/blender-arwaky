@@ -13,9 +13,9 @@ import logging
 import os
 from pathlib import Path
 
-from modules.shared.src.asset.contract_asset_download_protocol import IAssetDownloadProtocol
-from modules.shared.src.asset.contract_asset_provider_connection_protocol import IAssetProviderConnection
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.asset.contract_asset_download_protocol import IAssetDownloadProtocol
+from modules.asset.contract_asset_provider_connection_protocol import IAssetProviderConnection
+from modules.common.taxonomy_core_vo import (
     AssetId,
     AssetType,
     DuplicatePolicy,
@@ -24,13 +24,13 @@ from modules.shared.src.common.taxonomy_core_vo import (
     ProviderName,
     ResolutionPreference,
 )
-from modules.shared.src.common.taxonomy_domain_error import (
+from modules.common.taxonomy_domain_error import (
     ProviderError,
     ValidationError,
 )
-from modules.shared.src.config.contract_config_aggregate import IConfigAggregate
-from modules.shared.src.job.contract_job_protocol import IJobSchedulerProtocol
-from modules.shared.src.security.contract_validate_path_protocol import (
+from modules.config.contract_config_aggregate import IConfigAggregate
+from modules.job.contract_job_protocol import IJobSchedulerProtocol
+from modules.security.contract_validate_path_protocol import (
     IValidatePathProtocol,
 )
 

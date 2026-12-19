@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import re
 
-from modules.shared.src.security import taxonomy_security_constant
-from modules.shared.src.security.contract_redact_sensitive_protocol import IRedactSensitiveProtocol
-from modules.shared.src.security.taxonomy_security_vo import RedactionVO
+from modules.security import taxonomy_security_constant
+from modules.security.contract_redact_sensitive_protocol import IRedactSensitiveProtocol
+from modules.security.taxonomy_security_vo import RedactionVO
 
 
 class SensitiveRedactor(IRedactSensitiveProtocol):

@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common.taxonomy_core_vo import (
     ActionName,
     EnabledFlag,
 )
-from modules.shared.src.telemetry.taxonomy_telemetry_event import (
+from modules.telemetry.taxonomy_telemetry_event import (
     ClassificationResult,
     FeatureArea,
     OperationType,

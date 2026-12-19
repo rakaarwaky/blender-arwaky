@@ -17,11 +17,11 @@ from modules.plugin.src.taxonomy_plugin_vo import (
     PluginSha256,
     PluginSourceUrl,
 )
-from modules.shared.src.asset.taxonomy_asset_vo import (
+from modules.asset.taxonomy_asset_vo import (
     AssetDownloadCacheVO,
     AssetExtractArchiveVO,
 )
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common.taxonomy_core_vo import (
     AssetId,
     AssetType,
     FilePath,
@@ -30,7 +30,7 @@ from modules.shared.src.common.taxonomy_core_vo import (
     ProviderName,
     SearchQuery,
 )
-from modules.shared.src.job.taxonomy_job_vo import (
+from modules.job.taxonomy_job_vo import (
     CancellationReason,
     CancelTaskCommand,
     CorrelationId,
@@ -38,7 +38,7 @@ from modules.shared.src.job.taxonomy_job_vo import (
     OperationType,
     TaskMetadata,
 )
-from modules.shared.src.launcher.taxonomy_launcher_vo import (
+from modules.launcher.taxonomy_launcher_vo import (
     BridgeEndpointVO,
     LauncherConfigVO,
     LaunchMode,

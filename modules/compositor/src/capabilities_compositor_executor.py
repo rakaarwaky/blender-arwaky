@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatureProtocol
-from modules.shared.src.compositor.taxonomy_compositor_vo import (
+from modules.common.contract_wave_feature_protocol import IWaveFeatureProtocol
+from modules.compositor.taxonomy_compositor_vo import (
     CompositorGraphVO,
     CompositorLinkVO,
     CompositorMutationVO,

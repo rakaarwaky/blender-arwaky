@@ -19,15 +19,15 @@ import shutil
 from collections.abc import Callable
 from typing import Protocol
 
-from modules.shared.src.common.taxonomy_core_vo import FilePath
-from modules.shared.src.launcher.contract_locate_register_protocol import ILocateRegisterProtocol
-from modules.shared.src.launcher.contract_persist_state_protocol import IPersistStateProtocol
-from modules.shared.src.launcher.taxonomy_launcher_constant import LAUNCHER_EVENT_EXECUTABLE_REGISTERED
-from modules.shared.src.launcher.taxonomy_launcher_error import (
+from modules.common.taxonomy_core_vo import FilePath
+from modules.launcher.contract_locate_register_protocol import ILocateRegisterProtocol
+from modules.launcher.contract_persist_state_protocol import IPersistStateProtocol
+from modules.launcher.taxonomy_launcher_constant import LAUNCHER_EVENT_EXECUTABLE_REGISTERED
+from modules.launcher.taxonomy_launcher_error import (
     ExecutableValidationError,
 )
-from modules.shared.src.launcher.taxonomy_launcher_event import LauncherLifecycleEvent
-from modules.shared.src.launcher.taxonomy_launcher_vo import (
+from modules.launcher.taxonomy_launcher_event import LauncherLifecycleEvent
+from modules.launcher.taxonomy_launcher_vo import (
     ExecutableReferenceVO,
     LauncherConfigVO,
     RegistrationOutcomeVO,
@@ -36,7 +36,7 @@ from modules.shared.src.launcher.taxonomy_launcher_vo import (
     RuntimeStateVO,
     VersionCompatibility,
 )
-from modules.shared.src.security.contract_validate_path_protocol import IValidatePathProtocol
+from modules.security.contract_validate_path_protocol import IValidatePathProtocol
 
 
 class ExecutableLocator(ILocateRegisterProtocol):
@@ -104,7 +104,7 @@ class ExecutableLocator(ILocateRegisterProtocol):
     def _validate(self, path: str) -> ExecutableReferenceVO:
         # Security integration (FR-SEC-001): delegate path validation to security module
         if self._path_validator is not None:
-            from modules.shared.src.security.taxonomy_security_vo import (
+            from modules.security.taxonomy_security_vo import (
                 AccessMode,
                 PathValidationVO,
             )
@@ -174,7 +174,7 @@ class ExecutableLocator(ILocateRegisterProtocol):
         events = getattr(self, "_events", None)
         if events is not None:
             # FR-SEC-001: redact full paths in diagnostic output
-            from modules.shared.src.security.utility_security_path import redact_path
+            from modules.security.utility_security_path import redact_path
 
             redacted_path = redact_path(path)
             events(

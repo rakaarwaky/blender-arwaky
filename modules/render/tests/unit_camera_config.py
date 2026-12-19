@@ -14,12 +14,12 @@ import pytest
 from modules.render.src.capabilities_render_camera_config_executor import (
     RenderCameraConfigExecutor,
 )
-from modules.shared.src.common.taxonomy_core_vo import Prompt
-from modules.shared.src.render.taxonomy_render_constant import (
+from modules.common.taxonomy_core_vo import Prompt
+from modules.render.taxonomy_render_constant import (
     MAX_FOCAL_LENGTH,
     MIN_FOCAL_LENGTH,
 )
-from modules.shared.src.render.taxonomy_render_vo import CameraConfigVO, FocalLength
+from modules.render.taxonomy_render_vo import CameraConfigVO, FocalLength
 
 
 class MockCodeExecutor:

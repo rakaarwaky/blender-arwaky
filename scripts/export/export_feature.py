@@ -388,13 +388,13 @@ def _extract_imports(
 def _extract_imports_regex(content: str) -> list[tuple[str | None, list[str], int]]:
     """Regex fallback for extracting shared imports."""
     imports: list[tuple[str | None, list[str], int]] = []
-    # Pattern for from modules.shared.src... import ...
+    # Pattern for from modules... import ...
     abs_shared_from_regex = re.compile(
         r"\bfrom\s+(modules\.shared\.src(?:\.[A-Za-z0-9_]+)*)\s+import\s+"
         r"(?:\(([^)]*)\)|([^\n]+))",
         re.DOTALL,
     )
-    # Pattern for import modules.shared.src...
+    # Pattern for import modules...
     abs_shared_path_regex = re.compile(r"\bmodules\.shared\.src(?:\.[A-Za-z0-9_]+)*\b")
 
     for match in abs_shared_from_regex.finditer(content):
@@ -409,12 +409,12 @@ def _extract_imports_regex(content: str) -> list[tuple[str | None, list[str], in
 
 
 def _absolute_shared_parts(module: str) -> list[str] | None:
-    """Convert absolute modules.shared.src... import to parts under shared/src.
+    """Convert absolute modules... import to parts under shared/src.
 
     Examples:
         modules.shared.src -> []
         modules.shared.src.common -> ["common"]
-        modules.shared.src.common.helper -> ["common", "helper"]
+        modules.common.helper -> ["common", "helper"]
     """
     if module == "modules.shared.src":
         return []

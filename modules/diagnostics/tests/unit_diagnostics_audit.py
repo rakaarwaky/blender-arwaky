@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 
 from modules.diagnostics.src.capabilities_audit_emitter import AuditEmitter
-from modules.shared.src.diagnostics.taxonomy_diagnostics_vo import AuditEventRequestVO
+from modules.diagnostics.taxonomy_diagnostics_vo import AuditEventRequestVO
 
 
 def _make_emitter(**kwargs: Any) -> AuditEmitter:

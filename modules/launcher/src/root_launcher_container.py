@@ -12,24 +12,24 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from modules.shared.src.launcher.contract_launch_protocol import ILaunchProtocol
-from modules.shared.src.launcher.contract_launcher_operate_aggregate import (
+from modules.launcher.contract_launch_protocol import ILaunchProtocol
+from modules.launcher.contract_launcher_operate_aggregate import (
     ILauncherOperateAggregate,
 )
-from modules.shared.src.launcher.contract_locate_register_protocol import (
+from modules.launcher.contract_locate_register_protocol import (
     ILocateRegisterProtocol,
 )
-from modules.shared.src.launcher.contract_persist_state_protocol import (
+from modules.launcher.contract_persist_state_protocol import (
     IPersistStateProtocol,
 )
-from modules.shared.src.launcher.contract_runtime_status_protocol import (
+from modules.launcher.contract_runtime_status_protocol import (
     IRuntimeStatusProtocol,
 )
-from modules.shared.src.launcher.contract_shutdown_protocol import IShutdownProtocol
-from modules.shared.src.launcher.taxonomy_launcher_vo import (
+from modules.launcher.contract_shutdown_protocol import IShutdownProtocol
+from modules.launcher.taxonomy_launcher_vo import (
     LauncherConfigVO,
 )
-from modules.shared.src.launcher.utility_process_ops import (
+from modules.launcher.utility_process_ops import (
     process_alive,
     process_kill,
     process_probe_readiness,
@@ -37,8 +37,8 @@ from modules.shared.src.launcher.utility_process_ops import (
     process_spawn,
     process_version_check,
 )
-from modules.shared.src.security.contract_validate_path_protocol import IValidatePathProtocol
-from modules.shared.src.security.taxonomy_security_vo import SecurityPolicyVO
+from modules.security.contract_validate_path_protocol import IValidatePathProtocol
+from modules.security.taxonomy_security_vo import SecurityPolicyVO
 
 from .agent_launcher_orchestrator import LauncherOrchestrator
 from .capabilities_executable_locator import ExecutableLocator

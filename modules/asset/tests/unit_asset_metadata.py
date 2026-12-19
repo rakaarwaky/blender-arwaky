@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 
 from modules.asset.src.capabilities_asset_provider import AssetProviderMetadataCapability
-from modules.shared.src.common.taxonomy_core_vo import ProviderName
+from modules.common.taxonomy_core_vo import ProviderName
 
 # ─── Fixtures ───────────────────────────────────────────────────────────────
 

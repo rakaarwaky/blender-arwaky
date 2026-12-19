@@ -20,15 +20,15 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from modules.shared.src.asset.contract_asset_extract_protocol import AssetExtractProtocol as IAssetExtractProtocol
-from modules.shared.src.asset.taxonomy_asset_vo import (
+from modules.asset.contract_asset_extract_protocol import AssetExtractProtocol as IAssetExtractProtocol
+from modules.asset.taxonomy_asset_vo import (
     ArchiveEntryVO,
     ArchiveExtractionOptionsVO,
     ArchiveExtractionVO,
 )
-from modules.shared.src.common.taxonomy_core_vo import FilePath
-from modules.shared.src.common.taxonomy_domain_error import ValidationError
-from modules.shared.src.security.contract_extract_archive_protocol import (
+from modules.common.taxonomy_core_vo import FilePath
+from modules.common.taxonomy_domain_error import ValidationError
+from modules.security.contract_extract_archive_protocol import (
     ExtractArchiveProtocol,
 )
 

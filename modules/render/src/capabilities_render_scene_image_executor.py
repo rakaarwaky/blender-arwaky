@@ -9,27 +9,27 @@ import logging
 from dataclasses import replace
 from pathlib import Path
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common.taxonomy_core_vo import (
     FilePath,
     Prompt,
     PythonCode,
     RenderEngine,
     SuccessFlag,
 )
-from modules.shared.src.gateway.contract_code_execution_protocol import (
+from modules.gateway.contract_code_execution_protocol import (
     ICodeExecutionProtocol,
 )
-from modules.shared.src.job.contract_job_capacity_protocol import (
+from modules.job.contract_job_capacity_protocol import (
     IJobCapacity,
 )
-from modules.shared.src.job.taxonomy_job_vo import (
+from modules.job.taxonomy_job_vo import (
     CapacityDecision,
     JobPolicy,
 )
-from modules.shared.src.render.contract_render_scene_image_protocol import (
+from modules.render.contract_render_scene_image_protocol import (
     IRenderSceneImageProtocol,
 )
-from modules.shared.src.render.taxonomy_render_constant import (
+from modules.render.taxonomy_render_constant import (
     MAX_RESOLUTION,
     MAX_SAMPLES,
     MIN_RESOLUTION,
@@ -38,23 +38,23 @@ from modules.shared.src.render.taxonomy_render_constant import (
     VALID_OVERWRITE_POLICIES,
     VALID_RENDER_ENGINES,
 )
-from modules.shared.src.render.taxonomy_render_error import (
+from modules.render.taxonomy_render_error import (
     RenderError,
     RenderErrorCategory,
 )
-from modules.shared.src.render.taxonomy_render_event import (
+from modules.render.taxonomy_render_event import (
     SceneRenderCompletedEvent,
     SceneRenderFailedEvent,
 )
-from modules.shared.src.render.taxonomy_render_vo import RenderSceneVO
-from modules.shared.src.render.utility_render_code_builder import (
+from modules.render.taxonomy_render_vo import RenderSceneVO
+from modules.render.utility_render_code_builder import (
     build_scene_render_code,
 )
-from modules.shared.src.render.utility_render_result_parser import parse_render_result
-from modules.shared.src.security.contract_validate_path_protocol import (
+from modules.render.utility_render_result_parser import parse_render_result
+from modules.security.contract_validate_path_protocol import (
     IValidatePathProtocol,
 )
-from modules.shared.src.security.taxonomy_security_vo import (
+from modules.security.taxonomy_security_vo import (
     AccessMode,
     PathValidationVO,
 )

@@ -4,7 +4,7 @@ import os
 import tempfile
 from pathlib import Path
 
-from modules.shared.src.gateway.capabilities_socket_client import BlenderSocketClient
+from modules.gateway.capabilities_socket_client import BlenderSocketClient
 
 port = int(os.environ.get("BLENDERMCP_PORT", "9987"))
 output = Path(

@@ -18,15 +18,15 @@ Structure:
 
 import logging
 
-from modules.shared.src.object.contract_apply_modifier_protocol import IApplyModifierProtocol
-from modules.shared.src.object.contract_create_primitive_protocol import ICreatePrimitiveProtocol
-from modules.shared.src.object.contract_delete_object_protocol import IDeleteObjectProtocol
-from modules.shared.src.object.contract_get_object_info_protocol import IGetObjectInfoProtocol
-from modules.shared.src.object.contract_object_operate_aggregate import IObjectOperateAggregate
-from modules.shared.src.object.contract_place_asset_protocol import IPlaceAssetProtocol
-from modules.shared.src.object.contract_set_material_protocol import ISetMaterialProtocol
-from modules.shared.src.object.contract_set_transform_protocol import ISetObjectTransformProtocol
-from modules.shared.src.object.taxonomy_object_vo import (
+from modules.object.contract_apply_modifier_protocol import IApplyModifierProtocol
+from modules.object.contract_create_primitive_protocol import ICreatePrimitiveProtocol
+from modules.object.contract_delete_object_protocol import IDeleteObjectProtocol
+from modules.object.contract_get_object_info_protocol import IGetObjectInfoProtocol
+from modules.object.contract_object_operate_aggregate import IObjectOperateAggregate
+from modules.object.contract_place_asset_protocol import IPlaceAssetProtocol
+from modules.object.contract_set_material_protocol import ISetMaterialProtocol
+from modules.object.contract_set_transform_protocol import ISetObjectTransformProtocol
+from modules.object.taxonomy_object_vo import (
     ApplyModifierVO,
     CreatePrimitiveVO,
     DeleteObjectVO,

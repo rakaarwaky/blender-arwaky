@@ -15,23 +15,23 @@ import uuid
 from contextlib import suppress
 from socket import SocketType, create_connection
 
-from modules.shared.src.gateway.contract_connection_protocol import (
+from modules.gateway.contract_connection_protocol import (
     IConnectionProtocol,
 )
-from modules.shared.src.gateway.contract_transport_protocol import (
+from modules.gateway.contract_transport_protocol import (
     ITransportProtocol,
 )
-from modules.shared.src.gateway.taxonomy_gateway_constant import (
+from modules.gateway.taxonomy_gateway_constant import (
     DEFAULT_PROTOCOL_VERSION,
 )
-from modules.shared.src.gateway.taxonomy_gateway_error import (
+from modules.gateway.taxonomy_gateway_error import (
     AuthenticationError,
     BlenderConnectionFailureError,
     ConnectionConfigError,
     TransportParseError,
     VersionMismatchError,
 )
-from modules.shared.src.gateway.taxonomy_gateway_vo import (
+from modules.gateway.taxonomy_gateway_vo import (
     ConnectionConfigVO,
     ConnectionOutcomeVO,
     ConnectionState,

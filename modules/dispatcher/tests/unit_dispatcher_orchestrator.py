@@ -13,12 +13,12 @@ from modules.dispatcher.src.capabilities_catalog_registration import CatalogRegi
 from modules.dispatcher.src.capabilities_request_validation import RequestValidationExecutor
 from modules.dispatcher.src.capabilities_result_normalization import ResultNormalizationExecutor
 from modules.dispatcher.src.capabilities_sync_dispatch import SyncDispatchExecutor
-from modules.shared.src.dispatcher.taxonomy_action_command_vo import ActionCommandVO
-from modules.shared.src.dispatcher.taxonomy_action_metadata_vo import ActionMetadataVO
-from modules.shared.src.dispatcher.taxonomy_discovery_filter_vo import DiscoveryFilterVO
-from modules.shared.src.dispatcher.taxonomy_discovery_outcome_vo import DiscoveryOutcomeVO
-from modules.shared.src.dispatcher.taxonomy_raw_outcome_vo import RawOutcomeVO
-from modules.shared.src.dispatcher.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
+from modules.dispatcher.taxonomy_action_command_vo import ActionCommandVO
+from modules.dispatcher.taxonomy_action_metadata_vo import ActionMetadataVO
+from modules.dispatcher.taxonomy_discovery_filter_vo import DiscoveryFilterVO
+from modules.dispatcher.taxonomy_discovery_outcome_vo import DiscoveryOutcomeVO
+from modules.dispatcher.taxonomy_raw_outcome_vo import RawOutcomeVO
+from modules.dispatcher.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
 
 
 def _make_mock_execute():

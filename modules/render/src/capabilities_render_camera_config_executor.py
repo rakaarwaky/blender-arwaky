@@ -8,32 +8,32 @@ from __future__ import annotations
 import logging
 from dataclasses import replace
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common.taxonomy_core_vo import (
     Prompt,
     PythonCode,
     SuccessFlag,
 )
-from modules.shared.src.gateway.contract_code_execution_protocol import (
+from modules.gateway.contract_code_execution_protocol import (
     ICodeExecutionProtocol,
 )
-from modules.shared.src.render.contract_render_camera_config_protocol import (
+from modules.render.contract_render_camera_config_protocol import (
     IRenderCameraConfigProtocol,
 )
-from modules.shared.src.render.taxonomy_render_constant import (
+from modules.render.taxonomy_render_constant import (
     MAX_FOCAL_LENGTH,
     MIN_FOCAL_LENGTH,
     VALID_SENSOR_FITS,
 )
-from modules.shared.src.render.taxonomy_render_error import (
+from modules.render.taxonomy_render_error import (
     RenderError,
     RenderErrorCategory,
 )
-from modules.shared.src.render.taxonomy_render_event import CameraConfiguredEvent
-from modules.shared.src.render.taxonomy_render_vo import CameraConfigVO
-from modules.shared.src.render.utility_render_code_builder import (
+from modules.render.taxonomy_render_event import CameraConfiguredEvent
+from modules.render.taxonomy_render_vo import CameraConfigVO
+from modules.render.utility_render_code_builder import (
     build_camera_config_code,
 )
-from modules.shared.src.render.utility_render_result_parser import (
+from modules.render.utility_render_result_parser import (
     parse_camera_config_result,
 )
 

@@ -9,12 +9,12 @@ FR-TLM-001: Record Anonymous Usage Event
 
 from __future__ import annotations
 
-from modules.shared.src.common.taxonomy_core_vo import (
+from modules.common.taxonomy_core_vo import (
     ActionName,
     EnabledFlag,
     SuccessFlag,
 )
-from modules.shared.src.telemetry.taxonomy_telemetry_event import (
+from modules.telemetry.taxonomy_telemetry_event import (
     ClassificationResult,
     DurationBucket,
     FeatureArea,

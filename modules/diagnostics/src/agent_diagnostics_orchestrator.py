@@ -12,25 +12,25 @@ from __future__ import annotations
 
 import logging
 
-from modules.shared.src.diagnostics.contract_audit_emission_protocol import (
+from modules.diagnostics.contract_audit_emission_protocol import (
     IAuditEmissionProtocol,
 )
-from modules.shared.src.diagnostics.contract_diagnostics_aggregate import (
+from modules.diagnostics.contract_diagnostics_aggregate import (
     IDiagnosticsAggregate,
 )
-from modules.shared.src.diagnostics.contract_health_composition_protocol import (
+from modules.diagnostics.contract_health_composition_protocol import (
     IHealthCompositionProtocol,
 )
-from modules.shared.src.diagnostics.contract_logging_policy_protocol import (
+from modules.diagnostics.contract_logging_policy_protocol import (
     ILoggingPolicyProtocol,
 )
-from modules.shared.src.diagnostics.contract_metrics_collection_protocol import (
+from modules.diagnostics.contract_metrics_collection_protocol import (
     IMetricsCollectionProtocol,
 )
-from modules.shared.src.diagnostics.contract_snapshot_provision_protocol import (
+from modules.diagnostics.contract_snapshot_provision_protocol import (
     ISnapshotProvisionProtocol,
 )
-from modules.shared.src.diagnostics.taxonomy_diagnostics_vo import (
+from modules.diagnostics.taxonomy_diagnostics_vo import (
     AuditEventRequestVO,
     AuditRecordVO,
     DiagnosticsSnapshotVO,

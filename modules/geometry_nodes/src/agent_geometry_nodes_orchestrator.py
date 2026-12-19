@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from modules.shared.src.common.contract_wave_feature_aggregate import IWaveFeatureAggregate
-from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatureProtocol
-from modules.shared.src.common.taxonomy_core_vo import ObjectName
+from modules.common.contract_wave_feature_aggregate import IWaveFeatureAggregate
+from modules.common.contract_wave_feature_protocol import IWaveFeatureProtocol
+from modules.common.taxonomy_core_vo import ObjectName
 
 
 # ─── Block 1: Module Declaration ───

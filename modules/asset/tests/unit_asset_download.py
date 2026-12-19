@@ -13,7 +13,7 @@ import pathlib
 import pytest
 
 from modules.asset.src.capabilities_asset_download import AssetDownloadCapability
-from modules.shared.src.common.taxonomy_core_vo import AssetId, AssetType, FilePath, MaxSize, ProviderName
+from modules.common.taxonomy_core_vo import AssetId, AssetType, FilePath, MaxSize, ProviderName
 
 # ─── Mocks ──────────────────────────────────────────────────────────────────
 

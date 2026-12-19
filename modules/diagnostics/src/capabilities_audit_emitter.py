@@ -14,11 +14,11 @@ import time
 import uuid
 from collections import deque
 
-from modules.shared.src.diagnostics.contract_audit_emission_protocol import (
+from modules.diagnostics.contract_audit_emission_protocol import (
     IAuditEmissionProtocol,
 )
-from modules.shared.src.diagnostics.taxonomy_diagnostics_vo import AuditEventRequestVO, AuditRecordVO
-from modules.shared.src.security.utility_security_redactor import redact_sensitive
+from modules.diagnostics.taxonomy_diagnostics_vo import AuditEventRequestVO, AuditRecordVO
+from modules.security.utility_security_redactor import redact_sensitive
 
 logger = logging.getLogger(__name__)
 

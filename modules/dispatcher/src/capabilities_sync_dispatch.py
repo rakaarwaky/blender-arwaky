@@ -11,12 +11,12 @@ import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from modules.shared.src.dispatcher.contract_sync_dispatch_protocol import (
+from modules.dispatcher.contract_sync_dispatch_protocol import (
     ISyncDispatchProtocol,
 )
-from modules.shared.src.dispatcher.taxonomy_action_command_vo import ActionCommandVO
-from modules.shared.src.dispatcher.taxonomy_dispatch_error import DispatchErrorCategory
-from modules.shared.src.dispatcher.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
+from modules.dispatcher.taxonomy_action_command_vo import ActionCommandVO
+from modules.dispatcher.taxonomy_dispatch_error import DispatchErrorCategory
+from modules.dispatcher.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
 
 logger = logging.getLogger("BlenderMCPServer")
 

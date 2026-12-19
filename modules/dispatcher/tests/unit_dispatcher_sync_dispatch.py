@@ -17,9 +17,9 @@ import time
 import pytest
 
 from modules.dispatcher.src.capabilities_sync_dispatch import SyncDispatchExecutor
-from modules.shared.src.dispatcher.taxonomy_action_command_vo import ActionCommandVO
-from modules.shared.src.dispatcher.taxonomy_dispatch_error import DispatchErrorCategory
-from modules.shared.src.dispatcher.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
+from modules.dispatcher.taxonomy_action_command_vo import ActionCommandVO
+from modules.dispatcher.taxonomy_dispatch_error import DispatchErrorCategory
+from modules.dispatcher.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
 
 # ─── Helpers ────────────────────────────────────────────────────────────────
 
