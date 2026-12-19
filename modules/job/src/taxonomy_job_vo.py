@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import NewType
 
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     ErrorString,
     JobId,
     JobState,

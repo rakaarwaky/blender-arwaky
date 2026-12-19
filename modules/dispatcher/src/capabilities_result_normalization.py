@@ -15,7 +15,7 @@ import json
 import logging
 import sys
 
-from modules.config.contract_redaction_rules_protocol import IRedactionRulesProtocol
+from modules.config.contract_config_protocol import IRedactionRulesProtocol
 from modules.dispatcher.contract_result_normalization_protocol import (
     IResultNormalizationProtocol,
 )

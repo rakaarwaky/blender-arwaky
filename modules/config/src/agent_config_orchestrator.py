@@ -17,11 +17,13 @@ from dataclasses import asdict
 
 from modules.common import ConfigMetadata, ConfigPath
 from modules.config.contract_config_aggregate import DEFAULT_CONFIG_EVENT_LIMIT, IConfigAggregate
-from modules.config.contract_redaction_rules_protocol import IRedactionRulesProtocol
-from modules.config.contract_settings_loader_protocol import ISettingsLoaderProtocol
-from modules.config.contract_settings_metadata_protocol import ISettingsMetadataProtocol
-from modules.config.contract_settings_retriever_protocol import ISettingsRetrieverProtocol
-from modules.config.contract_workspace_resolver_protocol import IWorkspaceResolverProtocol
+from modules.config.contract_config_protocol import (
+    IRedactionRulesProtocol,
+    ISettingsLoaderProtocol,
+    ISettingsMetadataProtocol,
+    ISettingsRetrieverProtocol,
+    IWorkspaceResolverProtocol,
+)
 from modules.config.taxonomy_config_constant import EVENT_RING_BUFFER_SIZE
 from modules.config.taxonomy_config_error import ConfigValidationError
 from modules.config.taxonomy_config_event import (

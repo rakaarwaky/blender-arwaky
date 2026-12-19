@@ -7,11 +7,13 @@ Single composition root for the config module.
 from __future__ import annotations
 
 from modules.config.contract_config_aggregate import IConfigAggregate
-from modules.config.contract_redaction_rules_protocol import IRedactionRulesProtocol
-from modules.config.contract_settings_loader_protocol import ISettingsLoaderProtocol
-from modules.config.contract_settings_metadata_protocol import ISettingsMetadataProtocol
-from modules.config.contract_settings_retriever_protocol import ISettingsRetrieverProtocol
-from modules.config.contract_workspace_resolver_protocol import IWorkspaceResolverProtocol
+from modules.config.contract_config_protocol import (
+    IRedactionRulesProtocol,
+    ISettingsLoaderProtocol,
+    ISettingsMetadataProtocol,
+    ISettingsRetrieverProtocol,
+    IWorkspaceResolverProtocol,
+)
 from modules.config.taxonomy_config_constant import DEFAULT_POLICY_MODE
 from modules.config.taxonomy_config_vo import ConfigFileLoader
 from modules.config.utility_config_helpers import (

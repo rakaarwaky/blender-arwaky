@@ -52,7 +52,7 @@ class MockJobTracker:
         if self._should_fail:
             raise RuntimeError("Job creation failed")
 
-        from modules.common.taxonomy_core_vo import JobId, Timestamp
+        from modules.common import JobId, Timestamp
 
         return JobStatusSnapshot(
             job_id=JobId(self._job_id),

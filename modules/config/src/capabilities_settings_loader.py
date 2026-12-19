@@ -29,7 +29,7 @@ from modules.common import (
     Timestamp,
     ValidationWarning,
 )
-from modules.config.contract_settings_loader_protocol import ISettingsLoaderProtocol
+from modules.config.contract_config_protocol import ISettingsLoaderProtocol
 from modules.config.taxonomy_config_constant import (
     DEFAULT_POLICY_MODE,
     DEFAULT_SETTINGS,

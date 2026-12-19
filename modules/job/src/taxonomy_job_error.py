@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from modules.common.taxonomy_core_vo import ErrorString, JobId, JobState
+from modules.common import ErrorString, JobId, JobState
 from .taxonomy_job_vo import ActiveCount
 
 

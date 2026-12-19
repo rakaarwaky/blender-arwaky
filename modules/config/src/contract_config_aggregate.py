@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.common.taxonomy_core_vo import ConfigMetadata, ConfigPath
+from modules.common import ConfigMetadata, ConfigPath
 from .taxonomy_config_constant import EVENT_RING_BUFFER_SIZE
 from .taxonomy_config_vo import (
     DEFAULT_CONFIG_FLOAT,

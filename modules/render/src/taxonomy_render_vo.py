@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import NewType
 
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     DurationMs,
     EnabledFlag,
     FilePath,

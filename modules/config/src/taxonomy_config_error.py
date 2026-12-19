@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from modules.common.taxonomy_core_vo import Details, ErrorString
-from modules.common.taxonomy_domain_error import BlenderMCPError
+from modules.common import Details, ErrorString
+from modules.common import BlenderMCPError
 
 
 class ConfigError(BlenderMCPError):

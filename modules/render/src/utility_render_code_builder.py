@@ -5,7 +5,7 @@ Stateless technical functions that generate Blender Python code.
 
 from __future__ import annotations
 
-from modules.common.taxonomy_core_vo import PythonCode
+from modules.common import PythonCode
 from .taxonomy_render_vo import (
     CameraConfigVO,
     HdriConfigVO,

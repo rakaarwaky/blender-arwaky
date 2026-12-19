@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from modules.common.taxonomy_core_vo import Timestamp
+from modules.common import Timestamp
 
 
 @dataclass(frozen=True)

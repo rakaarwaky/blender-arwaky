@@ -15,7 +15,7 @@ from modules.asset.taxonomy_asset_constant import (
     DEFAULT_DUPLICATE_POLICY,
     SUPPORTED_IMPORT_FORMATS,
 )
-from modules.asset.utility.utility_file_format_detector import detect_format_by_magic
+from modules.asset.utility_file_format_detector import detect_format_by_magic
 from modules.common import (
     AssetCollectionName,
     AssetFormatHint,

@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 from modules.common import ConfigPath, Timestamp
-from modules.config.contract_workspace_resolver_protocol import IWorkspaceResolverProtocol
+from modules.config.contract_config_protocol import IWorkspaceResolverProtocol
 from modules.config.taxonomy_config_constant import (
     PROJECT_MARKERS,
     WORKSPACE_ROOT_ENV,

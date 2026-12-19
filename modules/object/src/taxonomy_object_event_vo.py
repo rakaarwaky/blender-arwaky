@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from uuid import UUID, uuid4
 
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     AssetId,
     CoordinateList,
     MaterialName,

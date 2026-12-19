@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.common.taxonomy_core_vo import JobId
+from modules.common import JobId
 from .taxonomy_job_vo import (
     CancellationResult,
     CancelTaskCommand,

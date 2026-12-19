@@ -8,7 +8,7 @@ and escaped-separator path support.
 from __future__ import annotations
 
 from modules.common import ErrorString
-from modules.config.contract_settings_retriever_protocol import ISettingsRetrieverProtocol
+from modules.config.contract_config_protocol import ISettingsRetrieverProtocol
 from modules.config.taxonomy_config_constant import POLICY_MODE_STRICT, SENTINEL_MISSING
 from modules.config.taxonomy_config_error import ConfigTypeError
 from modules.config.taxonomy_config_vo import SettingsSnapshot, SettingsValue

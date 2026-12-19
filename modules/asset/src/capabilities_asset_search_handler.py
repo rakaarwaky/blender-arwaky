@@ -12,8 +12,8 @@ from datetime import datetime, timezone
 
 from modules.asset.contract_asset_provider_connection_protocol import IAssetProviderConnection
 from modules.asset.contract_asset_search_protocol import IAssetSearchProtocol
-from modules.asset.utility.utility_polyhaven_search import polyhaven_search
-from modules.asset.utility.utility_sketchfab_search import sketchfab_search
+from modules.asset.utility_polyhaven_search import polyhaven_search
+from modules.asset.utility_sketchfab_search import sketchfab_search
 from modules.common import SearchQuery
 
 logger = logging.getLogger("BlenderMCPServer")

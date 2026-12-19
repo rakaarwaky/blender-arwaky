@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Final
 
-from modules.common.taxonomy_core_vo import JobState
+from modules.common import JobState
 
 # ─── Job States ──────────────────────────────────────────────────────────────
 JOB_STATE_PENDING: Final[JobState] = JobState("PENDING")

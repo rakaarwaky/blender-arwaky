@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     DurationMs,
     EnabledFlag,
     FilePath,
