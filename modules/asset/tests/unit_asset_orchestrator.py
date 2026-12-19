@@ -6,7 +6,7 @@ import pytest
 
 from modules.asset.src.agent_asset_orchestrator import AssetOrchestrator
 from modules.asset.contract_asset_search_protocol import IAssetSearchProtocol
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     ProviderName,
     SearchQuery,
 )

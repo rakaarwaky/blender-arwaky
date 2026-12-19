@@ -6,7 +6,7 @@ import json
 import math
 from collections.abc import Mapping
 
-from modules.common.contract_wave_feature_protocol import IWaveFeatureProtocol
+from modules.common import IWaveFeatureProtocol
 from modules.physics.taxonomy_physics_vo import (
     PhysicsMutationVO,
     PhysicsStateVO,

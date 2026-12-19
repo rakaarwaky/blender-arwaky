@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import logging
 
-from ..common.taxonomy_core_vo import (
+from modules.common import taxonomy_core_vo import (
     EnabledFlag,
     FilePath,
     ImageFormat,

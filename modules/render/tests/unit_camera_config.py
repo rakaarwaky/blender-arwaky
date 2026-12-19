@@ -14,7 +14,7 @@ import pytest
 from modules.render.src.capabilities_render_camera_config_executor import (
     RenderCameraConfigExecutor,
 )
-from modules.common.taxonomy_core_vo import Prompt
+from modules.common import Prompt
 from modules.render.taxonomy_render_constant import (
     MAX_FOCAL_LENGTH,
     MIN_FOCAL_LENGTH,

@@ -8,7 +8,7 @@ import tempfile
 import pytest
 
 from modules.config.src.root_config_container import ConfigContainer
-from modules.common.taxonomy_core_vo import ConfigPath
+from modules.common import ConfigPath
 from modules.config.taxonomy_config_error import ConfigValidationError
 
 

@@ -14,7 +14,7 @@ import pytest
 from modules.job.src.capabilities_job_checker import JobCapacityChecker
 from modules.job.src.capabilities_job_event_publisher import JobLoggingEventPublisher
 from modules.job.src.capabilities_job_repository import InMemoryJobLifecycleRepository
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     ErrorString,
     JobId,
     Progress,

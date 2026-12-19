@@ -11,7 +11,7 @@ Capabilities layer:
 from __future__ import annotations
 
 import logging
-from modules.common.taxonomy_core_vo import Prompt, PythonCode, SuccessFlag
+from modules.common import Prompt, PythonCode, SuccessFlag
 from modules.gateway.contract_code_execution_protocol import (
     ICodeExecutionProtocol,
 )

@@ -12,7 +12,7 @@ Structure:
 
 import logging
 
-from modules.common.taxonomy_core_vo import Prompt, SuccessFlag
+from modules.common import Prompt, SuccessFlag
 from modules.object.contract_delete_object_protocol import IDeleteObjectProtocol
 from modules.object.taxonomy_object_error import DeletionProtectionError, ObjectNotFoundError
 from modules.object.taxonomy_object_vo import DeleteObjectVO

@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 
 from modules.job.src.capabilities_job_evaluator import JobCancellationEvaluator
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     JobId,
     JobState,
 )

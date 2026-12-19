@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import logging
 
-from modules.common.taxonomy_core_vo import FilePath, VersionString
+from modules.common import FilePath, VersionString
 
 from .agent_telemetry_orchestrator import TelemetryOrchestrator
 from .capabilities_telemetry_classifier import TelemetryEventClassifier

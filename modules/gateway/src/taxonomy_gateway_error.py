@@ -7,7 +7,7 @@ All errors use explicit typed classes — no bare strings.
 
 from __future__ import annotations
 
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     ActionName,
     Details,
     DurationMs,

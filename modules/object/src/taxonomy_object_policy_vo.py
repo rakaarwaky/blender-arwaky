@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum, auto
 
-from ..common.taxonomy_core_vo import (
+from modules.common import taxonomy_core_vo import (
     SuccessFlag,
 )
 

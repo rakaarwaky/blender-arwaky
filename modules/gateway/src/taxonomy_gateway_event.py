@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from modules.common.taxonomy_core_vo import Host, PortNumber
+from modules.common import Host, PortNumber
 
 # ============================================================
 # Connection Events

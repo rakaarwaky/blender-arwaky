@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from modules.common.taxonomy_core_vo import ErrorString
+from modules.common import ErrorString
 from modules.dispatcher.taxonomy_dispatch_constant import (
     DISPATCH_ERROR_CATEGORY_BLOCKED,
     DISPATCH_ERROR_CATEGORY_CAPACITY,

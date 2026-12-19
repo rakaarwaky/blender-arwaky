@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from modules.job.src.root_job_container import create_job_feature
-from modules.common.taxonomy_core_vo import JobId
+from modules.common import JobId
 from modules.job.taxonomy_job_vo import CancelTaskCommand, CreateTaskCommand, OperationType
 
 

@@ -7,7 +7,7 @@ records to time out. Stateless — receives data, returns decision.
 
 from __future__ import annotations
 
-from modules.common.taxonomy_core_vo import JobId, Timestamp
+from modules.common import JobId, Timestamp
 from modules.job.contract_job_cleanup_protocol import IJobCleanup as IJobCleanupProtocol
 from modules.job.taxonomy_job_vo import (
     CleanupDecision,

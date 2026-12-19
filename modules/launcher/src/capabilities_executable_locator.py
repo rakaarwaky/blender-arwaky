@@ -19,7 +19,7 @@ import shutil
 from collections.abc import Callable
 from typing import Protocol
 
-from modules.common.taxonomy_core_vo import FilePath
+from modules.common import FilePath
 from modules.launcher.contract_locate_register_protocol import ILocateRegisterProtocol
 from modules.launcher.contract_persist_state_protocol import IPersistStateProtocol
 from modules.launcher.taxonomy_launcher_constant import LAUNCHER_EVENT_EXECUTABLE_REGISTERED

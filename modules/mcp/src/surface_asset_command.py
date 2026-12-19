@@ -8,4 +8,4 @@ from collections.abc import Callable
 
 from modules.asset.contract_asset_aggregate import IAssetAggregate
 from modules.asset.taxonomy_asset_vo import AssetDownloadCacheVO
-from modules.common.taxonomy_core_vo import RequestId, SearchQuery, StringList, ToolName
+from modules.common import RequestId, SearchQuery, StringList, ToolName

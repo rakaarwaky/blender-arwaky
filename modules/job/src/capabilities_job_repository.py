@@ -16,7 +16,7 @@ import threading
 from collections.abc import Callable
 from pathlib import Path
 
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     ErrorString,
     JobId,
     JobState,

@@ -6,7 +6,7 @@ from modules.asset.taxonomy_asset_vo import (
     AssetExtractArchiveVO,
     AssetImportBlenderVO,
 )
-from modules.common.taxonomy_core_vo import AssetId, ProviderName, SearchQuery, StringList
+from modules.common import AssetId, ProviderName, SearchQuery, StringList
 
 
 class IAssetAggregate(ABC):

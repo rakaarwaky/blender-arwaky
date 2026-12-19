@@ -17,7 +17,7 @@ from modules.animation.taxonomy_animation_vo import (
     AnimationStateVO,
     ShapeKeyKeyframeVO,
 )
-from modules.common.contract_wave_feature_protocol import IWaveFeatureProtocol
+from modules.common import IWaveFeatureProtocol
 
 # ─── Block 1: Module Declaration ───
 class AnimationExecutor(IWaveFeatureProtocol):

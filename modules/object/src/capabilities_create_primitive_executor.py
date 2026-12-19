@@ -12,7 +12,7 @@ Structure:
 
 import logging
 
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     ObjectName,
     Prompt,
     SuccessFlag,

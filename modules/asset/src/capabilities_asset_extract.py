@@ -26,8 +26,8 @@ from modules.asset.taxonomy_asset_vo import (
     ArchiveExtractionOptionsVO,
     ArchiveExtractionVO,
 )
-from modules.common.taxonomy_core_vo import FilePath
-from modules.common.taxonomy_domain_error import ValidationError
+from modules.common import FilePath
+from modules.common import ValidationError
 from modules.security.contract_extract_archive_protocol import (
     ExtractArchiveProtocol,
 )

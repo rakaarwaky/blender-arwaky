@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     AssetId,
     AssetType,
     DuplicatePolicy,

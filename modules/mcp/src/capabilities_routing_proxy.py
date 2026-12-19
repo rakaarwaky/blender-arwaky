@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from modules.common.taxonomy_core_vo import RequestId, ToolName
+from modules.common import RequestId, ToolName
 from modules.dispatcher.taxonomy_action_command_vo import ActionCommandVO
 from modules.mcp.contract_mcp_aggregate import IMcpRoutingProtocol
 

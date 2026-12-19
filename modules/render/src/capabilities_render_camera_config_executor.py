@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 from dataclasses import replace
 
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     Prompt,
     PythonCode,
     SuccessFlag,

@@ -19,7 +19,7 @@ from __future__ import annotations
 import logging
 import time
 
-from modules.common.taxonomy_core_vo import FilePath
+from modules.common import FilePath
 from modules.launcher.contract_launch_protocol import ILaunchProtocol
 from modules.launcher.contract_launcher_operate_aggregate import ILauncherOperateAggregate
 from modules.launcher.contract_locate_register_protocol import ILocateRegisterProtocol

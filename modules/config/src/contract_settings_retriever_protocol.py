@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from ..common.taxonomy_core_vo import ConfigPath
+from modules.common import taxonomy_core_vo import ConfigPath
 from .taxonomy_config_vo import (
     DEFAULT_CONFIG_FLOAT,
     DEFAULT_CONFIG_INT,

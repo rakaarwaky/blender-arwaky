@@ -16,7 +16,7 @@ from modules.render.src.capabilities_render_scene_image_executor import (
 from modules.render.src.capabilities_render_viewport_capture_executor import (
     RenderViewportCaptureExecutor,
 )
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     FilePath,
     ImageFormat,
     Prompt,

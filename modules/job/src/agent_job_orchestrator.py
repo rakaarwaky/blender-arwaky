@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from modules.common.taxonomy_core_vo import JobId, Timestamp
+from modules.common import JobId, Timestamp
 from modules.job.contract_job_aggregate import IJobAggregate
 from modules.job.contract_job_cancellation_protocol import IJobCancellation
 from modules.job.contract_job_capacity_protocol import IJobCapacity

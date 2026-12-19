@@ -8,7 +8,7 @@ requirements (FR-MCP-003+). Remove if/when events become orphaned permanently.
 from dataclasses import dataclass, field
 from enum import StrEnum, auto
 
-from ..common.taxonomy_core_vo import Details
+from modules.common import taxonomy_core_vo import Details
 
 
 class McpEventKind(StrEnum):

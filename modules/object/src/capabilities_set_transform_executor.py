@@ -12,7 +12,7 @@ Structure:
 
 import logging
 
-from modules.common.taxonomy_core_vo import Prompt, SuccessFlag
+from modules.common import Prompt, SuccessFlag
 from modules.object.contract_set_transform_protocol import ISetObjectTransformProtocol
 from modules.object.taxonomy_object_vo import SetObjectTransformVO
 

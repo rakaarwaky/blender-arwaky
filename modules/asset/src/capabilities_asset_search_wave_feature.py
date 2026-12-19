@@ -6,8 +6,8 @@ The actual search implementation is AssetSearchHandler.
 
 from __future__ import annotations
 
-from modules.common.contract_wave_feature_protocol import IWaveFeatureProtocol
-from modules.common.taxonomy_core_vo import ObjectName
+from modules.common import IWaveFeatureProtocol
+from modules.common import ObjectName
 
 
 # ─── Block 1: Module Declaration ───

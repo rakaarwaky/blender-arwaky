@@ -13,7 +13,7 @@ import pytest
 from modules.render.src.capabilities_render_hdri_config_executor import (
     RenderHdriConfigExecutor,
 )
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     FilePath,
     LightStrength,
     Prompt,

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from modules.common.taxonomy_core_vo import DurationMs
+from modules.common import DurationMs
 
 from .taxonomy_launcher_vo import RuntimeState
 

@@ -12,7 +12,7 @@ import threading
 from modules.cli.contract_cli_registry_protocol import IRegistryProtocol
 from modules.cli.taxonomy_cli_constant import REGISTRY_DEFAULT_PORT
 from modules.cli.taxonomy_cli_vo import BlenderPid, CliResultVo, RegistryStateVo
-from modules.common.taxonomy_core_vo import FilePath, PortNumber
+from modules.common import FilePath, PortNumber
 
 REGISTRY_FILE = "registry.json"
 DEFAULT_PORT = 9876

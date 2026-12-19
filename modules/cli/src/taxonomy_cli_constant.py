@@ -1,6 +1,6 @@
 """CLI constants — exit codes, error category identifiers, and registry defaults."""
 
-from ..common.taxonomy_core_vo import PortNumber
+from modules.common import taxonomy_core_vo import PortNumber
 
 REGISTRY_DEFAULT_PORT: PortNumber = PortNumber(9876)
 

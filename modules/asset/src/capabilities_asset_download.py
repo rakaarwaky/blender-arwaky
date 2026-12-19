@@ -15,7 +15,7 @@ from pathlib import Path
 
 from modules.asset.contract_asset_download_protocol import IAssetDownloadProtocol
 from modules.asset.contract_asset_provider_connection_protocol import IAssetProviderConnection
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     AssetId,
     AssetType,
     DuplicatePolicy,
@@ -24,7 +24,7 @@ from modules.common.taxonomy_core_vo import (
     ProviderName,
     ResolutionPreference,
 )
-from modules.common.taxonomy_domain_error import (
+from modules.common import (
     ProviderError,
     ValidationError,
 )

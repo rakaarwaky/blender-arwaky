@@ -23,7 +23,7 @@ from modules.object.src.capabilities_place_asset_executor import PlaceAssetExecu
 from modules.object.src.capabilities_set_material_executor import SetMaterialExecutor
 from modules.object.src.capabilities_set_transform_executor import SetTransformExecutor
 from modules.object.src.root_object_container import ObjectContainer
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     CoordinateList,
     ObjectName,
     PrimitiveType,

@@ -21,7 +21,7 @@ from modules.asset.taxonomy_asset_vo import (
     AssetDownloadCacheVO,
     AssetExtractArchiveVO,
 )
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     AssetId,
     AssetType,
     FilePath,

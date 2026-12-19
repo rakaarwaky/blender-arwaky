@@ -9,7 +9,7 @@ import logging
 from dataclasses import replace
 from pathlib import Path
 
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     FilePath,
     Prompt,
     PythonCode,

@@ -10,7 +10,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Any
 
-from ..common.taxonomy_core_vo import RequestId, ToolName
+from modules.common import taxonomy_core_vo import RequestId, ToolName
 
 
 class IMcpSchemaProtocol(ABC):

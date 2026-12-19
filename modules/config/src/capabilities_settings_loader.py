@@ -20,7 +20,7 @@ from pathlib import Path
 
 import yaml
 
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     ConfigMetadata,
     ConfigPath,
     OverrideCount,

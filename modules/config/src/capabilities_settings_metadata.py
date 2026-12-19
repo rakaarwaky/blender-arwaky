@@ -6,7 +6,7 @@ about settings loading without leaking secrets.
 
 from __future__ import annotations
 
-from modules.common.taxonomy_core_vo import ConfigMetadata
+from modules.common import ConfigMetadata
 from modules.config.contract_settings_metadata_protocol import (
     ISettingsMetadataProtocol,
     _IMetadataSource,

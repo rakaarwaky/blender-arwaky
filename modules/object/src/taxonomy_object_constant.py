@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from ..common.taxonomy_core_vo import ObjectType
+from modules.common import taxonomy_core_vo import ObjectType
 
 # ============================================================
 # OBJECT TYPE CONSTANTS

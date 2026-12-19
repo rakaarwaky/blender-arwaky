@@ -15,7 +15,7 @@ import logging
 from collections import deque
 from dataclasses import asdict
 
-from modules.common.taxonomy_core_vo import ConfigMetadata, ConfigPath
+from modules.common import ConfigMetadata, ConfigPath
 from modules.config.contract_config_aggregate import DEFAULT_CONFIG_EVENT_LIMIT, IConfigAggregate
 from modules.config.contract_redaction_rules_protocol import IRedactionRulesProtocol
 from modules.config.contract_settings_loader_protocol import ISettingsLoaderProtocol

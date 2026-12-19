@@ -12,7 +12,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from modules.common.taxonomy_core_vo import Timestamp
+from modules.common import Timestamp
 from modules.job.contract_job_aggregate import IJobAggregate
 from modules.job.taxonomy_job_vo import JobPolicy
 

@@ -22,7 +22,7 @@ from modules.scene.tests.fixtures import (
     _empty_scene_result,
     _make_executor,
 )
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     CleanupMode,
     ObjectCount,
     SuccessFlag,

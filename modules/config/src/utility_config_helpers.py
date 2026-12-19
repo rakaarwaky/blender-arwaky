@@ -14,7 +14,7 @@ from pathlib import Path
 
 import yaml
 
-from modules.common.taxonomy_core_vo import ConfigPath
+from modules.common import ConfigPath
 from modules.config.taxonomy_config_constant import (
     DEFAULT_CONFIG_FILENAME,
 )

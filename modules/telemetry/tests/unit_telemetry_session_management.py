@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from modules.common.taxonomy_core_vo import SessionId
+from modules.common import SessionId
 
 # ─── Mock Protocol for Testing ──────────────────────────────────────────────
 

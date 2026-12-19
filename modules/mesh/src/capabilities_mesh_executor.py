@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from modules.common.contract_wave_feature_protocol import IWaveFeatureProtocol
+from modules.common import IWaveFeatureProtocol
 from modules.mesh.taxonomy_mesh_vo import (
     MeshMutationVO,
     MeshStatisticsVO,

@@ -6,7 +6,7 @@ and redaction rules used by consuming features for masking.
 
 from __future__ import annotations
 
-from modules.common.taxonomy_core_vo import ConfigPath
+from modules.common import ConfigPath
 from modules.config.contract_redaction_rules_protocol import IRedactionRulesProtocol
 from modules.config.taxonomy_config_constant import (
     REDACTION_PLACEHOLDER,

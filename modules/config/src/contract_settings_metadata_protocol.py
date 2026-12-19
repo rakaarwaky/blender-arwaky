@@ -9,7 +9,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Protocol
 
-from ..common.taxonomy_core_vo import ConfigMetadata
+from modules.common import taxonomy_core_vo import ConfigMetadata
 from .taxonomy_config_vo import EventPayload
 
 

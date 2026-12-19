@@ -10,7 +10,7 @@ import logging
 import platform
 import threading
 
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     BlenderVersion,
     PlatformName,
     VersionString,

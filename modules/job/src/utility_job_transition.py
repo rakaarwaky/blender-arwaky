@@ -9,7 +9,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Callable
 
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     ErrorString,
     JobId,
     JobState,

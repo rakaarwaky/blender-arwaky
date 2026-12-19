@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import NewType
 
-from modules.common.taxonomy_core_vo import (
+from modules.common import (
     ActionName,
     BlenderVersion,
     PlatformName,

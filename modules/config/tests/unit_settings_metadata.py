@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from modules.config.src.capabilities_settings_metadata import SettingsMetadataCapability
-from modules.common.taxonomy_core_vo import ConfigMetadata
+from modules.common import ConfigMetadata
 from modules.config.taxonomy_config_constant import SENSITIVE_KEY_PATTERNS
 
 
