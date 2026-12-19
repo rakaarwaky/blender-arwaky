@@ -67,6 +67,7 @@ from modules.shared.src.config.utility_config_helpers import (
     set_nested_value,
     validate_settings_schema,
 )
+
 # Cached defaults and schema copies to avoid per-instantiation deepcopy overhead.
 # Thread-safety: CPython's GIL makes dict assignment atomic. Under concurrent
 # first-access, one extra deepcopy may execute — benign since the result is

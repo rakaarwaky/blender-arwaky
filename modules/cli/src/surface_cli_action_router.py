@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from modules.cli.src import _registry, _socket_client
 import asyncio
 import json
 from dataclasses import asdict, is_dataclass
 
+from modules.cli.src import _registry, _socket_client
 from modules.plugin.src.taxonomy_plugin_vo import (
     PluginActionName,
     PluginCachePath,
@@ -120,7 +120,7 @@ class CliActionRouter:
             return self._execute_plugin(action_name, params)
 
         wire_action = action_name
-        with BlenderSocketClient(port=_registry().get_port()) as client:
+        with _socket_client(_registry().get_port()) as client:
             response = client.send_command(wire_action, params)
         if response.get("status") != "success":
             raise RuntimeError(str(response.get("message", f"Action failed: {action_name}")))
@@ -302,7 +302,7 @@ class CliActionRouter:
             )
         else:
             raise ValueError(f"unsupported provider action: {action_name}")
-        with BlenderSocketClient(port=_registry().get_port()) as client:
+        with _socket_client(_registry().get_port()) as client:
             response = client.send_command(command["type"], command["params"])
         if response.get("status") != "success":
             raise RuntimeError(str(response.get("message", "MPFB2 character operation failed")))

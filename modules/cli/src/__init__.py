@@ -1,5 +1,9 @@
 """CLI entry — Blender process management, commands, and utilities."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from modules.shared.src.cli.utility_cli_process import (
     find_blender,
     is_running,
@@ -7,14 +11,18 @@ from modules.shared.src.cli.utility_cli_process import (
     launch_blender,
 )
 
+if TYPE_CHECKING:
+    from modules.cli.src.utility_cli_registry import Registry
+    from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
 
-def _registry() -> "Registry":
+
+def _registry() -> Registry:
     """Return the CLI registry singleton (lazy import to respect layer boundaries)."""
     from modules.cli.src.utility_cli_registry import Registry
     return Registry()
 
 
-def _socket_client(port: int) -> "BlenderSocketClient":
+def _socket_client(port: int) -> BlenderSocketClient:
     """Return a BlenderSocketClient for the given port (lazy import)."""
     from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
     return BlenderSocketClient(port=port)

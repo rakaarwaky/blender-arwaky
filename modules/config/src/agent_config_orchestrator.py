@@ -71,38 +71,38 @@ class ConfigOrchestrator(IConfigAggregate):
         self._workspace_resolver = workspace_resolver
         self._metadata_provider = metadata_provider
         self._redaction_rules = redaction_rules
-        self._snapshot: SettingsSnapshot | None = None
         self._event_buffer: deque[EventPayload] = deque(maxlen=EVENT_RING_BUFFER_SIZE)
 
     # ─── Block 2: Module Contract ───
     def _ensure_loaded(self) -> SettingsSnapshot:
-        """Lazy-load: populate snapshot + events if not yet loaded."""
-        if self._snapshot is None:
-            self._snapshot = self._loader.load_settings()
+        """Lazy-load: populate events on first access."""
+        if self._loader.get_last_metadata().source is None:
+            snapshot = self._loader.load_settings()
             self._record_event(self._loader.emit_loaded_event())
             validation_ev = self._loader.emit_validation_warning_event()
             if validation_ev is not None:
                 self._record_event(validation_ev)
-        return self._snapshot
+            return snapshot
+        return self._loader.load_settings()
 
     def load(
         self,
         path: ConfigPath | None = None,
         overrides: SettingsOverrides | None = None,
     ) -> SettingsSnapshot:
-        """Load settings, record events, cache snapshot."""
-        self._snapshot = self._loader.load_settings(path, overrides)
+        """Load settings and record events."""
+        snapshot = self._loader.load_settings(path, overrides)
         self._record_event(self._loader.emit_loaded_event())
         validation_ev = self._loader.emit_validation_warning_event()
         if validation_ev is not None:
             self._record_event(validation_ev)
-        return self._snapshot
+        return snapshot
 
     def reload(self, path: ConfigPath | None = None) -> SettingsSnapshot:
         """Atomically replace cached snapshot, record reload event."""
-        self._snapshot = self._loader.reload_settings(path)
+        snapshot = self._loader.reload_settings(path)
         self._record_event(self._loader.emit_reload_event())
-        return self._snapshot
+        return snapshot
 
     def get_snapshot(self) -> SettingsSnapshot:
         """Return cached snapshot, lazy-loading if needed."""
@@ -120,8 +120,7 @@ class ConfigOrchestrator(IConfigAggregate):
         """Persist a typed config value through the loader mutation contract."""
         if self._redaction_rules.get_redaction_rule().matches_key(str(path)):
             raise ConfigValidationError("Secret-like configuration keys cannot be mutated through the CLI")
-        self._snapshot = self._loader.set_value(path, value)
-        return self._snapshot
+        return self._loader.set_value(path, value)
 
     def get_string(self, path: ConfigPath, default: ConfigStringValue = DEFAULT_CONFIG_STRING) -> ConfigStringValue:
         """Retrieve string value."""
