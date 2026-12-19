@@ -13,7 +13,6 @@ from modules.shared.src.security.contract_redact_sensitive_protocol import IReda
 from modules.shared.src.security.taxonomy_security_vo import RedactionVO
 
 
-
 class SensitiveRedactor(IRedactSensitiveProtocol):
     """Detects and redacts sensitive values from text using pattern and key-based detection."""
 

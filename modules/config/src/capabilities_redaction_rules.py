@@ -6,6 +6,7 @@ and redaction rules used by consuming features for masking.
 
 from __future__ import annotations
 
+from modules.shared.src.common.taxonomy_core_vo import ConfigPath
 from modules.shared.src.config.contract_redaction_rules_protocol import IRedactionRulesProtocol
 from modules.shared.src.config.taxonomy_config_constant import (
     REDACTION_PLACEHOLDER,
@@ -44,9 +45,9 @@ class RedactionRulesCapability(IRedactionRulesProtocol):
         """Return the authoritative redaction rule."""
         return self._rule
 
-    def redact_value(self, key: str, value: SettingsValue) -> SettingsValue:
+    def redact_value(self, key: ConfigPath, value: SettingsValue) -> SettingsValue:
         """Redact a value if its key matches a sensitive pattern."""
-        if self._rule.matches_key(key):
+        if self._rule.matches_key(str(key)):
             return self._rule.placeholder
         return value
 
