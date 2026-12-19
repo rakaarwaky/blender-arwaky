@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 
-from modules.common import taxonomy_core_vo import ErrorString
+from modules.common.taxonomy_core_vo import ErrorString
 from .taxonomy_job_constant import (
     MAX_CANCELLATION_REASON_LENGTH,
     MAX_ERROR_CATEGORY_LENGTH,

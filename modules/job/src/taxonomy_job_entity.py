@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from modules.common import taxonomy_core_vo import (
+from modules.common.taxonomy_core_vo import (
     Details,
     ErrorString,
     JobId,

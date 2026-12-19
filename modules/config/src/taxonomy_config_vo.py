@@ -21,7 +21,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import NewType
 
-from modules.common import taxonomy_core_vo import ConfigPath
+from modules.common.taxonomy_core_vo import ConfigPath
 
 # ─── Domain Type Aliases ──────────────────────────────────────────────────────
 # Typed aliases for YAML-parsed configuration values.
