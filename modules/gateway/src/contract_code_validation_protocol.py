@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.security.taxonomy_security_vo import CodeValidationVO
+from modules.security.src.taxonomy_security_vo import CodeValidationVO
 
 
 class ICodeValidationProtocol(ABC):

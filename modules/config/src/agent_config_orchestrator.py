@@ -16,23 +16,23 @@ from collections import deque
 from dataclasses import asdict
 
 from modules.common import ConfigMetadata, ConfigPath
-from modules.config.contract_config_aggregate import DEFAULT_CONFIG_EVENT_LIMIT, IConfigAggregate
-from modules.config.contract_config_protocol import (
+from modules.config.src.contract_config_aggregate import DEFAULT_CONFIG_EVENT_LIMIT, IConfigAggregate
+from modules.config.src.contract_config_protocol import (
     IRedactionRulesProtocol,
     ISettingsLoaderProtocol,
     ISettingsMetadataProtocol,
     ISettingsRetrieverProtocol,
     IWorkspaceResolverProtocol,
 )
-from modules.config.taxonomy_config_constant import EVENT_RING_BUFFER_SIZE
-from modules.config.taxonomy_config_error import ConfigValidationError
-from modules.config.taxonomy_config_event import (
+from modules.config.src.taxonomy_config_constant import EVENT_RING_BUFFER_SIZE
+from modules.config.src.taxonomy_config_error import ConfigValidationError
+from modules.config.src.taxonomy_config_event import (
     SettingsLoadedEvent,
     SettingsReloadEvent,
     SettingsValidationWarningEvent,
     WorkspaceResolvedEvent,
 )
-from modules.config.taxonomy_config_vo import (
+from modules.config.src.taxonomy_config_vo import (
     DEFAULT_CONFIG_FLOAT,
     DEFAULT_CONFIG_INT,
     DEFAULT_CONFIG_STRING,

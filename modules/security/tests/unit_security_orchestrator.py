@@ -10,7 +10,7 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, MagicMock
 
 from modules.security.src.agent_security_orchestrator import SecurityOrchestrator
-from modules.security.taxonomy_security_vo import (
+from modules.security.src.taxonomy_security_vo import (
     AuditSeverity,
     CodeValidationVO,
     CodeViolationVO,
@@ -163,7 +163,7 @@ class TestOrchestratorDelegation:
         )
         import asyncio
 
-        from modules.security.taxonomy_security_vo import AccessMode, PathValidationVO
+        from modules.security.src.taxonomy_security_vo import AccessMode, PathValidationVO
 
         asyncio.run(orchestrator.validate_path(PathValidationVO(target_path="/safe/file", access_mode=AccessMode.READ)))
         assert mock_validate_path.validate_path.called
@@ -181,7 +181,7 @@ class TestOrchestratorDelegation:
         )
         import asyncio
 
-        from modules.security.taxonomy_security_vo import RedactionVO
+        from modules.security.src.taxonomy_security_vo import RedactionVO
 
         asyncio.run(orchestrator.redact(RedactionVO(text="test")))
         assert mock_redact.redact.called

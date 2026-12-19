@@ -10,8 +10,8 @@ import pytest
 
 from modules.config.src.capabilities_settings_loader import SettingsLoaderCapability
 from modules.common import ConfigPath
-from modules.config.taxonomy_config_constant import MAX_CONFIG_SIZE_BYTES
-from modules.config.taxonomy_config_error import (
+from modules.config.src.taxonomy_config_constant import MAX_CONFIG_SIZE_BYTES
+from modules.config.src.taxonomy_config_error import (
     ConfigLoadError,
     ConfigParseError,
     ConfigPathError,

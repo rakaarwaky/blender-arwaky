@@ -10,10 +10,10 @@ import asyncio
 import logging
 from datetime import datetime, timezone
 
-from modules.asset.contract_asset_provider_connection_protocol import IAssetProviderConnection
-from modules.asset.contract_asset_search_protocol import IAssetSearchProtocol
-from modules.asset.utility_polyhaven_search import polyhaven_search
-from modules.asset.utility_sketchfab_search import sketchfab_search
+from modules.asset.src.contract_asset_provider_connection_protocol import IAssetProviderConnection
+from modules.asset.src.contract_asset_search_protocol import IAssetSearchProtocol
+from modules.asset.src.utility_polyhaven_search import polyhaven_search
+from modules.asset.src.utility_sketchfab_search import sketchfab_search
 from modules.common import SearchQuery
 
 logger = logging.getLogger("BlenderMCPServer")

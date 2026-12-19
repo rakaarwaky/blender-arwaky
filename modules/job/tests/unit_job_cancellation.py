@@ -14,7 +14,7 @@ from modules.common import (
     JobId,
     JobState,
 )
-from modules.job.taxonomy_job_constant import (
+from modules.job.src.taxonomy_job_constant import (
     CANCELLATION_ACCEPTED,
     CANCELLATION_ALREADY_TERMINAL,
     CANCELLATION_UNSUPPORTED,
@@ -24,7 +24,7 @@ from modules.job.taxonomy_job_constant import (
     JOB_STATE_PENDING,
     JOB_STATE_RUNNING,
 )
-from modules.job.taxonomy_job_vo import (
+from modules.job.src.taxonomy_job_vo import (
     CancellationReason,
     CancelTaskCommand,
 )

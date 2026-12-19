@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from modules.gateway.taxonomy_gateway_error import GatewayValidationError
-from modules.gateway.taxonomy_gateway_vo import ServerCommandSpec
+from modules.gateway.src.taxonomy_gateway_error import GatewayValidationError
+from modules.gateway.src.taxonomy_gateway_vo import ServerCommandSpec
 
 _GATEWAY_COMMAND_CATALOG: dict[str, ServerCommandSpec] = {
     "ping": ServerCommandSpec(

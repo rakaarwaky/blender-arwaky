@@ -7,7 +7,7 @@ from __future__ import annotations
 import logging
 
 from modules.common import AssetId, ProviderName
-from modules.job.contract_job_protocol import IJobSchedulerProtocol
+from modules.job.src.contract_job_protocol import IJobSchedulerProtocol
 
 logger = logging.getLogger("BlenderMCPServer")
 

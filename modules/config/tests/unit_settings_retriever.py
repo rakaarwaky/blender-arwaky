@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 
 from modules.config.src.capabilities_settings_retriever import SettingsRetrieverCapability
-from modules.config.taxonomy_config_error import ConfigTypeError
-from modules.config.taxonomy_config_vo import SettingsSnapshot
+from modules.config.src.taxonomy_config_error import ConfigTypeError
+from modules.config.src.taxonomy_config_vo import SettingsSnapshot
 
 
 def _retriever(mode="strict"):

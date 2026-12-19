@@ -20,19 +20,19 @@ import struct
 import time
 from contextlib import suppress
 
-from modules.gateway.contract_connection_protocol import (
+from modules.gateway.src.contract_connection_protocol import (
     IBlenderConnectionProtocol,
 )
-from modules.gateway.contract_event_protocol import (
+from modules.gateway.src.contract_event_protocol import (
     IEventPublisher,
 )
-from modules.gateway.contract_transport_protocol import (
+from modules.gateway.src.contract_transport_protocol import (
     ITransportProtocol,
 )
-from modules.gateway.taxonomy_gateway_constant import (
+from modules.gateway.src.taxonomy_gateway_constant import (
     DEFAULT_PROTOCOL_VERSION,
 )
-from modules.gateway.taxonomy_gateway_error import (
+from modules.gateway.src.taxonomy_gateway_error import (
     AuthenticationError,
     BlenderConnectionExhaustedError,
     BlenderConnectionFailureError,
@@ -40,11 +40,11 @@ from modules.gateway.taxonomy_gateway_error import (
     ConnectionConfigError,
     VersionMismatchError,
 )
-from modules.gateway.taxonomy_gateway_event import (
+from modules.gateway.src.taxonomy_gateway_event import (
     ConnectionEstablished,
     ConnectionLost,
 )
-from modules.gateway.taxonomy_gateway_vo import (
+from modules.gateway.src.taxonomy_gateway_vo import (
     CommandResult,
     ConnectionConfig,
     ConnectionState,

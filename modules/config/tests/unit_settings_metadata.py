@@ -6,7 +6,7 @@ import pytest
 
 from modules.config.src.capabilities_settings_metadata import SettingsMetadataCapability
 from modules.common import ConfigMetadata
-from modules.config.taxonomy_config_constant import SENSITIVE_KEY_PATTERNS
+from modules.config.src.taxonomy_config_constant import SENSITIVE_KEY_PATTERNS
 
 
 @pytest.mark.unit

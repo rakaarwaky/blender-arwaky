@@ -1,5 +1,6 @@
 """Gateway domain — re-exports for contract protocols and taxonomy types."""
 
+from .agent_gateway_orchestrator import GatewayOrchestrator
 from .capabilities_socket_client import BlenderSocketClient
 from .contract_code_execution_protocol import ICodeExecutionProtocol
 from .contract_connection_protocol import IConnectionProtocol
@@ -36,6 +37,7 @@ from .taxonomy_gateway_vo import (
 )
 
 __all__ = [
+    "GatewayOrchestrator",
     "AuthenticationError",
     "BlenderSocketClient",
     "ChannelConflictError",

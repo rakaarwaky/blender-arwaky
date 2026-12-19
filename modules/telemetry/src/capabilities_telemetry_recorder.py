@@ -20,14 +20,14 @@ from modules.common import (
     Timestamp,
     VersionString,
 )
-from modules.telemetry.contract_telemetry_enrichment_protocol import (
+from modules.telemetry.src.contract_telemetry_enrichment_protocol import (
     ITelemetryEnrichmentProtocol,
 )
-from modules.telemetry.contract_telemetry_recording_protocol import (
+from modules.telemetry.src.contract_telemetry_recording_protocol import (
     ITelemetryRecordingProtocol,
 )
-from modules.telemetry.taxonomy_event_constant import ALLOWED_ACTIONS
-from modules.telemetry.taxonomy_telemetry_event import (
+from modules.telemetry.src.taxonomy_event_constant import ALLOWED_ACTIONS
+from modules.telemetry.src.taxonomy_telemetry_event import (
     RecordingResult,
     TelemetryDraft,
     TelemetryRecord,

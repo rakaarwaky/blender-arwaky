@@ -16,7 +16,7 @@ from modules.common import (
     Progress,
     Timestamp,
 )
-from modules.job.taxonomy_job_constant import (
+from modules.job.src.taxonomy_job_constant import (
     JOB_STATE_CANCELLED,
     JOB_STATE_COMPLETED,
     JOB_STATE_FAILED,
@@ -25,12 +25,12 @@ from modules.job.taxonomy_job_constant import (
     TERMINAL_JOB_STATES,
     VALID_JOB_TRANSITIONS,
 )
-from modules.job.taxonomy_job_entity import JobRecord
-from modules.job.taxonomy_job_error import (
+from modules.job.src.taxonomy_job_entity import JobRecord
+from modules.job.src.taxonomy_job_error import (
     InvalidStateTransitionError,
     TaskNotFoundError,
 )
-from modules.job.taxonomy_job_vo import (
+from modules.job.src.taxonomy_job_vo import (
     CancellationReason,
     ErrorCategory,
     JobPolicy,

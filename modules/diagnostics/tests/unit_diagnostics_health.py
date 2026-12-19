@@ -11,7 +11,7 @@ import asyncio
 from unittest.mock import patch
 
 from modules.diagnostics.src.capabilities_health_composer import HealthComposer
-from modules.diagnostics.taxonomy_diagnostics_vo import HealthCompositionRequestVO
+from modules.diagnostics.src.taxonomy_diagnostics_vo import HealthCompositionRequestVO
 
 
 def _make_composer() -> HealthComposer:

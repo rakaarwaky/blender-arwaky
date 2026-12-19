@@ -12,7 +12,7 @@ import asyncio
 import pytest
 
 from modules.diagnostics.src.capabilities_logging_policy import LoggingPolicy
-from modules.diagnostics.taxonomy_diagnostics_vo import LogRecordRequestVO
+from modules.diagnostics.src.taxonomy_diagnostics_vo import LogRecordRequestVO
 
 
 def _make_policy() -> LoggingPolicy:

@@ -30,8 +30,8 @@ from modules.common import (
     Prompt,
     ScaleVector,
 )
-from modules.object.contract_object_operate_aggregate import IObjectOperateAggregate
-from modules.object.taxonomy_object_error import (
+from modules.object.src.contract_object_operate_aggregate import IObjectOperateAggregate
+from modules.object.src.taxonomy_object_error import (
     DeletionProtectionError,
     InvalidModifierTypeError,
     InvalidPrimitiveTypeError,
@@ -39,7 +39,7 @@ from modules.object.taxonomy_object_error import (
     ObjectAmbiguityError,
     ObjectNotFoundError,
 )
-from modules.object.taxonomy_object_vo import (
+from modules.object.src.taxonomy_object_vo import (
     ApplyModifierVO,
     CreatePrimitiveVO,
     DeleteObjectVO,

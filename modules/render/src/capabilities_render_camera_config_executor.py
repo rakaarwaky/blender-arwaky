@@ -13,27 +13,27 @@ from modules.common import (
     PythonCode,
     SuccessFlag,
 )
-from modules.gateway.contract_code_execution_protocol import (
+from modules.gateway.src.contract_code_execution_protocol import (
     ICodeExecutionProtocol,
 )
-from modules.render.contract_render_camera_config_protocol import (
+from modules.render.src.contract_render_camera_config_protocol import (
     IRenderCameraConfigProtocol,
 )
-from modules.render.taxonomy_render_constant import (
+from modules.render.src.taxonomy_render_constant import (
     MAX_FOCAL_LENGTH,
     MIN_FOCAL_LENGTH,
     VALID_SENSOR_FITS,
 )
-from modules.render.taxonomy_render_error import (
+from modules.render.src.taxonomy_render_error import (
     RenderError,
     RenderErrorCategory,
 )
-from modules.render.taxonomy_render_event import CameraConfiguredEvent
-from modules.render.taxonomy_render_vo import CameraConfigVO
-from modules.render.utility_render_code_builder import (
+from modules.render.src.taxonomy_render_event import CameraConfiguredEvent
+from modules.render.src.taxonomy_render_vo import CameraConfigVO
+from modules.render.src.utility_render_code_builder import (
     build_camera_config_code,
 )
-from modules.render.utility_render_result_parser import (
+from modules.render.src.utility_render_result_parser import (
     parse_camera_config_result,
 )
 

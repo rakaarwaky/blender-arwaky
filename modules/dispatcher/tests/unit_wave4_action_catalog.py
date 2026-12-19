@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from modules.dispatcher.src.utility_action_catalog_bootstrap import iter_action_metadata
-from modules.dispatcher.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
+from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
 
 WAVE4_ACTIONS = {
     "get_simulation_state": "physics",

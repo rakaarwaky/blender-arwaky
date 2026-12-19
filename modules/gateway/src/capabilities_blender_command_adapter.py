@@ -16,27 +16,27 @@ import logging
 import time
 from dataclasses import replace
 
-from modules.gateway.contract_connection_protocol import (
+from modules.gateway.src.contract_connection_protocol import (
     IBlenderConnectionProtocol,
 )
-from modules.gateway.contract_event_protocol import (
+from modules.gateway.src.contract_event_protocol import (
     IEventPublisher,
 )
-from modules.gateway.contract_transport_protocol import (
+from modules.gateway.src.contract_transport_protocol import (
     IBlenderCommandProtocol,
 )
-from modules.gateway.taxonomy_gateway_error import (
+from modules.gateway.src.taxonomy_gateway_error import (
     CommandTimeoutError,
     GatewayProviderError,
     GatewayValidationError,
 )
-from modules.gateway.taxonomy_gateway_event import (
+from modules.gateway.src.taxonomy_gateway_event import (
     CommandDispatched,
 )
-from modules.gateway.taxonomy_gateway_vo import (
+from modules.gateway.src.taxonomy_gateway_vo import (
     CommandResult,
 )
-from modules.gateway.utility_schema_helper import (
+from modules.gateway.src.utility_schema_helper import (
     effective_command_timeout_ms,
     get_command_spec,
     validate_command_args,

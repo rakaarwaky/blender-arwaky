@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from modules.animation.taxonomy_animation_vo import (
+from modules.animation.src.taxonomy_animation_vo import (
     NlaBakeVO,
     NlaLayerVO,
     NlaMaskVO,

@@ -5,7 +5,7 @@ from __future__ import annotations
 from modules.cli.src import _registry, _socket_client
 import os
 
-from modules.cli.utility_cli_process import launch_blender
+from modules.cli.src.utility_cli_process import launch_blender
 
 
 def _mask_error(category: str, ref: str, message: str = "Operation failed") -> dict[str, object]:

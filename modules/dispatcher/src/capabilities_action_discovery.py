@@ -8,11 +8,11 @@ FR-DSP-002: Discover Actions
 
 import logging
 
-from modules.dispatcher.contract_action_discovery_protocol import (
+from modules.dispatcher.src.contract_action_discovery_protocol import (
     IActionDiscoveryProtocol,
 )
-from modules.dispatcher.taxonomy_action_metadata_vo import ActionMetadataVO
-from modules.dispatcher.taxonomy_discovery_outcome_vo import DiscoveryOutcomeVO
+from modules.dispatcher.src.taxonomy_action_metadata_vo import ActionMetadataVO
+from modules.dispatcher.src.taxonomy_discovery_outcome_vo import DiscoveryOutcomeVO
 
 logger = logging.getLogger("BlenderMCPServer")
 

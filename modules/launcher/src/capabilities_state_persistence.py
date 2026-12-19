@@ -19,15 +19,15 @@ import tempfile
 import threading
 from collections.abc import Callable
 
-from modules.launcher.contract_persist_state_protocol import IPersistStateProtocol
-from modules.launcher.taxonomy_launcher_event import LauncherLifecycleEvent
-from modules.launcher.taxonomy_launcher_vo import (
+from modules.launcher.src.contract_persist_state_protocol import IPersistStateProtocol
+from modules.launcher.src.taxonomy_launcher_event import LauncherLifecycleEvent
+from modules.launcher.src.taxonomy_launcher_vo import (
     PersistenceOutcomeVO,
     RuntimeState,
     RuntimeStateVO,
 )
-from modules.security.contract_validate_path_protocol import IValidatePathProtocol
-from modules.security.taxonomy_security_vo import AccessMode, PathValidationVO
+from modules.security.src.contract_validate_path_protocol import IValidatePathProtocol
+from modules.security.src.taxonomy_security_vo import AccessMode, PathValidationVO
 
 # ─── Block 1: Module Declaration ───
 class StatePersistence(IPersistStateProtocol):
@@ -105,8 +105,8 @@ class StatePersistence(IPersistStateProtocol):
     def _emit_corrupt_state(self, path: str, reason: str) -> None:
         events = getattr(self, "_events", None)
         if events is not None:
-            from modules.launcher.taxonomy_launcher_constant import LAUNCHER_EVENT_CORRUPT_STATE_DETECTED
-            from modules.launcher.taxonomy_launcher_event import LauncherLifecycleEvent
+            from modules.launcher.src.taxonomy_launcher_constant import LAUNCHER_EVENT_CORRUPT_STATE_DETECTED
+            from modules.launcher.src.taxonomy_launcher_event import LauncherLifecycleEvent
 
             with contextlib.suppress(Exception):
                 events(

@@ -13,8 +13,8 @@ import logging
 import os
 from pathlib import Path
 
-from modules.asset.contract_asset_download_protocol import IAssetDownloadProtocol
-from modules.asset.contract_asset_provider_connection_protocol import IAssetProviderConnection
+from modules.asset.src.contract_asset_download_protocol import IAssetDownloadProtocol
+from modules.asset.src.contract_asset_provider_connection_protocol import IAssetProviderConnection
 from modules.common import (
     AssetId,
     AssetType,
@@ -28,9 +28,9 @@ from modules.common import (
     ProviderError,
     ValidationError,
 )
-from modules.config.contract_config_aggregate import IConfigAggregate
-from modules.job.contract_job_protocol import IJobSchedulerProtocol
-from modules.security.contract_validate_path_protocol import (
+from modules.config.src.contract_config_aggregate import IConfigAggregate
+from modules.job.src.contract_job_protocol import IJobSchedulerProtocol
+from modules.security.src.contract_validate_path_protocol import (
     IValidatePathProtocol,
 )
 

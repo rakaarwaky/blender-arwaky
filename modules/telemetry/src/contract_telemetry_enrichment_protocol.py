@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.telemetry.taxonomy_telemetry_event import EnvironmentMetadata
+from modules.telemetry.src.taxonomy_telemetry_event import EnvironmentMetadata
 
 
 class ITelemetryEnrichmentProtocol(ABC):

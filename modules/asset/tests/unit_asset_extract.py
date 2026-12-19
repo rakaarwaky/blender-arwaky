@@ -18,15 +18,15 @@ import zipfile
 import pytest
 
 from modules.asset.src.capabilities_asset_extract import AssetExtractCapability
-from modules.asset.taxonomy_asset_vo import ArchiveExtractionVO
+from modules.asset.src.taxonomy_asset_vo import ArchiveExtractionVO
 from modules.common import FilePath
-from modules.security.contract_extract_archive_protocol import (
+from modules.security.src.contract_extract_archive_protocol import (
     IExtractArchiveProtocol,
 )
-from modules.security.taxonomy_security_vo import (
+from modules.security.src.taxonomy_security_vo import (
     ArchiveExtractionVO as SecurityArchiveExtractionVO,
 )
-from modules.security.taxonomy_security_vo import (
+from modules.security.src.taxonomy_security_vo import (
     RejectedEntryVO,
 )
 

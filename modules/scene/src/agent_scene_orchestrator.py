@@ -12,10 +12,10 @@ Agent layer:
 
 from __future__ import annotations
 
-from modules.scene.contract_scene_aggregate import ISceneAggregate
-from modules.scene.contract_scene_cleanup_protocol import ISceneCleanupProtocol
-from modules.scene.contract_scene_inspection_protocol import ISceneInspectionProtocol
-from modules.scene.taxonomy_scene_vo import SceneCleanupVO, SceneInspectionVO
+from modules.scene.src.contract_scene_aggregate import ISceneAggregate
+from modules.scene.src.contract_scene_cleanup_protocol import ISceneCleanupProtocol
+from modules.scene.src.contract_scene_inspection_protocol import ISceneInspectionProtocol
+from modules.scene.src.taxonomy_scene_vo import SceneCleanupVO, SceneInspectionVO
 
 
 class SceneOrchestrator(ISceneAggregate):

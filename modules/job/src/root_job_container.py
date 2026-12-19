@@ -13,8 +13,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 from modules.common import Timestamp
-from modules.job.contract_job_aggregate import IJobAggregate
-from modules.job.taxonomy_job_vo import JobPolicy
+from modules.job.src.contract_job_aggregate import IJobAggregate
+from modules.job.src.taxonomy_job_vo import JobPolicy
 
 from .agent_job_orchestrator import JobOrchestrator
 from .capabilities_job_checker import JobCapacityChecker

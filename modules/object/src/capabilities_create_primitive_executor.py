@@ -19,10 +19,10 @@ from modules.common import (
 )
 
 # No utility imports needed — all string formatting done inline
-from modules.object.contract_create_primitive_protocol import ICreatePrimitiveProtocol
-from modules.object.taxonomy_object_constant import NON_MESH_PRIMITIVES, PRIMITIVE_OPS_MAP
-from modules.object.taxonomy_object_error import InvalidPrimitiveTypeError
-from modules.object.taxonomy_object_vo import CreatePrimitiveVO
+from modules.object.src.contract_create_primitive_protocol import ICreatePrimitiveProtocol
+from modules.object.src.taxonomy_object_constant import NON_MESH_PRIMITIVES, PRIMITIVE_OPS_MAP
+from modules.object.src.taxonomy_object_error import InvalidPrimitiveTypeError
+from modules.object.src.taxonomy_object_vo import CreatePrimitiveVO
 
 logger = logging.getLogger("BlenderMCPServer")
 

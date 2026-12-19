@@ -7,7 +7,7 @@ import math
 from collections.abc import Mapping
 
 from modules.common import IWaveFeatureProtocol
-from modules.rigging.taxonomy_rigging_vo import (
+from modules.rigging.src.taxonomy_rigging_vo import (
     ArmatureStateVO,
     DeformationStateVO,
     RiggingMutationVO,

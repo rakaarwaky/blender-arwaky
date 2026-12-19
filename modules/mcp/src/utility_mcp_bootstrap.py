@@ -9,7 +9,7 @@ import logging
 import os
 
 from modules.common import ServerName
-from modules.mcp.taxonomy_mcp_vo import McpServerBootstrapVO
+from modules.mcp.src.taxonomy_mcp_vo import McpServerBootstrapVO
 
 logger = logging.getLogger("BlenderMCPServer")
 

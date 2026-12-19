@@ -9,9 +9,9 @@ import json
 import os
 import threading
 
-from modules.cli.contract_cli_registry_protocol import IRegistryProtocol
-from modules.cli.taxonomy_cli_constant import REGISTRY_DEFAULT_PORT
-from modules.cli.taxonomy_cli_vo import BlenderPid, CliResultVo, RegistryStateVo
+from modules.cli.src.contract_cli_registry_protocol import IRegistryProtocol
+from modules.cli.src.taxonomy_cli_constant import REGISTRY_DEFAULT_PORT
+from modules.cli.src.taxonomy_cli_vo import BlenderPid, CliResultVo, RegistryStateVo
 from modules.common import FilePath, PortNumber
 
 REGISTRY_FILE = "registry.json"

@@ -14,9 +14,9 @@ from __future__ import annotations
 import pytest
 
 from modules.dispatcher.src.capabilities_background_submit import BackgroundSubmitExecutor
-from modules.dispatcher.taxonomy_action_command_vo import ActionCommandVO
-from modules.dispatcher.taxonomy_dispatch_error import DispatchErrorCategory
-from modules.job.taxonomy_job_vo import (
+from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
+from modules.dispatcher.src.taxonomy_dispatch_error import DispatchErrorCategory
+from modules.job.src.taxonomy_job_vo import (
     CreateTaskCommand,
     JobStatusSnapshot,
 )

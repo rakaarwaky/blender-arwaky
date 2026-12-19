@@ -13,15 +13,15 @@ import time
 import uuid
 from collections import deque
 
-from modules.gateway.contract_scene_queue_protocol import ISceneQueueProtocol
-from modules.gateway.contract_transport_protocol import (
+from modules.gateway.src.contract_scene_queue_protocol import ISceneQueueProtocol
+from modules.gateway.src.contract_transport_protocol import (
     ITransportProtocol,
 )
-from modules.gateway.taxonomy_gateway_error import (
+from modules.gateway.src.taxonomy_gateway_error import (
     ChannelConflictError,
     TimeoutError,
 )
-from modules.gateway.taxonomy_gateway_vo import (
+from modules.gateway.src.taxonomy_gateway_vo import (
     QueueStatusVO,
     SceneOperationOutcomeVO,
     SceneOperationVO,

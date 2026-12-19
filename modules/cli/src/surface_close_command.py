@@ -1,7 +1,7 @@
 """CLI close command — Close active Blender instance."""
 from modules.cli.src import _registry, _socket_client
 
-from modules.cli.utility_cli_process import is_running, kill_blender
+from modules.cli.src.utility_cli_process import is_running, kill_blender
 
 
 def _mask_error(category: str, ref: str, message: str = "Operation failed") -> dict[str, object]:

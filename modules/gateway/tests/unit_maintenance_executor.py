@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from modules.gateway.src.capabilities_connection_maintenance import MaintenanceExecutor
-from modules.gateway.taxonomy_gateway_vo import ConnectionState
+from modules.gateway.src.taxonomy_gateway_vo import ConnectionState
 
 
 @dataclass

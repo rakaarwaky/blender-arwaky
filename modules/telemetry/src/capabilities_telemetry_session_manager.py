@@ -21,7 +21,7 @@ from modules.common import (
     SessionId,
     SuccessFlag,
 )
-from modules.telemetry.contract_telemetry_session_protocol import (
+from modules.telemetry.src.contract_telemetry_session_protocol import (
     ITelemetrySessionProtocol,
 )
 

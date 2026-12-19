@@ -19,11 +19,11 @@ from modules.config import (
     SETTINGS_SCHEMA,
     WORKSPACE_ROOT_ENV,
 )
-from modules.config.taxonomy_config_constant import (
+from modules.config.src.taxonomy_config_constant import (
     REDACTION_PLACEHOLDER,
     SENSITIVE_KEY_PATTERNS,
 )
-from modules.config.taxonomy_config_vo import RedactionRule
+from modules.config.src.taxonomy_config_vo import RedactionRule
 
 
 @pytest.mark.unit

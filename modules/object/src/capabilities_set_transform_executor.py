@@ -13,8 +13,8 @@ Structure:
 import logging
 
 from modules.common import Prompt, SuccessFlag
-from modules.object.contract_set_transform_protocol import ISetObjectTransformProtocol
-from modules.object.taxonomy_object_vo import SetObjectTransformVO
+from modules.object.src.contract_set_transform_protocol import ISetObjectTransformProtocol
+from modules.object.src.taxonomy_object_vo import SetObjectTransformVO
 
 logger = logging.getLogger("BlenderMCPServer")
 

@@ -23,8 +23,8 @@ try:
 except ImportError:  # pragma: no cover
     yaml = None
 
-from modules.gateway.taxonomy_gateway_error import ConnectionConfigError
-from modules.gateway.taxonomy_gateway_vo import ServerConfig
+from modules.gateway.src.taxonomy_gateway_error import ConnectionConfigError
+from modules.gateway.src.taxonomy_gateway_vo import ServerConfig
 
 logger = logging.getLogger("BlenderMCPServer")
 

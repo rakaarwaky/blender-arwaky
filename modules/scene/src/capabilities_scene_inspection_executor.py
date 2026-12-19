@@ -12,17 +12,17 @@ from __future__ import annotations
 
 import logging
 from modules.common import Prompt, PythonCode, SuccessFlag
-from modules.gateway.contract_code_execution_protocol import (
+from modules.gateway.src.contract_code_execution_protocol import (
     ICodeExecutionProtocol,
 )
-from modules.scene.contract_scene_inspection_protocol import ISceneInspectionProtocol
-from modules.scene.taxonomy_scene_error import SceneErrorCategory
-from modules.scene.taxonomy_scene_event import (
+from modules.scene.src.contract_scene_inspection_protocol import ISceneInspectionProtocol
+from modules.scene.src.taxonomy_scene_error import SceneErrorCategory
+from modules.scene.src.taxonomy_scene_event import (
     SceneInspectionCompletedEvent,
 )
-from modules.scene.taxonomy_scene_vo import SceneInspectionVO
-from modules.scene.utility_scene_code_builder import build_inspection_code
-from modules.scene.utility_scene_result_parser import parse_scene_state_summary
+from modules.scene.src.taxonomy_scene_vo import SceneInspectionVO
+from modules.scene.src.utility_scene_code_builder import build_inspection_code
+from modules.scene.src.utility_scene_result_parser import parse_scene_state_summary
 
 logger = logging.getLogger(__name__)
 

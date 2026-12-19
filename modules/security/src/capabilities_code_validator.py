@@ -10,8 +10,8 @@ import ast
 import asyncio
 import logging
 
-from modules.security.contract_validate_code_protocol import IValidateCodeProtocol
-from modules.security.taxonomy_security_vo import (
+from modules.security.src.contract_validate_code_protocol import IValidateCodeProtocol
+from modules.security.src.taxonomy_security_vo import (
     CodeValidationVO,
     CodeViolationVO,
     SecurityPolicyVO,

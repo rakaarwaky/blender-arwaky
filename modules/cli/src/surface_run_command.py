@@ -3,8 +3,8 @@ from modules.cli.src import _registry, _socket_client
 
 import json
 
-from modules.dispatcher.taxonomy_action_command_vo import ActionCommandVO
-from modules.dispatcher.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
+from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
+from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
 
 
 def _flatten_schemas() -> dict[str, dict[str, object]]:

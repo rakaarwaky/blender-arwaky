@@ -14,33 +14,33 @@ from modules.common import (
     PythonCode,
     SuccessFlag,
 )
-from modules.gateway.contract_code_execution_protocol import (
+from modules.gateway.src.contract_code_execution_protocol import (
     ICodeExecutionProtocol,
 )
-from modules.render.contract_render_hdri_config_protocol import (
+from modules.render.src.contract_render_hdri_config_protocol import (
     IRenderHdriConfigProtocol,
 )
-from modules.render.taxonomy_render_constant import (
+from modules.render.src.taxonomy_render_constant import (
     MAX_HDRI_STRENGTH,
     MIN_HDRI_STRENGTH,
     VALID_OVERWRITE_POLICIES,
 )
-from modules.render.taxonomy_render_error import (
+from modules.render.src.taxonomy_render_error import (
     RenderError,
     RenderErrorCategory,
 )
-from modules.render.taxonomy_render_event import HdriLightingConfiguredEvent
-from modules.render.taxonomy_render_vo import HdriConfigVO, RotationDegrees
-from modules.render.utility_render_code_builder import (
+from modules.render.src.taxonomy_render_event import HdriLightingConfiguredEvent
+from modules.render.src.taxonomy_render_vo import HdriConfigVO, RotationDegrees
+from modules.render.src.utility_render_code_builder import (
     build_hdri_config_code,
 )
-from modules.render.utility_render_result_parser import (
+from modules.render.src.utility_render_result_parser import (
     parse_hdri_config_result,
 )
-from modules.security.contract_validate_path_protocol import (
+from modules.security.src.contract_validate_path_protocol import (
     IValidatePathProtocol,
 )
-from modules.security.taxonomy_security_vo import (
+from modules.security.src.taxonomy_security_vo import (
     AccessMode,
     PathValidationVO,
 )

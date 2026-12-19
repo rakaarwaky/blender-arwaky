@@ -14,7 +14,7 @@ import pytest
 from modules.dispatcher.src.capabilities_catalog_registration import (
     CatalogRegistrationExecutor,
 )
-from modules.dispatcher.taxonomy_action_metadata_vo import ActionMetadataVO
+from modules.dispatcher.src.taxonomy_action_metadata_vo import ActionMetadataVO
 
 
 def _make_metadata(

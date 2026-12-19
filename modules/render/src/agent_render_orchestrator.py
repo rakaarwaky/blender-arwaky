@@ -12,12 +12,12 @@ Agent layer:
 
 from __future__ import annotations
 
-from modules.render.contract_render_aggregate import IRenderAggregate
-from modules.render.contract_render_camera_config_protocol import IRenderCameraConfigProtocol
-from modules.render.contract_render_hdri_config_protocol import IRenderHdriConfigProtocol
-from modules.render.contract_render_scene_image_protocol import IRenderSceneImageProtocol
-from modules.render.contract_render_viewport_capture_protocol import IRenderViewportCaptureProtocol
-from modules.render.taxonomy_render_vo import (
+from modules.render.src.contract_render_aggregate import IRenderAggregate
+from modules.render.src.contract_render_camera_config_protocol import IRenderCameraConfigProtocol
+from modules.render.src.contract_render_hdri_config_protocol import IRenderHdriConfigProtocol
+from modules.render.src.contract_render_scene_image_protocol import IRenderSceneImageProtocol
+from modules.render.src.contract_render_viewport_capture_protocol import IRenderViewportCaptureProtocol
+from modules.render.src.taxonomy_render_vo import (
     CameraConfigVO,
     HdriConfigVO,
     RenderSceneVO,

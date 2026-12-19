@@ -12,21 +12,21 @@ import asyncio
 import logging
 import time
 
-from modules.gateway.contract_code_execution_protocol import ICodeExecutionProtocol
-from modules.gateway.contract_connection_protocol import IBlenderConnectionProtocol
-from modules.gateway.contract_event_protocol import IEventPublisher
-from modules.gateway.taxonomy_gateway_constant import (
+from modules.gateway.src.contract_code_execution_protocol import ICodeExecutionProtocol
+from modules.gateway.src.contract_connection_protocol import IBlenderConnectionProtocol
+from modules.gateway.src.contract_event_protocol import IEventPublisher
+from modules.gateway.src.taxonomy_gateway_constant import (
     DEFAULT_EXECUTION_TIMEOUT_MS,
     MAX_EXECUTION_OUTPUT_BYTES,
 )
-from modules.gateway.taxonomy_gateway_error import (
+from modules.gateway.src.taxonomy_gateway_error import (
     ConnectionClosedError,
     ExecutionTimeoutError,
 )
-from modules.gateway.taxonomy_gateway_event import (
+from modules.gateway.src.taxonomy_gateway_event import (
     CodeExecuted,
 )
-from modules.gateway.taxonomy_gateway_vo import (
+from modules.gateway.src.taxonomy_gateway_vo import (
     ExecutionResult,
     ExecutionStatus,
 )

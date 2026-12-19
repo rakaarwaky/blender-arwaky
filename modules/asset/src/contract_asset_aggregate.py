@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 
-from modules.asset.taxonomy_asset_data_vo import AssetMetadata
-from modules.asset.taxonomy_asset_vo import (
+from modules.asset.src.taxonomy_asset_data_vo import AssetMetadata
+from modules.asset.src.taxonomy_asset_vo import (
     AssetDownloadCacheVO,
     AssetExtractArchiveVO,
     AssetImportBlenderVO,

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.gateway.taxonomy_gateway_event import ServerEvent
+from modules.gateway.src.taxonomy_gateway_event import ServerEvent
 
 
 class IEventPublisher(ABC):

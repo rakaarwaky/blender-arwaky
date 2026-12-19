@@ -10,8 +10,8 @@ import logging
 from typing import Any
 
 from modules.common import RequestId, ToolName
-from modules.dispatcher.taxonomy_action_command_vo import ActionCommandVO
-from modules.mcp.contract_mcp_aggregate import IMcpRoutingProtocol
+from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
+from modules.mcp.src.contract_mcp_protocol import IMcpRoutingProtocol
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -179,8 +179,8 @@ class McpRoutingImpl(IMcpRoutingProtocol):
 
 def build_help_result(topic: str | None = None) -> dict[str, Any]:
     """Build embedded help from shared static taxonomy constants."""
-    from modules.dispatcher.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
-    from modules.mcp.taxonomy_mcp_constant import CORE_TOOLS, HELP_SECTIONS, HELP_TOPICS
+    from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
+    from modules.mcp.src.taxonomy_mcp_constant import CORE_TOOLS, HELP_SECTIONS, HELP_TOPICS
 
     selected = str(topic or "overview").strip().lower()
     if selected not in HELP_TOPICS:

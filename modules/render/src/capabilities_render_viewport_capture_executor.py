@@ -15,34 +15,34 @@ from modules.common import (
     PythonCode,
     SuccessFlag,
 )
-from modules.gateway.contract_code_execution_protocol import (
+from modules.gateway.src.contract_code_execution_protocol import (
     ICodeExecutionProtocol,
 )
-from modules.render.contract_render_viewport_capture_protocol import (
+from modules.render.src.contract_render_viewport_capture_protocol import (
     IRenderViewportCaptureProtocol,
 )
-from modules.render.taxonomy_render_constant import (
+from modules.render.src.taxonomy_render_constant import (
     VALID_IMAGE_FORMATS,
     VALID_OVERWRITE_POLICIES,
     VALID_SHADING_MODES,
     VALID_VIEW_ANGLES,
 )
-from modules.render.taxonomy_render_error import (
+from modules.render.src.taxonomy_render_error import (
     RenderError,
     RenderErrorCategory,
 )
-from modules.render.taxonomy_render_event import ViewportCapturedEvent
-from modules.render.taxonomy_render_vo import ViewportCaptureVO
-from modules.render.utility_render_code_builder import (
+from modules.render.src.taxonomy_render_event import ViewportCapturedEvent
+from modules.render.src.taxonomy_render_vo import ViewportCaptureVO
+from modules.render.src.utility_render_code_builder import (
     build_viewport_capture_code,
 )
-from modules.render.utility_render_result_parser import (
+from modules.render.src.utility_render_result_parser import (
     parse_artifact_result,
 )
-from modules.security.contract_validate_path_protocol import (
+from modules.security.src.contract_validate_path_protocol import (
     IValidatePathProtocol,
 )
-from modules.security.taxonomy_security_vo import (
+from modules.security.src.taxonomy_security_vo import (
     AccessMode,
     PathValidationVO,
 )

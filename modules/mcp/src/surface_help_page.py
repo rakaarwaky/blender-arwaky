@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from modules.mcp.taxonomy_mcp_constant import HELP_TOPICS
-from modules.mcp.utility_routing_proxy import build_help_result
+from modules.mcp.src.taxonomy_mcp_constant import HELP_TOPICS
+from modules.mcp.src.utility_routing_proxy import build_help_result
 
 
 def is_known_help_topic(topic: str | None) -> bool:

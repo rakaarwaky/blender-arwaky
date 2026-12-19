@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 from typing import cast
 
-from modules.asset.taxonomy_asset_vo import (
+from modules.asset.src.taxonomy_asset_vo import (
     AssetDownloadVO,
     AssetMetadataItem,
     AssetSearchVO,

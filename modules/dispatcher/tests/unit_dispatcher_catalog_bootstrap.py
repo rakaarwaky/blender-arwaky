@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from modules.dispatcher.src.root_dispatcher_container import DispatcherContainer
-from modules.dispatcher.taxonomy_action_command_vo import ActionCommandVO
+from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
 
 
 class RecordingRouter:

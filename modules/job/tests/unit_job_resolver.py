@@ -15,11 +15,11 @@ from modules.common import (
     JobState,
     Timestamp,
 )
-from modules.job.taxonomy_job_constant import (
+from modules.job.src.taxonomy_job_constant import (
     JOB_STATE_COMPLETED,
     JOB_STATE_RUNNING,
 )
-from modules.job.taxonomy_job_vo import (
+from modules.job.src.taxonomy_job_vo import (
     JobPolicy,
     JobStatusSnapshot,
     OperationType,

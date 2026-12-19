@@ -9,10 +9,10 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timezone
 
-from modules.asset.contract_asset_provider_protocol import (
+from modules.asset.src.contract_asset_provider_protocol import (
     IAssetProviderProtocol,
 )
-from modules.asset.taxonomy_asset_metadata_vo import ProviderMetadataVO
+from modules.asset.src.taxonomy_asset_metadata_vo import ProviderMetadataVO
 from modules.common import (
     AssetId,
     AssetType,

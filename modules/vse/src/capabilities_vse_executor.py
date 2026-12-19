@@ -6,7 +6,7 @@ import json
 from collections.abc import Mapping
 
 from modules.common import IWaveFeatureProtocol
-from modules.vse.taxonomy_vse_vo import SequenceMutationVO, SequenceStateVO, SequenceStripVO
+from modules.vse.src.taxonomy_vse_vo import SequenceMutationVO, SequenceStateVO, SequenceStripVO
 
 # ─── Block 1: Module Declaration ───
 class VseExecutor(IWaveFeatureProtocol):

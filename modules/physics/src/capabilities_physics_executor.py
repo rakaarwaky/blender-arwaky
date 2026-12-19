@@ -7,7 +7,7 @@ import math
 from collections.abc import Mapping
 
 from modules.common import IWaveFeatureProtocol
-from modules.physics.taxonomy_physics_vo import (
+from modules.physics.src.taxonomy_physics_vo import (
     PhysicsMutationVO,
     PhysicsStateVO,
     SimulationCacheStatusVO,

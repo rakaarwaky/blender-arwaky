@@ -13,15 +13,15 @@ import time
 from pathlib import Path
 
 from modules.common import ConfigPath, Timestamp
-from modules.config.contract_config_protocol import IWorkspaceResolverProtocol
-from modules.config.taxonomy_config_constant import (
+from modules.config.src.contract_config_protocol import IWorkspaceResolverProtocol
+from modules.config.src.taxonomy_config_constant import (
     PROJECT_MARKERS,
     WORKSPACE_ROOT_ENV,
 )
-from modules.config.taxonomy_config_error import ConfigRootResolutionError
-from modules.config.taxonomy_config_event import WorkspaceResolvedEvent
-from modules.config.taxonomy_config_vo import WorkspacePath
-from modules.config.utility_config_helpers import search_project_root
+from modules.config.src.taxonomy_config_error import ConfigRootResolutionError
+from modules.config.src.taxonomy_config_event import WorkspaceResolvedEvent
+from modules.config.src.taxonomy_config_vo import WorkspacePath
+from modules.config.src.utility_config_helpers import search_project_root
 
 logger = logging.getLogger(__name__)
 

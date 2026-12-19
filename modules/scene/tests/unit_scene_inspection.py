@@ -18,7 +18,7 @@ from modules.scene.src.capabilities_scene_cleanup_executor import SceneCleanupEx
 from modules.scene.src.capabilities_scene_inspection_executor import SceneInspectionExecutor
 
 # Import fixtures and helpers from fixtures.py
-from modules.scene.tests.fixtures import (
+from modules.scene.tests.unit_fixtures import (
     _empty_scene_result,
     _make_executor,
 )
@@ -27,7 +27,7 @@ from modules.common import (
     ObjectCount,
     SuccessFlag,
 )
-from modules.scene.taxonomy_scene_vo import (
+from modules.scene.src.taxonomy_scene_vo import (
     SceneCleanupVO,
     SceneInspectionVO,
     SceneStateSummaryVO,

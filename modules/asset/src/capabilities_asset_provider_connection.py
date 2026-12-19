@@ -20,7 +20,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from modules.asset.contract_asset_provider_connection_protocol import (
+from modules.asset.src.contract_asset_provider_connection_protocol import (
     IAssetProviderConnection as IAssetProviderConnectionProtocol,
 )
 from modules.common import ProviderName

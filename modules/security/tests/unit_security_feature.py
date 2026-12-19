@@ -15,13 +15,13 @@ from __future__ import annotations
 import os
 
 from modules.security.src import create_security_feature
-from modules.security.taxonomy_security_event import (
+from modules.security.src.taxonomy_security_event import (
     PolicyOverrideEvent,
     RedactionFailureEvent,
     SecurityAuditEvent,
     SecurityViolationEvent,
 )
-from modules.security.taxonomy_security_vo import (
+from modules.security.src.taxonomy_security_vo import (
     AccessMode,
     ArchiveEntryVO,
     ArchiveExtractionOptionsVO,

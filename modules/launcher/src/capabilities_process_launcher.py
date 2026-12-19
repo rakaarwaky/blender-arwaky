@@ -17,14 +17,14 @@ import time
 from collections.abc import Callable
 from typing import Protocol
 
-from modules.launcher.contract_launch_protocol import ILaunchProtocol
-from modules.launcher.contract_runtime_status_protocol import IRuntimeStatusProtocol
-from modules.launcher.taxonomy_launcher_constant import (
+from modules.launcher.src.contract_launch_protocol import ILaunchProtocol
+from modules.launcher.src.contract_runtime_status_protocol import IRuntimeStatusProtocol
+from modules.launcher.src.taxonomy_launcher_constant import (
     LAUNCHER_EVENT_APPLICATION_STARTED,
     LAUNCHER_EVENT_LAUNCH_FAILED,
 )
-from modules.launcher.taxonomy_launcher_event import LauncherLifecycleEvent
-from modules.launcher.taxonomy_launcher_vo import (
+from modules.launcher.src.taxonomy_launcher_event import LauncherLifecycleEvent
+from modules.launcher.src.taxonomy_launcher_vo import (
     BridgeEndpointVO,
     LaunchMethod,
     LaunchOutcomeVO,
@@ -32,9 +32,9 @@ from modules.launcher.taxonomy_launcher_vo import (
     ProbeDepth,
     RuntimeState,
 )
-from modules.security.contract_emit_audit_protocol import IEmitAuditProtocol
-from modules.security.taxonomy_security_vo import AuditSeverity, SecurityAuditEventVO, ViolationCategory
-from modules.security.utility_security_path import redact_path
+from modules.security.src.contract_emit_audit_protocol import IEmitAuditProtocol
+from modules.security.src.taxonomy_security_vo import AuditSeverity, SecurityAuditEventVO, ViolationCategory
+from modules.security.src.utility_security_path import redact_path
 
 from .utility_audit_dispatch import emit_audit_sync
 

@@ -15,10 +15,10 @@ from pathlib import Path
 import yaml
 
 from modules.common import ConfigPath
-from modules.config.taxonomy_config_constant import (
+from modules.config.src.taxonomy_config_constant import (
     DEFAULT_CONFIG_FILENAME,
 )
-from modules.config.taxonomy_config_error import ConfigParseError
+from modules.config.src.taxonomy_config_error import ConfigParseError
 
 from .taxonomy_config_vo import SettingsData, SettingsValue
 

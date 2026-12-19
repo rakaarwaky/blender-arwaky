@@ -6,17 +6,17 @@ Single composition root for the config module.
 
 from __future__ import annotations
 
-from modules.config.contract_config_aggregate import IConfigAggregate
-from modules.config.contract_config_protocol import (
+from modules.config.src.contract_config_aggregate import IConfigAggregate
+from modules.config.src.contract_config_protocol import (
     IRedactionRulesProtocol,
     ISettingsLoaderProtocol,
     ISettingsMetadataProtocol,
     ISettingsRetrieverProtocol,
     IWorkspaceResolverProtocol,
 )
-from modules.config.taxonomy_config_constant import DEFAULT_POLICY_MODE
-from modules.config.taxonomy_config_vo import ConfigFileLoader
-from modules.config.utility_config_helpers import (
+from modules.config.src.taxonomy_config_constant import DEFAULT_POLICY_MODE
+from modules.config.src.taxonomy_config_vo import ConfigFileLoader
+from modules.config.src.utility_config_helpers import (
     load_yaml_safe,
     resolve_default_config_path,
 )

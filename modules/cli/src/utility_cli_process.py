@@ -11,7 +11,7 @@ import signal
 import socket
 import time
 
-from modules.cli.taxonomy_cli_vo import BlenderProcessVo, CliResultVo
+from modules.cli.src.taxonomy_cli_vo import BlenderProcessVo, CliResultVo
 
 ALLOWED_MODES = {"headless", "gui"}
 MIN_PORT = 1024

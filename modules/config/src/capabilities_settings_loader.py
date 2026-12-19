@@ -29,8 +29,8 @@ from modules.common import (
     Timestamp,
     ValidationWarning,
 )
-from modules.config.contract_config_protocol import ISettingsLoaderProtocol
-from modules.config.taxonomy_config_constant import (
+from modules.config.src.contract_config_protocol import ISettingsLoaderProtocol
+from modules.config.src.taxonomy_config_constant import (
     DEFAULT_POLICY_MODE,
     DEFAULT_SETTINGS,
     ENV_PREFIX_PRODUCT,
@@ -40,18 +40,18 @@ from modules.config.taxonomy_config_constant import (
     RESERVED_ENV_KEYS,
     SETTINGS_SCHEMA,
 )
-from modules.config.taxonomy_config_error import (
+from modules.config.src.taxonomy_config_error import (
     ConfigLoadError,
     ConfigParseError,
     ConfigPathError,
     ConfigValidationError,
 )
-from modules.config.taxonomy_config_event import (
+from modules.config.src.taxonomy_config_event import (
     SettingsLoadedEvent,
     SettingsReloadEvent,
     SettingsValidationWarningEvent,
 )
-from modules.config.taxonomy_config_vo import (
+from modules.config.src.taxonomy_config_vo import (
     ConfigFileLoader,
     SettingsData,
     SettingsOverrides,
@@ -59,7 +59,7 @@ from modules.config.taxonomy_config_vo import (
     SettingsSnapshot,
     SettingsValue,
 )
-from modules.config.utility_config_helpers import (
+from modules.config.src.utility_config_helpers import (
     apply_env_overrides,
     deep_merge_dicts,
     load_yaml_safe,

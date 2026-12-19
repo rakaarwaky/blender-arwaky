@@ -13,9 +13,9 @@ Structure:
 import logging
 
 from modules.common import Prompt, SuccessFlag
-from modules.object.contract_delete_object_protocol import IDeleteObjectProtocol
-from modules.object.taxonomy_object_error import DeletionProtectionError, ObjectNotFoundError
-from modules.object.taxonomy_object_vo import DeleteObjectVO
+from modules.object.src.contract_delete_object_protocol import IDeleteObjectProtocol
+from modules.object.src.taxonomy_object_error import DeletionProtectionError, ObjectNotFoundError
+from modules.object.src.taxonomy_object_vo import DeleteObjectVO
 
 logger = logging.getLogger("BlenderMCPServer")
 

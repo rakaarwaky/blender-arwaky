@@ -6,7 +6,7 @@ import json
 from collections.abc import Mapping
 
 from modules.common import IWaveFeatureProtocol
-from modules.compositor.taxonomy_compositor_vo import (
+from modules.compositor.src.taxonomy_compositor_vo import (
     CompositorGraphVO,
     CompositorLinkVO,
     CompositorMutationVO,

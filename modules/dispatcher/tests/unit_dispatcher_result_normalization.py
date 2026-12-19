@@ -11,7 +11,7 @@ from __future__ import annotations
 from modules.dispatcher.src.capabilities_result_normalization import (
     ResultNormalizationExecutor,
 )
-from modules.dispatcher.taxonomy_raw_outcome_vo import RawOutcomeVO
+from modules.dispatcher.src.taxonomy_raw_outcome_vo import RawOutcomeVO
 
 
 def _make_raw(

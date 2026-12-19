@@ -5,8 +5,8 @@ import json
 import pytest
 
 from modules.root_cli_main_entry import EXIT_VALIDATION, _build_parser, main
-from modules.dispatcher.taxonomy_action_command_vo import ActionCommandVO
-from modules.dispatcher.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
+from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
+from modules.dispatcher.src.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
 
 
 class RecordingDispatcher:
@@ -284,7 +284,7 @@ def test_help_surface_has_valid_examples_and_safety_metadata() -> None:
 
 
 def test_cli_exposes_every_canonical_action_once() -> None:
-    from modules.dispatcher.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
+    from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
 
     parser = _build_parser()
     subparsers = next(action for action in parser._actions if isinstance(getattr(action, "choices", None), dict))

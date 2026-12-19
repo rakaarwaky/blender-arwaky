@@ -12,8 +12,8 @@ import ast
 import hashlib
 from typing import Final
 
-from modules.gateway.taxonomy_gateway_error import SecurityViolationError
-from modules.gateway.taxonomy_gateway_vo import CodeSecurityPolicy
+from modules.gateway.src.taxonomy_gateway_error import SecurityViolationError
+from modules.gateway.src.taxonomy_gateway_vo import CodeSecurityPolicy
 
 # ─── Blocked Modules ──────────────────────────────────────────────
 

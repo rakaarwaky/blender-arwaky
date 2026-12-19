@@ -10,7 +10,7 @@ Main entry point that runs the MCP server.
 import logging
 import sys
 
-from modules.mcp.utility_mcp_bootstrap import (
+from modules.mcp.src.utility_mcp_bootstrap import (
     resolve_bootstrap_config,
 )
 

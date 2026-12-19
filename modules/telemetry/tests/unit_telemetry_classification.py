@@ -12,7 +12,7 @@ from __future__ import annotations
 import pytest
 
 from modules.common import ActionName
-from modules.telemetry.taxonomy_telemetry_event import (
+from modules.telemetry.src.taxonomy_telemetry_event import (
     FeatureArea,
 )
 from modules.telemetry.src.capabilities_telemetry_classifier import (

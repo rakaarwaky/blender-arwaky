@@ -23,9 +23,9 @@ from modules.common import (
     Progress,
     Timestamp,
 )
-from modules.job.contract_job_event_protocol import IJobEventPublisher
-from modules.job.contract_job_lifecycle_protocol import IJobLifecycle as IJobLifecycleProtocol
-from modules.job.taxonomy_job_constant import (
+from modules.job.src.contract_job_event_protocol import IJobEventPublisher
+from modules.job.src.contract_job_lifecycle_protocol import IJobLifecycle as IJobLifecycleProtocol
+from modules.job.src.taxonomy_job_constant import (
     EVENT_TASK_CANCELLED,
     EVENT_TASK_COMPLETED,
     EVENT_TASK_CREATED,
@@ -41,14 +41,14 @@ from modules.job.taxonomy_job_constant import (
     JOB_STATE_TIMED_OUT,
     TERMINAL_JOB_STATES,
 )
-from modules.job.taxonomy_job_entity import JobRecord
-from modules.job.taxonomy_job_error import (
+from modules.job.src.taxonomy_job_entity import JobRecord
+from modules.job.src.taxonomy_job_error import (
     InvalidStateTransitionError,
     JobValidationError,
     TaskNotFoundError,
 )
-from modules.job.taxonomy_job_event import JobEvent
-from modules.job.taxonomy_job_vo import (
+from modules.job.src.taxonomy_job_event import JobEvent
+from modules.job.src.taxonomy_job_vo import (
     ActiveCount,
     CancellationReason,
     CompleteTaskCommand,
@@ -64,7 +64,7 @@ from modules.job.taxonomy_job_vo import (
     ProgressUpdateCommand,
     ResultUrl,
 )
-from modules.job.utility_job_sanitizer import (
+from modules.job.src.utility_job_sanitizer import (
     redact_metadata,
     sanitize_cancellation_reason,
     sanitize_error,
@@ -72,7 +72,7 @@ from modules.job.utility_job_sanitizer import (
     sanitize_operation_type,
     sanitize_progress_message,
 )
-from modules.job.utility_job_transition import (
+from modules.job.src.utility_job_transition import (
     count_active,
     create_record,
     transition_record,

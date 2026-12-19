@@ -17,9 +17,9 @@ from modules.common import (
     Prompt,
     SuccessFlag,
 )
-from modules.object.contract_place_asset_protocol import IPlaceAssetProtocol
-from modules.object.taxonomy_object_error import ObjectAmbiguityError, ObjectNotFoundError
-from modules.object.taxonomy_object_vo import PlaceAssetVO
+from modules.object.src.contract_place_asset_protocol import IPlaceAssetProtocol
+from modules.object.src.taxonomy_object_error import ObjectAmbiguityError, ObjectNotFoundError
+from modules.object.src.taxonomy_object_vo import PlaceAssetVO
 
 logger = logging.getLogger("BlenderMCPServer")
 

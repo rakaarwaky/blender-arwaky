@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 
 from modules.security.src.capabilities_archive_guard import ArchiveGuard
-from modules.security.taxonomy_security_vo import (
+from modules.security.src.taxonomy_security_vo import (
     ArchiveEntryVO,
     ArchiveExtractionOptionsVO,
     ArchiveExtractionVO,

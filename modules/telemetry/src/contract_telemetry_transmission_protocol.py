@@ -9,7 +9,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 
-from modules.telemetry.taxonomy_telemetry_event import TelemetryRecord
+from modules.telemetry.src.taxonomy_telemetry_event import TelemetryRecord
 
 
 class ITelemetryTransmissionProtocol(ABC):

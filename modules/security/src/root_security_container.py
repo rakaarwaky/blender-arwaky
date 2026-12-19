@@ -14,9 +14,9 @@ Structure:
 
 import logging
 
-from modules.security.contract_security_operate_aggregate import ISecurityOperateAggregate
-from modules.security.taxonomy_security_vo import SecurityPolicyVO
-from modules.security.utility_security_path import resolve_path
+from modules.security.src.contract_security_operate_aggregate import ISecurityOperateAggregate
+from modules.security.src.taxonomy_security_vo import SecurityPolicyVO
+from modules.security.src.utility_security_path import resolve_path
 
 from .agent_security_orchestrator import SecurityOrchestrator
 from .capabilities_archive_guard import ArchiveGuard

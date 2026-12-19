@@ -14,7 +14,7 @@ from modules.common import (
     SessionId,
     SuccessFlag,
 )
-from modules.telemetry.taxonomy_telemetry_event import (
+from modules.telemetry.src.taxonomy_telemetry_event import (
     EnvironmentMetadata,
     TelemetryErrorCategory,
 )

@@ -4,12 +4,12 @@ Wires capabilities to protocols and bootstraps the orchestrator.
 All dependencies injected — zero cross-feature imports, zero business logic.
 """
 
-from modules.gateway.contract_code_validation_protocol import (
+from modules.gateway.src.contract_code_validation_protocol import (
     ICodeValidationProtocol,
 )
-from modules.gateway.contract_gateway_aggregate import IGatewayAggregate
-from modules.gateway.taxonomy_gateway_vo import ConnectionConfigVO
-from modules.launcher.contract_launcher_operate_aggregate import (
+from modules.gateway.src.contract_gateway_aggregate import IGatewayAggregate
+from modules.gateway.src.taxonomy_gateway_vo import ConnectionConfigVO
+from modules.launcher.src.contract_launcher_operate_aggregate import (
     ILauncherOperateAggregate,
 )
 

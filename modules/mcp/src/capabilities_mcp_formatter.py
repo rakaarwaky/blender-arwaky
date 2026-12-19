@@ -12,7 +12,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from modules.common import RequestId, ToolName
-from modules.mcp.contract_mcp_protocol import IMcpResponseProtocol
+from modules.mcp.src.contract_mcp_protocol import IMcpResponseProtocol
 
 logger = logging.getLogger("BlenderMCPServer")
 

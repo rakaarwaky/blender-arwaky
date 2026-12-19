@@ -10,7 +10,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 
 from modules.common import ActionName
-from modules.telemetry.taxonomy_telemetry_event import (
+from modules.telemetry.src.taxonomy_telemetry_event import (
     ClassificationResult,
     FeatureArea,
 )

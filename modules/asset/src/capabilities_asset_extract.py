@@ -20,16 +20,16 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from modules.asset.contract_asset_extract_protocol import AssetExtractProtocol as IAssetExtractProtocol
-from modules.asset.taxonomy_asset_vo import (
+from modules.asset.src.contract_asset_extract_protocol import IAssetExtractProtocol
+from modules.asset.src.taxonomy_asset_vo import (
     ArchiveEntryVO,
     ArchiveExtractionOptionsVO,
     ArchiveExtractionVO,
 )
 from modules.common import FilePath
 from modules.common import ValidationError
-from modules.security.contract_extract_archive_protocol import (
-    ExtractArchiveProtocol,
+from modules.security.src.contract_extract_archive_protocol import (
+    IExtractArchiveProtocol as ExtractArchiveProtocol,
 )
 
 logger = logging.getLogger("BlenderMCPServer")

@@ -14,7 +14,7 @@ Structure:
 
 import logging
 
-from modules.object.contract_object_operate_aggregate import IObjectOperateAggregate
+from modules.object.src.contract_object_operate_aggregate import IObjectOperateAggregate
 
 # Lazy imports to avoid circular deps — resolved at wiring time
 from .agent_object_orchestrator import ObjectOrchestrator

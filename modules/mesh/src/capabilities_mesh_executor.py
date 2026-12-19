@@ -6,7 +6,7 @@ import json
 from collections.abc import Mapping
 
 from modules.common import IWaveFeatureProtocol
-from modules.mesh.taxonomy_mesh_vo import (
+from modules.mesh.src.taxonomy_mesh_vo import (
     MeshMutationVO,
     MeshStatisticsVO,
     MeshValidationFindingVO,

@@ -26,14 +26,14 @@ from modules.common import (
     ResolutionY,
     UseDenoising,
 )
-from modules.render.taxonomy_render_vo import (
+from modules.render.src.taxonomy_render_vo import (
     RenderSceneVO,
     ViewportCaptureVO,
 )
-from modules.security.contract_validate_path_protocol import (
+from modules.security.src.contract_validate_path_protocol import (
     IValidatePathProtocol,
 )
-from modules.security.taxonomy_security_vo import (
+from modules.security.src.taxonomy_security_vo import (
     AccessMode,
     PathValidationVO,
 )

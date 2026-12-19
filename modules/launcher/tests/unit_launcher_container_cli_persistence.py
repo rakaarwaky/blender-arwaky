@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from modules.launcher.src.root_launcher_container import LauncherContainer
-from modules.launcher.taxonomy_launcher_vo import LauncherConfigVO
+from modules.launcher.src.taxonomy_launcher_vo import LauncherConfigVO
 
 
 def test_container_register_persists_executable_path(tmp_path) -> None:

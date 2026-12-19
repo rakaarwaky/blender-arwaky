@@ -9,22 +9,22 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from modules.common import JobId, Timestamp
-from modules.job.contract_job_aggregate import IJobAggregate
-from modules.job.contract_job_cancellation_protocol import IJobCancellation
-from modules.job.contract_job_capacity_protocol import IJobCapacity
-from modules.job.contract_job_cleanup_protocol import IJobCleanup
-from modules.job.contract_job_lifecycle_protocol import IJobLifecycle
-from modules.job.contract_job_monitor_protocol import IJobMonitor
-from modules.job.taxonomy_job_constant import (
+from modules.job.src.contract_job_aggregate import IJobAggregate
+from modules.job.src.contract_job_cancellation_protocol import IJobCancellation
+from modules.job.src.contract_job_capacity_protocol import IJobCapacity
+from modules.job.src.contract_job_cleanup_protocol import IJobCleanup
+from modules.job.src.contract_job_lifecycle_protocol import IJobLifecycle
+from modules.job.src.contract_job_monitor_protocol import IJobMonitor
+from modules.job.src.taxonomy_job_constant import (
     CANCELLATION_ALREADY_TERMINAL,
     CANCELLATION_NOT_FOUND,
 )
-from modules.job.taxonomy_job_error import (
+from modules.job.src.taxonomy_job_error import (
     CapacityError,
     InvalidStateTransitionError,
     TaskNotFoundError,
 )
-from modules.job.taxonomy_job_vo import (
+from modules.job.src.taxonomy_job_vo import (
     ActiveCount,
     CancellationResult,
     CancelTaskCommand,

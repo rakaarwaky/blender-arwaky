@@ -21,7 +21,7 @@ from modules.common import (
     ResultUrl,
     Timestamp,
 )
-from modules.job.taxonomy_job_constant import (
+from modules.job.src.taxonomy_job_constant import (
     JOB_STATE_CANCELLED,
     JOB_STATE_COMPLETED,
     JOB_STATE_FAILED,
@@ -29,12 +29,12 @@ from modules.job.taxonomy_job_constant import (
     JOB_STATE_RUNNING,
     JOB_STATE_TIMED_OUT,
 )
-from modules.job.taxonomy_job_error import (
+from modules.job.src.taxonomy_job_error import (
     InvalidStateTransitionError,
     JobValidationError,
     TaskNotFoundError,
 )
-from modules.job.taxonomy_job_vo import (
+from modules.job.src.taxonomy_job_vo import (
     CancellationReason,
     CompleteTaskCommand,
     CorrelationId,

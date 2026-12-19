@@ -16,20 +16,20 @@ from modules.common import (
     RenderEngine,
     SuccessFlag,
 )
-from modules.gateway.contract_code_execution_protocol import (
+from modules.gateway.src.contract_code_execution_protocol import (
     ICodeExecutionProtocol,
 )
-from modules.job.contract_job_capacity_protocol import (
+from modules.job.src.contract_job_capacity_protocol import (
     IJobCapacity,
 )
-from modules.job.taxonomy_job_vo import (
+from modules.job.src.taxonomy_job_vo import (
     CapacityDecision,
     JobPolicy,
 )
-from modules.render.contract_render_scene_image_protocol import (
+from modules.render.src.contract_render_scene_image_protocol import (
     IRenderSceneImageProtocol,
 )
-from modules.render.taxonomy_render_constant import (
+from modules.render.src.taxonomy_render_constant import (
     MAX_RESOLUTION,
     MAX_SAMPLES,
     MIN_RESOLUTION,
@@ -38,23 +38,23 @@ from modules.render.taxonomy_render_constant import (
     VALID_OVERWRITE_POLICIES,
     VALID_RENDER_ENGINES,
 )
-from modules.render.taxonomy_render_error import (
+from modules.render.src.taxonomy_render_error import (
     RenderError,
     RenderErrorCategory,
 )
-from modules.render.taxonomy_render_event import (
+from modules.render.src.taxonomy_render_event import (
     SceneRenderCompletedEvent,
     SceneRenderFailedEvent,
 )
-from modules.render.taxonomy_render_vo import RenderSceneVO
-from modules.render.utility_render_code_builder import (
+from modules.render.src.taxonomy_render_vo import RenderSceneVO
+from modules.render.src.utility_render_code_builder import (
     build_scene_render_code,
 )
-from modules.render.utility_render_result_parser import parse_render_result
-from modules.security.contract_validate_path_protocol import (
+from modules.render.src.utility_render_result_parser import parse_render_result
+from modules.security.src.contract_validate_path_protocol import (
     IValidatePathProtocol,
 )
-from modules.security.taxonomy_security_vo import (
+from modules.security.src.taxonomy_security_vo import (
     AccessMode,
     PathValidationVO,
 )

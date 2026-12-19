@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from modules.mcp.contract_mcp_protocol import (
+from modules.mcp.src.contract_mcp_protocol import (
     IMcpResponseProtocol,
     IMcpRoutingProtocol,
     IMcpSchemaProtocol,

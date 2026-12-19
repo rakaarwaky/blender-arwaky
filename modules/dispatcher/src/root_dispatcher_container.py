@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import logging
 
-from modules.dispatcher.contract_sync_dispatch_protocol import ISyncDispatchProtocol
-from modules.job.contract_job_lifecycle_protocol import IJobLifecycle
+from modules.dispatcher.src.contract_sync_dispatch_protocol import ISyncDispatchProtocol
+from modules.job.src.contract_job_lifecycle_protocol import IJobLifecycle
 
 from .agent_dispatcher_orchestrator import DispatcherOrchestrator
 from .capabilities_action_discovery import ActionDiscoveryExecutor

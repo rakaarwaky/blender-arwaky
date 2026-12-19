@@ -10,7 +10,7 @@ import json
 from collections.abc import Mapping
 
 from modules.common import IWaveFeatureProtocol
-from modules.geometry_nodes.taxonomy_geometry_nodes_vo import (
+from modules.geometry_nodes.src.taxonomy_geometry_nodes_vo import (
     GeometryNodeGroupVO,
     GeometryNodeLinkVO,
     GeometryNodeMutationVO,

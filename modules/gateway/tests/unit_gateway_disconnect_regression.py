@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from modules.gateway.src.agent_gateway_orchestrator import GatewayOrchestrator
-from modules.gateway.taxonomy_gateway_vo import ConnectionState
+from modules.gateway.src.taxonomy_gateway_vo import ConnectionState
 
 
 class ConnectionStub:

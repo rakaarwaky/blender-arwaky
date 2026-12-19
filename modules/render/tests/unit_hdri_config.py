@@ -18,15 +18,15 @@ from modules.common import (
     LightStrength,
     Prompt,
 )
-from modules.render.taxonomy_render_constant import (
+from modules.render.src.taxonomy_render_constant import (
     MAX_HDRI_STRENGTH,
     MIN_HDRI_STRENGTH,
 )
-from modules.render.taxonomy_render_vo import HdriConfigVO, RotationDegrees
-from modules.security.contract_validate_path_protocol import (
+from modules.render.src.taxonomy_render_vo import HdriConfigVO, RotationDegrees
+from modules.security.src.contract_validate_path_protocol import (
     IValidatePathProtocol,
 )
-from modules.security.taxonomy_security_vo import PathValidationVO
+from modules.security.src.taxonomy_security_vo import PathValidationVO
 
 
 class MockCodeExecutor:
