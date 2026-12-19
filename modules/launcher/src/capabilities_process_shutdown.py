@@ -36,18 +36,6 @@ from modules.shared.src.security.utility_security_path import redact_path
 from .utility_audit_dispatch import emit_audit_sync
 
 
-class _SignalSender(Protocol):
-    """Sends a graceful signal to a process. DI boundary."""
-
-    def __call__(self, process_id: int) -> bool: ...
-
-
-class _ProcessKiller(Protocol):
-    """Force-kills a process. DI boundary."""
-
-    def __call__(self, process_id: int) -> bool: ...
-
-
 class ProcessShutdown(IShutdownProtocol):
     """Graceful-then-force shutdown of the Blender process."""
 
@@ -173,3 +161,15 @@ class ProcessShutdown(IShutdownProtocol):
                     severity=AuditSeverity.WARNING,
                 ),
             )
+
+
+class _SignalSender(Protocol):
+    """Sends a graceful signal to a process. DI boundary."""
+
+    def __call__(self, process_id: int) -> bool: ...
+
+
+class _ProcessKiller(Protocol):
+    """Force-kills a process. DI boundary."""
+
+    def __call__(self, process_id: int) -> bool: ...

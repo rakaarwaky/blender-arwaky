@@ -1,28 +1,30 @@
 """MCP module public surface."""
 
 from . import (
+    surface_asset_command,
     surface_execute_command,
-    surface_get_config,
-    surface_health_check,
-    surface_help_content,
-    surface_list_commands,
-    surface_prompt_register,
-    surface_scene_tools,
-    surface_server_instance,
-    surface_server_start,
-    surface_tool_registry,
+    surface_get_config_command,
+    surface_health_command,
+    surface_help_page,
+    surface_list_command,
+    surface_prompt_command,
+    surface_scene_command,
+    surface_server_command,
+    surface_start_command,
+    surface_tool_command,
 )
 from .surface_execute_command import ExecuteCommandSurface
-from .surface_get_config import GetConfigSurface
-from .surface_health_check import HealthCheckSurface
-from .surface_help_content import HelpSurface
-from .surface_list_commands import ListCommandsSurface
-from .surface_prompt_register import PromptRegistrationModule
-from .surface_server_instance import ServerInstanceSurface
-from .surface_server_start import ServerStartSurface
-from .surface_tool_registry import ToolRegistrySurface
+from .surface_get_config_command import GetConfigSurface
+from .surface_health_command import HealthCheckSurface
+from .surface_help_page import HelpSurface
+from .surface_list_command import ListCommandsSurface
+from .surface_prompt_command import PromptRegistrationModule
+from .surface_server_command import ServerInstanceSurface
+from .surface_start_command import ServerStartSurface
+from .surface_tool_command import ToolRegistrySurface
 
 __all__ = [
+    "AssetToolsSurface",
     "ExecuteCommandSurface",
     "GetConfigSurface",
     "HealthCheckSurface",
@@ -32,14 +34,15 @@ __all__ = [
     "ServerInstanceSurface",
     "ServerStartSurface",
     "ToolRegistrySurface",
+    "surface_asset_command",
     "surface_execute_command",
-    "surface_get_config",
-    "surface_health_check",
-    "surface_help_content",
-    "surface_list_commands",
-    "surface_prompt_register",
-    "surface_server_instance",
-    "surface_server_start",
-    "surface_tool_registry",
-    "surface_scene_tools",
+    "surface_get_config_command",
+    "surface_health_command",
+    "surface_help_page",
+    "surface_list_command",
+    "surface_prompt_command",
+    "surface_scene_command",
+    "surface_server_command",
+    "surface_start_command",
+    "surface_tool_command",
 ]

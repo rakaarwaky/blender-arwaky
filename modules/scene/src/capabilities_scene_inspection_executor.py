@@ -26,9 +26,6 @@ from modules.shared.src.scene.utility_scene_result_parser import parse_scene_sta
 
 logger = logging.getLogger(__name__)
 
-# AES204 compliance: direct reference to SceneErrorCategory (not just .value in f-strings)
-_ = SceneErrorCategory
-
 
 # ─── Block 1: Module Declaration ───
 class SceneInspectionExecutor(ISceneInspectionProtocol):

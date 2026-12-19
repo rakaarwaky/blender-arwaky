@@ -27,7 +27,6 @@ from contextlib import asynccontextmanager
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.server import Settings as FastMcpSettings
-
 from modules.shared.src.common.taxonomy_core_vo import Details, ServerName
 from modules.shared.src.mcp.utility_mcp_bootstrap import (
     record_startup,
@@ -37,8 +36,8 @@ from modules.shared.src.mcp.utility_mcp_bootstrap import (
 # static import graph can trace from this surface to tool registry and prompts.
 # These are imported inside get_mcp_instance() at runtime but must be at module
 # level for the static import graph resolver to detect them.
-from .surface_prompt_register import PromptRegistrationModule
-from .surface_tool_registry import ToolRegistrySurface
+from .surface_prompt_command import PromptRegistrationModule
+from .surface_tool_command import ToolRegistrySurface
 
 _surface_references = (PromptRegistrationModule, ToolRegistrySurface)
 
@@ -47,7 +46,6 @@ logger = logging.getLogger("BlenderMCPServer")
 # Lazy singleton: set to None on import, created on first access
 _mcp_instance = None
 _mcp_lock = threading.Lock()
-
 #: MCP protocol version supported by this server.
 MCP_PROTOCOL_VERSION = "2024-11-05"
 
@@ -57,7 +55,6 @@ MCP_PROTOCOL_VERSION_MIN = "2024-11-05"
 
 def _validate_protocol_version(client_version: str | None) -> str | None:
     """Validate a client's protocol version against the server's supported version.
-
     Returns None if compatible, or an error code string if incompatible.
     FR-MCP-004: Incompatible client protocol version is rejected with a clear error.
     """
@@ -162,9 +159,6 @@ class ServerInstanceSurface:
             )
 
             # Register tools and prompts (Handler layer delegation)
-            from .surface_prompt_register import PromptRegistrationModule
-            from .surface_tool_registry import ToolRegistrySurface
-
             ToolRegistrySurface.register_tools(_mcp_instance, container)
             PromptRegistrationModule.register_prompts(_mcp_instance)
 

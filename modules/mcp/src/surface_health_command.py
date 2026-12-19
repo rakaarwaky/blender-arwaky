@@ -10,7 +10,7 @@ import logging
 from modules.shared.src.diagnostics.contract_diagnostics_aggregate import (
     IDiagnosticsAggregate,
 )
-from modules.shared.src.mcp.contract_mcp_aggregate import (
+from modules.shared.src.mcp.contract_mcp_protocol import (
     IMcpResponseProtocol,
     IMcpRoutingProtocol,
 )

@@ -75,22 +75,6 @@ _DEFAULTS_CACHE: SettingsOverrides | None = None
 _SCHEMA_CACHE: SettingsSchema | None = None
 
 
-def _get_defaults_cache() -> SettingsOverrides:
-    """Return a cached deep copy of DEFAULT_SETTINGS, creating it once."""
-    global _DEFAULTS_CACHE
-    if _DEFAULTS_CACHE is None:
-        _DEFAULTS_CACHE = copy.deepcopy(DEFAULT_SETTINGS)
-    return dict(_DEFAULTS_CACHE)
-
-
-def _get_schema_cache() -> SettingsSchema:
-    """Return a cached deep copy of SETTINGS_SCHEMA, creating it once."""
-    global _SCHEMA_CACHE
-    if _SCHEMA_CACHE is None:
-        _SCHEMA_CACHE = copy.deepcopy(SETTINGS_SCHEMA)
-    return dict(_SCHEMA_CACHE)
-
-
 # ─── Block 1: Module Declaration ───
 class SettingsLoaderCapability(ISettingsLoaderProtocol):
     """FR-CFG-001: Load and apply settings.
@@ -111,8 +95,8 @@ class SettingsLoaderCapability(ISettingsLoaderProtocol):
         self._file_loader = config_file_loader or load_yaml_safe
         self._policy_mode = policy_mode
         # Use cached copies when no custom defaults/schema provided (Finding #2/#14)
-        self._defaults = dict(defaults) if defaults is not None else _get_defaults_cache()
-        self._schema = dict(schema) if schema is not None else _get_schema_cache()
+        self._defaults = dict(defaults) if defaults is not None else self._get_defaults_cache()
+        self._schema = dict(schema) if schema is not None else self._get_schema_cache()
         self._lock = threading.Lock()
         # cached state
         self._cached: SettingsSnapshot | None = None
@@ -182,7 +166,7 @@ class SettingsLoaderCapability(ISettingsLoaderProtocol):
             if target.is_file():
                 base = load_yaml_safe(ConfigPath(str(target)))
             else:
-                base = copy.deepcopy(self._cached_data or _get_defaults_cache())
+                base = copy.deepcopy(self._cached_data or self._get_defaults_cache())
             set_nested_value(base, segments, value)
             errors, _warnings = validate_settings_schema(base, self._schema)
             if errors:
@@ -246,6 +230,22 @@ class SettingsLoaderCapability(ISettingsLoaderProtocol):
         )
 
     # ─── Block 3: Module Helpers ───
+    @staticmethod
+    def _get_defaults_cache() -> SettingsOverrides:
+        """Return a cached deep copy of DEFAULT_SETTINGS, creating it once."""
+        global _DEFAULTS_CACHE
+        if _DEFAULTS_CACHE is None:
+            _DEFAULTS_CACHE = copy.deepcopy(DEFAULT_SETTINGS)
+        return dict(_DEFAULTS_CACHE)
+
+    @staticmethod
+    def _get_schema_cache() -> SettingsSchema:
+        """Return a cached deep copy of SETTINGS_SCHEMA, creating it once."""
+        global _SCHEMA_CACHE
+        if _SCHEMA_CACHE is None:
+            _SCHEMA_CACHE = copy.deepcopy(SETTINGS_SCHEMA)
+        return dict(_SCHEMA_CACHE)
+
     def _build_core(self, path: ConfigPath | None) -> tuple[SettingsData, SettingsData, ConfigMetadata]:
         """Build merged settings + raw file data + metadata.
 

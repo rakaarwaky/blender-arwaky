@@ -72,6 +72,17 @@ class AssetProviderConnectionImpl(IAssetProviderConnectionProtocol):
             logger.exception("Unexpected asset provider command failure action=%s", action)
             return {"error": "provider_error", "message": str(exc)}
 
+    def supported_actions(self) -> list[str]:
+        """Return the list of provider actions supported by this implementation."""
+        return [
+            "search_polyhaven_assets",
+            "get_polyhaven_asset_details",
+            "download_polyhaven_asset",
+            "search_sketchfab_models",
+            "get_sketchfab_model_preview",
+            "download_sketchfab_model",
+        ]
+
 # ─── Block 3: Module Helpers ───
     def _send_command_sync(
         self,

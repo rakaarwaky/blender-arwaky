@@ -42,14 +42,6 @@ class SyncDispatchExecutor(ISyncDispatchProtocol):
         self._execute = execute_action
         self._pool = ThreadPoolExecutor(max_workers=1)
 
-    def __enter__(self) -> "SyncDispatchExecutor":
-        """Enter context manager."""
-        return self
-
-    def __exit__(self, exc_type: object, exc_val: object, exc_tb: object) -> None:
-        """Exit context manager — shut down the thread pool."""
-        self._pool.shutdown(wait=True)
-
     # ─── Block 2: Module Contract ───
     def dispatch_sync(self, request: ActionCommandVO) -> UnifiedResultEnvelopeVO:
         """Route a validated action to its owning feature and return normalized result.
@@ -145,3 +137,11 @@ class SyncDispatchExecutor(ISyncDispatchProtocol):
 
     def __repr__(self) -> str:
         return f"SyncDispatchExecutor(execute={self._execute is not None})"
+
+    def __enter__(self) -> "SyncDispatchExecutor":
+        """Enter context manager."""
+        return self
+
+    def __exit__(self, exc_type: object, exc_val: object, exc_tb: object) -> None:
+        """Exit context manager — shut down the thread pool."""
+        self._pool.shutdown(wait=True)

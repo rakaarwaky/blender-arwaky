@@ -17,9 +17,9 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 from modules.mcp.src.surface_execute_command import ExecuteCommandSurface
-from modules.mcp.src.surface_health_check import HealthCheckSurface
-from modules.mcp.src.surface_help_content import HelpSurface
-from modules.mcp.src.surface_list_commands import ListCommandsSurface
+from modules.mcp.src.surface_health_command import HealthCheckSurface
+from modules.mcp.src.surface_help_page import HelpSurface
+from modules.mcp.src.surface_list_command import ListCommandsSurface
 
 
 class FakeOrchestrator:

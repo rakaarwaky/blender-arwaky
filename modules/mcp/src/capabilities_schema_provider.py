@@ -7,7 +7,7 @@ import json
 from typing import Any
 
 from modules.shared.src.dispatcher.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
-from modules.shared.src.mcp.contract_mcp_aggregate import IMcpSchemaProtocol
+from modules.shared.src.mcp.contract_mcp_protocol import IMcpSchemaProtocol
 
 
 # ─── Block 1: Module Declaration ───

@@ -13,11 +13,11 @@ from modules.cli.src.surface_cli_action_router import CliActionRouter
 from modules.config.src.root_config_container import ConfigContainer
 from modules.job.src.root_job_container import create_job_feature
 from modules.launcher.src.root_launcher_container import create_launcher_feature
-from modules.shared.src.mcp.capabilities_schema_provider import McpSchemaImpl
+from modules.mcp.src.capabilities_schema_provider import McpSchemaImpl
 from modules.security.src.root_security_container import create_security_feature
-from modules.shared.src.mcp.formatters import McpResponseImpl
+from modules.mcp.src.capabilities_mcp_formatter import McpResponseImpl
 from modules.mcp.src.capabilities_routing_proxy import McpRoutingImpl
-from modules.shared.src.mcp.contract_mcp_aggregate import (
+from modules.shared.src.mcp.contract_mcp_protocol import (
     IMcpResponseProtocol,
     IMcpRoutingProtocol,
     IMcpSchemaProtocol,

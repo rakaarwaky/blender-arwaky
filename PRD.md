@@ -157,6 +157,9 @@ flowchart TB
 - Direct manipulation of Blender files outside the dispatcher catalog.
 - Multi-tenant hosting, authentication services, and cloud deployment.
 - Bundled LLM inference; MCP clients bring their own models.
+
+---
+
 ## Project Requirements
 ### PR-ANIMATION-001: animation
 #### User Stories

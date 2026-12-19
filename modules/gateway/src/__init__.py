@@ -1,9 +1,13 @@
 from .agent_gateway_orchestrator import GatewayOrchestrator
-from .capabilities_code_execution import CodeExecutionAdapter, CodeExecutionExecutor
+from .capabilities_code_execution_adapter import CodeExecutionAdapter
+from .capabilities_code_execution_executor import CodeExecutionExecutor
 from .capabilities_connection_maintenance import MaintenanceExecutor
-from .capabilities_connection_manager import BlenderConnection, ConnectionExecutor
-from .capabilities_scene_queue import OperationQueue, OperationState, SceneQueueExecutor
-from .capabilities_transport_executor import BlenderCommandAdapter, TransportExecutor
+from .capabilities_connection_executor import ConnectionExecutor
+from .capabilities_blender_connection import BlenderConnection
+from .capabilities_blender_command import BlenderCommandAdapter
+from .capabilities_transport_executor import TransportExecutor
+from .capabilities_scene_queue import SceneQueueExecutor
+from .capabilities_operation_queue import OperationQueue, OperationState
 from .root_gateway_container import GatewayContainer, create_gateway_feature
 
 __all__ = [

@@ -7,7 +7,7 @@ Progress tracking for the scene module. Entries mirror the functional requiremen
 ## Backlog Status
 
 ### FR-Scene-001: Scene Inspection and Hierarchy
-
+10→
 | Aspect | Detail |
 | --- | --- |
 | State | Ready |
@@ -17,7 +17,7 @@ Progress tracking for the scene module. Entries mirror the functional requiremen
 | Updated | 2026-12-14 |
 
 ### FR-Scene-002: Bulk Cleanup and History Navigation
-
+20→
 | Aspect | Detail |
 | --- | --- |
 | State | Ready |
@@ -27,10 +27,11 @@ Progress tracking for the scene module. Entries mirror the functional requiremen
 | Updated | 2026-12-14 |
 
 ## Reference
-
+30→
 | Artifact | Purpose | Link |
 | --- | --- | --- |
 | PRD | Business goals and scope | [PRD.md](../../PRD.md) |
 | FRD | Functional requirements specification | [FRD.md](FRD.md) |
+| DESIGN | Scene design contract | [DESIGN.md](DESIGN.md) |
 | Roadmap | Timeline, phasing, and dependencies | [ROADMAP.md](../../ROADMAP.md) |
 | Architecture | System boundaries, tech stack, and infra | [ARCHITECTURE.md](../../ARCHITECTURE.md) |

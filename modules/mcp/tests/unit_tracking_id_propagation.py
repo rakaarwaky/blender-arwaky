@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from modules.shared.src.mcp.formatters import McpResponseImpl
+from modules.mcp.src.capabilities_mcp_formatter import McpResponseImpl
 
 
 @pytest.mark.asyncio

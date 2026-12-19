@@ -14,7 +14,7 @@ from modules.shared.src.mcp.utility_mcp_bootstrap import (
     resolve_bootstrap_config,
 )
 
-from .surface_server_instance import ServerInstanceSurface
+from .surface_server_command import ServerInstanceSurface
 
 # --- Logging configuration ---
 logger = logging.getLogger("BlenderMCPServer")

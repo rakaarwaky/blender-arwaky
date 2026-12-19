@@ -16,12 +16,12 @@ from __future__ import annotations
 from typing import Any
 
 from modules.mcp.src.surface_execute_command import ExecuteCommandSurface
-from modules.mcp.src.surface_get_config import GetConfigSurface
-from modules.mcp.src.surface_health_check import HealthCheckSurface
-from modules.mcp.src.surface_help_content import HelpSurface
-from modules.mcp.src.surface_list_commands import ListCommandsSurface
-from modules.mcp.src.surface_scene_tools import SceneToolsSurface
-from modules.mcp.src.surface_tool_registry import ToolRegistrySurface
+from modules.mcp.src.surface_get_config_command import GetConfigSurface
+from modules.mcp.src.surface_health_command import HealthCheckSurface
+from modules.mcp.src.surface_help_page import HelpSurface
+from modules.mcp.src.surface_list_command import ListCommandsSurface
+from modules.mcp.src.surface_scene_command import SceneToolsSurface
+from modules.mcp.src.surface_tool_command import ToolRegistrySurface
 
 REQUIRED_TOOLS = {
     "execute_command",

@@ -28,18 +28,6 @@ from modules.shared.src.launcher.taxonomy_launcher_vo import (
 )
 
 
-class _LivenessChecker(Protocol):
-    """Returns True if the pid is actually alive. DI boundary."""
-
-    def __call__(self, process_id: int) -> bool: ...
-
-
-class _BridgeProbe(Protocol):
-    """Returns True if the bridge endpoint is responsive. DI boundary."""
-
-    def __call__(self, timeout_seconds: float) -> bool: ...
-
-
 class RuntimeStatusChecker(IRuntimeStatusProtocol):
     """Verifies actual liveness and classifies runtime state with staleness guard."""
 
@@ -139,3 +127,15 @@ class RuntimeStatusChecker(IRuntimeStatusProtocol):
                     reason_summary="stale_state_detected",
                 )
             )
+
+
+class _LivenessChecker(Protocol):
+    """Returns True if the pid is actually alive. DI boundary."""
+
+    def __call__(self, process_id: int) -> bool: ...
+
+
+class _BridgeProbe(Protocol):
+    """Returns True if the bridge endpoint is responsive. DI boundary."""
+
+    def __call__(self, timeout_seconds: float) -> bool: ...

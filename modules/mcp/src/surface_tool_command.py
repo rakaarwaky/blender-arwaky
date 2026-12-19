@@ -13,10 +13,10 @@ class ToolRegistrySurface:
     def register_tools(mcp, container) -> None:
         """Register only the public core surface; no feature tool sprawl."""
         from .surface_execute_command import ExecuteCommandSurface
-        from .surface_get_config import GetConfigSurface
-        from .surface_health_check import HealthCheckSurface
-        from .surface_help_content import HelpSurface
-        from .surface_list_commands import ListCommandsSurface
+        from .surface_get_config_command import GetConfigSurface
+        from .surface_health_command import HealthCheckSurface
+        from .surface_help_page import HelpSurface
+        from .surface_list_command import ListCommandsSurface
 
         ExecuteCommandSurface.register(mcp, container)
         ListCommandsSurface.register(mcp, container)

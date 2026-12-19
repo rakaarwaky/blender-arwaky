@@ -1,58 +1,28 @@
-"""Capability: Code execution with security validation and transport delegation.
+"""Capability: Sync raw Python code execution (FR-GWY-005).
 
-FR-GWY-005: Execute Raw Python Code
-- Validates code via security policy feature before transport
-- Enforces execution timeout
-- Truncates oversized output with truncation indicator
-- Does not manage background task lifecycle
-- Delegates security validation to gateway-local ICodeValidationProtocol (wired to security validator)
-- Delegates code transport to gateway transport feature (ITransportProtocol)
-
-Contains CodeExecutionAdapter (asyncio-based, ICodeExecutionProtocol)
-and CodeExecutionExecutor (sync socket-based, ICodeExecutionProtocol).
+Validates code via the injected security policy before transport. Enforces
+timeout. Truncates oversized output. Does not manage background task
+lifecycle. Delegates security validation to gateway-local
+ICodeValidationProtocol (wired to security validator). Delegates code
+transport to the gateway transport feature (ITransportProtocol).
 """
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import time
 import uuid
 
-from modules.shared.src.gateway.contract_code_execution_protocol import (
-    ICodeExecutionProtocol,
-    ICodeExecutionProtocol,
-)
-from modules.shared.src.gateway.contract_code_validation_protocol import (
-    ICodeValidationProtocol,
-)
-from modules.shared.src.gateway.contract_connection_protocol import (
-    IBlenderConnectionProtocol,
-)
-from modules.shared.src.gateway.contract_event_protocol import (
-    IEventPublisher,
-)
-from modules.shared.src.gateway.contract_transport_protocol import (
-    ITransportProtocol,
-)
-from modules.shared.src.gateway.taxonomy_gateway_constant import (
-    DEFAULT_EXECUTION_TIMEOUT_MS,
-    MAX_EXECUTION_OUTPUT_BYTES,
-)
+from modules.shared.src.gateway.contract_code_execution_protocol import ICodeExecutionProtocol
+from modules.shared.src.gateway.contract_code_validation_protocol import ICodeValidationProtocol
+from modules.shared.src.gateway.contract_transport_protocol import ITransportProtocol
 from modules.shared.src.gateway.taxonomy_gateway_error import (
-    ConnectionClosedError,
-    ExecutionTimeoutError,
     SecurityViolationError,
     TimeoutError,
-)
-from modules.shared.src.gateway.taxonomy_gateway_event import (
-    CodeExecuted,
 )
 from modules.shared.src.gateway.taxonomy_gateway_vo import (
     CodeExecutionOutcomeVO,
     CodeExecutionVO,
-    ExecutionResult,
-    ExecutionStatus,
     TransportMessageVO,
     TransportOutcomeVO,
 )
@@ -64,76 +34,6 @@ logger = logging.getLogger("BlenderMCPServer")
 
 
 # ─── Block 1: Module Declaration ───
-class CodeExecutionAdapter(ICodeExecutionProtocol):
-    """Async code execution adapter delegating to connection and events."""
-
-    def __init__(
-        self,
-        connection_port: IBlenderConnectionProtocol,
-        event_publisher: IEventPublisher,
-        default_timeout_ms: float = DEFAULT_EXECUTION_TIMEOUT_MS,
-        max_output_bytes: int = MAX_EXECUTION_OUTPUT_BYTES,
-    ) -> None:
-        self._connection = connection_port
-        self._event_publisher = event_publisher
-        self._default_timeout_ms = default_timeout_ms
-        self._max_output_bytes = max_output_bytes
-
-    async def execute_blender_code(
-        self,
-        code: str,
-        request_id: str | None = None,
-    ) -> ExecutionResult:
-        start = time.monotonic()
-        try:
-            result = await asyncio.wait_for(
-                self._connection.send_command(
-                    action="execute_blender_code",
-                    params={"code": code},
-                    request_id=request_id,
-                    timeout_ms=self._default_timeout_ms,
-                ),
-                timeout=self._default_timeout_ms / 1000.0,
-            )
-            elapsed_ms = (time.monotonic() - start) * 1000
-            data = result.data if result.data is not None else ""
-            truncated = False
-            if isinstance(data, str):
-                encoded = data.encode("utf-8")
-                if len(encoded) > self._max_output_bytes:
-                    data = encoded[: self._max_output_bytes].decode("utf-8", errors="ignore") + "\n...[truncated]"
-                    truncated = True
-            exec_result = ExecutionResult(
-                status=ExecutionStatus("success"),
-                data=data,
-                truncated=truncated,
-                execution_time_ms=elapsed_ms,
-                request_id=request_id,
-            )
-            await self._event_publisher.publish(
-                CodeExecuted(
-                    request_id=request_id or "",
-                    execution_time_ms=elapsed_ms,
-                    truncated=truncated,
-                )
-            )
-            return exec_result
-        except asyncio.TimeoutError:
-            elapsed_ms = (time.monotonic() - start) * 1000
-            raise ExecutionTimeoutError(
-                timeout_ms=self._default_timeout_ms,
-                details={"request_id": request_id},
-            ) from None
-        except ConnectionClosedError:
-            raise
-        except Exception as e:
-            elapsed_ms = (time.monotonic() - start) * 1000
-            raise RuntimeError(f"Code execution failed: {e}") from e
-
-    def __repr__(self) -> str:
-        return f"CodeExecutionAdapter(timeout={self._default_timeout_ms}ms)"
-
-
 class CodeExecutionExecutor(ICodeExecutionProtocol):
     """Concrete implementation for raw Python code execution.
 
@@ -155,7 +55,7 @@ class CodeExecutionExecutor(ICodeExecutionProtocol):
         self._max_output_bytes: int = max_output_bytes
         self._execution_timeout_seconds: float = execution_timeout_seconds
 
-    # ─── Block 2: Module Contract ───
+# ─── Block 2: Module Contract ───
     def execute_blender_code(self, request: CodeExecutionVO) -> CodeExecutionOutcomeVO:
         if self._security_policy is None:
             return CodeExecutionOutcomeVO(
@@ -212,7 +112,7 @@ class CodeExecutionExecutor(ICodeExecutionProtocol):
                 duration_ms=(time.time() - start_time) * 1000,
             )
 
-    # ─── Block 3: Module Helpers ───
+# ─── Block 3: Module Helpers ───
     def _validate_code(self, request: CodeExecutionVO) -> None:
         security_request = CodeValidationVO(
             code_text=request.code,

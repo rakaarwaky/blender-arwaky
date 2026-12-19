@@ -14,17 +14,13 @@ from modules.shared.src.asset.contract_asset_provider_connection_protocol import
 from modules.shared.src.asset.contract_asset_search_protocol import IAssetSearchProtocol
 from modules.shared.src.asset.utility.utility_polyhaven_search import polyhaven_search
 from modules.shared.src.asset.utility.utility_sketchfab_search import sketchfab_search
-from modules.shared.src.common.contract_wave_feature_protocol import IWaveFeatureProtocol
 from modules.shared.src.common.taxonomy_core_vo import SearchQuery
 
 logger = logging.getLogger("BlenderMCPServer")
 
-__all__ = ["AssetSearchHandler"]
-
 
 # ─── Block 1: Module Declaration ───
-class AssetSearchHandler(IAssetSearchProtocol, IWaveFeatureProtocol):
-
+class AssetSearchHandler(IAssetSearchProtocol):
     """Asset search handler with configurable provider list.
 
     FR-AST-001: Unified search across providers. Defaults to Polyhaven and Sketchfab.
@@ -42,7 +38,7 @@ class AssetSearchHandler(IAssetSearchProtocol, IWaveFeatureProtocol):
         self._providers = providers if providers is not None else ["Polyhaven", "Sketchfab"]
         self._enabled_providers = enabled_providers
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def search_all(
         self,
         query: SearchQuery,
@@ -56,16 +52,6 @@ class AssetSearchHandler(IAssetSearchProtocol, IWaveFeatureProtocol):
         FR-AST-001: Each enabled provider queried independently.
         Failures logged and skipped; partial results returned when possible.
         Results normalized into common asset metadata shape before aggregation.
-
-        Args:
-            query: Text search query.
-            providers: Optional provider filter; None means use configured defaults.
-            asset_type_filter: Optional asset type filter (FR-AST-001).
-            limit: Optional result limit per provider (FR-AST-001).
-            page_token: Optional pagination cursor (FR-AST-001).
-
-        Returns:
-            Dict with normalized assets list, provider status summary, warnings, and timestamp.
         """
         target = providers if providers is not None else self._providers
 
@@ -152,4 +138,8 @@ class AssetSearchHandler(IAssetSearchProtocol, IWaveFeatureProtocol):
             "search_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
+    def _resolve_target(self, providers: list[str] | None) -> list[str]:
+        """Resolve effective provider list from explicit override or defaults."""
+        return providers if providers is not None else self._providers
+

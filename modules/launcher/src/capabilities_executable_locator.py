@@ -39,12 +39,6 @@ from modules.shared.src.launcher.taxonomy_launcher_vo import (
 from modules.shared.src.security.contract_validate_path_protocol import IValidatePathProtocol
 
 
-class _CommandRunner(Protocol):
-    """Runs a command and returns (returncode, stdout). DI boundary."""
-
-    def __call__(self, args: list[str], timeout: float = 5.0) -> tuple[int, str]: ...
-
-
 class ExecutableLocator(ILocateRegisterProtocol):
     """Locates and registers the Blender executable per FR-LAU-001.
 
@@ -192,3 +186,9 @@ class ExecutableLocator(ILocateRegisterProtocol):
                     reason_summary=f"registered_from_{source.value}",
                 )
             )
+
+
+class _CommandRunner(Protocol):
+    """Runs a command and returns (returncode, stdout). DI boundary."""
+
+    def __call__(self, args: list[str], timeout: float = 5.0) -> tuple[int, str]: ...

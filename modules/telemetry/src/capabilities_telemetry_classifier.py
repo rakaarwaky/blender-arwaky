@@ -64,3 +64,5 @@ class TelemetryEventClassifier(ITelemetryClassificationProtocol):
             operation_type=OperationType("other"),
             outcome_category=OutcomeCategory("error"),
         )
+
+    # ─── Block 3: Module Helpers ───

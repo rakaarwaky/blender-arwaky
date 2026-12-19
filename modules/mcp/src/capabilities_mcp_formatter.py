@@ -12,11 +12,12 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from modules.shared.src.common.taxonomy_core_vo import RequestId, ToolName
-from modules.shared.src.mcp.contract_mcp_aggregate import IMcpResponseProtocol
+from modules.shared.src.mcp.contract_mcp_protocol import IMcpResponseProtocol
 
 logger = logging.getLogger("BlenderMCPServer")
 
 
+# ─── Block 1: Module Declaration ───
 class McpResponseImpl(IMcpResponseProtocol):
     """MCP response formatter implementation."""
 
@@ -32,6 +33,7 @@ class McpResponseImpl(IMcpResponseProtocol):
         self._catalog_version = catalog_version
         self._redaction_policy = redaction_policy
 
+    # ─── Block 2: Module Contract ───
     async def format_response(
         self,
         result: Any,
@@ -124,6 +126,8 @@ class McpResponseImpl(IMcpResponseProtocol):
             "warnings": [],
             "metadata": {"protocol_version": "1.0", "catalog_version": self._catalog_version},
         }
+
+    # ─── Block 3: Module Helpers ───
 
     async def _get_catalog_version(self) -> str:
         """Return the deterministic dispatcher catalog version supplied at wiring."""

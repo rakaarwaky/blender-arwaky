@@ -39,31 +39,6 @@ from modules.shared.src.security.utility_security_path import redact_path
 from .utility_audit_dispatch import emit_audit_sync
 
 
-class _ProcessSpawner(Protocol):
-    """Spawns Blender; returns a process id. DI boundary."""
-
-    def __call__(
-        self,
-        executable: str,
-        mode: str,
-        readiness_timeout_seconds: float,
-        bridge_host: str,
-        bridge_port: int,
-    ) -> int: ...
-
-
-class _ReadinessProbe(Protocol):
-    """Probes bridge readiness; returns True when ready. DI boundary."""
-
-    def __call__(
-        self,
-        process_id: int,
-        bridge_host: str,
-        bridge_port: int,
-        timeout_seconds: float,
-    ) -> bool: ...
-
-
 class ProcessLauncher(ILaunchProtocol):
     """Launches Blender with the integration component active and confirms readiness."""
 
@@ -185,3 +160,29 @@ class ProcessLauncher(ILaunchProtocol):
                     severity=AuditSeverity.WARNING,
                 ),
             )
+
+class _ProcessSpawner(Protocol):
+    """Spawns Blender; returns a process id. DI boundary."""
+
+    def __call__(
+        self,
+        executable: str,
+        mode: str,
+        readiness_timeout_seconds: float,
+        bridge_host: str,
+        bridge_port: int,
+    ) -> int: ...
+
+
+class _ReadinessProbe(Protocol):
+    """Probes bridge readiness; returns True when ready. DI boundary."""
+
+    def __call__(
+        self,
+        process_id: int,
+        bridge_host: str,
+        bridge_port: int,
+        timeout_seconds: float,
+    ) -> bool: ...
+
+
