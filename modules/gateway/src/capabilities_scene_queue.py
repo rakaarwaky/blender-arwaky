@@ -13,8 +13,8 @@ import time
 import uuid
 from collections import deque
 
-from modules.gateway.src.contract_scene_queue_protocol import ISceneQueueProtocol
-from modules.gateway.src.contract_transport_protocol import (
+from modules.gateway.src.contract_gateway_protocol import ISceneQueueProtocol
+from modules.gateway.src.contract_gateway_protocol import (
     ITransportProtocol,
 )
 from modules.gateway.src.taxonomy_gateway_error import (

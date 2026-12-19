@@ -12,20 +12,16 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from modules.launcher.src.contract_launch_protocol import ILaunchProtocol
 from modules.launcher.src.contract_launcher_operate_aggregate import (
     ILauncherOperateAggregate,
 )
-from modules.launcher.src.contract_locate_register_protocol import (
+from modules.launcher.src.contract_launcher_protocol import (
+    ILaunchProtocol,
     ILocateRegisterProtocol,
-)
-from modules.launcher.src.contract_persist_state_protocol import (
     IPersistStateProtocol,
-)
-from modules.launcher.src.contract_runtime_status_protocol import (
     IRuntimeStatusProtocol,
+    IShutdownProtocol,
 )
-from modules.launcher.src.contract_shutdown_protocol import IShutdownProtocol
 from modules.launcher.src.taxonomy_launcher_vo import (
     LauncherConfigVO,
 )
@@ -37,7 +33,7 @@ from modules.launcher.src.utility_process_ops import (
     process_spawn,
     process_version_check,
 )
-from modules.security.src.contract_validate_path_protocol import IValidatePathProtocol
+from modules.security.src.contract_security_protocol import IValidatePathProtocol
 from modules.security.src.taxonomy_security_vo import SecurityPolicyVO
 
 from .agent_launcher_orchestrator import LauncherOrchestrator

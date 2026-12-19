@@ -20,13 +20,9 @@ import struct
 import time
 from contextlib import suppress
 
-from modules.gateway.src.contract_connection_protocol import (
+from modules.gateway.src.contract_gateway_protocol import (
     IBlenderConnectionProtocol,
-)
-from modules.gateway.src.contract_event_protocol import (
     IEventPublisher,
-)
-from modules.gateway.src.contract_transport_protocol import (
     ITransportProtocol,
 )
 from modules.gateway.src.taxonomy_gateway_constant import (

@@ -16,10 +16,8 @@ import asyncio
 import logging
 from dataclasses import dataclass
 
-from modules.gateway.src.contract_event_protocol import (
+from modules.gateway.src.contract_gateway_protocol import (
     IEventPublisher,
-)
-from modules.gateway.src.contract_scene_queue_protocol import (
     IOperationQueueProtocol,
 )
 from modules.gateway.src.taxonomy_gateway_error import (

@@ -10,7 +10,7 @@ import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
-from modules.asset.src.contract_asset_import_protocol import IAssetImportProtocol
+from modules.asset.src.contract_asset_protocol import IAssetImportProtocol
 from modules.asset.src.taxonomy_asset_constant import (
     DEFAULT_DUPLICATE_POLICY,
     SUPPORTED_IMPORT_FORMATS,
@@ -22,7 +22,7 @@ from modules.common import (
     AssetType,
     FilePath,
 )
-from modules.gateway.src.contract_gateway_client_protocol import IGatewayClientProtocol
+from modules.gateway.src.contract_gateway_protocol import IGatewayClientProtocol
 
 logger = logging.getLogger("BlenderMCPServer")
 

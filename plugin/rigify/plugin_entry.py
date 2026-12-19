@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from modules.plugin.src.contract_plugin_operation_protocol import PluginOperationProtocol
+from modules.plugin.src.contract_plugin_protocol import PluginOperationProtocol
 from modules.plugin.src.taxonomy_plugin_constant import (
     PLUGIN_PROVIDER_TYPE_BLENDER_EXTENSION,
     PLUGIN_STATUS_INCOMPATIBLE,

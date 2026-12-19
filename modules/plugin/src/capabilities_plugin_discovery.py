@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .contract_plugin_operation_protocol import PluginOperationProtocol as IPluginOperationProtocol
+from .contract_plugin_protocol import PluginOperationProtocol as IPluginOperationProtocol
 from .taxonomy_plugin_vo import (
     BlenderVersion,
     PluginActionName,

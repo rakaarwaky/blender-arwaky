@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 from .contract_plugin_aggregate import PluginAggregate
-from .contract_plugin_operation_protocol import PluginOperationProtocol
-from .contract_plugin_registry_protocol import PluginRegistryProtocol
+from .contract_plugin_protocol import PluginOperationProtocol, PluginRegistryProtocol
 from .taxonomy_plugin_vo import (
     BlenderVersion,
     PluginActionName,

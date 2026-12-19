@@ -10,10 +10,12 @@ import uuid
 
 from modules.gateway.src import GatewayOrchestrator
 from modules.gateway.src.capabilities_connection_maintenance import MaintenanceExecutor
-from modules.gateway.src.contract_code_execution_protocol import ICodeExecutionProtocol
-from modules.gateway.src.contract_connection_protocol import IConnectionProtocol
-from modules.gateway.src.contract_scene_queue_protocol import ISceneQueueProtocol
-from modules.gateway.src.contract_transport_protocol import ITransportProtocol
+from modules.gateway.src.contract_gateway_protocol import (
+    ICodeExecutionProtocol,
+    IConnectionProtocol,
+    ISceneQueueProtocol,
+    ITransportProtocol,
+)
 from modules.gateway.src.taxonomy_gateway_vo import (
     CodeExecutionVO,
     ConnectionOutcomeVO,

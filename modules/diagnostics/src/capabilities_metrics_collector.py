@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timezone
 
-from modules.diagnostics.src.contract_metrics_collection_protocol import (
+from modules.diagnostics.src.contract_diagnostics_protocol import (
     IMetricsCollectionProtocol,
 )
 from modules.diagnostics.src.taxonomy_diagnostics_vo import (

@@ -10,7 +10,7 @@ import os
 from typing import Protocol
 from urllib.parse import unquote
 
-from modules.security.src.contract_validate_path_protocol import IValidatePathProtocol
+from modules.security.src.contract_security_protocol import IValidatePathProtocol
 from modules.security.src.taxonomy_security_vo import (
     PathValidationVO,
     SecurityPolicyVO,

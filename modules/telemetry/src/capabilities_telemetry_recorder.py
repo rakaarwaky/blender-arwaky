@@ -20,10 +20,8 @@ from modules.common import (
     Timestamp,
     VersionString,
 )
-from modules.telemetry.src.contract_telemetry_enrichment_protocol import (
+from modules.telemetry.src.contract_telemetry_protocol import (
     ITelemetryEnrichmentProtocol,
-)
-from modules.telemetry.src.contract_telemetry_recording_protocol import (
     ITelemetryRecordingProtocol,
 )
 from modules.telemetry.src.taxonomy_event_constant import ALLOWED_ACTIONS

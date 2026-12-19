@@ -12,7 +12,7 @@ import logging
 from collections import deque
 from datetime import datetime, timezone
 
-from modules.diagnostics.src.contract_logging_policy_protocol import (
+from modules.diagnostics.src.contract_diagnostics_protocol import (
     ILoggingPolicyProtocol,
 )
 from modules.diagnostics.src.taxonomy_diagnostics_vo import LogRecordRequestVO, LogResultVO

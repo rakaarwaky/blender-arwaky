@@ -16,17 +16,15 @@ from modules.common import (
     RenderEngine,
     SuccessFlag,
 )
-from modules.gateway.src.contract_code_execution_protocol import (
-    ICodeExecutionProtocol,
-)
-from modules.job.src.contract_job_capacity_protocol import (
+from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
+from modules.job.src.contract_job_protocol import (
     IJobCapacity,
 )
 from modules.job.src.taxonomy_job_vo import (
     CapacityDecision,
     JobPolicy,
 )
-from modules.render.src.contract_render_scene_image_protocol import (
+from modules.render.src.contract_render_protocol import (
     IRenderSceneImageProtocol,
 )
 from modules.render.src.taxonomy_render_constant import (
@@ -51,7 +49,7 @@ from modules.render.src.utility_render_code_builder import (
     build_scene_render_code,
 )
 from modules.render.src.utility_render_result_parser import parse_render_result
-from modules.security.src.contract_validate_path_protocol import (
+from modules.security.src.contract_security_protocol import (
     IValidatePathProtocol,
 )
 from modules.security.src.taxonomy_security_vo import (

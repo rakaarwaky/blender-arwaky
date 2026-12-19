@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from .contract_plugin_operation_protocol import PluginOperationProtocol as IPluginOperationProtocol
-from .contract_plugin_registry_protocol import PluginRegistryProtocol as IPluginRegistryProtocol
+from .contract_plugin_protocol import (
+    PluginOperationProtocol as IPluginOperationProtocol,
+    PluginRegistryProtocol as IPluginRegistryProtocol,
+)
 from .taxonomy_plugin_vo import (
     BlenderVersion,
     PluginCapabilityId,

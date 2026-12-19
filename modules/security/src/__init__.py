@@ -10,12 +10,14 @@ from . import (
     taxonomy_security_event,
     taxonomy_security_vo,
 )
-from .contract_emit_audit_protocol import IEmitAuditProtocol
-from .contract_extract_archive_protocol import IExtractArchiveProtocol
-from .contract_redact_sensitive_protocol import IRedactSensitiveProtocol
+from .contract_security_protocol import (
+    IEmitAuditProtocol,
+    IExtractArchiveProtocol,
+    IRedactSensitiveProtocol,
+    IValidateCodeProtocol,
+    IValidatePathProtocol,
+)
 from .contract_security_operate_aggregate import ISecurityOperateAggregate
-from .contract_validate_code_protocol import IValidateCodeProtocol
-from .contract_validate_path_protocol import IValidatePathProtocol
 
 __all__ = [
     "IEmitAuditProtocol",

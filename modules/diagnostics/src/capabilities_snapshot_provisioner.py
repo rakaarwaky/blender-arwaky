@@ -10,16 +10,10 @@ from __future__ import annotations
 
 import logging
 
-from modules.diagnostics.src.contract_audit_emission_protocol import (
+from modules.diagnostics.src.contract_diagnostics_protocol import (
     IAuditEmissionProtocol,
-)
-from modules.diagnostics.src.contract_health_composition_protocol import (
     IHealthCompositionProtocol,
-)
-from modules.diagnostics.src.contract_metrics_collection_protocol import (
     IMetricsCollectionProtocol,
-)
-from modules.diagnostics.src.contract_snapshot_provision_protocol import (
     ISnapshotProvisionProtocol,
 )
 from modules.diagnostics.src.taxonomy_diagnostics_vo import (

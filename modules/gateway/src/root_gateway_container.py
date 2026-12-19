@@ -4,7 +4,7 @@ Wires capabilities to protocols and bootstraps the orchestrator.
 All dependencies injected — zero cross-feature imports, zero business logic.
 """
 
-from modules.gateway.src.contract_code_validation_protocol import (
+from modules.gateway.src.contract_gateway_protocol import (
     ICodeValidationProtocol,
 )
 from modules.gateway.src.contract_gateway_aggregate import IGatewayAggregate

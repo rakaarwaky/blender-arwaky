@@ -11,7 +11,7 @@ import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
 
-from .contract_plugin_package_protocol import PluginPackageProtocol as IPluginPackageProtocol
+from .contract_plugin_protocol import PluginPackageProtocol as IPluginPackageProtocol
 from .taxonomy_plugin_vo import (
     PluginActionName,
     PluginCachePath,

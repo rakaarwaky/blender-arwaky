@@ -16,16 +16,10 @@ from modules.common import (
     SuccessFlag,
 )
 from modules.telemetry.src.contract_telemetry_aggregate import ITelemetryAggregate
-from modules.telemetry.src.contract_telemetry_classification_protocol import (
+from modules.telemetry.src.contract_telemetry_protocol import (
     ITelemetryClassificationProtocol,
-)
-from modules.telemetry.src.contract_telemetry_enrichment_protocol import (
     ITelemetryEnrichmentProtocol,
-)
-from modules.telemetry.src.contract_telemetry_recording_protocol import (
     ITelemetryRecordingProtocol,
-)
-from modules.telemetry.src.contract_telemetry_session_protocol import (
     ITelemetrySessionProtocol,
 )
 from modules.telemetry.src.taxonomy_telemetry_event import (

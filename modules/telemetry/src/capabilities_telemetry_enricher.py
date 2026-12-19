@@ -15,7 +15,7 @@ from modules.common import (
     PlatformName,
     VersionString,
 )
-from modules.telemetry.src.contract_telemetry_enrichment_protocol import (
+from modules.telemetry.src.contract_telemetry_protocol import (
     ITelemetryEnrichmentProtocol,
 )
 from modules.telemetry.src.taxonomy_telemetry_event import (

@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 
 from modules.asset.src.agent_asset_orchestrator import AssetOrchestrator
-from modules.asset.src.contract_asset_search_protocol import IAssetSearchProtocol
+from modules.asset.src.contract_asset_protocol import IAssetSearchProtocol
 from modules.common import (
     ProviderName,
     SearchQuery,

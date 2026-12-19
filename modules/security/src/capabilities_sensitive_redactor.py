@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 
 from modules.security.src import taxonomy_security_constant
-from modules.security.src.contract_redact_sensitive_protocol import IRedactSensitiveProtocol
+from modules.security.src.contract_security_protocol import IRedactSensitiveProtocol
 from modules.security.src.taxonomy_security_vo import RedactionVO
 
 

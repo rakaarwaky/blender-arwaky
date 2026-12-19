@@ -11,7 +11,7 @@ import logging
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from modules.telemetry.src.contract_telemetry_transmission_protocol import ITelemetryTransmissionProtocol
+from modules.telemetry.src.contract_telemetry_protocol import ITelemetryTransmissionProtocol
 from modules.telemetry.src.taxonomy_telemetry_event import TelemetryRecord
 
 logger = logging.getLogger("blender-arwaky.telemetry")

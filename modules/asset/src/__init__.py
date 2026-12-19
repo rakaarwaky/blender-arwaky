@@ -1,11 +1,13 @@
 """Asset domain — taxonomy types and contracts."""
 
 from .contract_asset_aggregate import IAssetAggregate
-from .contract_asset_download_protocol import IAssetDownloadProtocol
-from .contract_asset_extract_protocol import IAssetExtractProtocol
-from .contract_asset_import_protocol import IAssetImportProtocol
-from .contract_asset_provider_protocol import IAssetProviderProtocol
-from .contract_asset_search_protocol import IAssetSearchProtocol
+from .contract_asset_protocol import (
+    IAssetDownloadProtocol,
+    IAssetExtractProtocol,
+    IAssetImportProtocol,
+    IAssetProviderProtocol,
+    IAssetSearchProtocol,
+)
 from .taxonomy_asset_constant import (
     ASSET_TYPE_HDRIS,
     ASSET_TYPE_MODELS,

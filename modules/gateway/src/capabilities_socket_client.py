@@ -10,7 +10,7 @@ import socket
 import struct
 from typing import Any
 
-from modules.gateway.src.contract_transport_protocol import ITransportProtocol
+from modules.gateway.src.contract_gateway_protocol import ITransportProtocol
 from modules.gateway.src.taxonomy_gateway_vo import TransportMessageVO, TransportOutcomeVO
 
 from modules.gateway.src.taxonomy_gateway_constant import (

@@ -15,10 +15,8 @@ from __future__ import annotations
 import logging
 
 from modules.common import Prompt, PythonCode, SuccessFlag
-from modules.gateway.src.contract_code_execution_protocol import (
-    ICodeExecutionProtocol,
-)
-from modules.scene.src.contract_scene_cleanup_protocol import ISceneCleanupProtocol
+from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
+from modules.scene.src.contract_scene_protocol import ISceneCleanupProtocol
 from modules.scene.src.taxonomy_scene_constant import (
     CHILD_POLICY_DELETE,
     CHILD_POLICY_DETACH,

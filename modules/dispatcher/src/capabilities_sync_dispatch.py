@@ -11,9 +11,7 @@ import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from modules.dispatcher.src.contract_sync_dispatch_protocol import (
-    ISyncDispatchProtocol,
-)
+from modules.dispatcher.src.contract_dispatcher_protocol import ISyncDispatchProtocol
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
 from modules.dispatcher.src.taxonomy_dispatch_error import DispatchErrorCategory
 from modules.dispatcher.src.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO

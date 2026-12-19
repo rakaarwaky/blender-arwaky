@@ -1,20 +1,71 @@
-"""Contract for resolving registered plugin operation providers."""
+"""Plugin domain contract: protocol interfaces.
+
+Merged from:
+- contract_plugin_operation_protocol (provider operation port)
+- contract_plugin_package_protocol (safe package lifecycle operations)
+- contract_plugin_registry_protocol (registered operation provider resolution)
+"""
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from .contract_plugin_operation_protocol import PluginOperationProtocol
 from .taxonomy_plugin_vo import (
     BlenderVersion,
+    PluginActionName,
     PluginCapabilityId,
     PluginCapabilityList,
     PluginDiscoveryVO,
+    PluginExecutionVO,
     PluginHealthVO,
     PluginId,
     PluginIdList,
+    PluginParameterMap,
+    PluginPackageRequestVO,
+    PluginPackageResultVO,
     PluginRegistrationVO,
 )
+
+
+class PluginOperationProtocol(ABC):
+    """Provider operation port implemented by a capability."""
+
+    @abstractmethod
+    def discover(self, blender_version: BlenderVersion) -> PluginDiscoveryVO:
+        """Discover provider availability and compatibility."""
+        ...
+
+    @abstractmethod
+    def health_check(self) -> PluginHealthVO:
+        """Return the provider health state."""
+        ...
+
+    @abstractmethod
+    def capabilities(self) -> PluginCapabilityList:
+        """Return explicitly declared provider capability identifiers."""
+        ...
+
+    @abstractmethod
+    def execute(
+        self,
+        action: PluginActionName,
+        params: PluginParameterMap,
+    ) -> PluginExecutionVO:
+        """Execute one declared operation."""
+        ...
+
+
+class PluginPackageProtocol(ABC):
+    """Port for controlled package acquisition and lifecycle operations."""
+
+    @abstractmethod
+    def execute(
+        self,
+        action: PluginActionName,
+        request: PluginPackageRequestVO,
+    ) -> PluginPackageResultVO:
+        """Execute one explicitly declared package lifecycle action."""
+        ...
 
 
 class PluginRegistryProtocol(ABC):

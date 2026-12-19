@@ -10,8 +10,10 @@ import asyncio
 import logging
 from datetime import datetime, timezone
 
-from modules.asset.src.contract_asset_provider_connection_protocol import IAssetProviderConnection
-from modules.asset.src.contract_asset_search_protocol import IAssetSearchProtocol
+from modules.asset.src.contract_asset_protocol import (
+    IAssetProviderConnection,
+    IAssetSearchProtocol,
+)
 from modules.asset.src.utility_polyhaven_search import polyhaven_search
 from modules.asset.src.utility_sketchfab_search import sketchfab_search
 from modules.common import SearchQuery

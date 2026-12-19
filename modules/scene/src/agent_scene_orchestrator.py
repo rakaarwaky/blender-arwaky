@@ -13,8 +13,7 @@ Agent layer:
 from __future__ import annotations
 
 from modules.scene.src.contract_scene_aggregate import ISceneAggregate
-from modules.scene.src.contract_scene_cleanup_protocol import ISceneCleanupProtocol
-from modules.scene.src.contract_scene_inspection_protocol import ISceneInspectionProtocol
+from modules.scene.src.contract_scene_protocol import ISceneCleanupProtocol, ISceneInspectionProtocol
 from modules.scene.src.taxonomy_scene_vo import SceneCleanupVO, SceneInspectionVO
 
 

@@ -11,14 +11,12 @@ from __future__ import annotations
 
 import logging
 
-from modules.dispatcher.src.contract_background_submit_protocol import (
-    IBackgroundSubmitProtocol,
-)
+from modules.dispatcher.src.contract_dispatcher_protocol import IBackgroundSubmitProtocol
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
 from modules.dispatcher.src.taxonomy_unified_result_envelope_vo import (
     UnifiedResultEnvelopeVO,
 )
-from modules.job.src.contract_job_lifecycle_protocol import IJobLifecycle
+from modules.job.src.contract_job_protocol import IJobLifecycle
 from modules.job.src.taxonomy_job_vo import (
     CreateTaskCommand,
     OperationType,

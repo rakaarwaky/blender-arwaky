@@ -8,20 +8,12 @@ from __future__ import annotations
 
 import logging
 
-from modules.gateway.src.contract_code_execution_protocol import (
-    ICodeExecutionProtocol,
-)
-from modules.gateway.src.contract_connection_protocol import (
-    IConnectionProtocol,
-)
 from modules.gateway.src.contract_gateway_aggregate import IGatewayAggregate
-from modules.gateway.src.contract_maintenance_protocol import (
+from modules.gateway.src.contract_gateway_protocol import (
+    ICodeExecutionProtocol,
+    IConnectionProtocol,
     IConnectionMaintenanceProtocol,
-)
-from modules.gateway.src.contract_scene_queue_protocol import (
     ISceneQueueProtocol,
-)
-from modules.gateway.src.contract_transport_protocol import (
     ITransportProtocol,
 )
 from modules.gateway.src.taxonomy_gateway_error import (

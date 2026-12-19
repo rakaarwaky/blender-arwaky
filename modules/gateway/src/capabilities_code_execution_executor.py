@@ -13,9 +13,11 @@ import logging
 import time
 import uuid
 
-from modules.gateway.src.contract_code_execution_protocol import ICodeExecutionProtocol
-from modules.gateway.src.contract_code_validation_protocol import ICodeValidationProtocol
-from modules.gateway.src.contract_transport_protocol import ITransportProtocol
+from modules.gateway.src.contract_gateway_protocol import (
+    ICodeExecutionProtocol,
+    ICodeValidationProtocol,
+    ITransportProtocol,
+)
 from modules.gateway.src.taxonomy_gateway_error import (
     SecurityViolationError,
     TimeoutError,

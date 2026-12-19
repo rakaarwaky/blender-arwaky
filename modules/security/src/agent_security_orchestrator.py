@@ -15,12 +15,14 @@ Structure:
   3. Helpers moved to Block 3
 """
 
-from modules.security.src.contract_emit_audit_protocol import IEmitAuditProtocol
-from modules.security.src.contract_extract_archive_protocol import IExtractArchiveProtocol
-from modules.security.src.contract_redact_sensitive_protocol import IRedactSensitiveProtocol
+from modules.security.src.contract_security_protocol import (
+    IEmitAuditProtocol,
+    IExtractArchiveProtocol,
+    IRedactSensitiveProtocol,
+    IValidateCodeProtocol,
+    IValidatePathProtocol,
+)
 from modules.security.src.contract_security_operate_aggregate import ISecurityOperateAggregate
-from modules.security.src.contract_validate_code_protocol import IValidateCodeProtocol
-from modules.security.src.contract_validate_path_protocol import IValidatePathProtocol
 from modules.security.src.taxonomy_security_constant import SECURITY_SOURCE_FEATURE
 from modules.security.src.taxonomy_security_vo import (
     ArchiveExtractionVO,

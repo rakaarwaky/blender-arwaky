@@ -13,10 +13,8 @@ from modules.common import (
     PythonCode,
     SuccessFlag,
 )
-from modules.gateway.src.contract_code_execution_protocol import (
-    ICodeExecutionProtocol,
-)
-from modules.render.src.contract_render_camera_config_protocol import (
+from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
+from modules.render.src.contract_render_protocol import (
     IRenderCameraConfigProtocol,
 )
 from modules.render.src.taxonomy_render_constant import (

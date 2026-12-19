@@ -11,12 +11,14 @@ from . import (
     taxonomy_launcher_event,
     taxonomy_launcher_vo,
 )
-from .contract_launch_protocol import ILaunchProtocol
 from .contract_launcher_operate_aggregate import ILauncherOperateAggregate
-from .contract_locate_register_protocol import ILocateRegisterProtocol
-from .contract_persist_state_protocol import IPersistStateProtocol
-from .contract_runtime_status_protocol import IRuntimeStatusProtocol
-from .contract_shutdown_protocol import IShutdownProtocol
+from .contract_launcher_protocol import (
+    ILaunchProtocol,
+    ILocateRegisterProtocol,
+    IPersistStateProtocol,
+    IRuntimeStatusProtocol,
+    IShutdownProtocol,
+)
 
 __all__ = [
     "ILauncherOperateAggregate",

@@ -20,12 +20,14 @@ import logging
 import time
 
 from modules.common import FilePath
-from modules.launcher.src.contract_launch_protocol import ILaunchProtocol
 from modules.launcher.src.contract_launcher_operate_aggregate import ILauncherOperateAggregate
-from modules.launcher.src.contract_locate_register_protocol import ILocateRegisterProtocol
-from modules.launcher.src.contract_persist_state_protocol import IPersistStateProtocol
-from modules.launcher.src.contract_runtime_status_protocol import IRuntimeStatusProtocol
-from modules.launcher.src.contract_shutdown_protocol import IShutdownProtocol
+from modules.launcher.src.contract_launcher_protocol import (
+    ILaunchProtocol,
+    ILocateRegisterProtocol,
+    IPersistStateProtocol,
+    IRuntimeStatusProtocol,
+    IShutdownProtocol,
+)
 from modules.launcher.src.taxonomy_launcher_vo import (
     LauncherConfigVO,
     LaunchOutcomeVO,

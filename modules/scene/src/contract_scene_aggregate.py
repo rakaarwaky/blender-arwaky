@@ -8,8 +8,7 @@ from __future__ import annotations
 
 from abc import abstractmethod
 
-from .contract_scene_cleanup_protocol import ISceneCleanupProtocol
-from .contract_scene_inspection_protocol import ISceneInspectionProtocol
+from .contract_scene_protocol import ISceneCleanupProtocol, ISceneInspectionProtocol
 from .taxonomy_scene_vo import SceneCleanupVO, SceneInspectionVO
 
 

@@ -12,14 +12,16 @@ from . import (
     taxonomy_object_policy_vo,
     taxonomy_object_vo,
 )
-from .contract_apply_modifier_protocol import IApplyModifierProtocol
-from .contract_create_primitive_protocol import ICreatePrimitiveProtocol
-from .contract_delete_object_protocol import IDeleteObjectProtocol
-from .contract_get_object_info_protocol import IGetObjectInfoProtocol
 from .contract_object_operate_aggregate import IObjectOperateAggregate
-from .contract_place_asset_protocol import IPlaceAssetProtocol
-from .contract_set_material_protocol import ISetMaterialProtocol
-from .contract_set_transform_protocol import ISetObjectTransformProtocol
+from .contract_object_protocol import (
+    IApplyModifierProtocol,
+    ICreatePrimitiveProtocol,
+    IDeleteObjectProtocol,
+    IGetObjectInfoProtocol,
+    IPlaceAssetProtocol,
+    ISetMaterialProtocol,
+    ISetObjectTransformProtocol,
+)
 
 __all__ = [
     "IApplyModifierProtocol",

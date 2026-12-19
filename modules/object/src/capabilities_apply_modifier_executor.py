@@ -13,7 +13,7 @@ Structure:
 import logging
 
 from modules.common import ObjectType, Prompt, SuccessFlag
-from modules.object.src.contract_apply_modifier_protocol import IApplyModifierProtocol
+from modules.object.src.contract_object_protocol import IApplyModifierProtocol
 from modules.object.src.taxonomy_object_error import InvalidModifierTypeError, ModifierActionConfirmationError
 from modules.object.src.taxonomy_object_vo import ApplyModifierVO
 

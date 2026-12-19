@@ -16,7 +16,7 @@ import time
 import uuid
 from typing import Protocol
 
-from modules.security.src.contract_emit_audit_protocol import IEmitAuditProtocol
+from modules.security.src.contract_security_protocol import IEmitAuditProtocol
 from modules.security.src.taxonomy_security_vo import AuditSeverity, SecurityAuditEventVO
 from modules.security.src.utility_security_redactor import redact_sensitive
 

@@ -8,23 +8,13 @@ from __future__ import annotations
 
 import logging
 
-from modules.dispatcher.src.contract_action_discovery_protocol import (
-    IActionDiscoveryProtocol,
-)
-from modules.dispatcher.src.contract_background_submit_protocol import (
-    IBackgroundSubmitProtocol,
-)
-from modules.dispatcher.src.contract_catalog_registration_protocol import (
-    ICatalogRegistrationProtocol,
-)
 from modules.dispatcher.src.contract_dispatcher_aggregate import IDispatcherAggregate
-from modules.dispatcher.src.contract_request_validation_protocol import (
+from modules.dispatcher.src.contract_dispatcher_protocol import (
+    IActionDiscoveryProtocol,
+    IBackgroundSubmitProtocol,
+    ICatalogRegistrationProtocol,
     IRequestValidationProtocol,
-)
-from modules.dispatcher.src.contract_result_normalization_protocol import (
     IResultNormalizationProtocol,
-)
-from modules.dispatcher.src.contract_sync_dispatch_protocol import (
     ISyncDispatchProtocol,
 )
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO

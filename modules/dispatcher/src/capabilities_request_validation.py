@@ -11,9 +11,7 @@ FR-DSP-003: Validate Action Request
 import json
 import logging
 
-from modules.dispatcher.src.contract_request_validation_protocol import (
-    IRequestValidationProtocol,
-)
+from modules.dispatcher.src.contract_dispatcher_protocol import IRequestValidationProtocol
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
 from modules.dispatcher.src.taxonomy_action_metadata_vo import ActionMetadataVO
 from modules.dispatcher.src.taxonomy_dispatch_error import (

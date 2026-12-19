@@ -8,13 +8,11 @@ from __future__ import annotations
 import threading
 from typing import TYPE_CHECKING
 
-from modules.gateway.src.contract_code_execution_protocol import (
-    ICodeExecutionProtocol,
-)
-from modules.job.src.contract_job_capacity_protocol import (
+from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
+from modules.job.src.contract_job_protocol import (
     IJobCapacity,
 )
-from modules.security.src.contract_validate_path_protocol import (
+from modules.security.src.contract_security_protocol import (
     IValidatePathProtocol,
 )
 

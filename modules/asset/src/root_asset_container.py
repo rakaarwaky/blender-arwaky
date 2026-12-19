@@ -11,7 +11,7 @@ import threading
 from typing import TYPE_CHECKING
 
 from modules.asset.src.capabilities_asset_provider_connection import AssetProviderConnectionImpl
-from modules.asset.src.contract_asset_provider_connection_protocol import (
+from modules.asset.src.contract_asset_protocol import (
     IAssetProviderConnection,
 )
 

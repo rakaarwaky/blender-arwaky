@@ -16,9 +16,7 @@ import logging
 import sys
 
 from modules.config.src.contract_config_protocol import IRedactionRulesProtocol
-from modules.dispatcher.src.contract_result_normalization_protocol import (
-    IResultNormalizationProtocol,
-)
+from modules.dispatcher.src.contract_dispatcher_protocol import IResultNormalizationProtocol
 from modules.dispatcher.src.taxonomy_raw_outcome_vo import RawOutcomeVO
 from modules.dispatcher.src.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
 

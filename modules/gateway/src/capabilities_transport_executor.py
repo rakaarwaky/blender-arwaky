@@ -18,7 +18,7 @@ import time
 import uuid
 from dataclasses import replace
 
-from modules.gateway.src.contract_transport_protocol import (
+from modules.gateway.src.contract_gateway_protocol import (
     ITransportProtocol,
 )
 from modules.gateway.src.taxonomy_gateway_error import (

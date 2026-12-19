@@ -19,7 +19,7 @@ from modules.common import (
 )
 
 # No utility imports needed — all string formatting done inline
-from modules.object.src.contract_create_primitive_protocol import ICreatePrimitiveProtocol
+from modules.object.src.contract_object_protocol import ICreatePrimitiveProtocol
 from modules.object.src.taxonomy_object_constant import NON_MESH_PRIMITIVES, PRIMITIVE_OPS_MAP
 from modules.object.src.taxonomy_object_error import InvalidPrimitiveTypeError
 from modules.object.src.taxonomy_object_vo import CreatePrimitiveVO

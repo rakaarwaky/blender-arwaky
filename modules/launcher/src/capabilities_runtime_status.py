@@ -14,7 +14,7 @@ import time
 from collections.abc import Callable
 from typing import Protocol
 
-from modules.launcher.src.contract_runtime_status_protocol import IRuntimeStatusProtocol
+from modules.launcher.src.contract_launcher_protocol import IRuntimeStatusProtocol
 from modules.launcher.src.taxonomy_launcher_constant import (
     LAUNCHER_EVENT_STALE_STATE_DETECTED,
     LAUNCHER_EVENT_STATUS_CHECKED,

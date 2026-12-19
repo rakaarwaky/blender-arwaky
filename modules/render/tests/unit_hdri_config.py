@@ -23,7 +23,7 @@ from modules.render.src.taxonomy_render_constant import (
     MIN_HDRI_STRENGTH,
 )
 from modules.render.src.taxonomy_render_vo import HdriConfigVO, RotationDegrees
-from modules.security.src.contract_validate_path_protocol import (
+from modules.security.src.contract_security_protocol import (
     IValidatePathProtocol,
 )
 from modules.security.src.taxonomy_security_vo import PathValidationVO

@@ -30,7 +30,7 @@ from modules.render.src.taxonomy_render_vo import (
     RenderSceneVO,
     ViewportCaptureVO,
 )
-from modules.security.src.contract_validate_path_protocol import (
+from modules.security.src.contract_security_protocol import (
     IValidatePathProtocol,
 )
 from modules.security.src.taxonomy_security_vo import (

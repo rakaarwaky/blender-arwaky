@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 
 from modules.common import ActionName
-from modules.telemetry.src.contract_telemetry_classification_protocol import (
+from modules.telemetry.src.contract_telemetry_protocol import (
     ITelemetryClassificationProtocol,
 )
 from modules.telemetry.src.taxonomy_event_constant import FEATURE_AREAS

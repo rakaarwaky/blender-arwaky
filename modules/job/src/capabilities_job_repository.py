@@ -23,8 +23,10 @@ from modules.common import (
     Progress,
     Timestamp,
 )
-from modules.job.src.contract_job_event_protocol import IJobEventPublisher
-from modules.job.src.contract_job_lifecycle_protocol import IJobLifecycle as IJobLifecycleProtocol
+from modules.job.src.contract_job_protocol import (
+    IJobEventPublisher,
+    IJobLifecycle as IJobLifecycleProtocol,
+)
 from modules.job.src.taxonomy_job_constant import (
     EVENT_TASK_CANCELLED,
     EVENT_TASK_COMPLETED,

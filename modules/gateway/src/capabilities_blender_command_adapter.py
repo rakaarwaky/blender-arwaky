@@ -16,14 +16,10 @@ import logging
 import time
 from dataclasses import replace
 
-from modules.gateway.src.contract_connection_protocol import (
-    IBlenderConnectionProtocol,
-)
-from modules.gateway.src.contract_event_protocol import (
-    IEventPublisher,
-)
-from modules.gateway.src.contract_transport_protocol import (
+from modules.gateway.src.contract_gateway_protocol import (
     IBlenderCommandProtocol,
+    IBlenderConnectionProtocol,
+    IEventPublisher,
 )
 from modules.gateway.src.taxonomy_gateway_error import (
     CommandTimeoutError,

@@ -14,10 +14,8 @@ from modules.common import (
     PythonCode,
     SuccessFlag,
 )
-from modules.gateway.src.contract_code_execution_protocol import (
-    ICodeExecutionProtocol,
-)
-from modules.render.src.contract_render_hdri_config_protocol import (
+from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
+from modules.render.src.contract_render_protocol import (
     IRenderHdriConfigProtocol,
 )
 from modules.render.src.taxonomy_render_constant import (
@@ -37,7 +35,7 @@ from modules.render.src.utility_render_code_builder import (
 from modules.render.src.utility_render_result_parser import (
     parse_hdri_config_result,
 )
-from modules.security.src.contract_validate_path_protocol import (
+from modules.security.src.contract_security_protocol import (
     IValidatePathProtocol,
 )
 from modules.security.src.taxonomy_security_vo import (

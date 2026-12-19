@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 from urllib.parse import unquote
 
-from modules.security.src.contract_extract_archive_protocol import IExtractArchiveProtocol
+from modules.security.src.contract_security_protocol import IExtractArchiveProtocol
 from modules.security.src.taxonomy_security_vo import (
     ArchiveExtractionVO,
     RejectedEntryVO,

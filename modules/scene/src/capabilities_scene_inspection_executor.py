@@ -12,10 +12,8 @@ from __future__ import annotations
 
 import logging
 from modules.common import Prompt, PythonCode, SuccessFlag
-from modules.gateway.src.contract_code_execution_protocol import (
-    ICodeExecutionProtocol,
-)
-from modules.scene.src.contract_scene_inspection_protocol import ISceneInspectionProtocol
+from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
+from modules.scene.src.contract_scene_protocol import ISceneInspectionProtocol
 from modules.scene.src.taxonomy_scene_error import SceneErrorCategory
 from modules.scene.src.taxonomy_scene_event import (
     SceneInspectionCompletedEvent,

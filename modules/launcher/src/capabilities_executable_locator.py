@@ -20,8 +20,10 @@ from collections.abc import Callable
 from typing import Protocol
 
 from modules.common import FilePath
-from modules.launcher.src.contract_locate_register_protocol import ILocateRegisterProtocol
-from modules.launcher.src.contract_persist_state_protocol import IPersistStateProtocol
+from modules.launcher.src.contract_launcher_protocol import (
+    ILocateRegisterProtocol,
+    IPersistStateProtocol,
+)
 from modules.launcher.src.taxonomy_launcher_constant import LAUNCHER_EVENT_EXECUTABLE_REGISTERED
 from modules.launcher.src.taxonomy_launcher_error import (
     ExecutableValidationError,
@@ -36,7 +38,7 @@ from modules.launcher.src.taxonomy_launcher_vo import (
     RuntimeStateVO,
     VersionCompatibility,
 )
-from modules.security.src.contract_validate_path_protocol import IValidatePathProtocol
+from modules.security.src.contract_security_protocol import IValidatePathProtocol
 
 
 class ExecutableLocator(ILocateRegisterProtocol):

@@ -19,14 +19,14 @@ import tempfile
 import threading
 from collections.abc import Callable
 
-from modules.launcher.src.contract_persist_state_protocol import IPersistStateProtocol
+from modules.launcher.src.contract_launcher_protocol import IPersistStateProtocol
 from modules.launcher.src.taxonomy_launcher_event import LauncherLifecycleEvent
 from modules.launcher.src.taxonomy_launcher_vo import (
     PersistenceOutcomeVO,
     RuntimeState,
     RuntimeStateVO,
 )
-from modules.security.src.contract_validate_path_protocol import IValidatePathProtocol
+from modules.security.src.contract_security_protocol import IValidatePathProtocol
 from modules.security.src.taxonomy_security_vo import AccessMode, PathValidationVO
 
 # ─── Block 1: Module Declaration ───

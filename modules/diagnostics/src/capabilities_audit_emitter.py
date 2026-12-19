@@ -14,7 +14,7 @@ import time
 import uuid
 from collections import deque
 
-from modules.diagnostics.src.contract_audit_emission_protocol import (
+from modules.diagnostics.src.contract_diagnostics_protocol import (
     IAuditEmissionProtocol,
 )
 from modules.diagnostics.src.taxonomy_diagnostics_vo import AuditEventRequestVO, AuditRecordVO

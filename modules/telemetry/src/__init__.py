@@ -5,10 +5,12 @@ from . import (
     taxonomy_telemetry_event,
 )
 from .contract_telemetry_aggregate import ITelemetryAggregate
-from .contract_telemetry_classification_protocol import ITelemetryClassificationProtocol
-from .contract_telemetry_enrichment_protocol import ITelemetryEnrichmentProtocol
-from .contract_telemetry_recording_protocol import ITelemetryRecordingProtocol
-from .contract_telemetry_session_protocol import ITelemetrySessionProtocol
+from .contract_telemetry_protocol import (
+    ITelemetryClassificationProtocol,
+    ITelemetryEnrichmentProtocol,
+    ITelemetryRecordingProtocol,
+    ITelemetrySessionProtocol,
+)
 
 __all__ = [
     "ITelemetryClassificationProtocol",

@@ -17,11 +17,13 @@ from datetime import datetime, timezone
 from typing import cast
 
 from modules.asset.src.contract_asset_aggregate import IAssetAggregate
-from modules.asset.src.contract_asset_download_protocol import IAssetDownloadProtocol
-from modules.asset.src.contract_asset_extract_protocol import IAssetExtractProtocol
-from modules.asset.src.contract_asset_import_protocol import IAssetImportProtocol
-from modules.asset.src.contract_asset_provider_protocol import IAssetProviderProtocol
-from modules.asset.src.contract_asset_search_protocol import IAssetSearchProtocol
+from modules.asset.src.contract_asset_protocol import (
+    IAssetDownloadProtocol,
+    IAssetExtractProtocol,
+    IAssetImportProtocol,
+    IAssetProviderProtocol,
+    IAssetSearchProtocol,
+)
 from modules.asset.src.taxonomy_asset_data_vo import AssetMetadata
 from modules.asset.src.taxonomy_asset_vo import (
     AssetDownloadCacheVO,

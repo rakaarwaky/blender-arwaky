@@ -18,14 +18,16 @@ Structure:
 
 import logging
 
-from modules.object.src.contract_apply_modifier_protocol import IApplyModifierProtocol
-from modules.object.src.contract_create_primitive_protocol import ICreatePrimitiveProtocol
-from modules.object.src.contract_delete_object_protocol import IDeleteObjectProtocol
-from modules.object.src.contract_get_object_info_protocol import IGetObjectInfoProtocol
 from modules.object.src.contract_object_operate_aggregate import IObjectOperateAggregate
-from modules.object.src.contract_place_asset_protocol import IPlaceAssetProtocol
-from modules.object.src.contract_set_material_protocol import ISetMaterialProtocol
-from modules.object.src.contract_set_transform_protocol import ISetObjectTransformProtocol
+from modules.object.src.contract_object_protocol import (
+    IApplyModifierProtocol,
+    ICreatePrimitiveProtocol,
+    IDeleteObjectProtocol,
+    IGetObjectInfoProtocol,
+    IPlaceAssetProtocol,
+    ISetMaterialProtocol,
+    ISetObjectTransformProtocol,
+)
 from modules.object.src.taxonomy_object_vo import (
     ApplyModifierVO,
     CreatePrimitiveVO,

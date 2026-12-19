@@ -9,9 +9,7 @@ FR-DSP-001: Register Action Catalog
 
 import logging
 
-from modules.dispatcher.src.contract_catalog_registration_protocol import (
-    ICatalogRegistrationProtocol,
-)
+from modules.dispatcher.src.contract_dispatcher_protocol import ICatalogRegistrationProtocol
 from modules.dispatcher.src.taxonomy_action_metadata_vo import ActionMetadataVO
 
 logger = logging.getLogger("BlenderMCPServer")
