@@ -11,12 +11,11 @@ import struct
 from typing import Any
 
 from modules.gateway.src.contract_gateway_protocol import ITransportProtocol
-from modules.gateway.src.taxonomy_gateway_vo import TransportMessageVO, TransportOutcomeVO
-
 from modules.gateway.src.taxonomy_gateway_constant import (
-    MAX_MESSAGE_SIZE,
     DEFAULT_TIMEOUT,
+    MAX_MESSAGE_SIZE,
 )
+from modules.gateway.src.taxonomy_gateway_vo import TransportMessageVO, TransportOutcomeVO
 
 
 # ─── Block 1: Module Declaration ───

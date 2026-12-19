@@ -2,47 +2,18 @@
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import ABC
 
-from .taxonomy_gateway_vo import (
-    CodeExecutionOutcomeVO,
-    CodeExecutionVO,
-    ConnectionOutcomeVO,
-    ConnectionStatusVO,
-    QueueStatusVO,
-    SceneOperationOutcomeVO,
-    SceneOperationVO,
-    TransportMessageVO,
-    TransportOutcomeVO,
-)
+from modules.gateway.src.contract_gateway_protocol import IGatewayCapabilitySeam
+from modules.gateway.src.taxonomy_gateway_constant import DEFAULT_PROTOCOL_VERSION
 
 
-class IGatewayAggregate(ABC):
-    """Public gateway facade consumed by surfaces and composed by root."""
+class IGatewayAggregate(IGatewayCapabilitySeam, ABC):
+    """Public gateway facade consumed by surfaces and composed by root.
 
-    @abstractmethod
-    def establish_connection(self) -> ConnectionOutcomeVO: ...
+    Single entry point over the gateway feature. The aggregate inherits the
+    gateway capability seam; implementations are provided by
+    ``GatewayOrchestrator``.
+    """
 
-    @abstractmethod
-    def disconnect(self) -> None: ...
-
-    @abstractmethod
-    def get_connection_status(self) -> ConnectionStatusVO: ...
-
-    @abstractmethod
-    def send_heartbeat(self) -> None: ...
-
-    @abstractmethod
-    def attempt_reconnect(self) -> ConnectionStatusVO: ...
-
-    @abstractmethod
-    def send_request(self, request: TransportMessageVO) -> TransportOutcomeVO: ...
-
-    @abstractmethod
-    def enqueue_scene_operation(self, operation: SceneOperationVO) -> SceneOperationOutcomeVO: ...
-
-    @abstractmethod
-    def get_queue_status(self) -> QueueStatusVO: ...
-
-    @abstractmethod
-    def execute_blender_code(self, request: CodeExecutionVO) -> CodeExecutionOutcomeVO: ...
+    PROTOCOL_VERSION = DEFAULT_PROTOCOL_VERSION

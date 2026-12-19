@@ -18,6 +18,9 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Any
 
+from modules.gateway.src.taxonomy_gateway_event import ServerEvent
+from modules.security.src.taxonomy_security_vo import CodeValidationVO
+
 from .taxonomy_gateway_vo import (
     CodeExecutionOutcomeVO,
     CodeExecutionVO,
@@ -35,8 +38,42 @@ from .taxonomy_gateway_vo import (
     TransportMessageVO,
     TransportOutcomeVO,
 )
-from modules.gateway.src.taxonomy_gateway_event import ServerEvent
-from modules.security.src.taxonomy_security_vo import CodeValidationVO
+
+
+class IGatewayCapabilitySeam(ABC):
+    """Capability seam behind the gateway aggregate.
+
+    Declares the gateway operations the aggregate exposes as a single entry
+    point: connection lifecycle, transport, scene-queue serialization, and
+    Blender code execution.
+    """
+
+    @abstractmethod
+    def establish_connection(self) -> ConnectionOutcomeVO: ...
+
+    @abstractmethod
+    def disconnect(self) -> None: ...
+
+    @abstractmethod
+    def get_connection_status(self) -> ConnectionStatusVO: ...
+
+    @abstractmethod
+    def send_heartbeat(self) -> None: ...
+
+    @abstractmethod
+    def attempt_reconnect(self) -> ConnectionStatusVO: ...
+
+    @abstractmethod
+    def send_request(self, request: TransportMessageVO) -> TransportOutcomeVO: ...
+
+    @abstractmethod
+    def enqueue_scene_operation(self, operation: SceneOperationVO) -> SceneOperationOutcomeVO: ...
+
+    @abstractmethod
+    def get_queue_status(self) -> QueueStatusVO: ...
+
+    @abstractmethod
+    def execute_blender_code(self, request: CodeExecutionVO) -> CodeExecutionOutcomeVO: ...
 
 
 class ICodeExecutionProtocol(ABC):
@@ -49,26 +86,6 @@ class ICodeExecutionProtocol(ABC):
         FR-GWY-005: Validates code via security policy feature before transport.
         Enforces execution timeout. Truncates oversized output with indicator.
         Does not manage background task lifecycle.
-        """
-        ...
-
-
-class ICodeExecutionProtocol(ABC):
-    """Protocol for executing Python code in Blender.
-
-    All methods use explicit typed errors — no bare strings.
-    Query methods return typed results; state transitions raise on failure.
-    """
-
-    @abstractmethod
-    async def execute_blender_code(self, code: str, request_id: str | None = None) -> ExecutionResult:
-        """Execute arbitrary Python code in Blender and return result.
-
-        Success: Returns ExecutionResult with status='success'
-        Failure: Raises SecurityViolationError (blocked patterns), ExecutionTimeoutError,
-                 or any Blender execution exception
-        Event: CodeExecuted(request_id, execution_time_ms) on success;
-                 CodeExecutionFailed(request_id, error_type, message) on failure
         """
         ...
 

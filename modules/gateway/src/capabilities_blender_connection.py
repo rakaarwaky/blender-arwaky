@@ -23,7 +23,6 @@ from contextlib import suppress
 from modules.gateway.src.contract_gateway_protocol import (
     IBlenderConnectionProtocol,
     IEventPublisher,
-    ITransportProtocol,
 )
 from modules.gateway.src.taxonomy_gateway_constant import (
     DEFAULT_PROTOCOL_VERSION,

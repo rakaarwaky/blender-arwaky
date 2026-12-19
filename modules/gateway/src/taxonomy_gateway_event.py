@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from modules.common import Host, PortNumber
+from modules.gateway.src.taxonomy_gateway_vo import ConnectionState
 
 # ============================================================
 # Connection Events
@@ -38,8 +39,8 @@ class ConnectionLost:
 class ConnectionStateChanged:
     """Connection state changed."""
 
-    old_state: str
-    new_state: str
+    old_state: ConnectionState
+    new_state: ConnectionState
     reason: str | None = None
     request_id: str | None = None
 

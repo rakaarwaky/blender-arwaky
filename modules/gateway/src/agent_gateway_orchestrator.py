@@ -11,8 +11,8 @@ import logging
 from modules.gateway.src.contract_gateway_aggregate import IGatewayAggregate
 from modules.gateway.src.contract_gateway_protocol import (
     ICodeExecutionProtocol,
-    IConnectionProtocol,
     IConnectionMaintenanceProtocol,
+    IConnectionProtocol,
     ISceneQueueProtocol,
     ITransportProtocol,
 )
@@ -88,8 +88,9 @@ class GatewayOrchestrator(IGatewayAggregate):
         deterministic failure rather than silent drop.
         """
         logger.info("Disconnecting gateway")
-        if hasattr(self._scene_queue, "fail_pending"):
-            self._scene_queue.fail_pending(ConnectionClosedError(_details={"reason": "graceful_disconnect"}))
+        fail_pending = getattr(self._scene_queue, "fail_pending", None)
+        if callable(fail_pending):
+            fail_pending(ConnectionClosedError(_details={"reason": "graceful_disconnect"}))
         self._connection.disconnect()
         self._maintenance.set_state(ConnectionState.CLOSED)
 
@@ -142,7 +143,7 @@ class GatewayOrchestrator(IGatewayAggregate):
             try:
                 status = self._launcher.check_status(depth=ProbeDepth.FULL)
                 if status.state in (RuntimeState.NOT_RUNNING, RuntimeState.STALE):
-                    launch = self._launcher.launch(LaunchRequestVO())
+                    launch = self._launcher.launch_and_verify(LaunchRequestVO())
                     if not launch.success or not launch.ready:
                         raise RuntimeError(
                             f"Blender runtime not ready during Gateway reconnect: "

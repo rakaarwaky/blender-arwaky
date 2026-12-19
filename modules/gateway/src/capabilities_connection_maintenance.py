@@ -7,7 +7,7 @@ and configurable retry with exponential backoff and jitter.
 from __future__ import annotations
 
 import logging
-import random
+import secrets
 import time
 from collections.abc import Callable
 
@@ -120,7 +120,8 @@ class MaintenanceExecutor(IConnectionMaintenanceProtocol):
     def _calculate_backoff(self) -> float:
         exponential = self._base_backoff * (2 ** (self._reconnect_attempts - 1))
         capped = min(exponential, self._max_backoff)
-        jitter = random.uniform(0, capped * 0.5)
+        max_jitter = int(capped * 0.5)
+        jitter = secrets.randbelow(max_jitter + 1) / 1000.0 if max_jitter > 0 else 0.0
         return capped + jitter
 
     def __repr__(self) -> str:

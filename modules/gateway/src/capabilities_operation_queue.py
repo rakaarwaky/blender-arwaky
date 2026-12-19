@@ -23,7 +23,6 @@ from modules.gateway.src.contract_gateway_protocol import (
 from modules.gateway.src.taxonomy_gateway_error import (
     OperationWaitTimeoutError,
     PendingOpsLimitError,
-    TimeoutError,
 )
 from modules.gateway.src.taxonomy_gateway_event import (
     ItemDequeued,

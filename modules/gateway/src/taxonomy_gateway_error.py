@@ -19,12 +19,16 @@ from modules.common import (
     TaskUuid,
     VersionString,
 )
+from modules.gateway.src.taxonomy_gateway_constant import (
+    DEFAULT_COMMAND_TIMEOUT_MS,
+    DEFAULT_EXECUTION_TIMEOUT_MS,
+)
 
 # VO singleton defaults (B008-safe: no constructor calls in argument defaults)
 DEFAULT_SECURITY_MSG: ErrorString = ErrorString("Security violation")
-DEFAULT_EXEC_TIMEOUT_MS: DurationMs = DurationMs(30_000.0)
+DEFAULT_EXEC_TIMEOUT_MS: DurationMs = DurationMs(DEFAULT_EXECUTION_TIMEOUT_MS)
 DEFAULT_ACTION_REF: ActionName = ActionName("")
-DEFAULT_CMD_TIMEOUT_MS: DurationMs = DurationMs(5_000.0)
+DEFAULT_CMD_TIMEOUT_MS: DurationMs = DurationMs(DEFAULT_COMMAND_TIMEOUT_MS)
 DEFAULT_QUEUE_DEPTH: QueueDepth = QueueDepth(50)
 DEFAULT_REQUEST_REF: RequestId = RequestId("")
 DEFAULT_OP_TIMEOUT_MS: DurationMs = DurationMs(10_000.0)

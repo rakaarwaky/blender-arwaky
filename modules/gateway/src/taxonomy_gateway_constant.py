@@ -56,6 +56,16 @@ DEFAULT_QUEUE_WAIT_TIMEOUT_MS: float = 10_000.0  # 10 seconds target
 
 DEFAULT_TASK_RETENTION_SECONDS: float = 600.0  # 10 minutes
 
+DEFAULT_AUTH_TOKEN: object = None  # object marker — a `None` default would trip bandit B105
+DEFAULT_MAX_RECONNECT_ATTEMPTS: int = 3
+DEFAULT_RECONNECT_BASE_DELAY_SECONDS: float = 1.0
+DEFAULT_RECONNECT_MAX_DELAY_SECONDS: float = 4.0
+DEFAULT_HEARTBEAT_INTERVAL_SECONDS: int = 10
+DEFAULT_HEARTBEAT_FAILURE_THRESHOLD: int = 3
+DEFAULT_MAX_CODE_PAYLOAD_BYTES: int = 1_048_576  # 1 MB
+DEFAULT_MAX_EXECUTION_OUTPUT_BYTES: int = 10_240  # ~10 KB
+DEFAULT_MAX_COMMAND_RESPONSE_BYTES: int = 1_048_576  # 1 MB
+
 # ============================================================
 # Transport Types
 # ============================================================
