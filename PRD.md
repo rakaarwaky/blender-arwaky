@@ -108,8 +108,13 @@ flowchart TB
 | **Launcher**    | Finds, launches, and terminates the Blender process. Single authority for process lifecycle.                                                                                             |
 | **Gateway**     | Transport layer to Blender (socket/pipe). Manages connection, heartbeat, reconnection, operation queue, and raw Python code execution.                                                   |
 | **Dispatcher**  | Action catalog + routing. CLI and MCP never call domain modules directly — they submit requests to dispatcher, which validates, routes, and returns results in a standardized envelope. |
-| **Object**      | Technical operations on 3D objects: create primitives, transform, material, modifier, delete, and inspect. One object per request.                                                       |
-| **Scene**       | Scene state inspection and bulk cleanup. Determines preservation policy (cameras, lights, protected) and delegates deletion execution to Object.                                         |
+| **Object**      | Technical operations on 3D objects: create primitives, transform, material, modifier, delete, and inspect. One object per request. *Migrating to `Modeling` for geometric operations and `Shading` for material operations.*  |
+| **Scene**       | Scene state inspection and bulk cleanup. Determines preservation policy (cameras, lights, protected) and delegates deletion execution to Object. *Migrating to `Layout` (scene assembly, collections, workspaces).* |
+| **Modeling**    | Mesh editing and object-level creation: inspection, primitives, topology, cleanup, normals, transforms, modifiers, UVs, and vertex attributes. Consolidates legacy `object` and `mesh` geometric domains. |
+| **Layout**      | Scene assembly, collection hierarchy, asset placement, object deletion/cleanup, and Blender workspace/viewport layout. Consolidates legacy `scene` domains. |
+| **Sculpting**   | High-resolution digital sculpting: Sculpt Mode, brushes, Dynamic Topology, Multiresolution/Remesh, masks, and face sets. |
+| **Texturing**   | Surface painting and image-map management: image data-blocks, texture/vertex/weight painting, procedural textures, UDIM tiles. |
+| **Shading**     | Look-development materials: material data-blocks, object material slots, shader node graphs, BSDF parameters, and light linking. |
 | **Render**      | Viewport screenshot, scene render, camera configuration (lens, framing, depth of field), and HDRI lighting. Long renders → Background Job.                                              |
 | **Asset**       | Searches, downloads, extracts, and imports external assets (including HDRI) into Blender. Delegates path/archive security to Security module.                                            |
 | **Job**         | Tracks background task lifecycle: create, progress, cancel, cleanup, capacity. Single authority for task records.                                                                        |
@@ -453,6 +458,76 @@ The vse capability set is implemented in `modules/vse/` behind contract protocol
 #### Main User Flow
 
 1. The client calls the canonical action for vse through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-MODELING-001: modeling
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | modeling operations exposed through CLI and MCP | mesh and object geometry automation runs without opening the Blender GUI | P4 |
+#### Proposed Solution
+
+The modeling capability set is implemented in `modules/modeling/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for modeling through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-LAYOUT-001: layout
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | layout operations exposed through CLI and MCP | scene assembly, collection hierarchy, and workspace automation runs without opening the Blender GUI | P4 |
+#### Proposed Solution
+
+The layout capability set is implemented in `modules/layout/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for layout through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-SCULPTING-001: sculpting
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | sculpting operations exposed through CLI and MCP | digital sculpting, dyntopo, remeshing, and mask automation runs without opening the Blender GUI | P4 |
+#### Proposed Solution
+
+The sculpting capability set is implemented in `modules/sculpting/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for sculpting through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-TEXTURING-001: texturing
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | texturing operations exposed through CLI and MCP | image management, texture/vertex/weight painting, and UDIM automation runs without opening the Blender GUI | P4 |
+#### Proposed Solution
+
+The texturing capability set is implemented in `modules/texturing/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for texturing through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-SHADING-001: shading
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | shading operations exposed through CLI and MCP | material, shader node graph, BSDF, and light-linking automation runs without opening the Blender GUI | P4 |
+#### Proposed Solution
+
+The shading capability set is implemented in `modules/shading/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for shading through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
 ### PR-TELEMETRY-001: telemetry

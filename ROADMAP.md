@@ -174,6 +174,46 @@ Roadmap for the BlenderArwaky workspace. Each module folder carries one PR segme
 | State | Ready |
 | Backlog | [BACKLOG.md](modules/vse/BACKLOG.md) |
 
+### PR-MODELING-001: modeling
+
+| Aspect | Detail |
+| --- | --- |
+| Priority | P4 |
+| State | Ready |
+| Backlog | [BACKLOG.md](modules/modeling/BACKLOG.md) |
+
+### PR-LAYOUT-001: layout
+
+| Aspect | Detail |
+| --- | --- |
+| Priority | P4 |
+| State | Ready |
+| Backlog | [BACKLOG.md](modules/layout/BACKLOG.md) |
+
+### PR-SCULPTING-001: sculpting
+
+| Aspect | Detail |
+| --- | --- |
+| Priority | P4 |
+| State | Ready |
+| Backlog | [BACKLOG.md](modules/sculpting/BACKLOG.md) |
+
+### PR-TEXTURING-001: texturing
+
+| Aspect | Detail |
+| --- | --- |
+| Priority | P4 |
+| State | Ready |
+| Backlog | [BACKLOG.md](modules/texturing/BACKLOG.md) |
+
+### PR-SHADING-001: shading
+
+| Aspect | Detail |
+| --- | --- |
+| Priority | P4 |
+| State | Ready |
+| Backlog | [BACKLOG.md](modules/shading/BACKLOG.md) |
+
 ### PR-TELEMETRY-001: telemetry
 
 | Aspect | Detail |
