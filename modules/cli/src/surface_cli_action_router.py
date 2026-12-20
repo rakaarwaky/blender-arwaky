@@ -47,6 +47,13 @@ from modules.shared.src.taxonomy_core_vo import (
     ProviderName,
     SearchQuery,
 )
+from modules.vse.src.taxonomy_vse_vo import (
+    VseEffectRequestVO,
+    VseProxyRequestVO,
+    VseRetimingRequestVO,
+    VseTextRequestVO,
+    VseTimelineRequestVO,
+)
 
 
 def _get_registry() -> Registry:
@@ -93,6 +100,26 @@ class CliActionRouter:
         "get_runtime_status",
         "register_executable",
     }
+    _VSE_ACTIONS = {
+        "inspect_sequence_editor",
+        "create_sequence_strip",
+        "remove_sequence_strip",
+        "configure_sequence_channel",
+        "edit_sequence_timeline",
+        "manage_sequence_meta_strip",
+        "add_sequence_effect",
+        "configure_sequence_modifier",
+        "apply_sequence_fades",
+        "configure_sequence_retiming",
+        "create_sequence_text_strip",
+        "configure_sequence_text_strip",
+        "export_sequence_subtitles",
+        "configure_sequence_proxies",
+        "rebuild_sequence_proxies",
+        "refresh_sequencer_cache",
+        "render_sequence",
+        "match_sequence_render_size",
+    }
 
     def __init__(
         self,
@@ -103,6 +130,7 @@ class CliActionRouter:
         security: object | None = None,
         asset: object | None = None,
         plugin: object | None = None,
+        vse: object | None = None,
         dispatcher: object | None = None,
         socket_client_factory: Callable[[int], Any] | None = None,
     ) -> None:
@@ -112,6 +140,7 @@ class CliActionRouter:
         self._security = security
         self._asset = asset
         self._plugin = plugin
+        self._vse = vse
         self._dispatcher = dispatcher
         self._socket_client_factory = socket_client_factory
 
@@ -133,6 +162,8 @@ class CliActionRouter:
             return self._execute_plugin_provider(action_name, params)
         if action_name in self._PLUGIN_ACTIONS:
             return self._execute_plugin(action_name, params)
+        if self._vse is not None and action_name in self._VSE_ACTIONS:
+            return self._execute_vse(action_name, params)
 
         if self._dispatcher is not None:
             return self._execute_dispatcher(action_name, params)
@@ -448,6 +479,200 @@ class CliActionRouter:
             result = self._launcher.locate_and_register(
                 LauncherConfigVO(),
                 str(path) if path else None,
+            )
+        if is_dataclass(result):
+            return asdict(result)
+        return result if isinstance(result, dict) else {"result": result}
+
+    def _execute_vse(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        vse: Any = self._vse
+
+        def _int(key: str, default: int = 0) -> int:
+            val = params.get(key)
+            return int(val) if isinstance(val, (int, float, str)) else default
+
+        def _opt_int(key: str) -> int | None:
+            val = params.get(key)
+            return int(val) if isinstance(val, (int, float, str)) else None
+
+        def _float(key: str, default: float = 0.0) -> float:
+            val = params.get(key)
+            return float(val) if isinstance(val, (int, float, str)) else default
+
+        def _opt_float(key: str) -> float | None:
+            val = params.get(key)
+            return float(val) if isinstance(val, (int, float, str)) else None
+
+        if action_name == "inspect_sequence_editor":
+            result = asyncio.run(vse.inspect(limit=_int("limit", 100)))
+        elif action_name == "create_sequence_strip":
+            result = asyncio.run(
+                vse.create_strip(
+                    strip_type=str(params.get("strip_type", "COLOR")),
+                    strip_name=str(params.get("strip_name", "")),
+                    filepath=str(params["filepath"]) if params.get("filepath") is not None else None,
+                    channel=_int("channel", 1),
+                    frame_start=_int("frame_start", 1),
+                    frame_end=_opt_int("frame_end"),
+                    scene_name=str(params["scene_name"]) if params.get("scene_name") is not None else None,
+                    mask_name=str(params["mask_name"]) if params.get("mask_name") is not None else None,
+                )
+            )
+        elif action_name == "remove_sequence_strip":
+            result = asyncio.run(vse.remove_strip(strip_name=str(params.get("strip_name", ""))))
+        elif action_name == "configure_sequence_channel":
+            result = asyncio.run(
+                vse.configure_channel(
+                    channel=_int("channel", 1),
+                    channel_name=str(params["channel_name"]) if params.get("channel_name") is not None else None,
+                    lock=bool(params["lock"]) if params.get("lock") is not None else None,
+                    mute=bool(params["mute"]) if params.get("mute") is not None else None,
+                    strip_name=str(params["strip_name"]) if params.get("strip_name") is not None else None,
+                )
+            )
+        elif action_name == "edit_sequence_timeline":
+            raw_strips = params.get("strip_names") or []
+            result = asyncio.run(
+                vse.edit_timeline(
+                    VseTimelineRequestVO(
+                        operation=str(params.get("operation", "")),
+                        strip_names=tuple(str(s) for s in raw_strips) if isinstance(raw_strips, list) else (),
+                        frame=_opt_int("frame"),
+                        offset=_int("offset", 0),
+                        split_mode=str(params.get("split_mode", "SOFT")),
+                    )
+                )
+            )
+        elif action_name == "manage_sequence_meta_strip":
+            raw_strips = params.get("strip_names") or []
+            result = asyncio.run(
+                vse.manage_meta_strip(
+                    VseTimelineRequestVO(
+                        operation=str(params.get("operation", "meta_make")),
+                        strip_names=tuple(str(s) for s in raw_strips) if isinstance(raw_strips, list) else (),
+                        meta_name=str(params["meta_name"]) if params.get("meta_name") is not None else None,
+                    )
+                )
+            )
+        elif action_name == "add_sequence_effect":
+            raw_targets = params.get("target_strips") or []
+            result = asyncio.run(
+                vse.add_effect_strip(
+                    VseEffectRequestVO(
+                        effect_type=str(params.get("effect_type", "")),
+                        target_strips=tuple(str(s) for s in raw_targets) if isinstance(raw_targets, list) else (),
+                        channel=_int("channel", 2),
+                        frame_start=_opt_int("frame_start"),
+                        frame_end=_opt_int("frame_end"),
+                    )
+                )
+            )
+        elif action_name == "configure_sequence_modifier":
+            result = asyncio.run(
+                vse.configure_strip_modifier(
+                    VseEffectRequestVO(
+                        target_strips=(str(params.get("strip_name", "")),),
+                        modifier_action=str(params.get("modifier_action", "add")),
+                        modifier_type=str(params["modifier_type"]) if params.get("modifier_type") is not None else None,
+                        modifier_name=str(params["modifier_name"]) if params.get("modifier_name") is not None else None,
+                        node_group_name=str(params["node_group_name"])
+                        if params.get("node_group_name") is not None
+                        else None,
+                        mask_name=str(params["mask_name"]) if params.get("mask_name") is not None else None,
+                    )
+                )
+            )
+        elif action_name == "apply_sequence_fades":
+            raw_targets = params.get("target_strips") or []
+            result = asyncio.run(
+                vse.apply_fades(
+                    VseEffectRequestVO(
+                        target_strips=tuple(str(s) for s in raw_targets) if isinstance(raw_targets, list) else (),
+                        fade_type=str(params.get("fade_type", "IN_OUT")),
+                        fade_duration=_int("fade_duration", 12),
+                    )
+                )
+            )
+        elif action_name == "configure_sequence_retiming":
+            result = asyncio.run(
+                vse.configure_retiming(
+                    VseRetimingRequestVO(
+                        strip_name=str(params.get("strip_name", "")),
+                        operation=str(params.get("operation", "set_speed")),
+                        frame=_opt_int("frame"),
+                        speed=_float("speed", 1.0),
+                        duration=_int("duration", 10),
+                    )
+                )
+            )
+        elif action_name == "create_sequence_text_strip":
+            result = asyncio.run(
+                vse.create_text_strip(
+                    VseTextRequestVO(
+                        strip_name=str(params.get("strip_name", "Text")),
+                        text=str(params.get("text", "")),
+                        channel=_int("channel", 1),
+                        frame_start=_int("frame_start", 1),
+                        frame_end=_int("frame_end", 100),
+                        font_size=_int("font_size", 64),
+                    )
+                )
+            )
+        elif action_name == "configure_sequence_text_strip":
+            result = asyncio.run(
+                vse.configure_text_strip(
+                    VseTextRequestVO(
+                        strip_name=str(params.get("strip_name", "")),
+                        text=str(params.get("text", "")),
+                        font_size=_int("font_size", 64),
+                        align_x=str(params["align_x"]) if params.get("align_x") is not None else None,
+                        align_y=str(params["align_y"]) if params.get("align_y") is not None else None,
+                        wrap_width=_opt_float("wrap_width"),
+                    )
+                )
+            )
+        elif action_name == "export_sequence_subtitles":
+            result = asyncio.run(vse.export_subtitles(output_path=str(params.get("output_path", ""))))
+        elif action_name == "configure_sequence_proxies":
+            result = asyncio.run(
+                vse.configure_proxies(
+                    VseProxyRequestVO(
+                        strip_name=str(params.get("strip_name", "")),
+                        quality=_int("quality", 90),
+                        enabled=bool(params.get("enabled", True)),
+                        timecode=str(params.get("timecode", "RECORD_RUN")),
+                    )
+                )
+            )
+        elif action_name == "rebuild_sequence_proxies":
+            result = asyncio.run(vse.rebuild_proxies(strip_name=str(params.get("strip_name", ""))))
+        elif action_name == "refresh_sequencer_cache":
+            result = asyncio.run(
+                vse.refresh_sequencer(
+                    VseProxyRequestVO(
+                        use_prefetch=bool(params["use_prefetch"]) if params.get("use_prefetch") is not None else None,
+                        use_cache_raw=bool(params["use_cache_raw"])
+                        if params.get("use_cache_raw") is not None
+                        else None,
+                        use_cache_final=bool(params["use_cache_final"])
+                        if params.get("use_cache_final") is not None
+                        else None,
+                    )
+                )
+            )
+        elif action_name == "render_sequence":
+            result = asyncio.run(
+                vse.render(
+                    output_path=str(params.get("output_path", "")),
+                    frame_start=_opt_int("frame_start"),
+                    frame_end=_opt_int("frame_end"),
+                )
+            )
+        else:
+            result = asyncio.run(
+                vse.match_render_size(
+                    strip_name=str(params["strip_name"]) if params.get("strip_name") is not None else None,
+                )
             )
         if is_dataclass(result):
             return asdict(result)

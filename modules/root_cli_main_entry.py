@@ -424,6 +424,17 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 plugin_container.register_provider(PluginId("rigify"), create_rigify_runtime_provider())
             except (ImportError, OSError, ValueError):
                 pass
+            class _CliVseCodeExecutor:
+                async def execute_blender_code(self, code: str) -> object:
+                    from modules.launcher.src.capabilities_runtime_registry import get_runtime_registry
+
+                    port = get_runtime_registry().get_port()
+                    with BlenderSocketClient(port=port) as client:
+                        return client.send_command("execute_blender_code", {"code": code})
+
+            from modules.vse.src.root_vse_container import create_vse_feature
+
+            vse_feature = create_vse_feature(_CliVseCodeExecutor())
             action_router = CliActionRouter(
                 launcher_container.agent,
                 job=create_job_feature(),
@@ -431,6 +442,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 security=security,
                 asset=asset,
                 plugin=plugin_container,
+                vse=vse_feature,
                 socket_client_factory=lambda port: BlenderSocketClient(port=port),
             )
             dispatcher_container = DispatcherContainer(launcher_action_router=action_router)

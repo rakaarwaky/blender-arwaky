@@ -30,6 +30,7 @@ from modules.mcp.src.utility_routing_proxy import (
 )
 from modules.security.src.root_security_container import create_security_feature
 from modules.shared.src.taxonomy_core_vo import RequestId, ToolName
+from modules.vse.src.root_vse_container import create_vse_feature
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -249,6 +250,7 @@ class McpContainer:
         self._schema: _McpSchemaAdapter | None = None
         self._response: _McpResponseAdapter | None = None
         self._asset: Any = None
+        self._vse: Any = None
         self._wired: bool = False
 
     def wire(self) -> None:
@@ -268,6 +270,17 @@ class McpContainer:
         ).get_orchestrator()
         dispatcher = create_dispatcher_feature(job_lifecycle=create_job_feature())
 
+        class _McpVseCodeExecutor:
+            async def execute_blender_code(self, code: str) -> object:
+                from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+                from modules.launcher.src.capabilities_runtime_registry import get_runtime_registry
+
+                port = get_runtime_registry().get_port()
+                with BlenderSocketClient(port=port) as client:
+                    return client.send_command("execute_blender_code", {"code": code})
+
+        vse = create_vse_feature(_McpVseCodeExecutor())
+
         async def redact_text(text: str) -> str:
             from modules.security.src.taxonomy_security_vo import RedactionVO
 
@@ -279,6 +292,7 @@ class McpContainer:
         self._routing = _McpRoutingAdapter(schema=schema, dispatcher=dispatcher, config=config)
         self._response = _McpResponseAdapter(catalog_version=catalog_version, redaction_policy=redact_text)
         self._asset = asset
+        self._vse = vse
 
         self._wired = True
         logger.info("MCP surface module wired successfully")
@@ -300,6 +314,12 @@ class McpContainer:
         if not self._wired or self._asset is None:
             raise RuntimeError("McpContainer not wired — call wire() first")
         return self._asset
+
+    @property
+    def vse(self) -> Any:
+        if not self._wired or self._vse is None:
+            raise RuntimeError("McpContainer not wired — call wire() first")
+        return self._vse
 
     @property
     def response(self) -> _McpResponseAdapter:

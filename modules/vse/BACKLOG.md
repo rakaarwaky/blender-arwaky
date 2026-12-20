@@ -10,71 +10,71 @@ Progress tracking for the vse module. Entries mirror the seven domain-aligned fu
 
 | Aspect | Detail |
 | --- | --- |
-| State | In Progress |
-| Done | None |
-| In Progress | Strip inspection (`inspect`), creation for `COLOR`/`IMAGE`/`MOVIE`/`SOUND` (`create_strip`), and removal (`remove_strip`) exist in `VseExecutor`; `SCENE`/`MASK`/`MOVIECLIP` strips and channel configuration pending `IVseStripProtocol` |
-| Risk | `VseOrchestrator` currently injects single `IWaveFeatureProtocol` until subsystem protocols are split |
-| Updated | 2026-12-20 |
+| State | Done |
+| Done | `IVseStripProtocol` (`VseStripExecutor`) implements `inspect`, `create_strip` (`COLOR`, `IMAGE`, `MOVIE`, `SOUND`, `SCENE`, `MASK`, `MOVIECLIP`), `remove_strip`, and `configure_channel` with pre-gateway validation |
+| In Progress | None |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ### FR-Vse-002: Timeline Editing
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IVseTimelineProtocol` (`VseTimelineExecutor`) implements `edit_timeline` (`split`, `slip`, `swap`, `swap_data`, `ripple_trim`, `ripple_delete`, `gap_insert`, `gap_remove`, `snap`, `set_range_to_strips`) and `manage_meta_strip` (`meta_make`, `meta_separate`) |
 | In Progress | None |
-| Risk | No `split`, `slip`, `swap`, `ripple_*`, `gap_*`, or `meta_make`/`meta_separate` operations are implemented yet; requires `IVseTimelineProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ### FR-Vse-003: Effect & Modifier
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IVseEffectProtocol` (`VseEffectExecutor`) implements `add_effect_strip`, `configure_strip_modifier`, and `apply_fades` |
 | In Progress | None |
-| Risk | No transition/effect strips, `fades_add`, or strip modifiers are implemented yet; requires `IVseEffectProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ### FR-Vse-004: Retiming
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IVseRetimingProtocol` (`VseRetimingExecutor`) implements `configure_retiming` (`key_add`, `set_speed`, `freeze_frame`, `transition_add`, `reset`) |
 | In Progress | None |
-| Risk | No retiming keys, speed segments, or freeze frames are implemented yet; requires `IVseRetimingProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ### FR-Vse-005: Text Strip
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IVseTextProtocol` (`VseTextExecutor`) implements `create_text_strip`, `configure_text_strip`, and `export_subtitles` (`.srt`/`.vtt`) |
 | In Progress | None |
-| Risk | No text strip creation, typography configuration, or `export_subtitles` are implemented yet; requires `IVseTextProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ### FR-Vse-006: Proxy & Cache
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IVseProxyProtocol` (`VseProxyExecutor`) implements `configure_proxies`, `rebuild_proxies`, and `refresh_sequencer` |
 | In Progress | None |
-| Risk | No proxy enable/rebuild or sequencer cache controls are implemented yet; requires `IVseProxyProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ### FR-Vse-007: Render
 
 | Aspect | Detail |
 | --- | --- |
-| State | In Progress |
-| Done | None |
-| In Progress | Sequence rendering (`render`) with scene frame/filepath restoration exists in `VseExecutor`; `match_render_size` pending `IVseRenderProtocol` |
+| State | Done |
+| Done | `IVseRenderProtocol` (`VseRenderExecutor`) implements `render` with scene frame/filepath restoration and `match_render_size` |
+| In Progress | None |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ## Reference
 
