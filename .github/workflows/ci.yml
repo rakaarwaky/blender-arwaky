@@ -138,11 +138,11 @@ jobs:
       - name: Run cross-feature contract tests
         run: >-
           uv run pytest --no-cov -q --tb=short
-          modules/cli/tests/test_cli_dispatch_integration.py
-          modules/cli/tests/test_cli_frd_subcommands.py
-          modules/mcp/tests/test_issue198_runtime.py
-          modules/asset/tests/test_asset_provider_connection.py
-          modules/launcher/tests/test_launcher_business_logic_fixes.py
+          modules/cli/tests/unit_cli_dispatch_integration.py
+          modules/cli/tests/unit_cli_frd_subcommands.py
+          modules/mcp/tests/unit_issue198_runtime.py
+          modules/asset/tests/unit_asset_provider_connection.py
+          modules/launcher/tests/unit_launcher_business_logic_fixes.py
 
   package:
     name: Build and verify distributable artifacts

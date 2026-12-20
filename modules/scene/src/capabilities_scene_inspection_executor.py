@@ -14,7 +14,6 @@ import logging
 
 from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
 from modules.scene.src.contract_scene_protocol import ISceneInspectionProtocol
-from modules.scene.src.taxonomy_scene_error import SceneErrorCategory
 from modules.scene.src.taxonomy_scene_event import (
     SceneInspectionCompletedEvent,
 )
@@ -95,7 +94,7 @@ class SceneInspectionExecutor(ISceneInspectionProtocol):
                 correlation_id=request.correlation_id,
                 success=SuccessFlag(False),
                 scene_state_summary=None,
-                message=Prompt(f"[{SceneErrorCategory.TIMEOUT.value}] Inspection timed out"),
+                message=Prompt("[TIMEOUT] Inspection timed out"),
             )
         except ConnectionError:
             logger.exception("Scene inspection connection failed")
@@ -106,7 +105,7 @@ class SceneInspectionExecutor(ISceneInspectionProtocol):
                 correlation_id=request.correlation_id,
                 success=SuccessFlag(False),
                 scene_state_summary=None,
-                message=Prompt(f"[{SceneErrorCategory.CONNECTION.value}] Inspection connection failed"),
+                message=Prompt("[CONNECTION] Inspection connection failed"),
             )
         except Exception:
             logger.exception("Scene inspection failed")
@@ -117,7 +116,7 @@ class SceneInspectionExecutor(ISceneInspectionProtocol):
                 correlation_id=request.correlation_id,
                 success=SuccessFlag(False),
                 scene_state_summary=None,
-                message=Prompt(f"[{SceneErrorCategory.SCENE_STATE.value}] Scene inspection failed"),
+                message=Prompt("[SCENE_STATE] Scene inspection failed"),
             )
 
     # ─── Block 3: Module Helpers ───
