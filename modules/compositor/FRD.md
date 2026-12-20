@@ -2,7 +2,7 @@
 
 ## Feature Overview
 
-The Compositor feature sits in the Blender post-processing domain, invoked by the Dispatcher and MCP/CLI surfaces through `CompositorOrchestrator` and delegating Blender execution to the Gateway. It provides bounded, structured node-graph, mask, output, and scene compositor effect operations across seven capability subsystems without exposing arbitrary Blender Python execution.
+The Compositor feature sits in the Blender post-processing domain, invoked by the Dispatcher and MCP/CLI surfaces through `CompositorOrchestrator` and delegating Blender execution to the Gateway. It provides bounded, structured node-graph, mask, output, routing, and scene compositor effect operations across eight capability subsystems without exposing arbitrary Blender Python execution.
 
 ## Functional Requirements
 
@@ -222,14 +222,14 @@ The Compositor feature sits in the Blender post-processing domain, invoked by th
 | Transform node mutation latency | <= 200ms |
 | Bounds and tracking target validation accuracy | 100% |
 
-### FR-Compositor-007: Utility
+### FR-Compositor-007: Graph
 
-**Description:** Manage the compositor node graph lifecycle, socket linking, node groups, scene compositor effects, and utility/vector nodes (`CompositorNodeTree`, `Scene.compositor_effects`, `CompositorNodeNormal`, `CompositorNodeTrackPos`, `CompositorNodeSplit`, `CompositorNodeSwitch`, `CompositorNodeSwitchView`, `CompositorNodeGroup`, `CompositorNodeCustomGroup`).
+**Description:** Manage the compositor node graph lifecycle, socket linking, node groups, and scene compositor effects (`CompositorNodeTree`, `Scene.compositor_effects`, `CompositorNodeGroup`, `CompositorNodeCustomGroup`).
 
 #### Business Logic
 - Inspect the active `CompositorNodeTree` (`nodes` and `links` within bounded `limit` `1..1000`), toggle `scene.use_nodes`, and create or remove links between validated node sockets without duplicating identical links.
 - Manage the `Scene.compositor_effects` stack (`add`, `duplicate`, `remove`, `set_active`, `move_to_index`) and `CompositorNodeTree` group reuse (`allow_usage_in_scene_compositor_effect`).
-- Create and configure utility routing nodes (`CompositorNodeSwitch`, `CompositorNodeSplit`, `CompositorNodeSwitchView`, `CompositorNodeGroup`, `CompositorNodeNormal`, `CompositorNodeTrackPos`).
+- Instantiate and bind `CompositorNodeGroup` and `CompositorNodeCustomGroup` referencing validated `CompositorNodeTree` data blocks.
 
 #### Edge Cases
 - Source or target node/socket does not exist when linking: raise `ValueError` identifying the missing node or socket.
@@ -239,11 +239,11 @@ The Compositor feature sits in the Blender post-processing domain, invoked by th
 #### Technical Specification
 | Aspect | Detail |
 |--------|--------|
-| **Input** | `CompositorUtilityRequestVO` (graph inspection limit, `use_nodes` flag, link endpoints, effect stack operation, utility node type) |
+| **Input** | `CompositorGraphRequestVO` (graph inspection limit, `use_nodes` flag, link endpoints, effect stack operation, node group name) |
 | **Output** | `CompositorGraphVO` or `CompositorMutationVO` with updated graph/effect state |
-| **Protocol** | `ICompositorUtilityProtocol` |
-| **Method** | `inspect_nodes`, `configure`, `set_link`, `manage_compositor_effect`, `create_utility_node` |
-| **Event** | `compositor.utility.mutated` |
+| **Protocol** | `ICompositorGraphProtocol` |
+| **Method** | `inspect_nodes`, `configure`, `set_link`, `manage_compositor_effect`, `instantiate_node_group` |
+| **Event** | `compositor.graph.mutated` |
 | **Error** | `ValueError` for invalid limit, missing node/socket, or unsupported effect operation; `RuntimeError` on gateway failure |
 
 #### Test
@@ -258,6 +258,42 @@ The Compositor feature sits in the Blender post-processing domain, invoked by th
 | Graph inspection and link mutation latency | <= 200ms |
 | Idempotent link deduplication accuracy | 100% |
 
+### FR-Compositor-008: Routing
+
+**Description:** Create and configure compositor flow-control, view-switching, and vector/tracking data routing nodes (`CompositorNodeSwitch`, `CompositorNodeSplit`, `CompositorNodeSwitchView`, `CompositorNodeNormal`, `CompositorNodeTrackPos`).
+
+#### Business Logic
+- Validate routing node types against the routing subsystem allowlist before creation.
+- Configure `CompositorNodeSwitch` (`check`), `CompositorNodeSplit` (`axis`, `factor` in `[0, 1]`), and `CompositorNodeSwitchView` view selection against existing scene render views.
+- Validate `MovieClip` and track references before configuring `CompositorNodeTrackPos` and normalize `CompositorNodeNormal` direction vectors.
+
+#### Edge Cases
+- `CompositorNodeSplit` factor is outside `[0, 1]` or axis is invalid: reject with `ValueError`.
+- Referenced `MovieClip` or track name for `CompositorNodeTrackPos` does not exist: raise `ValueError` naming the missing tracking target.
+- Zero-length normal vector supplied to `CompositorNodeNormal`: reject with `ValueError`.
+
+#### Technical Specification
+| Aspect | Detail |
+|--------|--------|
+| **Input** | `CompositorRoutingRequestVO` (routing node type, node name, switch/split parameters, view name, normal vector, clip/track name) |
+| **Output** | `CompositorMutationVO` reflecting created or updated routing node state |
+| **Protocol** | `ICompositorRoutingProtocol` |
+| **Method** | `create_routing_node`, `configure_routing_node` |
+| **Event** | `compositor.routing.configured` |
+| **Error** | `ValueError` for unsupported routing node, out-of-range split factor, or missing track/view; `RuntimeError` on gateway failure |
+
+#### Test
+| Context | When Action | Then Observable Result |
+|---------|-------------|------------------------|
+| Active compositor tree | Caller creates `CompositorNodeSplit` with `axis="X"` and `factor=0.5` | Split node is created and configured for A/B comparison with `changed=True` |
+| Active compositor tree | Caller sets `CompositorNodeSplit` factor to `1.5` | Operation fails with `ValueError` |
+
+#### Metric
+| Target Metric | Value |
+|---------------|-------|
+| Routing node mutation latency | <= 200ms |
+| Routing parameter validation accuracy | 100% |
+
 ## Public Interface
 
 | Aspect | Detail |
@@ -265,7 +301,7 @@ The Compositor feature sits in the Blender post-processing domain, invoked by th
 | Agent | `CompositorOrchestrator` |
 | Aggregate | `IWaveFeatureAggregate` |
 | Method | `inspect_nodes`, `configure`, `create_node`, `set_link`, `execute` |
-| Request | `CompositorInputRequestVO`, `CompositorOutputRequestVO`, `CompositorColorRequestVO`, `CompositorFxRequestVO`, `CompositorMaskRequestVO`, `CompositorTransformRequestVO`, `CompositorUtilityRequestVO` |
+| Request | `CompositorInputRequestVO`, `CompositorOutputRequestVO`, `CompositorColorRequestVO`, `CompositorFxRequestVO`, `CompositorMaskRequestVO`, `CompositorTransformRequestVO`, `CompositorGraphRequestVO`, `CompositorRoutingRequestVO` |
 | Response | `CompositorGraphVO`, `CompositorMutationVO` |
 
 ## Reference

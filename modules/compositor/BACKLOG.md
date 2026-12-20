@@ -2,7 +2,7 @@
 
 ## Progress Overview
 
-Progress tracking for the compositor module. Entries mirror the seven domain-aligned functional requirements in [FRD.md](FRD.md); status vocabulary is defined in the root [ROADMAP.md](../../ROADMAP.md).
+Progress tracking for the compositor module. Entries mirror the eight domain-aligned functional requirements in [FRD.md](FRD.md); status vocabulary is defined in the root [ROADMAP.md](../../ROADMAP.md).
 
 ## Backlog Status
 
@@ -66,14 +66,24 @@ Progress tracking for the compositor module. Entries mirror the seven domain-ali
 | Risk | No transform, crop, lens distortion, or plane-track nodes are implemented yet; requires `ICompositorTransformProtocol` |
 | Updated | 2026-12-20 |
 
-### FR-Compositor-007: Utility
+### FR-Compositor-007: Graph
 
 | Aspect | Detail |
 | --- | --- |
 | State | In Progress |
 | Done | None |
-| In Progress | Graph inspection (`inspect_nodes`), `use_nodes` toggle (`configure`), and socket linking (`set_link`) exist in `CompositorExecutor`; scene compositor effects and utility nodes pending `ICompositorUtilityProtocol` |
+| In Progress | Graph inspection (`inspect_nodes`), `use_nodes` toggle (`configure`), and socket linking (`set_link`) exist in `CompositorExecutor`; scene compositor effects and node group instantiation pending `ICompositorGraphProtocol` |
 | Risk | `CompositorOrchestrator` currently injects single `IWaveFeatureProtocol` until subsystem protocols are split |
+| Updated | 2026-12-20 |
+
+### FR-Compositor-008: Routing
+
+| Aspect | Detail |
+| --- | --- |
+| State | Ready |
+| Done | None |
+| In Progress | None |
+| Risk | No switch, split, view-switch, normal, or track-position routing nodes are implemented yet; requires `ICompositorRoutingProtocol` |
 | Updated | 2026-12-20 |
 
 ## Reference
