@@ -26,6 +26,7 @@ class GeometryNodeGroupVO:
     node_count: int
     links: tuple[GeometryNodeLinkVO, ...] = field(default_factory=tuple)
     sockets: tuple[GeometryNodeSocketVO, ...] = field(default_factory=tuple)
+    attribute_names: tuple[str, ...] = field(default_factory=tuple)
 
 
 @dataclass(frozen=True)
@@ -35,3 +36,232 @@ class GeometryNodeMutationVO:
     object_name: str | None = None
     modifier_name: str | None = None
     message: str = ""
+    warnings: tuple[str, ...] = field(default_factory=tuple)
+
+
+@dataclass(frozen=True)
+class GeometryGraphRequestVO:
+    group_name: str
+    action: str = "inspect_group"
+    object_name: str | None = None
+    from_node: str | None = None
+    from_socket: str | None = None
+    to_node: str | None = None
+    to_socket: str | None = None
+    modifier_name: str | None = None
+    bake_operation: str | None = None
+    bake_index: int = 0
+    node_type: str = "GeometryNodeGroup"
+    node_name: str | None = None
+    target_group_name: str | None = None
+    enabled: bool | None = None
+    limit: int = 256
+
+
+@dataclass(frozen=True)
+class GeometryMeshRequestVO:
+    group_name: str
+    node_type: str
+    node_name: str | None = None
+    action: str = "create_mesh_primitive"
+    dimensions: tuple[float, float, float] | None = None
+    radius: float | None = None
+    vertices: int | None = None
+    segments: int | None = None
+    rings: int | None = None
+    cuts: int | None = None
+    merge_distance: float | None = None
+    boolean_mode: str | None = None
+    bevel_offset: float | None = None
+    extrude_offset: float | None = None
+
+
+@dataclass(frozen=True)
+class GeometryMeshConversionRequestVO:
+    group_name: str
+    node_type: str
+    node_name: str | None = None
+    action: str = "create_conversion_node"
+    resolution: int | None = None
+    sampling_mode: str | None = None
+    boundary_mode: str | None = None
+    selection_mode: str | None = None
+
+
+@dataclass(frozen=True)
+class GeometryCurveRequestVO:
+    group_name: str
+    node_type: str
+    node_name: str | None = None
+    action: str = "create_curve_primitive"
+    radius: float | None = None
+    resolution: int | None = None
+    spline_type: str | None = None
+    nurbs_order: int | None = None
+    nurbs_weight: float | None = None
+    cyclic: bool | None = None
+    attribute_name: str | None = None
+    text: str | None = None
+
+
+@dataclass(frozen=True)
+class GeometryCurveConversionRequestVO:
+    group_name: str
+    node_type: str
+    node_name: str | None = None
+    action: str = "create_curve_conversion"
+    profile_point_count: int | None = None
+    profile_node: str | None = None
+    grease_pencil_object: str | None = None
+    layer_name: str | None = None
+    fill_open_curve: bool = False
+
+
+@dataclass(frozen=True)
+class GeometryPointsRequestVO:
+    group_name: str
+    node_type: str
+    node_name: str | None = None
+    action: str = "create_points_node"
+    count: int | None = None
+    density: float | None = None
+    seed: int = 0
+    radius: float | None = None
+    grid_dimensions: tuple[int, int, int] | None = None
+    source_geometry: str | None = None
+
+
+@dataclass(frozen=True)
+class GeometryInstanceRequestVO:
+    group_name: str
+    node_type: str
+    node_name: str | None = None
+    action: str = "create_instance_transform"
+    translation: tuple[float, float, float] | None = None
+    rotation: tuple[float, float, float] | None = None
+    scale: tuple[float, float, float] | None = None
+    rotation_axis: str | None = None
+    rotation_angle: float | None = None
+    cluster_threshold: float | None = None
+
+
+@dataclass(frozen=True)
+class GeometryFieldRequestVO:
+    group_name: str
+    node_type: str
+    node_name: str | None = None
+    action: str = "create_field_node"
+    attribute_name: str | None = None
+    new_attribute_name: str | None = None
+    domain: str | None = None
+    interpolation_mode: str | None = None
+    blur_radius: float | None = None
+    source_geometry: str | None = None
+
+
+@dataclass(frozen=True)
+class GeometryTransformRequestVO:
+    group_name: str
+    node_type: str
+    node_name: str | None = None
+    action: str = "apply_transform"
+    translation: tuple[float, float, float] | None = None
+    rotation: tuple[float, float, float] | None = None
+    scale: tuple[float, float, float] | None = None
+    selection_mode: str | None = None
+    distance_bound: float | None = None
+
+
+@dataclass(frozen=True)
+class GeometryUVRequestVO:
+    group_name: str
+    node_type: str
+    node_name: str | None = None
+    action: str = "create_uv_node"
+    material_name: str | None = None
+    margin: float | None = None
+    scale_factor: float | None = None
+
+
+@dataclass(frozen=True)
+class GeometryVolumeRequestVO:
+    group_name: str
+    node_type: str
+    node_name: str | None = None
+    action: str = "create_volume_node"
+    dimensions: tuple[float, float, float] | None = None
+    resolution: tuple[int, int, int] | None = None
+    iterations: int | None = None
+    velocity_scale: float | None = None
+    fillet_radius: float | None = None
+    offset_value: float | None = None
+
+
+@dataclass(frozen=True)
+class GeometryImportRequestVO:
+    group_name: str
+    node_type: str
+    node_name: str | None = None
+    action: str = "create_import_node"
+    file_path: str | None = None
+    csv_columns: tuple[str, ...] = field(default_factory=tuple)
+    font_size: float | None = None
+    sound_name: str | None = None
+
+
+@dataclass(frozen=True)
+class GeometrySceneRequestVO:
+    group_name: str
+    node_type: str
+    node_name: str | None = None
+    action: str = "create_scene_reference"
+    object_name: str | None = None
+    camera_name: str | None = None
+    collection_name: str | None = None
+    bone_name: str | None = None
+
+
+@dataclass(frozen=True)
+class GeometryGreasePencilRequestVO:
+    group_name: str
+    node_type: str
+    node_name: str | None = None
+    action: str = "create_grease_pencil_node"
+    layer_name: str | None = None
+    color: tuple[float, float, float] | None = None
+    opacity: float | None = None
+    depth: float | None = None
+    softness: float | None = None
+
+
+@dataclass(frozen=True)
+class GeometryRoutingRequestVO:
+    group_name: str
+    node_type: str
+    node_name: str | None = None
+    action: str = "create_routing_node"
+    index: int | None = None
+    menu_selection: str | None = None
+    tag_value: str | None = None
+    list_length: int | None = None
+
+
+GeometryOperationRequest = (
+    GeometryGraphRequestVO
+    | GeometryMeshRequestVO
+    | GeometryMeshConversionRequestVO
+    | GeometryCurveRequestVO
+    | GeometryCurveConversionRequestVO
+    | GeometryPointsRequestVO
+    | GeometryInstanceRequestVO
+    | GeometryFieldRequestVO
+    | GeometryTransformRequestVO
+    | GeometryUVRequestVO
+    | GeometryVolumeRequestVO
+    | GeometryImportRequestVO
+    | GeometrySceneRequestVO
+    | GeometryGreasePencilRequestVO
+    | GeometryRoutingRequestVO
+)
+
+GeometryOperationResult = GeometryNodeGroupVO | GeometryNodeMutationVO
