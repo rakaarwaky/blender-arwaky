@@ -1,7 +1,7 @@
 """CLI registry pure helpers — serialisation and state summarisation.
 
 Stateless module-level functions over RegistryStateVo; no I/O, no class.
-The live Registry implementation lives in capabilities_cli_registry.
+The live Registry implementation lives in surface_cli_store.
 """
 
 from __future__ import annotations

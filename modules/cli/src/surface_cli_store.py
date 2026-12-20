@@ -1,7 +1,7 @@
-"""CLI registry capability — thread-safe singleton managing registry.json.
+"""CLI registry store — thread-safe singleton managing registry.json.
 
-Implements IRegistryProtocol with file-backed state: active entity, PID, port.
-Singleton guard and file I/O live here; pure helpers stay in utility_cli_registry.
+Surface store holding active entity, PID, and port state for the CLI surface.
+Pure helpers stay in utility_cli_registry.
 """
 
 from __future__ import annotations
@@ -10,14 +10,12 @@ import json
 import os
 import threading
 
-from modules.cli.src.contract_cli_protocol import IRegistryProtocol
 from modules.cli.src.taxonomy_cli_constant import REGISTRY_DEFAULT_PORT, REGISTRY_FILE
 from modules.cli.src.taxonomy_cli_vo import BlenderPid, CliResultVo, RegistryStateVo
 from modules.shared.src.taxonomy_core_vo import FilePath, PortNumber
 
 
-# ─── Block 1: Module Declaration ───
-class Registry(IRegistryProtocol):
+class Registry:
     """Thread-safe singleton managing registry.json using Taxonomy VOs."""
 
     _instance: Registry | None = None
@@ -29,7 +27,6 @@ class Registry(IRegistryProtocol):
         self._file_lock = threading.Lock()
         self._load()
 
-# ─── Block 2: Module Contract ───
     @classmethod
     def get_instance(cls, registry_path: str = REGISTRY_FILE) -> Registry:
         """Return the process-wide registry singleton, rebinding on path change."""
@@ -127,13 +124,9 @@ class Registry(IRegistryProtocol):
             )
         return None
 
-# ─── Block 3: Module Helpers ───
-def make_registry_from_file(path: FilePath) -> Registry:
-    """Return a fresh non-singleton Registry instance bound to an explicit file path.
 
-    Bypasses the module-level singleton so surfaces that must point at a
-    non-default registry location do not mutate shared process state.
-    """
+def make_registry_from_file(path: FilePath) -> Registry:
+    """Return a fresh non-singleton Registry instance bound to an explicit file path."""
     instance = object.__new__(Registry)
     instance._path = str(path)
     instance._state = RegistryStateVo()
