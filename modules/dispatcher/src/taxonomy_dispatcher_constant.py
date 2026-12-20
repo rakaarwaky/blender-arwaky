@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from .taxonomy_animation_action_constant import ANIMATION_ACTION_SCHEMAS
 from .taxonomy_plugin_action_constant import PLUGIN_ACTION_SCHEMAS
+from .taxonomy_texturing_action_constant import TEXTURING_ACTION_SCHEMAS
 
 DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
     "gateway": {
@@ -951,4 +952,5 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
         },
     },
     "plugin": PLUGIN_ACTION_SCHEMAS,
+    "texturing": TEXTURING_ACTION_SCHEMAS,
 }

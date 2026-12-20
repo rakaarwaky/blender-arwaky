@@ -91,12 +91,13 @@ def _add_common_flags(parser: argparse.ArgumentParser) -> None:
         default=argparse.SUPPRESS,
         help="Show masked structural diagnostics",
     )
-    parser.add_argument(
-        "--color",
-        choices=["auto", "always", "never"],
-        default=argparse.SUPPRESS,
-        help="Color policy for text output",
-    )
+    if not any("--color" in action.option_strings for action in parser._actions):
+        parser.add_argument(
+            "--color",
+            choices=["auto", "always", "never"],
+            default=argparse.SUPPRESS,
+            help="Color policy for text output",
+        )
     parser.add_argument(
         "--no-progress",
         action="store_true",
@@ -397,6 +398,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
         try:
             from modules.asset.src.root_asset_container import create_asset_container
             from modules.cli.src.surface_cli_action_router import CliActionRouter
+            from modules.cli.src.surface_cli_store import Registry
             from modules.config.src.root_config_container import ConfigContainer
             from modules.dispatcher.src.root_dispatcher_container import DispatcherContainer
             from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
@@ -404,6 +406,16 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
             from modules.launcher.src.root_launcher_container import LauncherConfigVO, LauncherContainer
             from modules.plugin.src.root_plugin_container import PluginContainer
             from modules.security.src.root_security_container import create_security_feature
+            from modules.texturing.src.root_texturing_container import create_texturing_feature
+
+            class _CliBridgeCodeExecutor:
+                async def execute_blender_code(self, code: str) -> dict[str, object]:
+                    with BlenderSocketClient(port=Registry.get_instance().get_port()) as client:
+                        response = client.send_command("execute_blender_code", {"code": code})
+                    if response.get("status") != "success":
+                        raise RuntimeError(str(response.get("message", "Blender execution failed")))
+                    payload = response.get("result", {})
+                    return payload if isinstance(payload, dict) else {"result": payload}
 
             launcher_container = LauncherContainer(config=LauncherConfigVO())
             launcher_container.wire()
@@ -414,6 +426,10 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 security_supervisor=security,
                 config_getter=config,
             ).get_orchestrator()
+            texturing = create_texturing_feature(
+                code_executor=_CliBridgeCodeExecutor(),
+                security_validator=security,
+            )
             plugin_container = PluginContainer()
             try:
                 from modules.plugin.src.taxonomy_plugin_vo import PluginId
@@ -431,6 +447,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 security=security,
                 asset=asset,
                 plugin=plugin_container,
+                texturing=texturing,
                 socket_client_factory=lambda port: BlenderSocketClient(port=port),
             )
             dispatcher_container = DispatcherContainer(launcher_action_router=action_router)

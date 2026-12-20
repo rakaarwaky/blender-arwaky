@@ -93,6 +93,28 @@ class CliActionRouter:
         "get_runtime_status",
         "register_executable",
     }
+    _TEXTURING_ACTIONS = {
+        "create_image",
+        "open_image",
+        "resize_image",
+        "reload_image",
+        "transform_image",
+        "add_paint_slot",
+        "apply_texture_paint",
+        "project_image_paint",
+        "set_vertex_color",
+        "smooth_vertex_color",
+        "bake_vertex_dirt",
+        "adjust_vertex_color",
+        "set_weight",
+        "apply_weight_gradient",
+        "assign_weights_from_bones",
+        "create_texture",
+        "configure_texture_nodes",
+        "add_udim_tile",
+        "remove_udim_tile",
+        "manage_render_slot",
+    }
 
     def __init__(
         self,
@@ -103,6 +125,7 @@ class CliActionRouter:
         security: object | None = None,
         asset: object | None = None,
         plugin: object | None = None,
+        texturing: object | None = None,
         dispatcher: object | None = None,
         socket_client_factory: Callable[[int], Any] | None = None,
     ) -> None:
@@ -112,6 +135,7 @@ class CliActionRouter:
         self._security = security
         self._asset = asset
         self._plugin = plugin
+        self._texturing = texturing
         self._dispatcher = dispatcher
         self._socket_client_factory = socket_client_factory
 
@@ -133,6 +157,8 @@ class CliActionRouter:
             return self._execute_plugin_provider(action_name, params)
         if action_name in self._PLUGIN_ACTIONS:
             return self._execute_plugin(action_name, params)
+        if action_name in self._TEXTURING_ACTIONS:
+            return self._execute_texturing(action_name, params)
 
         if self._dispatcher is not None:
             return self._execute_dispatcher(action_name, params)
@@ -192,6 +218,15 @@ class CliActionRouter:
         )
         result = asyncio.run(self._asset.extract_archive(request))
         return asdict(result)
+
+    def _execute_texturing(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        texturing_service: Any = self._texturing
+        if texturing_service is None:
+            raise RuntimeError("Texturing aggregate is not configured")
+        result = asyncio.run(texturing_service.execute(action_name, params))
+        if is_dataclass(result):
+            return asdict(result)
+        return result if isinstance(result, dict) else {"result": result}
 
     def _execute_plugin_provider(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
         """Route explicitly mapped provider operations through the Blender bridge."""

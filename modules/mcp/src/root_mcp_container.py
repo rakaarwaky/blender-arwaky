@@ -16,6 +16,7 @@ from modules.config.src.root_config_container import ConfigContainer
 from modules.dispatcher.src.root_dispatcher_container import create_dispatcher_feature
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
 from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
+from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
 from modules.job.src.root_job_container import create_job_feature
 from modules.mcp.src.utility_response_formatter import (
     envelope_with_tracking,
@@ -30,6 +31,8 @@ from modules.mcp.src.utility_routing_proxy import (
 )
 from modules.security.src.root_security_container import create_security_feature
 from modules.shared.src.taxonomy_core_vo import RequestId, ToolName
+from modules.texturing.src.root_texturing_container import create_texturing_feature
+from modules.texturing.src.taxonomy_texturing_constant import TEXTURING_ACTIONS
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -110,6 +113,18 @@ class _McpSchemaAdapter:
         return schemas
 
 
+class _McpBridgeCodeExecutor:
+    """Gateway adapter executing Blender Python over the active socket bridge."""
+
+    async def execute_blender_code(self, code: str) -> dict[str, object]:
+        with BlenderSocketClient() as client:
+            response = client.send_command("execute_blender_code", {"code": code})
+        if response.get("status") != "success":
+            raise RuntimeError(str(response.get("message", "Blender execution failed")))
+        payload = response.get("result", {})
+        return payload if isinstance(payload, dict) else {"result": payload}
+
+
 class _McpRoutingAdapter:
     """Thin composition adapter routing MCP tool calls to owning feature contracts."""
 
@@ -119,11 +134,13 @@ class _McpRoutingAdapter:
         dispatcher: Any = None,
         config: Any = None,
         diagnostics: Any = None,
+        texturing: Any = None,
     ) -> None:
         self._schema = schema
         self._dispatcher = dispatcher
         self._config = config
         self._diagnostics = diagnostics
+        self._texturing = texturing
 
     async def route_tool_call(
         self,
@@ -134,6 +151,8 @@ class _McpRoutingAdapter:
         if tool_name == "execute_command":
             action = payload.get("action", "")
             args = payload.get("args", {})
+            if str(action) in TEXTURING_ACTIONS and self._texturing is not None:
+                return await self._texturing.execute(str(action), args if isinstance(args, dict) else {})
             if self._dispatcher is not None:
                 request = ActionCommandVO(
                     action_name=str(action),
@@ -249,6 +268,7 @@ class McpContainer:
         self._schema: _McpSchemaAdapter | None = None
         self._response: _McpResponseAdapter | None = None
         self._asset: Any = None
+        self._texturing: Any = None
         self._wired: bool = False
 
     def wire(self) -> None:
@@ -266,6 +286,10 @@ class McpContainer:
             security_supervisor=security,
             config_getter=config,
         ).get_orchestrator()
+        texturing = create_texturing_feature(
+            code_executor=_McpBridgeCodeExecutor(),
+            security_validator=security,
+        )
         dispatcher = create_dispatcher_feature(job_lifecycle=create_job_feature())
 
         async def redact_text(text: str) -> str:
@@ -276,9 +300,15 @@ class McpContainer:
 
         catalog_version = schema.catalog_version()
         self._schema = schema
-        self._routing = _McpRoutingAdapter(schema=schema, dispatcher=dispatcher, config=config)
+        self._routing = _McpRoutingAdapter(
+            schema=schema,
+            dispatcher=dispatcher,
+            config=config,
+            texturing=texturing,
+        )
         self._response = _McpResponseAdapter(catalog_version=catalog_version, redaction_policy=redact_text)
         self._asset = asset
+        self._texturing = texturing
 
         self._wired = True
         logger.info("MCP surface module wired successfully")
@@ -300,6 +330,12 @@ class McpContainer:
         if not self._wired or self._asset is None:
             raise RuntimeError("McpContainer not wired — call wire() first")
         return self._asset
+
+    @property
+    def texturing(self) -> Any:
+        if not self._wired or self._texturing is None:
+            raise RuntimeError("McpContainer not wired — call wire() first")
+        return self._texturing
 
     @property
     def response(self) -> _McpResponseAdapter:
