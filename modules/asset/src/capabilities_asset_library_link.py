@@ -27,11 +27,9 @@ class AssetLibraryLinkCapability(IAssetLibraryLinkProtocol):
         self,
         gateway_client: IGatewayClientProtocol | None = None,
         security_validator: IValidatePathProtocol | None = None,
-        event_publisher: object | None = None,
     ) -> None:
         self.gateway_client = gateway_client
         self.security_validator = security_validator
-        self.event_publisher = event_publisher
 
     # ─── Block 2: Module Contract ───
     async def link_datablocks(self, request: AssetLibraryLinkRequestVO) -> AssetLibraryLinkVO:
@@ -53,7 +51,7 @@ class AssetLibraryLinkCapability(IAssetLibraryLinkProtocol):
         return await resolve_gateway_command(
             self.gateway_client,
             command,
-            lambda result: self._map_library_result(request, result),
+            lambda result: self._map_library_result(request, result, request.link),
             lambda msg: AssetLibraryLinkVO(
                 filepath=request.filepath,
                 category=request.category,
@@ -73,46 +71,49 @@ class AssetLibraryLinkCapability(IAssetLibraryLinkProtocol):
             raise ValueError(f"Valid .blend filepath is required: {filepath}")
         await validate_asset_path(self.security_validator, filepath, AccessMode.READ, operation)
 
-        if request.category not in VALID_LIBRARY_CATEGORIES:
+        if request.category.strip().lower() not in VALID_LIBRARY_CATEGORIES:
             raise ValueError(f"Invalid category: {request.category}")
         if not request.item_names or len(request.item_names) > MAX_LIBRARY_ITEM_NAMES:
             raise ValueError(f"item_names must contain 1..{MAX_LIBRARY_ITEM_NAMES} entries")
         if any(not item.strip() for item in request.item_names):
             raise ValueError("item_names cannot contain empty entries")
 
+        expected_link = request.link
         command: dict[str, object] = {
             "type": operation,
             "filepath": filepath,
             "category": request.category,
             "item_names": list(request.item_names),
-            "link": operation == "link_datablocks",
+            "link": expected_link,
             "limit": int(request.limit),
         }
         return await resolve_gateway_command(
             self.gateway_client,
             command,
-            lambda result: self._map_library_result(request, result),
+            lambda result: self._map_library_result(request, result, expected_link),
             lambda msg: AssetLibraryLinkVO(
                 filepath=request.filepath,
                 category=request.category,
-                link=operation == "link_datablocks",
+                link=expected_link,
                 success=SuccessFlag(False),
                 message=msg,
                 error=ErrorMessage("gateway_unavailable"),
             ),
         )
 
-    def _map_library_result(self, request: AssetLibraryLinkRequestVO, result: dict[str, Any]) -> AssetLibraryLinkVO:
+    def _map_library_result(
+        self, request: AssetLibraryLinkRequestVO, result: dict[str, Any], expected_link: bool
+    ) -> AssetLibraryLinkVO:
         return AssetLibraryLinkVO(
             filepath=request.filepath,
             category=request.category,
-            linked_names=tuple(str(n) for n in result.get("linked_names", [])),
+            linked_names=tuple(str(n) for n in (result.get("linked_names") or [])),
             libraries=tuple(
-                {"name": str(lib.get("name", "")), "path": str(lib.get("path", ""))}
-                for lib in result.get("libraries", [])
+                {"name": str(lib.get("name") or ""), "path": str(lib.get("path") or "")}
+                for lib in (result.get("libraries") or [])
                 if isinstance(lib, dict)
             ),
-            link=bool(result.get("link", request.link)),
+            link=bool(result["link"]) if result.get("link") is not None else expected_link,
             success=SuccessFlag(bool(result.get("success", True))),
-            message=str(result.get("message", "")),
+            message=str(result.get("message") or ""),
         )

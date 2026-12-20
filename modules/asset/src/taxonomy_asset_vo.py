@@ -109,7 +109,7 @@ class AssetLibraryLinkRequestVO:
 
     operation: str = "link"
     filepath: FilePath = FilePath("")
-    category: str = "collections"
+    category: str = "objects"
     item_names: tuple[str, ...] = field(default_factory=tuple)
     link: bool = True
     limit: ResultLimit = ResultLimit(100)

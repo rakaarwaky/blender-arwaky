@@ -11,6 +11,7 @@ from modules.asset.src.capabilities_asset_catalog import AssetCatalogCapability
 from modules.asset.src.capabilities_asset_file_packing import AssetFilePackingCapability
 from modules.asset.src.capabilities_asset_library_link import AssetLibraryLinkCapability
 from modules.asset.src.capabilities_asset_marking import AssetMarkingCapability
+from modules.asset.src.contract_asset_protocol import IAssetSearchProtocol
 from modules.asset.src.root_asset_container import create_asset_container
 from modules.asset.src.taxonomy_asset_vo import (
     AssetCatalogRequestVO,
@@ -25,7 +26,8 @@ from modules.shared.src.taxonomy_domain_error import ValidationError
 
 def _make_gateway(response: dict[str, object] | None = None) -> MagicMock:
     gw = MagicMock()
-    gw.execute_command = AsyncMock(return_value=response or {"success": True, "message": "ok"})
+    payload = {"success": True, "message": "ok"} if response is None else response
+    gw.execute_command = AsyncMock(return_value=payload)
     return gw
 
 
@@ -255,7 +257,7 @@ async def test_file_packing_operations_and_validation() -> None:
 async def test_orchestrator_execute_dispatches_fr006_to_009() -> None:
     gw = _make_gateway({"success": True, "is_asset": True, "packed_count": 2})
     orch = AssetOrchestrator(
-        search_capability=MagicMock(),
+        search_capability=MagicMock(spec=IAssetSearchProtocol),
         marking_capability=AssetMarkingCapability(gateway_client=gw),
         catalog_capability=AssetCatalogCapability(gateway_client=gw),
         library_link_capability=AssetLibraryLinkCapability(gateway_client=gw),
@@ -276,7 +278,7 @@ async def test_orchestrator_execute_dispatches_fr006_to_009() -> None:
     p_res = await orch.execute(AssetFilePackRequestVO(operation="pack_all"))
     assert p_res.success is True
 
-    bare_orch = AssetOrchestrator(search_capability=MagicMock())
+    bare_orch = AssetOrchestrator(search_capability=MagicMock(spec=IAssetSearchProtocol))
     with pytest.raises(ValidationError, match="not configured"):
         await bare_orch.mark_asset(AssetMarkRequestVO(datablock_type="OBJECT", name="Cube"))
 
@@ -284,7 +286,203 @@ async def test_orchestrator_execute_dispatches_fr006_to_009() -> None:
 @pytest.mark.asyncio
 async def test_container_wires_all_four_management_capabilities() -> None:
     gw = _make_gateway({"success": True, "is_asset": True})
-    container = create_asset_container(gateway_client=gw)
+    sec = MagicMock()
+    sec.validate_path = AsyncMock(return_value=PathValidationVO(allowed=True))
+    container = create_asset_container(gateway_client=gw, security_validator=sec)
     orch = container.get_orchestrator()
-    res = await orch.execute(AssetMarkRequestVO(datablock_type="OBJECT", name="Suzanne", operation="mark"))
+
+    assert (await orch.execute(AssetMarkRequestVO(datablock_type="OBJECT", name="Suzanne", operation="mark"))).success
+    assert (
+        await orch.execute(AssetCatalogRequestVO(operation="install_bundle", bundle_path=FilePath("/tmp/b.zip")))
+    ).success
+    assert (
+        await orch.execute(
+            AssetLibraryLinkRequestVO(
+                operation="link",
+                filepath=FilePath("/tmp/lib.blend"),
+                category="objects",
+                item_names=("Chair",),
+            )
+        )
+    ).success
+    assert (
+        await orch.execute(
+            AssetFilePackRequestVO(operation="find_missing_files", target_directory=FilePath("/tmp/assets"))
+        )
+    ).success
+    assert sec.validate_path.await_count == 3
+
+
+@pytest.mark.asyncio
+async def test_orchestrator_dispatches_all_operations_guards_and_telemetry(monkeypatch: pytest.MonkeyPatch) -> None:
+    emitted: list[str] = []
+    monkeypatch.setattr(
+        "modules.asset.src.agent_asset_orchestrator.emit_asset_event",
+        lambda event_name, **_kwargs: emitted.append(event_name),
+    )
+
+    gw = _make_gateway({"success": True, "is_asset": True})
+    orch = AssetOrchestrator(
+        search_capability=MagicMock(spec=IAssetSearchProtocol),
+        marking_capability=AssetMarkingCapability(gateway_client=gw),
+        catalog_capability=AssetCatalogCapability(gateway_client=gw),
+        library_link_capability=AssetLibraryLinkCapability(gateway_client=gw),
+        file_packing_capability=AssetFilePackingCapability(gateway_client=gw),
+    )
+
+    for op in ("mark", "clear", "tag_add", "tag_remove", "screenshot_preview"):
+        await orch.execute(AssetMarkRequestVO(datablock_type="OBJECT", name="Cube", operation=op, tag="prop"))
+    for op, kwargs in (
+        ("create", {"catalog_path": "Props/Chairs"}),
+        ("delete", {"catalog_uuid": "uuid-1"}),
+        ("save", {}),
+        ("refresh", {"library_name": "Default"}),
+        ("install_bundle", {"bundle_path": FilePath("/tmp/bundle.zip")}),
+    ):
+        await orch.execute(AssetCatalogRequestVO(operation=op, **kwargs))
+    for op, kwargs in (
+        ("link", {"filepath": FilePath("/tmp/a.blend"), "item_names": ("Cube",)}),
+        ("append", {"filepath": FilePath("/tmp/a.blend"), "item_names": ("Cube",), "link": False}),
+        ("list_libraries", {}),
+    ):
+        await orch.execute(AssetLibraryLinkRequestVO(operation=op, **kwargs))
+    for op, kwargs in (
+        ("pack_all", {}),
+        ("pack_libraries", {}),
+        ("unpack_all", {}),
+        ("unpack_item", {"item_id": "img_1"}),
+        ("unpack_libraries", {}),
+        ("find_missing_files", {"target_directory": FilePath("/tmp/tex")}),
+        ("normalize_paths", {"path_mode": "absolute"}),
+    ):
+        await orch.execute(AssetFilePackRequestVO(operation=op, **kwargs))
+
+    assert "asset_marked" in emitted
+    assert "asset_cleared" in emitted
+    assert "asset_tag_added" in emitted
+    assert "asset_tag_removed" in emitted
+    assert "asset_preview_generated" in emitted
+    assert "asset_catalog_updated" in emitted
+    assert "library_refreshed" in emitted
+    assert "asset_library_linked" in emitted
+    assert "asset_files_packed" in emitted
+    assert "files_unpacked" in emitted
+    assert "missing_files_checked" in emitted
+    assert "external_paths_normalized" in emitted
+
+    # Suppress telemetry when gateway is unavailable (success=False)
+    emitted.clear()
+    unavail_orch = AssetOrchestrator(
+        search_capability=MagicMock(spec=IAssetSearchProtocol),
+        marking_capability=AssetMarkingCapability(gateway_client=None),
+    )
+    res_unavail = await unavail_orch.execute(AssetMarkRequestVO(datablock_type="OBJECT", name="Cube", operation="mark"))
+    assert res_unavail.success is False
+    assert emitted == []
+
+    # Invalid operations & unknown request type
+    with pytest.raises(ValidationError, match="Unknown asset operation request"):
+        await orch.execute(object())
+    with pytest.raises(ValidationError, match="Unknown asset marking operation"):
+        await orch.execute(AssetMarkRequestVO(datablock_type="OBJECT", name="Cube", operation="bad"))
+    with pytest.raises(ValidationError, match="Unknown asset catalog operation"):
+        await orch.execute(AssetCatalogRequestVO(operation="bad"))
+    with pytest.raises(ValidationError, match="Unknown library link operation"):
+        await orch.execute(AssetLibraryLinkRequestVO(operation="bad"))
+    with pytest.raises(ValidationError, match="Unknown file packing operation"):
+        await orch.execute(AssetFilePackRequestVO(operation="bad"))
+
+    # Missing capability guards for all four
+    bare = AssetOrchestrator(search_capability=MagicMock(spec=IAssetSearchProtocol))
+    with pytest.raises(ValidationError, match="catalog capability"):
+        await bare.create_catalog(AssetCatalogRequestVO(operation="create", catalog_path="A"))
+    with pytest.raises(ValidationError, match="library link capability"):
+        await bare.list_libraries(AssetLibraryLinkRequestVO())
+    with pytest.raises(ValidationError, match="file packing capability"):
+        await bare.pack_all(AssetFilePackRequestVO())
+
+
+@pytest.mark.asyncio
+async def test_capabilities_and_resolver_edge_cases() -> None:
+    # clear_asset defaults is_asset=False when omitted
+    gw_empty = _make_gateway({})
+    mark_cap = AssetMarkingCapability(gateway_client=gw_empty)
+    cleared = await mark_cap.clear_asset(AssetMarkRequestVO(datablock_type="object", name="Cube"))
+    assert cleared.is_asset is False
+    with pytest.raises(ValueError, match="Invalid tag name"):
+        await mark_cap.mark_asset(AssetMarkRequestVO(datablock_type="OBJECT", name="Cube", tags=("   ",)))
+
+    # Catalog validation & unavailable fallback
+    cat_unavail = AssetCatalogCapability(gateway_client=None)
+    cat_res = await cat_unavail.save_catalogs(AssetCatalogRequestVO(operation="save"))
+    assert cat_res.error == "gateway_unavailable"
+    with pytest.raises(ValueError, match="Bundle path is required"):
+        await cat_unavail.install_bundle(AssetCatalogRequestVO(operation="install_bundle"))
+
+    # Library link validation & unavailable fallback
+    lib_unavail = AssetLibraryLinkCapability(gateway_client=None)
+    lib_res = await lib_unavail.list_libraries(AssetLibraryLinkRequestVO())
+    assert lib_res.error == "gateway_unavailable"
+    with pytest.raises(ValueError, match="limit must be"):
+        await lib_unavail.list_libraries(AssetLibraryLinkRequestVO(limit=ResultLimit(1001)))
+    with pytest.raises(ValueError, match="item_names must contain"):
+        await lib_unavail.link_datablocks(AssetLibraryLinkRequestVO(filepath=FilePath("/tmp/a.blend"), item_names=()))
+    with pytest.raises(ValueError, match="cannot contain empty entries"):
+        await lib_unavail.link_datablocks(
+            AssetLibraryLinkRequestVO(filepath=FilePath("/tmp/a.blend"), item_names=("   ",))
+        )
+
+    # Resolver error classification
+    gw_val_err = _make_gateway({"status": "error", "error_type": "validation", "message": "bad input"})
+    with pytest.raises(ValueError, match="bad input"):
+        await AssetCatalogCapability(gateway_client=gw_val_err).save_catalogs(AssetCatalogRequestVO(operation="save"))
+
+    gw_rt_err = _make_gateway({"status": "error", "message": "socket disconnected"})
+    with pytest.raises(RuntimeError, match="socket disconnected"):
+        await AssetCatalogCapability(gateway_client=gw_rt_err).save_catalogs(AssetCatalogRequestVO(operation="save"))
+
+    gw_direct_val = MagicMock()
+    gw_direct_val.execute_command = AsyncMock(side_effect=ValueError("direct value error"))
+    with pytest.raises(ValueError, match="direct value error"):
+        await AssetCatalogCapability(gateway_client=gw_direct_val).save_catalogs(
+            AssetCatalogRequestVO(operation="save")
+        )
+
+
+@pytest.mark.asyncio
+async def test_packing_sub_operations_preserved_and_unpack_item_validated() -> None:
+    gw = _make_gateway({"success": True, "packed_count": 1})
+    cap = AssetFilePackingCapability(gateway_client=gw)
+    res_lib = await cap.pack_all(AssetFilePackRequestVO(operation="pack_libraries"))
+    assert res_lib.operation == "pack_libraries"
+    assert gw.execute_command.call_args[0][0]["type"] == "pack_libraries"
+
+    res_unpack_item = await cap.unpack_all(AssetFilePackRequestVO(operation="unpack_item", item_id="tex_01"))
+    assert res_unpack_item.operation == "unpack_item"
+    assert gw.execute_command.call_args[0][0]["type"] == "unpack_item"
+
+    with pytest.raises(ValueError, match="item_id is required"):
+        await cap.unpack_all(AssetFilePackRequestVO(operation="unpack_item"))
+
+
+@pytest.mark.asyncio
+async def test_append_datablocks_defaults_link_false_when_gateway_omits_link() -> None:
+    gw = _make_gateway({"success": True, "linked_names": ["Hero"]})
+    cap = AssetLibraryLinkCapability(gateway_client=gw)
+    req = AssetLibraryLinkRequestVO(
+        filepath=FilePath("/tmp/hero.blend"),
+        category="objects",
+        item_names=("Hero",),
+        link=False,
+    )
+    res = await cap.append_datablocks(req)
+    assert res.link is False
+
+
+@pytest.mark.asyncio
+async def test_add_asset_tag_accepts_tags_tuple_fallback() -> None:
+    gw = _make_gateway({"success": True, "is_asset": True, "tags": ["prop"]})
+    cap = AssetMarkingCapability(gateway_client=gw)
+    res = await cap.add_asset_tag(AssetMarkRequestVO(datablock_type="OBJECT", name="Cube", tags=("prop",)))
     assert res.success is True
+    assert gw.execute_command.call_args[0][0]["tag"] == "prop"

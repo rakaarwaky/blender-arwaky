@@ -9,6 +9,7 @@ from .contract_asset_protocol import (
     IAssetImportProtocol,
     IAssetLibraryLinkProtocol,
     IAssetMarkingProtocol,
+    IAssetProviderConnection,
     IAssetProviderProtocol,
     IAssetSearchProtocol,
 )

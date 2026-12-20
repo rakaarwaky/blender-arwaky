@@ -16,6 +16,9 @@ from modules.asset.src.contract_asset_protocol import (
 )
 
 if TYPE_CHECKING:
+    from modules.gateway.src.contract_gateway_protocol import IGatewayClientProtocol
+    from modules.security.src.contract_security_protocol import IValidatePathProtocol
+
     from .agent_asset_orchestrator import AssetOrchestrator
 
 logger = logging.getLogger("BlenderMCPServer")
@@ -32,11 +35,11 @@ class AssetContainer:
     def __init__(
         self,
         connection: IAssetProviderConnection,
-        security_validator: object | None = None,
+        security_validator: IValidatePathProtocol | None = None,
         security_supervisor: object | None = None,
         job_scheduler: object | None = None,
         config_getter: object | None = None,
-        gateway_client: object | None = None,
+        gateway_client: IGatewayClientProtocol | None = None,
         event_publisher: object | None = None,
     ) -> None:
         self._connection = connection
@@ -106,22 +109,18 @@ class AssetContainer:
             metadata = AssetProviderMetadataCapability()
             marking = AssetMarkingCapability(
                 gateway_client=self._gateway_client,
-                event_publisher=self._event_publisher,
             )
             catalog = AssetCatalogCapability(
                 gateway_client=self._gateway_client,
                 security_validator=self._security_validator,
-                event_publisher=self._event_publisher,
             )
             library_link = AssetLibraryLinkCapability(
                 gateway_client=self._gateway_client,
                 security_validator=self._security_validator,
-                event_publisher=self._event_publisher,
             )
             file_packing = AssetFilePackingCapability(
                 gateway_client=self._gateway_client,
                 security_validator=self._security_validator,
-                event_publisher=self._event_publisher,
             )
 
             self._orchestrator = AssetOrchestrator(

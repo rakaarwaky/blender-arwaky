@@ -409,10 +409,12 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
             launcher_container.wire()
             config = ConfigContainer().build()
             security = create_security_feature()
+            gateway_client = BlenderSocketClient()
             asset = create_asset_container(
                 security_validator=security,
                 security_supervisor=security,
                 config_getter=config,
+                gateway_client=gateway_client,
             ).get_orchestrator()
             plugin_container = PluginContainer()
             try:

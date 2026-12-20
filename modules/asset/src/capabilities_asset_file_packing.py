@@ -20,11 +20,9 @@ class AssetFilePackingCapability(IAssetFilePackingProtocol):
         self,
         gateway_client: IGatewayClientProtocol | None = None,
         security_validator: IValidatePathProtocol | None = None,
-        event_publisher: object | None = None,
     ) -> None:
         self.gateway_client = gateway_client
         self.security_validator = security_validator
-        self.event_publisher = event_publisher
 
     # ─── Block 2: Module Contract ───
     async def pack_all(self, request: AssetFilePackRequestVO) -> AssetFilePackStateVO:
@@ -57,8 +55,14 @@ class AssetFilePackingCapability(IAssetFilePackingProtocol):
 
     # ─── Block 3: Module Helpers ───
     async def _execute_packing_operation(self, request: AssetFilePackRequestVO, operation: str) -> AssetFilePackStateVO:
+        if request.operation in ("pack_all", "pack_libraries", "unpack_all", "unpack_item", "unpack_libraries"):
+            op = request.operation
+        else:
+            op = operation
+        if op == "unpack_item" and not request.item_id:
+            raise ValueError("item_id is required for unpack_item operation")
         command: dict[str, object] = {
-            "type": operation,
+            "type": op,
             "unpack_method": request.unpack_method,
             "target_directory": str(request.target_directory) if request.target_directory else None,
             "item_id": request.item_id,
@@ -68,16 +72,16 @@ class AssetFilePackingCapability(IAssetFilePackingProtocol):
             self.gateway_client,
             command,
             lambda result: AssetFilePackStateVO(
-                operation=operation,
-                packed_count=int(result.get("packed_count", 0)),
-                unpacked_paths=tuple(FilePath(str(p)) for p in result.get("unpacked_paths", [])),
-                resolved_files=tuple(FilePath(str(f)) for f in result.get("resolved_files", [])),
-                missing_files=tuple(str(m) for m in result.get("missing_files", [])),
+                operation=op,
+                packed_count=int(result.get("packed_count") or 0),
+                unpacked_paths=tuple(FilePath(str(p)) for p in (result.get("unpacked_paths") or [])),
+                resolved_files=tuple(FilePath(str(f)) for f in (result.get("resolved_files") or [])),
+                missing_files=tuple(str(m) for m in (result.get("missing_files") or [])),
                 success=SuccessFlag(bool(result.get("success", True))),
-                message=str(result.get("message", "")),
+                message=str(result.get("message") or ""),
             ),
             lambda msg: AssetFilePackStateVO(
-                operation=operation,
+                operation=op,
                 success=SuccessFlag(False),
                 message=msg,
                 error=ErrorMessage("gateway_unavailable"),

@@ -20,11 +20,9 @@ class AssetCatalogCapability(IAssetCatalogProtocol):
         self,
         gateway_client: IGatewayClientProtocol | None = None,
         security_validator: IValidatePathProtocol | None = None,
-        event_publisher: object | None = None,
     ) -> None:
         self.gateway_client = gateway_client
         self.security_validator = security_validator
-        self.event_publisher = event_publisher
 
     # ─── Block 2: Module Contract ───
     async def create_catalog(self, request: AssetCatalogRequestVO) -> AssetCatalogStateVO:
@@ -62,29 +60,30 @@ class AssetCatalogCapability(IAssetCatalogProtocol):
 
     # ─── Block 3: Module Helpers ───
     async def _execute_catalog_operation(self, request: AssetCatalogRequestVO, operation: str) -> AssetCatalogStateVO:
+        catalog_path = request.catalog_path.strip() if request.catalog_path else None
         command: dict[str, object] = {
             "type": operation,
-            "catalog_path": request.catalog_path,
-            "catalog_uuid": request.catalog_uuid,
-            "library_name": request.library_name,
+            "catalog_path": catalog_path,
+            "catalog_uuid": request.catalog_uuid.strip() if request.catalog_uuid else None,
+            "library_name": request.library_name.strip() if request.library_name else None,
             "bundle_path": str(request.bundle_path) if request.bundle_path else None,
         }
         return await resolve_gateway_command(
             self.gateway_client,
             command,
             lambda result: AssetCatalogStateVO(
-                catalog_path=str(result.get("catalog_path", request.catalog_path or "")) or None,
-                catalog_uuid=str(result.get("catalog_uuid", request.catalog_uuid or "")) or None,
-                library_name=str(result.get("library_name", request.library_name or "")) or None,
+                catalog_path=str(result.get("catalog_path") or request.catalog_path or "") or None,
+                catalog_uuid=str(result.get("catalog_uuid") or request.catalog_uuid or "") or None,
+                library_name=str(result.get("library_name") or request.library_name or "") or None,
                 catalogs=tuple(
-                    {"path": str(c.get("path", "")), "uuid": str(c.get("uuid", ""))}
-                    for c in result.get("catalogs", [])
+                    {"path": str(c.get("path") or ""), "uuid": str(c.get("uuid") or "")}
+                    for c in (result.get("catalogs") or [])
                     if isinstance(c, dict)
                 ),
-                libraries=tuple(str(lib) for lib in result.get("libraries", [])),
+                libraries=tuple(str(lib) for lib in (result.get("libraries") or [])),
                 saved=bool(result.get("saved", operation == "save_catalogs")),
                 success=SuccessFlag(bool(result.get("success", True))),
-                message=str(result.get("message", "")),
+                message=str(result.get("message") or ""),
             ),
             lambda msg: AssetCatalogStateVO(
                 catalog_path=request.catalog_path,

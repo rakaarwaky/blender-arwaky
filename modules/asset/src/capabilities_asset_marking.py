@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import dataclasses
+
 from modules.asset.src.contract_asset_protocol import IAssetMarkingProtocol
 from modules.asset.src.taxonomy_asset_constant import (
     MAX_ASSET_TAG_LENGTH,
@@ -21,10 +23,8 @@ class AssetMarkingCapability(IAssetMarkingProtocol):
     def __init__(
         self,
         gateway_client: IGatewayClientProtocol | None = None,
-        event_publisher: object | None = None,
     ) -> None:
         self.gateway_client = gateway_client
-        self.event_publisher = event_publisher
 
     # ─── Block 2: Module Contract ───
     async def mark_asset(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
@@ -37,16 +37,12 @@ class AssetMarkingCapability(IAssetMarkingProtocol):
 
     async def add_asset_tag(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
         """Add a bounded tag to a marked asset."""
-        tag = (request.tag or "").strip()
-        if not tag or len(tag) > MAX_ASSET_TAG_LENGTH:
-            raise ValueError(f"Invalid tag name: must be 1..{MAX_ASSET_TAG_LENGTH} chars")
+        request = self._normalize_single_tag(request)
         return await self._execute_marking_operation(request, "add_asset_tag")
 
     async def remove_asset_tag(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
         """Remove a tag from a marked asset."""
-        tag = (request.tag or "").strip()
-        if not tag or len(tag) > MAX_ASSET_TAG_LENGTH:
-            raise ValueError(f"Invalid tag name: must be 1..{MAX_ASSET_TAG_LENGTH} chars")
+        request = self._normalize_single_tag(request)
         return await self._execute_marking_operation(request, "remove_asset_tag")
 
     async def generate_asset_preview(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
@@ -54,6 +50,14 @@ class AssetMarkingCapability(IAssetMarkingProtocol):
         return await self._execute_marking_operation(request, "generate_asset_preview")
 
     # ─── Block 3: Module Helpers ───
+    def _normalize_single_tag(self, request: AssetMarkRequestVO) -> AssetMarkRequestVO:
+        tag = (request.tag or "").strip() or (request.tags[0].strip() if request.tags else "")
+        if not tag or len(tag) > MAX_ASSET_TAG_LENGTH:
+            raise ValueError(f"Invalid tag name: must be 1..{MAX_ASSET_TAG_LENGTH} chars")
+        if not request.tag or request.tag != tag:
+            return dataclasses.replace(request, tag=tag)
+        return request
+
     async def _execute_marking_operation(self, request: AssetMarkRequestVO, operation: str) -> AssetMetadataVO:
         datablock_type = str(request.datablock_type).upper()
         if datablock_type not in VALID_ASSET_DATABLOCK_TYPES:
@@ -62,17 +66,21 @@ class AssetMarkingCapability(IAssetMarkingProtocol):
             raise ValueError("Target data-block name is required")
         if len(request.tags) > MAX_ASSET_TAGS_PER_ASSET:
             raise ValueError(f"Maximum {MAX_ASSET_TAGS_PER_ASSET} tags allowed")
+        normalized_tags: list[str] = []
         for tag in request.tags:
-            if not tag.strip() or len(tag.strip()) > MAX_ASSET_TAG_LENGTH:
+            stripped_tag = tag.strip()
+            if not stripped_tag or len(stripped_tag) > MAX_ASSET_TAG_LENGTH:
                 raise ValueError(f"Invalid tag name: must be 1..{MAX_ASSET_TAG_LENGTH} chars")
+            normalized_tags.append(stripped_tag)
 
+        normalized_single_tag = request.tag.strip() if request.tag else None
         command: dict[str, object] = {
             "type": operation,
             "datablock_type": datablock_type,
-            "name": str(request.name),
+            "name": str(request.name).strip(),
             "single_user": request.single_user,
-            "tags": list(request.tags),
-            "tag": request.tag,
+            "tags": normalized_tags,
+            "tag": normalized_single_tag,
             "preview": request.preview,
             "metadata": {
                 "author": request.author,
@@ -88,7 +96,7 @@ class AssetMarkingCapability(IAssetMarkingProtocol):
                 datablock_type=request.datablock_type,
                 name=request.name,
                 is_asset=bool(result.get("is_asset", operation != "clear_asset")),
-                tags=tuple(str(t) for t in result.get("tags", request.tags)),
+                tags=tuple(str(t) for t in (result.get("tags") if result.get("tags") is not None else request.tags)),
                 author=str(result["author"]) if result.get("author") is not None else request.author,
                 description=str(result["description"])
                 if result.get("description") is not None
@@ -97,7 +105,7 @@ class AssetMarkingCapability(IAssetMarkingProtocol):
                 copyright=str(result["copyright"]) if result.get("copyright") is not None else request.copyright,
                 preview_available=bool(result.get("preview_available", request.preview)),
                 success=SuccessFlag(bool(result.get("success", True))),
-                message=str(result.get("message", "")),
+                message=str(result.get("message") or ""),
             ),
             lambda msg: AssetMetadataVO(
                 datablock_type=request.datablock_type,

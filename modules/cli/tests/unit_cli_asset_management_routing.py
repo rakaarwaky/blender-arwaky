@@ -6,14 +6,23 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
+from modules.asset.src.contract_asset_aggregate import IAssetAggregate
 from modules.asset.src.taxonomy_asset_vo import (
     AssetCatalogStateVO,
     AssetFilePackStateVO,
+    AssetImportBlenderVO,
     AssetLibraryLinkVO,
     AssetMetadataVO,
 )
 from modules.cli.src.surface_cli_action_router import CliActionRouter
-from modules.shared.src.taxonomy_core_vo import FilePath, SuccessFlag
+from modules.shared.src.taxonomy_core_vo import (
+    AssetCollectionName,
+    AssetFormatHint,
+    AssetName,
+    DuplicatePolicy,
+    FilePath,
+    SuccessFlag,
+)
 
 
 def test_cli_router_requires_asset_container() -> None:
@@ -23,7 +32,7 @@ def test_cli_router_requires_asset_container() -> None:
 
 
 def test_cli_router_routes_fr006_to_009_to_asset_orchestrator() -> None:
-    asset = MagicMock()
+    asset = MagicMock(spec=IAssetAggregate)
     asset.execute = AsyncMock(
         side_effect=[
             AssetMetadataVO(datablock_type="OBJECT", name="Cube", is_asset=True, success=SuccessFlag(True)),
@@ -54,3 +63,62 @@ def test_cli_router_routes_fr006_to_009_to_asset_orchestrator() -> None:
     r4 = router.execute_action("pack_all", {})
     assert r4["packed_count"] == 4
     assert asset.execute.await_count == 4
+
+
+def test_cli_router_import_asset_and_all_management_actions() -> None:
+    asset = MagicMock(spec=IAssetAggregate)
+    asset.import_asset = AsyncMock(
+        return_value=AssetImportBlenderVO(
+            file_path=FilePath("/tmp/chair.glb"),
+            asset_type="model",
+            target_collection=AssetCollectionName("Props"),
+            scale_normalization=True,
+            duplicate_policy=DuplicatePolicy("skip"),
+            format_hint=AssetFormatHint("GLB"),
+            asset_name=AssetName("Chair"),
+            success=True,
+        )
+    )
+    asset.execute = AsyncMock(
+        return_value=AssetMetadataVO(datablock_type="OBJECT", name="Cube", is_asset=True, success=SuccessFlag(True))
+    )
+    router = CliActionRouter(launcher=MagicMock(), asset=asset)
+
+    imported = router.execute_action(
+        "import_asset",
+        {
+            "file_path": "/tmp/chair.glb",
+            "asset_type": "model",
+            "target_collection": "Props",
+            "scale_normalization": True,
+            "duplicate_policy": "skip",
+            "format_hint": "GLB",
+            "asset_name": "Chair",
+        },
+    )
+    assert imported["success"] is True
+    import_vo = asset.import_asset.call_args[0][0]
+    assert isinstance(import_vo, AssetImportBlenderVO)
+    assert import_vo.target_collection == AssetCollectionName("Props")
+    assert import_vo.scale_normalization is True
+    assert import_vo.duplicate_policy == DuplicatePolicy("skip")
+    assert import_vo.format_hint == AssetFormatHint("GLB")
+    assert import_vo.asset_name == AssetName("Chair")
+
+    for action_name, params in (
+        ("clear_asset", {"name": "Cube"}),
+        ("add_asset_tag", {"name": "Cube", "tag": "wood"}),
+        ("remove_asset_tag", {"name": "Cube", "tag": "wood"}),
+        ("generate_asset_preview", {"name": "Cube"}),
+        ("delete_catalog", {"catalog_uuid": "u-1"}),
+        ("save_catalogs", {}),
+        ("refresh_library", {}),
+        ("install_bundle", {"bundle_path": "/tmp/b.zip"}),
+        ("append_datablocks", {"filepath": "/tmp/lib.blend", "item_names": ["Chair"]}),
+        ("list_libraries", {"limit": 10}),
+        ("unpack_all", {"unpack_method": "USE_LOCAL"}),
+        ("find_missing_files", {"target_directory": "/tmp/tex"}),
+        ("normalize_external_paths", {"path_mode": "absolute"}),
+    ):
+        router.execute_action(action_name, params)
+    assert asset.execute.await_count == 13

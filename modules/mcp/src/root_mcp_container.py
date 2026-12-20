@@ -14,18 +14,16 @@ from typing import Any
 
 from modules.asset.src.root_asset_container import create_asset_container
 from modules.asset.src.taxonomy_asset_vo import (
-    AssetCatalogRequestVO,
     AssetDownloadCacheVO,
     AssetExtractArchiveVO,
-    AssetFilePackRequestVO,
     AssetImportBlenderVO,
-    AssetLibraryLinkRequestVO,
-    AssetMarkRequestVO,
 )
+from modules.asset.src.utility_asset_shared_resolver import ASSET_ACTIONS, build_asset_management_request
 from modules.config.src.root_config_container import ConfigContainer
 from modules.dispatcher.src.root_dispatcher_container import create_dispatcher_feature
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
 from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
+from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
 from modules.job.src.root_job_container import create_job_feature
 from modules.mcp.src.utility_response_formatter import (
     envelope_with_tracking,
@@ -40,13 +38,16 @@ from modules.mcp.src.utility_routing_proxy import (
 )
 from modules.security.src.root_security_container import create_security_feature
 from modules.shared.src.taxonomy_core_vo import (
+    AssetCollectionName,
+    AssetFormatHint,
     AssetId,
+    AssetName,
     AssetType,
+    DuplicatePolicy,
     FilePath,
     MaxSize,
     ProviderName,
     RequestId,
-    ResultLimit,
     SearchQuery,
     ToolName,
 )
@@ -133,30 +134,7 @@ class _McpSchemaAdapter:
 class _McpRoutingAdapter:
     """Thin composition adapter routing MCP tool calls to owning feature contracts."""
 
-    _ASSET_ACTIONS = {
-        "search_assets",
-        "get_provider_metadata",
-        "download_asset",
-        "extract_asset",
-        "import_asset",
-        "mark_asset",
-        "clear_asset",
-        "add_asset_tag",
-        "remove_asset_tag",
-        "generate_asset_preview",
-        "create_catalog",
-        "delete_catalog",
-        "save_catalogs",
-        "refresh_library",
-        "install_bundle",
-        "link_datablocks",
-        "append_datablocks",
-        "list_libraries",
-        "pack_all",
-        "unpack_all",
-        "find_missing_files",
-        "normalize_external_paths",
-    }
+    _ASSET_ACTIONS: frozenset[str] = ASSET_ACTIONS
 
     def __init__(
         self,
@@ -237,99 +215,40 @@ class _McpRoutingAdapter:
                     max_size=MaxSize(int(params["max_size"])) if params.get("max_size") is not None else None,
                 )
             )
-            return asdict(res) if is_dataclass(res) else res
+            return asdict(res) if is_dataclass(res) and not isinstance(res, type) else res
         if action == "extract_asset":
             res = await self._asset.extract_archive(
                 AssetExtractArchiveVO(
                     artifact_path=FilePath(str(params.get("artifact_path", ""))),
                     destination=FilePath(str(params.get("destination", ""))),
+                    max_entries=int(params.get("max_entries", 1000)),
+                    max_extracted_size=int(params.get("max_extracted_size", 1_073_741_824)),
+                    allow_symlinks=bool(params.get("allow_symlinks", False)),
                 )
             )
-            return asdict(res) if is_dataclass(res) else res
+            return asdict(res) if is_dataclass(res) and not isinstance(res, type) else res
         if action == "import_asset":
             res = await self._asset.import_asset(
                 AssetImportBlenderVO(
                     file_path=FilePath(str(params.get("file_path", ""))),
                     asset_type=AssetType(str(params.get("asset_type", "model"))),
-                    asset_name=str(params.get("asset_name", "")),
-                )
+                    target_collection=AssetCollectionName(str(params["target_collection"]))
+                    if params.get("target_collection")
+                    else None,
+                    scale_normalization=bool(params.get("scale_normalization", False)),
+                    duplicate_policy=DuplicatePolicy(str(params.get("duplicate_policy", "rename"))),
+                    format_hint=AssetFormatHint(str(params["format_hint"])) if params.get("format_hint") else None,
+                    asset_name=AssetName(str(params["asset_name"])) if params.get("asset_name") else None,
+                ),
             )
-            return asdict(res) if is_dataclass(res) else res
+            return asdict(res) if is_dataclass(res) and not isinstance(res, type) else res
         req = self._build_asset_management_request(action, params)
         res = await self._asset.execute(req)
-        return asdict(res) if is_dataclass(res) else res
+        return asdict(res) if is_dataclass(res) and not isinstance(res, type) else res
 
     @staticmethod
     def _build_asset_management_request(action: str, params: dict[str, Any]) -> object:
-        marking_ops = {
-            "mark_asset": "mark",
-            "clear_asset": "clear",
-            "add_asset_tag": "tag_add",
-            "remove_asset_tag": "tag_remove",
-            "generate_asset_preview": "screenshot_preview",
-        }
-        if action in marking_ops:
-            raw_tags = params.get("tags", [])
-            tags = tuple(str(t) for t in raw_tags) if isinstance(raw_tags, (list, tuple)) else ()
-            return AssetMarkRequestVO(
-                datablock_type=str(params.get("datablock_type", "OBJECT")),
-                name=str(params.get("name", "")),
-                operation=marking_ops[action],
-                single_user=bool(params.get("single_user", False)),
-                tags=tags,
-                tag=str(params["tag"]) if params.get("tag") is not None else None,
-                author=str(params["author"]) if params.get("author") is not None else None,
-                description=str(params["description"]) if params.get("description") is not None else None,
-                license=str(params["license"]) if params.get("license") is not None else None,
-                copyright=str(params["copyright"]) if params.get("copyright") is not None else None,
-                preview=bool(params.get("preview", False)),
-            )
-        catalog_ops = {
-            "create_catalog": "create",
-            "delete_catalog": "delete",
-            "save_catalogs": "save",
-            "refresh_library": "refresh",
-            "install_bundle": "install_bundle",
-        }
-        if action in catalog_ops:
-            return AssetCatalogRequestVO(
-                operation=catalog_ops[action],
-                catalog_path=str(params["catalog_path"]) if params.get("catalog_path") is not None else None,
-                catalog_uuid=str(params["catalog_uuid"]) if params.get("catalog_uuid") is not None else None,
-                library_name=str(params["library_name"]) if params.get("library_name") is not None else None,
-                bundle_path=FilePath(str(params["bundle_path"])) if params.get("bundle_path") is not None else None,
-            )
-        library_ops = {
-            "link_datablocks": "link",
-            "append_datablocks": "append",
-            "list_libraries": "list_libraries",
-        }
-        if action in library_ops:
-            raw_names = params.get("item_names", [])
-            names = tuple(str(n) for n in raw_names) if isinstance(raw_names, (list, tuple)) else ()
-            return AssetLibraryLinkRequestVO(
-                filepath=FilePath(str(params.get("filepath", ""))),
-                category=str(params.get("category", "objects")),
-                item_names=names,
-                operation=library_ops[action],
-                link=bool(params.get("link", action == "link_datablocks")),
-                limit=ResultLimit(int(params.get("limit", 100))),
-            )
-        packing_ops = {
-            "pack_all": "pack_all",
-            "unpack_all": "unpack_all",
-            "find_missing_files": "find_missing_files",
-            "normalize_external_paths": "normalize_paths",
-        }
-        return AssetFilePackRequestVO(
-            operation=packing_ops[action],
-            unpack_method=str(params.get("unpack_method", "USE_LOCAL")),
-            target_directory=(
-                FilePath(str(params["target_directory"])) if params.get("target_directory") is not None else None
-            ),
-            item_id=str(params["item_id"]) if params.get("item_id") is not None else None,
-            path_mode=str(params.get("path_mode", "relative")),
-        )
+        return build_asset_management_request(action, params)
 
     async def validate_tool_input(
         self,
@@ -429,10 +348,12 @@ class McpContainer:
         schema = _McpSchemaAdapter()
         config = ConfigContainer().build()
         security = create_security_feature()
+        gateway_client = BlenderSocketClient()
         asset = create_asset_container(
             security_validator=security,
             security_supervisor=security,
             config_getter=config,
+            gateway_client=gateway_client,
         ).get_orchestrator()
         dispatcher = create_dispatcher_feature(job_lifecycle=create_job_feature())
 
