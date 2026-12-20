@@ -93,6 +93,28 @@ class CliActionRouter:
         "get_runtime_status",
         "register_executable",
     }
+    _SCULPTING_ACTIONS = {
+        "set_sculpt_mode",
+        "symmetrize_sculpt",
+        "set_pivot_position",
+        "apply_brush_stroke",
+        "apply_mesh_filter",
+        "apply_cloth_filter",
+        "configure_dyntopo",
+        "flood_fill_dyntopo",
+        "configure_multires",
+        "subdivide_multires",
+        "voxel_remesh",
+        "quad_remesh",
+        "init_mask",
+        "filter_mask",
+        "mask_from_cavity",
+        "extract_masked_mesh",
+        "init_face_sets",
+        "create_face_set",
+        "edit_face_set",
+        "extract_face_set",
+    }
 
     def __init__(
         self,
@@ -103,6 +125,7 @@ class CliActionRouter:
         security: object | None = None,
         asset: object | None = None,
         plugin: object | None = None,
+        sculpting: object | None = None,
         dispatcher: object | None = None,
         socket_client_factory: Callable[[int], Any] | None = None,
     ) -> None:
@@ -112,6 +135,7 @@ class CliActionRouter:
         self._security = security
         self._asset = asset
         self._plugin = plugin
+        self._sculpting = sculpting
         self._dispatcher = dispatcher
         self._socket_client_factory = socket_client_factory
 
@@ -133,6 +157,8 @@ class CliActionRouter:
             return self._execute_plugin_provider(action_name, params)
         if action_name in self._PLUGIN_ACTIONS:
             return self._execute_plugin(action_name, params)
+        if action_name in self._SCULPTING_ACTIONS and self._sculpting is not None:
+            return self._execute_sculpting(action_name, params)
 
         if self._dispatcher is not None:
             return self._execute_dispatcher(action_name, params)
@@ -449,6 +475,105 @@ class CliActionRouter:
                 LauncherConfigVO(),
                 str(path) if path else None,
             )
+        if is_dataclass(result):
+            return asdict(result)
+        return result if isinstance(result, dict) else {"result": result}
+
+    def _execute_sculpting(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        from modules.sculpting.src.taxonomy_sculpting_vo import (
+            DyntopoRequestVO,
+            FaceSetRequestVO,
+            SculptMaskRequestVO,
+            SculptModeRequestVO,
+            SculptRemeshRequestVO,
+            SculptStrokePointVO,
+            SculptStrokeRequestVO,
+        )
+
+        object_name = str(params.get("object_name", ""))
+        correlation_id = str(params.get("correlation_id", ""))
+
+        def _as_float(val: object, default: float) -> float:
+            return default if val is None else float(str(val))
+
+        def _as_int(val: object, default: int) -> int:
+            return default if val is None else int(str(val))
+
+        if action_name in {"set_sculpt_mode", "symmetrize_sculpt", "set_pivot_position"}:
+            request: object = SculptModeRequestVO(
+                object_name=object_name,
+                enabled=bool(params.get("enabled", True)),
+                symmetry_x=bool(params.get("symmetry_x", True)),
+                symmetry_y=bool(params.get("symmetry_y", False)),
+                symmetry_z=bool(params.get("symmetry_z", False)),
+                direction=str(params.get("direction", "POSITIVE_X")),
+                pivot_mode=str(params.get("pivot_mode", "ORIGIN")),
+                correlation_id=correlation_id,
+            )
+        elif action_name in {"apply_brush_stroke", "apply_mesh_filter", "apply_cloth_filter"}:
+            raw_points = params.get("stroke_points") or []
+            points: list[SculptStrokePointVO] = []
+            if isinstance(raw_points, (list, tuple)):
+                for item in raw_points:
+                    if isinstance(item, SculptStrokePointVO):
+                        points.append(item)
+                    elif isinstance(item, dict):
+                        loc = item.get("location", (0.0, 0.0, 0.0))
+                        points.append(
+                            SculptStrokePointVO(
+                                location=(float(loc[0]), float(loc[1]), float(loc[2])),
+                                pressure=_as_float(item.get("pressure"), 1.0),
+                            )
+                        )
+            request = SculptStrokeRequestVO(
+                object_name=object_name,
+                brush_type=str(params.get("brush_type", "DRAW")),
+                radius=_as_float(params.get("radius"), 50.0),
+                strength=_as_float(params.get("strength"), 0.5),
+                stroke_points=tuple(points),
+                filter_type=str(
+                    params.get("filter_type", "GRAVITY" if action_name == "apply_cloth_filter" else "SMOOTH")
+                ),
+                correlation_id=correlation_id,
+            )
+        elif action_name in {"configure_dyntopo", "flood_fill_dyntopo"}:
+            request = DyntopoRequestVO(
+                object_name=object_name,
+                enabled=bool(params.get("enabled", True)),
+                detail_size=_as_float(params.get("detail_size"), 12.0),
+                refine_method=str(params.get("refine_method", "SUBDIVIDE_COLLAPSE")),
+                type_method=str(params.get("type_method", "RELATIVE")),
+                correlation_id=correlation_id,
+            )
+        elif action_name in {"configure_multires", "subdivide_multires", "voxel_remesh", "quad_remesh"}:
+            request = SculptRemeshRequestVO(
+                object_name=object_name,
+                levels=_as_int(params.get("levels"), 1),
+                sculpt_levels=_as_int(params.get("sculpt_levels"), 1),
+                render_levels=_as_int(params.get("render_levels"), 2),
+                voxel_size=_as_float(params.get("voxel_size"), 0.1),
+                target_faces=_as_int(params.get("target_faces"), 4000),
+                correlation_id=correlation_id,
+            )
+        elif action_name in {"init_mask", "filter_mask", "mask_from_cavity", "extract_masked_mesh"}:
+            request = SculptMaskRequestVO(
+                object_name=object_name,
+                init_mode=str(params.get("init_mode", "RANDOM_PER_VERTEX")),
+                filter_type=str(params.get("filter_type", "SMOOTH")),
+                iterations=_as_int(params.get("iterations"), 1),
+                threshold=_as_float(params.get("threshold"), 0.5),
+                correlation_id=correlation_id,
+            )
+        else:
+            request = FaceSetRequestVO(
+                object_name=object_name,
+                init_mode=str(params.get("init_mode", "LOOSE_PARTS")),
+                edit_mode=str(params.get("edit_mode", "GROW")),
+                strength=_as_float(params.get("strength"), 0.5),
+                correlation_id=correlation_id,
+            )
+
+        result = asyncio.run(getattr(self._sculpting, action_name)(request))
         if is_dataclass(result):
             return asdict(result)
         return result if isinstance(result, dict) else {"result": result}
