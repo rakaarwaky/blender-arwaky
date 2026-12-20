@@ -1,0 +1,6 @@
+[project]
+name = "blender-arwaky-compositor"
+version = "1.6.5"
+description = "BlenderArwaky compositor domain module"
+requires-python = ">=3.11"
+dependencies = []
