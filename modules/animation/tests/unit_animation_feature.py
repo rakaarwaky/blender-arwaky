@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import pytest
 
-from modules.animation.src.capabilities_animation_executor import AnimationExecutor
 from modules.animation.src.root_animation_container import create_animation_feature
 
 
@@ -52,7 +51,7 @@ async def test_animation_rejects_unsupported_path_before_gateway() -> None:
     gateway = FakeGateway({})
 
     with pytest.raises(ValueError, match="Unsupported animation data path"):
-        await AnimationExecutor(gateway).insert_keyframe("Cube", 1, "location.x")
+        await create_animation_feature(gateway).insert_keyframe("Cube", 1, "location.x")
 
     _require(gateway.codes == [], "test assertion failed")
 
@@ -62,7 +61,7 @@ async def test_animation_timeline_rejects_out_of_range_current_frame() -> None:
     gateway = FakeGateway({})
 
     with pytest.raises(ValueError, match="within the timeline range"):
-        await AnimationExecutor(gateway).set_timeline(1, 10, 20)
+        await create_animation_feature(gateway).set_timeline(1, 10, 20)
 
 
 @pytest.mark.asyncio
@@ -96,7 +95,7 @@ async def test_animation_import_rejects_unsupported_format_before_gateway(tmp_pa
     source_path = tmp_path / "animation.glb"
 
     with pytest.raises(ValueError, match="importer must be fbx or bvh"):
-        await AnimationExecutor(gateway).import_animation_file(str(source_path))
+        await create_animation_feature(gateway).import_animation_file(str(source_path))
 
     _require(gateway.codes == [], "test assertion failed")
 
@@ -170,7 +169,7 @@ async def test_animation_rejects_pose_blend_outside_bounds() -> None:
     gateway = FakeGateway({})
 
     with pytest.raises(ValueError, match="blend_factor"):
-        await AnimationExecutor(gateway).apply_pose_asset("Rigify", "T-Pose", blend_factor=1.1)
+        await create_animation_feature(gateway).apply_pose_asset("Rigify", "T-Pose", blend_factor=1.1)
 
     _require(gateway.codes == [], "test assertion failed")
 
@@ -197,7 +196,7 @@ async def test_animation_rejects_shape_key_value_outside_bounds() -> None:
     gateway = FakeGateway({})
 
     with pytest.raises(ValueError, match="value must be between"):
-        await AnimationExecutor(gateway).set_shape_key_keyframe("Body", "Smile", 1.2, 1)
+        await create_animation_feature(gateway).set_shape_key_keyframe("Body", "Smile", 1.2, 1)
 
     _require(gateway.codes == [], "test assertion failed")
 
@@ -400,6 +399,6 @@ async def test_animation_pose_bone_keyframe_rejects_unsupported_path() -> None:
     gateway = FakeGateway({})
 
     with pytest.raises(ValueError, match="Unsupported pose bone animation data path"):
-        await AnimationExecutor(gateway).insert_pose_bone_keyframe("Armature", "Bone", 1, "location.x")
+        await create_animation_feature(gateway).insert_pose_bone_keyframe("Armature", "Bone", 1, "location.x")
 
     _require(gateway.codes == [], "test assertion failed")

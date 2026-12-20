@@ -4,16 +4,29 @@ from __future__ import annotations
 
 from modules.animation.src.agent_animation_orchestrator import AnimationOrchestrator
 from modules.animation.src.capabilities_animation_executor import AnimationExecutor
+from modules.animation.src.capabilities_animation_import_executor import AnimationImportExecutor
+from modules.animation.src.capabilities_animation_keyframe_executor import AnimationKeyframeExecutor
+from modules.animation.src.capabilities_animation_nla_bake_executor import AnimationNlaBakeExecutor
 from modules.animation.src.capabilities_animation_nla_executor import AnimationNlaExecutor
+from modules.animation.src.capabilities_animation_nla_layer_executor import AnimationNlaLayerExecutor
+from modules.animation.src.capabilities_animation_pose_executor import AnimationPoseExecutor
+from modules.animation.src.capabilities_animation_timeline_executor import AnimationTimelineExecutor
 
 
 class AnimationContainer:
     """Wire the injected gateway executor to the Animation agent."""
 
     def __init__(self, code_executor: object) -> None:
-        executor = AnimationExecutor(code_executor)
-        nla_executor = AnimationNlaExecutor(code_executor)
-        self._orchestrator = AnimationOrchestrator(executor, nla_executor)
+        self._orchestrator = AnimationOrchestrator(
+            state=AnimationExecutor(code_executor),
+            keyframe=AnimationKeyframeExecutor(code_executor),
+            timeline=AnimationTimelineExecutor(code_executor),
+            nla_track_strip=AnimationNlaExecutor(code_executor),
+            nla_layer_mask=AnimationNlaLayerExecutor(code_executor),
+            nla_bake_validation=AnimationNlaBakeExecutor(code_executor),
+            pose_asset=AnimationPoseExecutor(code_executor),
+            import_link=AnimationImportExecutor(code_executor),
+        )
 
     @property
     def aggregate(self) -> AnimationOrchestrator:
