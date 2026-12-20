@@ -36,39 +36,6 @@ Progress tracking for the MCP surface. Entries mirror the functional requirement
 | Risk | None |
 | Updated | 2026-12-14 |
 
-### DS-MCP-001: Expose MCP Tools
-
-| Aspect | Detail |
-| --- | --- |
-| State | Ready |
-| Done | None |
-| In Progress | None |
-| Risk | None |
-| Updated | 2026-12-14 |
-
-### DS-MCP-002: Route Tool Calls
-
-| Aspect | Detail |
-| --- | --- |
-| State | Ready |
-| Done | None |
-| In Progress | None |
-| Risk | None |
-| Updated | 2026-12-14 |
-
-### DS-MCP-003: Format MCP Responses
-
-| Aspect | Detail |
-| --- | --- |
-| State | Ready |
-| Done | None |
-| In Progress | None |
-| Risk | None |
-| Updated | 2026-12-14 |
-
-
-
-
 ## Reference
 
 | Artifact | Purpose | Link |
