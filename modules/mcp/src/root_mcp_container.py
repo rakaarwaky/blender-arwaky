@@ -59,12 +59,16 @@ class McpContainer:
             config_getter=config,
         ).get_orchestrator()
         from modules.cli.src.surface_cli_action_router import CliActionRouter
+        from modules.dispatcher.src.root_dispatcher_container import create_dispatcher_feature
+
+        dispatcher = create_dispatcher_feature(job_lifecycle=create_job_feature())
         action_router = CliActionRouter(
             create_launcher_feature(),
             job=create_job_feature(),
             config=config,
             security=security,
             asset=asset,
+            dispatcher=dispatcher,
         )
         self._routing = McpRoutingImpl(schema=schema, action_router=action_router)
 

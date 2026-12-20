@@ -108,6 +108,7 @@ class CliActionRouter:
         security: object | None = None,
         asset: object | None = None,
         plugin: object | None = None,
+        dispatcher: object | None = None,
     ) -> None:
         self._launcher = launcher
         self._job = job
@@ -115,6 +116,7 @@ class CliActionRouter:
         self._security = security
         self._asset = asset
         self._plugin = plugin
+        self._dispatcher = dispatcher
 
     def execute_action(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
         if action_name in self._LAUNCHER_ACTIONS:
@@ -130,12 +132,25 @@ class CliActionRouter:
         if action_name in self._PLUGIN_ACTIONS:
             return self._execute_plugin(action_name, params)
 
+        if self._dispatcher is not None:
+            return self._execute_dispatcher(action_name, params)
+
         wire_action = action_name
         with _get_socket_client(_get_registry().get_port()) as client:
             response = client.send_command(wire_action, params)
         if response.get("status") != "success":
             raise RuntimeError(str(response.get("message", f"Action failed: {action_name}")))
         result = response.get("result", {})
+        return result if isinstance(result, dict) else {"result": result}
+
+    def _execute_dispatcher(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        """Delegate a non-local action to the dispatcher aggregate for sync dispatch."""
+        from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
+
+        request = ActionCommandVO(action_name=action_name, parameters=params)
+        result = self._dispatcher.execute_action(request)
+        if is_dataclass(result):
+            return asdict(result)
         return result if isinstance(result, dict) else {"result": result}
 
     def _execute_asset(self, action_name: str, params: dict[str, object]) -> dict[str, object]:

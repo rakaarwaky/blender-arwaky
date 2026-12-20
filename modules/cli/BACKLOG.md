@@ -2,7 +2,7 @@
 
 ## Progress Overview
 
-Progress tracking for the CLI surface. Entries mirror the design requirements in [DESIGN.md](DESIGN.md); status vocabulary is defined in the root [ROADMAP.md](../../ROADMAP.md).
+Progress tracking for the CLI surface. Entries mirror the functional requirements in [FRD.md](FRD.md); status vocabulary is defined in the root [ROADMAP.md](../../ROADMAP.md).
 
 ## Backlog Status
 
@@ -41,6 +41,7 @@ Progress tracking for the CLI surface. Entries mirror the design requirements in
 | Artifact | Purpose | Link |
 | --- | --- | --- |
 | PRD | Business goals and scope | [PRD.md](../../PRD.md) |
+| FRD | Functional requirements specification | [FRD.md](FRD.md) |
 | DESIGN | Surface design contract | [DESIGN.md](DESIGN.md) |
 | Roadmap | Timeline, phasing, and dependencies | [ROADMAP.md](../../ROADMAP.md) |
 | Architecture | System boundaries, tech stack, and infra | [ARCHITECTURE.md](../../ARCHITECTURE.md) |
