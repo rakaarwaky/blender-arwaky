@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import pytest
 
-from modules.common import RequestId, ToolName
+from modules.shared.src.taxonomy_core_vo import (
+    RequestId,
+    ToolName,
+)
 from modules.mcp.src.root_mcp_container import create_mcp_feature
 
 

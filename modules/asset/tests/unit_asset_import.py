@@ -12,7 +12,10 @@ import pathlib
 import pytest
 
 from modules.asset.src.capabilities_asset_import import AssetImportCapability
-from modules.common import AssetType, FilePath
+from modules.shared.src.taxonomy_core_vo import (
+    AssetType,
+    FilePath,
+)
 
 # ─── Mock Gateway Client ───────────────────────────────────────────────────
 

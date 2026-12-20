@@ -414,7 +414,7 @@ def _absolute_shared_parts(module: str) -> list[str] | None:
     Examples:
         modules.shared.src -> []
         modules.shared.src.common -> ["common"]
-        modules.common.helper -> ["common", "helper"]
+        modules.shared.src.taxonomy_core_vo -> ["taxonomy_core_vo"]
     """
     if module == "modules.shared.src":
         return []

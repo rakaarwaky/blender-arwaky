@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     JobId,
     JobState,
     Timestamp,

@@ -11,7 +11,7 @@ import json
 
 import pytest
 
-from modules.common import Prompt
+from modules.shared.src.taxonomy_core_vo import Prompt
 from modules.render.src.capabilities_render_camera_config_executor import (
     RenderCameraConfigExecutor,
 )

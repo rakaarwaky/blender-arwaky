@@ -25,7 +25,7 @@ class Registry(IRegistryProtocol):
     _instance: Registry | None = None
     _lock = threading.Lock()
 
-# ─── Block 3: Module Helpers ───
+    @classmethod
     def __new__(cls, registry_path: str = REGISTRY_FILE) -> Registry:
         if cls._instance is None:
             with cls._lock:
@@ -38,8 +38,8 @@ class Registry(IRegistryProtocol):
                     cls._instance = instance
         return cls._instance
 
-    @classmethod
 # ─── Block 2: Module Contract ───
+    @classmethod
     def reset(cls) -> None:
         with cls._lock:
             cls._instance = None
@@ -130,7 +130,7 @@ class Registry(IRegistryProtocol):
             )
         return None
 
-
+# ─── Block 3: Module Helpers ───
 def describe_state_vo(state: RegistryStateVo, path: str = REGISTRY_FILE) -> dict[str, object]:
     """Describe a registry state VO in a stable, serialisable mapping.
 
@@ -166,3 +166,45 @@ def registry_state_summary(registry: Registry) -> str:
     if state.active_entity is None:
         return "no active Blender instance"
     return f"active: {state.active_entity} port={registry.get_port()} pid={registry.get_pid()}"
+
+def is_registry_file_valid(path: str) -> bool:
+    """Return True when *path* exists and contains valid JSON with required keys.
+
+    A registry file that cannot be parsed or that omits the port key is
+    treated as invalid so callers can fail fast instead of silently using
+    defaults.
+    """
+    try:
+        with open(path, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, json.JSONDecodeError):
+        return False
+    return isinstance(data, dict) and "port" in data
+
+
+def normalise_registry_data(raw: dict[str, object]) -> dict[str, object]:
+    """Coerce a parsed registry payload to the canonical registry shape.
+
+    Missing keys are filled with defaults so that a partially written file
+    still yields a usable :class:`RegistryStateVo`.
+    """
+    return {
+        "active_entity": raw.get("active_entity"),
+        "port": raw.get("port", DEFAULT_PORT),
+        "pid": raw.get("pid"),
+    }
+
+
+def registry_round_trip(raw: dict[str, object]) -> RegistryStateVo:
+    """Normalise then materialise a registry payload into a fresh VO.
+
+    This is the pure, in-memory path used by tests that must not touch the
+    filesystem or the module singleton.
+    """
+    normalised = normalise_registry_data(raw)
+    return RegistryStateVo(
+        active_entity=normalised.get("active_entity"),
+        port=PortNumber(int(normalised.get("port", DEFAULT_PORT))),
+        pid=BlenderPid(int(normalised["pid"])) if normalised.get("pid") is not None else None,
+    )
+

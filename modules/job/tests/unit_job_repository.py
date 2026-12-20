@@ -11,7 +11,7 @@ from collections.abc import Callable
 
 import pytest
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     ErrorString,
     JobId,
     Progress,

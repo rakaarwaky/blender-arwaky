@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     CoordinateList,
     ObjectName,
     PrimitiveType,

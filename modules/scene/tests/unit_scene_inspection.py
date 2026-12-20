@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     CleanupMode,
     ObjectCount,
     SuccessFlag,

@@ -19,7 +19,7 @@ import pytest
 
 from modules.asset.src.capabilities_asset_extract import AssetExtractCapability
 from modules.asset.src.taxonomy_asset_vo import ArchiveExtractionVO
-from modules.common import FilePath
+from modules.shared.src.taxonomy_core_vo import FilePath
 from modules.security.src.contract_security_protocol import (
     IExtractArchiveProtocol,
 )

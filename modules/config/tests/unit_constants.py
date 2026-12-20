@@ -6,7 +6,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from modules.common import ConfigMetadata
+from modules.shared.src.taxonomy_core_vo import ConfigMetadata
 from modules.config import (
     DEFAULT_POLICY_MODE,
     DEFAULT_SETTINGS,

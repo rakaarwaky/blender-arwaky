@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-from modules.common import ActionName
+from modules.shared.src.taxonomy_core_vo import ActionName
 from modules.telemetry.src.capabilities_telemetry_classifier import (
     TelemetryEventClassifier,
 )

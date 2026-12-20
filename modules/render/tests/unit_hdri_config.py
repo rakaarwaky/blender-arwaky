@@ -10,7 +10,7 @@ import json
 
 import pytest
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     FilePath,
     LightStrength,
     Prompt,
