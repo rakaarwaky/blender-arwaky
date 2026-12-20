@@ -5,7 +5,9 @@ from __future__ import annotations
 from dataclasses import replace
 
 from .contract_plugin_protocol import (
-    PluginOperationProtocol as IPluginOperationProtocol,
+    PluginOperationProtocol,
+)
+from .contract_plugin_protocol import (
     PluginRegistryProtocol as IPluginRegistryProtocol,
 )
 from .taxonomy_plugin_vo import (

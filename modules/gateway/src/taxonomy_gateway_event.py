@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from modules.common import Host, PortNumber
 from modules.gateway.src.taxonomy_gateway_vo import ConnectionState
+from modules.shared.src.taxonomy_core_vo import Host, PortNumber
 
 # ============================================================
 # Connection Events

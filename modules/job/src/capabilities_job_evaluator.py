@@ -7,7 +7,6 @@ Does NOT mutate state — Agent applies transition via repository.
 
 from __future__ import annotations
 
-from modules.common import JobState
 from modules.job.src.contract_job_protocol import IJobCancellation as IJobCancellationProtocol
 from modules.job.src.taxonomy_job_constant import (
     CANCELLATION_ACCEPTED,
@@ -23,6 +22,8 @@ from modules.job.src.taxonomy_job_vo import (
 )
 from modules.job.src.utility_job_sanitizer import sanitize_cancellation_reason
 from modules.job.src.utility_job_signaler import signal_executor
+from modules.shared.src.taxonomy_core_vo import JobState
+
 
 # ─── Block 1: Module Declaration ───
 class JobCancellationEvaluator(IJobCancellationProtocol):

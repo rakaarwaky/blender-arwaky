@@ -1,6 +1,5 @@
 import bpy
 
-
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.preferences.addon_enable(module="rigify")
 bpy.ops.object.armature_human_metarig_add()

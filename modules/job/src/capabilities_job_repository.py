@@ -16,15 +16,10 @@ import threading
 from collections.abc import Callable
 from pathlib import Path
 
-from modules.common import (
-    ErrorString,
-    JobId,
-    JobState,
-    Progress,
-    Timestamp,
-)
 from modules.job.src.contract_job_protocol import (
     IJobEventPublisher,
+)
+from modules.job.src.contract_job_protocol import (
     IJobLifecycle as IJobLifecycleProtocol,
 )
 from modules.job.src.taxonomy_job_constant import (
@@ -78,6 +73,13 @@ from modules.job.src.utility_job_transition import (
     count_active,
     create_record,
     transition_record,
+)
+from modules.shared.src.taxonomy_core_vo import (
+    ErrorString,
+    JobId,
+    JobState,
+    Progress,
+    Timestamp,
 )
 
 logger = logging.getLogger("BlenderMCPServer")

@@ -12,17 +12,16 @@ Structure:
 
 import logging
 
-from modules.common import (
-    ObjectName,
-    Prompt,
-    SuccessFlag,
-)
-
 # No utility imports needed — all string formatting done inline
 from modules.object.src.contract_object_protocol import ICreatePrimitiveProtocol
 from modules.object.src.taxonomy_object_constant import NON_MESH_PRIMITIVES, PRIMITIVE_OPS_MAP
 from modules.object.src.taxonomy_object_error import InvalidPrimitiveTypeError
 from modules.object.src.taxonomy_object_vo import CreatePrimitiveVO
+from modules.shared.src.taxonomy_core_vo import (
+    ObjectName,
+    Prompt,
+    SuccessFlag,
+)
 
 logger = logging.getLogger("BlenderMCPServer")
 

@@ -16,13 +16,13 @@ from modules.asset.src.taxonomy_asset_constant import (
     SUPPORTED_IMPORT_FORMATS,
 )
 from modules.asset.src.utility_file_format_detector import detect_format_by_magic
-from modules.common import (
+from modules.gateway.src.contract_gateway_protocol import IGatewayClientProtocol
+from modules.shared.src.taxonomy_core_vo import (
     AssetCollectionName,
     AssetFormatHint,
     AssetType,
     FilePath,
 )
-from modules.gateway.src.contract_gateway_protocol import IGatewayClientProtocol
 
 logger = logging.getLogger("BlenderMCPServer")
 

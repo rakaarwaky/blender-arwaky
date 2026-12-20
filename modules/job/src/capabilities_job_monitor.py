@@ -18,6 +18,7 @@ from modules.job.src.taxonomy_job_constant import (
 from modules.job.src.taxonomy_job_vo import JobStatusSnapshot
 from modules.job.src.utility_job_sanitizer import redact_metadata
 
+
 # ─── Block 1: Module Declaration ───
 class JobStatusMonitor(IJobMonitorProtocol):
     """Projects raw snapshots into safe, consumer-ready read models."""

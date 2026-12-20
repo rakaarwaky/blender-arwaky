@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     AssetId,
     CoordinateList,
     MaterialName,
@@ -164,3 +164,20 @@ class ApplyModifierVO:
     modifier_type: ObjectType = field(default_factory=lambda: ObjectType(""))
     applied_destructively: SuccessFlag = field(default=SuccessFlag(False))
     message: str = ""
+
+
+# ─── Aggregate request/result unions (AES402: single execute dispatch) ──────
+
+# Union of all object-operation request VOs — the single execute() input.
+ObjectOperationRequest = (
+    PlaceAssetVO
+    | CreatePrimitiveVO
+    | SetObjectTransformVO
+    | SetMaterialVO
+    | ApplyModifierVO
+    | DeleteObjectVO
+    | GetObjectInfoVO
+)
+
+# Union of all object-operation result types — the single execute() output.
+ObjectOperationResult = ObjectOperationRequest

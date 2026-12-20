@@ -7,7 +7,11 @@ All errors use explicit typed classes — no bare strings.
 
 from __future__ import annotations
 
-from modules.common import (
+from modules.gateway.src.taxonomy_gateway_constant import (
+    DEFAULT_COMMAND_TIMEOUT_MS,
+    DEFAULT_EXECUTION_TIMEOUT_MS,
+)
+from modules.shared.src.taxonomy_core_vo import (
     ActionName,
     Details,
     DurationMs,
@@ -18,10 +22,6 @@ from modules.common import (
     RequestId,
     TaskUuid,
     VersionString,
-)
-from modules.gateway.src.taxonomy_gateway_constant import (
-    DEFAULT_COMMAND_TIMEOUT_MS,
-    DEFAULT_EXECUTION_TIMEOUT_MS,
 )
 
 # VO singleton defaults (B008-safe: no constructor calls in argument defaults)

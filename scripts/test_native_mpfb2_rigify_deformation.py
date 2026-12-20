@@ -2,11 +2,11 @@ import math
 import sys
 
 import bpy
-from mathutils import Vector
 
 sys.path.insert(0, "/home/ubuntu/blender-arwaky")
-from blender_mcp_addon.server import BlenderMCPServer
 from bl_ext.user_default.mpfb.services.humanservice import HumanService
+
+from blender_mcp_addon.server import BlenderMCPServer
 
 
 def evaluated_points(obj):

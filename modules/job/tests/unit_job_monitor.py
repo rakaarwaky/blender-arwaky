@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import pytest
 
-from modules.job.src.capabilities_job_monitor import JobStatusMonitor
 from modules.common import (
     ErrorString,
     JobId,
@@ -18,6 +17,7 @@ from modules.common import (
     ResultUrl,
     Timestamp,
 )
+from modules.job.src.capabilities_job_monitor import JobStatusMonitor
 from modules.job.src.taxonomy_job_constant import (
     JOB_STATE_CANCELLED,
     JOB_STATE_COMPLETED,

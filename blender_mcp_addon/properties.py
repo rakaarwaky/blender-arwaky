@@ -1,8 +1,8 @@
 import logging
 import os
 
-import bpy  # type: ignore
-from bpy.props import (  # type: ignore
+import bpy
+from bpy.props import (
     BoolProperty,
     EnumProperty,
     FloatProperty,

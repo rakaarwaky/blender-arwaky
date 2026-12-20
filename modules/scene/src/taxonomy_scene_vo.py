@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     CleanupMode,
     CoordinateList,
     ObjectCount,
@@ -23,6 +23,7 @@ from modules.common import (
     SceneId,
     SuccessFlag,
 )
+
 from .taxonomy_scene_constant import (
     CLEANUP_MODE_ALL,
     DEFAULT_CHILD_HANDLING_POLICY,

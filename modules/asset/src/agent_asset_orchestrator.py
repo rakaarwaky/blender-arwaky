@@ -13,7 +13,6 @@ across search, download, extract, import, and provider metadata.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
 from typing import cast
 
 from modules.asset.src.contract_asset_aggregate import IAssetAggregate
@@ -29,35 +28,24 @@ from modules.asset.src.taxonomy_asset_vo import (
     AssetDownloadCacheVO,
     AssetExtractArchiveVO,
     AssetImportBlenderVO,
+    AssetOperationResult,
+    AssetProviderMetadataRequest,
+    AssetSearchRequest,
 )
-from modules.common import AssetId, ProviderName, SearchQuery, StringList
-from modules.common import ValidationError
+from modules.asset.src.utility_asset_telemetry import emit_asset_event
+from modules.shared.src.taxonomy_core_vo import AssetId, ProviderName, SearchQuery, StringList
+from modules.shared.src.taxonomy_domain_error import ValidationError
 
 logger = logging.getLogger("BlenderMCPServer")
 
 
-def _emit_event(event_name: str, **kwargs: object) -> None:
-    """Emit FRD-specified telemetry event via diagnostics logging.
-
-    FRD Events: asset_searched, asset_downloaded, asset_cached,
-    asset_extracted, asset_imported, provider_degraded
-    """
-    payload = {
-        "event": event_name,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        **kwargs,
-    }
-    logger.info("telemetry.asset.event=%s payload=%s", event_name, payload)
-
-
 # ─── Block 1: Module Declaration ───
 class AssetOrchestrator(IAssetAggregate):
-    """Asset orchestrator with workflow state enforcement.
+    """Asset orchestrator for search, download, extract, import, and metadata.
 
-    BF01: Workflow state tracking ensures download→extract→import ordering.
-    Preconditions are checked before each operation:
-    - extract requires the asset to have been downloaded first
-    - import requires the asset to have been downloaded and extracted first
+    Delegates to capability protocols (FR-AST-001..005). Workflow ordering
+    (download→extract→import) is enforced by precondition checks in the
+    corresponding methods.
     """
 
     def __init__(
@@ -73,28 +61,29 @@ class AssetOrchestrator(IAssetAggregate):
         self._extract = extract_capability
         self._import = import_capability
         self._metadata = metadata_capability
-        # BF01: Workflow state tracking — instance-level for thread safety
-        self._workflow_states: dict[str, dict[str, bool]] = {}
 
 # ─── Block 3: Module Helpers ───
-    def _asset_key(self, provider: str, asset_id: str) -> str:
-        return f"{provider}:{asset_id}"
-
-    def _set_workflow_state(self, provider: str, asset_id: str, **states: bool) -> None:
-        key = self._asset_key(provider, asset_id)
-        if key not in self._workflow_states:
-            self._workflow_states[key] = {}
-        self._workflow_states[key].update(states)
-
-    def _get_workflow_state(self, provider: str, asset_id: str) -> dict[str, bool]:
-        return self._workflow_states.get(self._asset_key(provider, asset_id), {})
 
 # ─── Block 2: Module Contract ───
+    async def execute(self, request: object) -> AssetOperationResult:
+        """Dispatch one asset operation by the request VO type (AES402)."""
+        if isinstance(request, AssetSearchRequest):
+            return await self.search(request.query, request.providers)
+        if isinstance(request, AssetDownloadCacheVO):
+            return await self.download_to_cache(request)
+        if isinstance(request, AssetExtractArchiveVO):
+            return await self.extract_archive(request)
+        if isinstance(request, AssetImportBlenderVO):
+            return await self.import_asset(request)
+        if isinstance(request, AssetProviderMetadataRequest):
+            return await self.get_provider_metadata(request.provider_name, request.asset_id)
+        raise ValidationError(f"Unknown asset operation request: {type(request).__name__}")
+
     async def search(self, query: SearchQuery, providers: StringList | None = None) -> list[AssetMetadata]:
         result = await self._search.search_all(query, providers)
         assets: list[dict[str, object]] = result.get("assets", [])
 
-        _emit_event("asset_searched", result_count=len(assets), providers=providers or [])
+        emit_asset_event("asset_searched", result_count=len(assets), providers=providers or [])
 
         return [
             AssetMetadata(
@@ -120,13 +109,10 @@ class AssetOrchestrator(IAssetAggregate):
             background=False,
         )
 
-        # BF01: Track download state for workflow enforcement
-        self._set_workflow_state(str(request.provider), str(request.asset_id), downloaded=raw.get("success", False))
-
         if raw.get("success"):
-            _emit_event("asset_downloaded", file_path=raw.get("file_path"), cached=raw.get("cached"))
+            emit_asset_event("asset_downloaded", file_path=raw.get("file_path"), cached=raw.get("cached"))
             if raw.get("cached"):
-                _emit_event("asset_cached", cache_key=f"{request.provider}:{request.asset_id}")
+                emit_asset_event("asset_cached", cache_key=f"{request.provider}:{request.asset_id}")
 
         return AssetDownloadCacheVO(
             provider=request.provider,
@@ -162,7 +148,7 @@ class AssetOrchestrator(IAssetAggregate):
         )
 
         if raw.get("success"):
-            _emit_event("asset_extracted", extracted_count=len(raw.get("extracted_files", ())))
+            emit_asset_event("asset_extracted", extracted_count=len(raw.get("extracted_files", ())))
 
         return AssetExtractArchiveVO(
             artifact_path=request.artifact_path,
@@ -194,10 +180,7 @@ class AssetOrchestrator(IAssetAggregate):
         )
 
         if raw.get("success"):
-            _emit_event("asset_imported", object_count=len(raw.get("object_names", ())))
-
-        # BF01: Update workflow state
-        self._set_workflow_state(str(request.asset_type), str(request.file_path), imported=raw.get("success", False))
+            emit_asset_event("asset_imported", object_count=len(raw.get("object_names", ())))
 
         return AssetImportBlenderVO(
             file_path=request.file_path,
@@ -222,6 +205,6 @@ class AssetOrchestrator(IAssetAggregate):
         # Emit provider degraded event if provider has limited capability
         capabilities = await self._metadata.get_provider_capabilities(provider_name)
         if capabilities.get("rate_limit") is not None:
-            _emit_event("provider_degraded", provider=str(provider_name), rate_limit=capabilities.get("rate_limit"))
+            emit_asset_event("provider_degraded", provider=str(provider_name), rate_limit=capabilities.get("rate_limit"))
 
         return {"provider_metadata": result}

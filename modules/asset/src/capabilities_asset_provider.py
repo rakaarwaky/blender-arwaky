@@ -13,7 +13,7 @@ from modules.asset.src.contract_asset_protocol import (
     IAssetProviderProtocol,
 )
 from modules.asset.src.taxonomy_asset_metadata_vo import ProviderMetadataVO
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     AssetId,
     AssetType,
     ProviderName,

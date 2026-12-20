@@ -10,12 +10,6 @@ import json
 
 import pytest
 
-from modules.render.src.capabilities_render_scene_image_executor import (
-    RenderSceneImageExecutor,
-)
-from modules.render.src.capabilities_render_viewport_capture_executor import (
-    RenderViewportCaptureExecutor,
-)
 from modules.common import (
     FilePath,
     ImageFormat,
@@ -25,6 +19,12 @@ from modules.common import (
     ResolutionX,
     ResolutionY,
     UseDenoising,
+)
+from modules.render.src.capabilities_render_scene_image_executor import (
+    RenderSceneImageExecutor,
+)
+from modules.render.src.capabilities_render_viewport_capture_executor import (
+    RenderViewportCaptureExecutor,
 )
 from modules.render.src.taxonomy_render_vo import (
     RenderSceneVO,

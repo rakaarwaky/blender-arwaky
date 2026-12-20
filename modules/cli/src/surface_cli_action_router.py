@@ -6,21 +6,10 @@ import asyncio
 import json
 from dataclasses import asdict, is_dataclass
 
-from modules.common import (
-    AssetId,
-    AssetType,
-    FilePath,
-    JobId,
-    MaxSize,
-    ProviderName,
-    SearchQuery,
-)
-
 from modules.asset.src.taxonomy_asset_vo import (
     AssetDownloadCacheVO,
     AssetExtractArchiveVO,
 )
-from modules.cli.src import _registry, _socket_client
 from modules.job.src.taxonomy_job_vo import (
     CancellationReason,
     CancelTaskCommand,
@@ -46,6 +35,27 @@ from modules.plugin.src.taxonomy_plugin_vo import (
     PluginSha256,
     PluginSourceUrl,
 )
+from modules.shared.src.taxonomy_core_vo import (
+    AssetId,
+    AssetType,
+    FilePath,
+    JobId,
+    MaxSize,
+    ProviderName,
+    SearchQuery,
+)
+
+
+def _get_registry():
+    from modules.cli.src import _registry
+
+    return _registry()
+
+
+def _get_socket_client(port: int):
+    from modules.cli.src import _socket_client
+
+    return _socket_client(port)
 
 
 class CliActionRouter:
@@ -121,7 +131,7 @@ class CliActionRouter:
             return self._execute_plugin(action_name, params)
 
         wire_action = action_name
-        with _socket_client(_registry().get_port()) as client:
+        with _get_socket_client(_get_registry().get_port()) as client:
             response = client.send_command(wire_action, params)
         if response.get("status") != "success":
             raise RuntimeError(str(response.get("message", f"Action failed: {action_name}")))
@@ -303,7 +313,7 @@ class CliActionRouter:
             )
         else:
             raise ValueError(f"unsupported provider action: {action_name}")
-        with _socket_client(_registry().get_port()) as client:
+        with _get_socket_client(_get_registry().get_port()) as client:
             response = client.send_command(command["type"], command["params"])
         if response.get("status") != "success":
             raise RuntimeError(str(response.get("message", "MPFB2 character operation failed")))

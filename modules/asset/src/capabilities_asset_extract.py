@@ -26,11 +26,11 @@ from modules.asset.src.taxonomy_asset_vo import (
     ArchiveExtractionOptionsVO,
     ArchiveExtractionVO,
 )
-from modules.common import FilePath
-from modules.common import ValidationError
 from modules.security.src.contract_security_protocol import (
     IExtractArchiveProtocol as ExtractArchiveProtocol,
 )
+from modules.shared.src.taxonomy_core_vo import FilePath
+from modules.shared.src.taxonomy_domain_error import ValidationError
 
 logger = logging.getLogger("BlenderMCPServer")
 

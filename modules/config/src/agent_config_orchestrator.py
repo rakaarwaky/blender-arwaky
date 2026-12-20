@@ -15,7 +15,6 @@ import logging
 from collections import deque
 from dataclasses import asdict
 
-from modules.common import ConfigMetadata, ConfigPath
 from modules.config.src.contract_config_aggregate import DEFAULT_CONFIG_EVENT_LIMIT, IConfigAggregate
 from modules.config.src.contract_config_protocol import (
     IRedactionRulesProtocol,
@@ -37,9 +36,17 @@ from modules.config.src.taxonomy_config_vo import (
     DEFAULT_CONFIG_INT,
     DEFAULT_CONFIG_STRING,
     ConfigEventLimit,
+    ConfigEventLimitRequest,
     ConfigFloatValue,
     ConfigIntValue,
+    ConfigLoadRequest,
+    ConfigOperationRequest,
+    ConfigOperationResult,
+    ConfigRedactRequest,
+    ConfigRetrieveRequest,
+    ConfigSetRequest,
     ConfigStringValue,
+    ConfigWorkspaceRequest,
     EventPayload,
     RedactionRule,
     SettingsData,
@@ -48,6 +55,7 @@ from modules.config.src.taxonomy_config_vo import (
     SettingsValue,
     WorkspacePath,
 )
+from modules.shared.src.taxonomy_core_vo import ConfigMetadata, ConfigPath
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -76,6 +84,53 @@ class ConfigOrchestrator(IConfigAggregate):
         self._event_buffer: deque[EventPayload] = deque(maxlen=EVENT_RING_BUFFER_SIZE)
 
     # ─── Block 2: Module Contract ───
+    def execute(
+        self,
+        request: ConfigOperationRequest,
+    ) -> ConfigOperationResult | ConfigMetadata | SettingsSnapshot:
+        """Dispatch one config operation by request VO type."""
+        if isinstance(request, ConfigLoadRequest):
+            return self.load(request.path, request.overrides)
+        if isinstance(request, ConfigRetrieveRequest):
+            return self._dispatch_retrieve(request)
+        if isinstance(request, ConfigSetRequest):
+            return self.set_config(request.path, request.value)
+        if isinstance(request, ConfigRedactRequest):
+            return self._dispatch_redact(request)
+        if isinstance(request, ConfigWorkspaceRequest):
+            return self.resolve_workspace()
+        if isinstance(request, ConfigEventLimitRequest):
+            return self._dispatch_events_metadata(request)
+        raise ConfigValidationError(f"Unsupported config operation request type: {type(request).__name__}")
+
+    def _dispatch_retrieve(self, request: ConfigRetrieveRequest) -> ConfigOperationResult:
+        accessor = str(request.accessor)
+        default = request.default
+        if accessor == "string":
+            return self.get_string(request.path, ConfigStringValue(str(default)) if default is not None else DEFAULT_CONFIG_STRING)
+        if accessor == "int":
+            return self.get_int(request.path, ConfigIntValue(int(default)) if isinstance(default, (int, float)) and not isinstance(default, bool) else DEFAULT_CONFIG_INT)
+        if accessor == "float":
+            return self.get_float(request.path, ConfigFloatValue(float(default)) if isinstance(default, (int, float)) and not isinstance(default, bool) else DEFAULT_CONFIG_FLOAT)
+        if accessor == "bool":
+            return self.get_bool(request.path, bool(default) if default is not None else False)
+        return self.get(request.path, default)
+
+    def _dispatch_redact(self, request: ConfigRedactRequest) -> RedactionRule | SettingsData:
+        if request.include_rule:
+            return self.get_redaction_rule()
+        return self.redact_dict(request.data if request.data is not None else {})
+
+    def _dispatch_events_metadata(
+        self, request: ConfigEventLimitRequest
+    ) -> ConfigMetadata | tuple[EventPayload, ...] | RedactionRule | None:
+        operation = str(request.operation)
+        if operation == "metadata":
+            return self.get_metadata()
+        if operation == "redaction_rule":
+            return self.get_redaction_rule()
+        return self.recent_events(request.limit)
+
     def _ensure_loaded(self) -> SettingsSnapshot:
         """Lazy-load: populate events on first access."""
         if self._loader.get_last_metadata().source is None:

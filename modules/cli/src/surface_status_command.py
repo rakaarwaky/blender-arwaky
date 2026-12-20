@@ -1,6 +1,5 @@
 """CLI status command — Show active Blender status."""
-from modules.cli.src import _registry, _socket_client
-
+from modules.cli.src import _registry
 from modules.cli.src.utility_cli_process import is_running
 
 

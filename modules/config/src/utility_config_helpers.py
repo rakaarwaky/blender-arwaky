@@ -14,11 +14,11 @@ from pathlib import Path
 
 import yaml
 
-from modules.common import ConfigPath
 from modules.config.src.taxonomy_config_constant import (
     DEFAULT_CONFIG_FILENAME,
 )
 from modules.config.src.taxonomy_config_error import ConfigParseError
+from modules.shared.src.taxonomy_core_vo import ConfigPath
 
 from .taxonomy_config_vo import SettingsData, SettingsValue
 

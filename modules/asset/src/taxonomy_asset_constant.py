@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from modules.common import AssetType, ProviderName
+from modules.shared.src.taxonomy_core_vo import AssetType, ProviderName
 
 # ============================================================
 # ASSET TYPE CONSTANTS

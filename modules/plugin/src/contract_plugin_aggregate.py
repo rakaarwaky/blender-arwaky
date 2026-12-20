@@ -1,43 +1,32 @@
-"""Aggregate contract for the plugin feature."""
+"""Aggregate contract for the plugin feature.
+
+Single dispatch entry point over the plugin feature. Callers pass one
+plugin-operation request VO — a union of the operation request VOs declared
+in ``taxonomy_plugin_vo`` — and ``execute`` returns the matching result.
+
+The individual operations stay capability seams in
+``contract_plugin_protocol``; this aggregate is the one entry point over
+the plugin feature.
+"""
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
 from .taxonomy_plugin_vo import (
-    BlenderVersion,
-    PluginActionName,
-    PluginCapabilityList,
-    PluginExecutionVO,
-    PluginHealthVO,
-    PluginIdList,
-    PluginParameterMap,
+    PluginOperationRequest,
+    PluginOperationResult,
 )
 
 
 class PluginAggregate(ABC):
-    """Stable facade for plugin discovery and declared operations."""
+    """Stable facade for plugin discovery and declared operations.
+
+    Keep exactly one ``execute`` method; per-operation signatures live in
+    the capability protocols in ``contract_plugin_protocol``.
+    """
 
     @abstractmethod
-    def discover(self, blender_version: BlenderVersion) -> PluginIdList:
-        """Discover registered providers and return available identifiers."""
-        ...
-
-    @abstractmethod
-    def capabilities(self) -> PluginCapabilityList:
-        """Return the extension capability catalog."""
-        ...
-
-    @abstractmethod
-    def health_check(self) -> tuple[PluginHealthVO, ...]:
-        """Return health for registered providers."""
-        ...
-
-    @abstractmethod
-    def execute(
-        self,
-        action: PluginActionName,
-        params: PluginParameterMap,
-    ) -> PluginExecutionVO:
-        """Execute one explicitly declared plugin operation."""
+    def execute(self, request: PluginOperationRequest) -> PluginOperationResult:
+        """Dispatch one plugin operation by the request VO type."""
         ...

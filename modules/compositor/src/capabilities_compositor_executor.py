@@ -5,13 +5,14 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from modules.common import IWaveFeatureProtocol
 from modules.compositor.src.taxonomy_compositor_vo import (
     CompositorGraphVO,
     CompositorLinkVO,
     CompositorMutationVO,
     CompositorNodeVO,
 )
+from modules.shared.src.contract_shared_protocol import IWaveFeatureProtocol
+
 
 # ─── Block 1: Module Declaration ───
 class CompositorExecutor(IWaveFeatureProtocol):

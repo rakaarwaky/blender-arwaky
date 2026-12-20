@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from modules.cli.src import _registry, _socket_client
 import os
 
+from modules.cli.src import _registry
 from modules.cli.src.utility_cli_process import launch_blender
 
 

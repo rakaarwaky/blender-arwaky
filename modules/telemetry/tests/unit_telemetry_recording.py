@@ -14,6 +14,9 @@ from modules.common import (
     EnabledFlag,
     SuccessFlag,
 )
+from modules.telemetry.src.capabilities_telemetry_recorder import (
+    TelemetryRecordingCapability,
+)
 from modules.telemetry.src.taxonomy_telemetry_event import (
     ClassificationResult,
     DurationBucket,
@@ -23,9 +26,6 @@ from modules.telemetry.src.taxonomy_telemetry_event import (
     SessionId,
     TelemetryCategory,
     TelemetryDraft,
-)
-from modules.telemetry.src.capabilities_telemetry_recorder import (
-    TelemetryRecordingCapability,
 )
 
 

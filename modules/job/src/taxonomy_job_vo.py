@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import NewType
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     ErrorString,
     JobId,
     JobState,
@@ -172,3 +172,59 @@ class CapacityStatus:
     active: int
     limit: int
     available: int
+
+
+# ─── Aggregate request/result VOs (AES402: single execute dispatch) ──────────
+
+
+@dataclass(frozen=True)
+class JobTaskStatusRequest:
+    """Request VO for reading one task's status by job id."""
+
+    job_id: JobId
+
+
+@dataclass(frozen=True)
+class JobTaskStartRequest:
+    """Request VO for starting a pending task by job id."""
+
+    job_id: JobId
+
+
+@dataclass(frozen=True)
+class JobTasksListRequest:
+    """Request VO for listing all job task snapshots."""
+
+
+@dataclass(frozen=True)
+class JobCleanupRequest:
+    """Request VO for expiring and purging terminal tasks."""
+
+
+@dataclass(frozen=True)
+class JobCapacityStatusRequest:
+    """Request VO for reading current background capacity status."""
+
+
+# Union of all job-operation request VOs — the single execute() input.
+JobOperationRequest = (
+    CreateTaskCommand
+    | JobTaskStartRequest
+    | ProgressUpdateCommand
+    | CompleteTaskCommand
+    | FailTaskCommand
+    | CancelTaskCommand
+    | JobTaskStatusRequest
+    | JobTasksListRequest
+    | JobCleanupRequest
+    | JobCapacityStatusRequest
+)
+
+# Union of all job-operation result types — the single execute() output.
+JobOperationResult = (
+    JobStatusSnapshot
+    | CancellationResult
+    | tuple[JobStatusSnapshot, ...]
+    | CleanupSummary
+    | CapacityStatus
+)

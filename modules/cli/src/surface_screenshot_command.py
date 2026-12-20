@@ -1,8 +1,7 @@
 """CLI screenshot command — Capture viewport screenshot."""
-from modules.cli.src import _registry, _socket_client
-
 import os
 
+from modules.cli.src import _registry, _socket_client
 
 
 def _mask_error(category: str, ref: str, message: str = "Operation failed") -> dict[str, object]:

@@ -3,8 +3,8 @@ import shutil
 import tempfile
 import zipfile
 
-import bpy  # type: ignore
-import requests  # type: ignore
+import bpy
+import requests
 
 REQ_HEADERS = {"User-Agent": "blender-mcp"}
 
@@ -201,7 +201,7 @@ def set_texture(object_name: str, texture_id: str) -> dict:
     Apply a previously downloaded Polyhaven texture to an object.
     """
     try:
-        obj = bpy.data.objects.get(object_name)  # type: ignore
+        obj = bpy.data.objects.get(object_name)
         if not obj:
             return {"error": f"Object '{object_name}' not found"}
 
@@ -285,7 +285,7 @@ def set_texture(object_name: str, texture_id: str) -> dict:
         links = mat.node_tree.links
 
         # Clear existing nodes
-        for node in nodes:  # type: ignore
+        for node in nodes:
             nodes.remove(node)  # pragma: no cover
 
         # Create output node
@@ -295,7 +295,7 @@ def set_texture(object_name: str, texture_id: str) -> dict:
         # Create principled BSDF
         bsdf = nodes.new(type="ShaderNodeBsdfPrincipled")
         bsdf.location = (0, 0)
-        links.new(bsdf.outputs[0], output.inputs[0])  # type: ignore
+        links.new(bsdf.outputs[0], output.inputs[0])
 
         # Function to add texture node
         def add_texture_node(path, label, color_space="sRGB"):
@@ -313,7 +313,7 @@ def set_texture(object_name: str, texture_id: str) -> dict:
         if "diff" in texture_paths:
             diff_node = add_texture_node(texture_paths["diff"], "Base Color", "sRGB")
             diff_node.location = (-300, y_offset)
-            links.new(diff_node.outputs[0], bsdf.inputs["Base Color"])  # type: ignore
+            links.new(diff_node.outputs[0], bsdf.inputs["Base Color"])
             y_offset -= 200
 
         if "nor" in texture_paths:
@@ -321,20 +321,20 @@ def set_texture(object_name: str, texture_id: str) -> dict:
             nor_node.location = (-300, y_offset)
             normal_map = nodes.new(type="ShaderNodeNormalMap")
             normal_map.location = (-100, y_offset)
-            links.new(nor_node.outputs[0], normal_map.inputs[1])  # type: ignore
-            links.new(normal_map.outputs[0], bsdf.inputs["Normal"])  # type: ignore
+            links.new(nor_node.outputs[0], normal_map.inputs[1])
+            links.new(normal_map.outputs[0], bsdf.inputs["Normal"])
             y_offset -= 200
 
         if "rough" in texture_paths:
             rough_node = add_texture_node(texture_paths["rough"], "Roughness", "Non-Color")
             rough_node.location = (-300, y_offset)
-            links.new(rough_node.outputs[0], bsdf.inputs["Roughness"])  # type: ignore
+            links.new(rough_node.outputs[0], bsdf.inputs["Roughness"])
             y_offset -= 200
 
         if "metal" in texture_paths:
             metal_node = add_texture_node(texture_paths["metal"], "Metallic", "Non-Color")
             metal_node.location = (-300, y_offset)
-            links.new(metal_node.outputs[0], bsdf.inputs["Metallic"])  # type: ignore
+            links.new(metal_node.outputs[0], bsdf.inputs["Metallic"])
             y_offset -= 200
 
         # If we have ARM texture, handle it

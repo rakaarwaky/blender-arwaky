@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import NewType
 
-from modules.common import Prompt
+from modules.shared.src.taxonomy_core_vo import Prompt
 
 # Branded tuple type for render error detail chains
 RenderErrorDetails = NewType("RenderErrorDetails", tuple[Prompt, ...])

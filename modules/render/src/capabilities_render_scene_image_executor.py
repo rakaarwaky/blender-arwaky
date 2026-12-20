@@ -9,13 +9,6 @@ import logging
 from dataclasses import replace
 from pathlib import Path
 
-from modules.common import (
-    FilePath,
-    Prompt,
-    PythonCode,
-    RenderEngine,
-    SuccessFlag,
-)
 from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
 from modules.job.src.contract_job_protocol import (
     IJobCapacity,
@@ -55,6 +48,13 @@ from modules.security.src.contract_security_protocol import (
 from modules.security.src.taxonomy_security_vo import (
     AccessMode,
     PathValidationVO,
+)
+from modules.shared.src.taxonomy_core_vo import (
+    FilePath,
+    Prompt,
+    PythonCode,
+    RenderEngine,
+    SuccessFlag,
 )
 
 logger = logging.getLogger("BlenderMCPServer")

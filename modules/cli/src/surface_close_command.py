@@ -1,6 +1,5 @@
 """CLI close command — Close active Blender instance."""
 from modules.cli.src import _registry, _socket_client
-
 from modules.cli.src.utility_cli_process import is_running, kill_blender
 
 

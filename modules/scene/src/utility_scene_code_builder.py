@@ -5,7 +5,8 @@ Stateless technical functions that generate Blender Python code.
 
 from __future__ import annotations
 
-from modules.common import PythonCode
+from modules.shared.src.taxonomy_core_vo import PythonCode
+
 from .taxonomy_scene_constant import (
     CHILD_POLICY_DETACH,
     CLEANUP_MODE_ALL,

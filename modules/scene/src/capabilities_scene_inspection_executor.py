@@ -11,7 +11,7 @@ Capabilities layer:
 from __future__ import annotations
 
 import logging
-from modules.common import Prompt, PythonCode, SuccessFlag
+
 from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
 from modules.scene.src.contract_scene_protocol import ISceneInspectionProtocol
 from modules.scene.src.taxonomy_scene_error import SceneErrorCategory
@@ -21,6 +21,7 @@ from modules.scene.src.taxonomy_scene_event import (
 from modules.scene.src.taxonomy_scene_vo import SceneInspectionVO
 from modules.scene.src.utility_scene_code_builder import build_inspection_code
 from modules.scene.src.utility_scene_result_parser import parse_scene_state_summary
+from modules.shared.src.taxonomy_core_vo import Prompt, PythonCode, SuccessFlag
 
 logger = logging.getLogger(__name__)
 

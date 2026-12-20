@@ -6,12 +6,12 @@ about settings loading without leaking secrets.
 
 from __future__ import annotations
 
-from modules.common import ConfigMetadata
 from modules.config.src.contract_config_protocol import (
     ISettingsMetadataProtocol,
     _IMetadataSource,
 )
 from modules.config.src.taxonomy_config_vo import EventPayload
+from modules.shared.src.taxonomy_core_vo import ConfigMetadata
 
 
 # ─── Block 1: Module Declaration ───

@@ -6,7 +6,6 @@ import json
 import math
 from collections.abc import Mapping
 
-from modules.common import IWaveFeatureProtocol
 from modules.physics.src.taxonomy_physics_vo import (
     PhysicsMutationVO,
     PhysicsStateVO,
@@ -14,6 +13,8 @@ from modules.physics.src.taxonomy_physics_vo import (
     SimulationMutationVO,
     SimulationStateVO,
 )
+from modules.shared.src.contract_shared_protocol import IWaveFeatureProtocol
+
 
 # ─── Block 1: Module Declaration ───
 class PhysicsExecutor(IWaveFeatureProtocol):

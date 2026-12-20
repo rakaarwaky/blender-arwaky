@@ -39,19 +39,19 @@ class PromptRegistrationModule:
 
     @staticmethod
     def lighting_expert() -> list[dict[str, object]]:
-        from modules.mcp.src.prompts import get_lighting_expert_prompt
+        from modules.mcp.src.utility_mcp_prompts import get_lighting_expert_prompt
 
         return [{"role": "user", "content": {"type": "text", "text": get_lighting_expert_prompt()}}]
 
     @staticmethod
     def layout_expert() -> list[dict[str, object]]:
-        from modules.mcp.src.prompts import get_layout_expert_prompt
+        from modules.mcp.src.utility_mcp_prompts import get_layout_expert_prompt
 
         return [{"role": "user", "content": {"type": "text", "text": get_layout_expert_prompt()}}]
 
     @staticmethod
     def text_to_scene_orchestrator() -> list[dict[str, object]]:
-        from modules.mcp.src.prompts import get_text_to_scene_orchestrator_prompt
+        from modules.mcp.src.utility_mcp_prompts import get_text_to_scene_orchestrator_prompt
 
         return [{"role": "user", "content": {"type": "text", "text": get_text_to_scene_orchestrator_prompt()}}]
 

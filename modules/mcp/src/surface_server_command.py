@@ -27,10 +27,11 @@ from contextlib import asynccontextmanager
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.server import Settings as FastMcpSettings
-from modules.common import Details, ServerName
+
 from modules.mcp.src.utility_mcp_bootstrap import (
     record_startup,
 )
+from modules.shared.src.taxonomy_core_vo import Details, ServerName
 
 # Module-level imports for AES506 linter traceability — ensures the linter's
 # static import graph can trace from this surface to tool registry and prompts.

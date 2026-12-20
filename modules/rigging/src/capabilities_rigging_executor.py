@@ -6,12 +6,13 @@ import json
 import math
 from collections.abc import Mapping
 
-from modules.common import IWaveFeatureProtocol
 from modules.rigging.src.taxonomy_rigging_vo import (
     ArmatureStateVO,
     DeformationStateVO,
     RiggingMutationVO,
 )
+from modules.shared.src.contract_shared_protocol import IWaveFeatureProtocol
+
 
 # ─── Block 1: Module Declaration ───
 class RiggingExecutor(IWaveFeatureProtocol):

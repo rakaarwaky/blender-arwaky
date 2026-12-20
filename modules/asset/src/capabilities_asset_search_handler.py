@@ -16,7 +16,7 @@ from modules.asset.src.contract_asset_protocol import (
 )
 from modules.asset.src.utility_polyhaven_search import polyhaven_search
 from modules.asset.src.utility_sketchfab_search import sketchfab_search
-from modules.common import SearchQuery
+from modules.shared.src.taxonomy_core_vo import SearchQuery
 
 logger = logging.getLogger("BlenderMCPServer")
 

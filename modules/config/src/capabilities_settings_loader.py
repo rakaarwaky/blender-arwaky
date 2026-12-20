@@ -20,15 +20,6 @@ from pathlib import Path
 
 import yaml
 
-from modules.common import (
-    ConfigMetadata,
-    ConfigPath,
-    OverrideCount,
-    ParseWarning,
-    SourceLocation,
-    Timestamp,
-    ValidationWarning,
-)
 from modules.config.src.contract_config_protocol import ISettingsLoaderProtocol
 from modules.config.src.taxonomy_config_constant import (
     DEFAULT_POLICY_MODE,
@@ -66,6 +57,15 @@ from modules.config.src.utility_config_helpers import (
     resolve_default_config_path,
     set_nested_value,
     validate_settings_schema,
+)
+from modules.shared.src.taxonomy_core_vo import (
+    ConfigMetadata,
+    ConfigPath,
+    OverrideCount,
+    ParseWarning,
+    SourceLocation,
+    Timestamp,
+    ValidationWarning,
 )
 
 # Cached defaults and schema copies to avoid per-instantiation deepcopy overhead.

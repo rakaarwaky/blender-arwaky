@@ -8,11 +8,6 @@ from __future__ import annotations
 import logging
 from dataclasses import replace
 
-from modules.common import (
-    Prompt,
-    PythonCode,
-    SuccessFlag,
-)
 from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
 from modules.render.src.contract_render_protocol import (
     IRenderCameraConfigProtocol,
@@ -33,6 +28,11 @@ from modules.render.src.utility_render_code_builder import (
 )
 from modules.render.src.utility_render_result_parser import (
     parse_camera_config_result,
+)
+from modules.shared.src.taxonomy_core_vo import (
+    Prompt,
+    PythonCode,
+    SuccessFlag,
 )
 
 logger = logging.getLogger("BlenderMCPServer")

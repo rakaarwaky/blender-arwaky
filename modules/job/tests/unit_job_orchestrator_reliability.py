@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
+from modules.common import Timestamp
 from modules.job.src.agent_job_orchestrator import JobOrchestrator
 from modules.job.src.capabilities_job_checker import JobCapacityChecker
 from modules.job.src.capabilities_job_evaluator import JobCancellationEvaluator
@@ -13,7 +14,6 @@ from modules.job.src.capabilities_job_event_publisher import JobLoggingEventPubl
 from modules.job.src.capabilities_job_monitor import JobStatusMonitor
 from modules.job.src.capabilities_job_repository import InMemoryJobLifecycleRepository
 from modules.job.src.capabilities_job_resolver import JobCleanupResolver
-from modules.common import Timestamp
 from modules.job.src.taxonomy_job_error import CapacityError
 from modules.job.src.taxonomy_job_vo import (
     CompleteTaskCommand,

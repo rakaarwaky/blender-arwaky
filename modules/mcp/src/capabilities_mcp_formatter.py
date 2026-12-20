@@ -11,8 +11,8 @@ import uuid
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-from modules.common import RequestId, ToolName
 from modules.mcp.src.contract_mcp_protocol import IMcpResponseProtocol
+from modules.shared.src.taxonomy_core_vo import RequestId, ToolName
 
 logger = logging.getLogger("BlenderMCPServer")
 

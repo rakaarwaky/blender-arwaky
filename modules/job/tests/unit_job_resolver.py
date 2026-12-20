@@ -9,12 +9,12 @@ from __future__ import annotations
 
 import pytest
 
-from modules.job.src.capabilities_job_resolver import JobCleanupResolver
 from modules.common import (
     JobId,
     JobState,
     Timestamp,
 )
+from modules.job.src.capabilities_job_resolver import JobCleanupResolver
 from modules.job.src.taxonomy_job_constant import (
     JOB_STATE_COMPLETED,
     JOB_STATE_RUNNING,

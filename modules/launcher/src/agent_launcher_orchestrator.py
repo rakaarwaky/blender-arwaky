@@ -19,8 +19,6 @@ from __future__ import annotations
 import logging
 import time
 
-from modules.common import FilePath
-
 from modules.launcher.src.contract_launcher_operate_aggregate import ILauncherOperateAggregate
 from modules.launcher.src.contract_launcher_protocol import (
     ILaunchProtocol,
@@ -41,6 +39,7 @@ from modules.launcher.src.taxonomy_launcher_vo import (
     RuntimeStatusVO,
     ShutdownOutcomeVO,
 )
+from modules.shared.src.taxonomy_core_vo import FilePath
 
 logger = logging.getLogger("BlenderMCPServer")
 

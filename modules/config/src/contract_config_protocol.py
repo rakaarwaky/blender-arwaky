@@ -14,10 +14,11 @@ from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from typing import Protocol
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     ConfigMetadata,
     ConfigPath,
 )
+
 from .taxonomy_config_event import (
     SettingsLoadedEvent,
     SettingsReloadEvent,

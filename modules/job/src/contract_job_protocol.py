@@ -14,14 +14,15 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.common import AssetId, JobId, JobState, ProviderName, Timestamp
+from modules.shared.src.taxonomy_core_vo import AssetId, JobId, JobState, ProviderName, Timestamp
+
 from .taxonomy_job_event import JobEvent
 from .taxonomy_job_vo import (
     ActiveCount,
-    CapacityDecision,
-    CancelTaskCommand,
     CancellationReason,
     CancellationResult,
+    CancelTaskCommand,
+    CapacityDecision,
     CleanupDecision,
     CompleteTaskCommand,
     CreateTaskCommand,

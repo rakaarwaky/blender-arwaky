@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.common import FilePath, PortNumber
+from modules.shared.src.taxonomy_core_vo import FilePath, PortNumber
+
 from .taxonomy_cli_constant import REGISTRY_DEFAULT_PORT
 from .taxonomy_cli_vo import BlenderPid, CliResultVo, RegistryStateVo
 

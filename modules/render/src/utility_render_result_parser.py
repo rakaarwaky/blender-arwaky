@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import logging
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     EnabledFlag,
     FilePath,
     ImageFormat,
@@ -21,6 +21,7 @@ from modules.common import (
     ResolutionY,
     UseDenoising,
 )
+
 from .taxonomy_render_constant import (
     DEFAULT_FOCAL_LENGTH,
     IMAGE_FORMAT_PNG,

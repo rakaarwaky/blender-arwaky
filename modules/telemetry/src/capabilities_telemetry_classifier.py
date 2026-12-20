@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import logging
 
-from modules.common import ActionName
+from modules.shared.src.taxonomy_core_vo import ActionName
 from modules.telemetry.src.contract_telemetry_protocol import (
     ITelemetryClassificationProtocol,
 )

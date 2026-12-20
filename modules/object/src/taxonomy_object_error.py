@@ -6,7 +6,7 @@ AES401: Error fields use taxonomy-typed values instead of primitives.
 
 from __future__ import annotations
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     ActionName,
     ChannelName,
     ErrorString,
@@ -15,7 +15,7 @@ from modules.common import (
     PrimitiveType,
     ProtectedCategory,
 )
-from modules.common import DomainError
+from modules.shared.src.taxonomy_domain_error import DomainError
 
 
 class ObjectAmbiguityError(DomainError):

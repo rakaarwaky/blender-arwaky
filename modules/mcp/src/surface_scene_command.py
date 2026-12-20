@@ -9,10 +9,10 @@ import json
 import logging
 from collections.abc import Callable
 
+from modules.scene.src.contract_scene_aggregate import ISceneAggregate
 from modules.scene.src.surface_scene_command import (
     SceneCommand,
 )
-from modules.scene.src.contract_scene_aggregate import ISceneAggregate
 from modules.scene.src.taxonomy_scene_vo import SceneCleanupVO, SceneInspectionVO
 
 logger = logging.getLogger("BlenderMCPServer")

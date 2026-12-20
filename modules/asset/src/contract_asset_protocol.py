@@ -16,7 +16,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 
 from modules.asset.src.taxonomy_asset_metadata_vo import ProviderMetadataVO
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     AssetCollectionName,
     AssetFormatHint,
     AssetId,

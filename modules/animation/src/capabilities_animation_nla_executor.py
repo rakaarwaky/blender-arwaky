@@ -14,8 +14,7 @@ from modules.animation.src.taxonomy_animation_vo import (
     NlaTrackVO,
     NlaValidationVO,
 )
-from modules.common import IWaveFeatureProtocol
-
+from modules.shared.src.contract_shared_protocol import IWaveFeatureProtocol
 
 # ─── Block 1: Module Declaration ───
 

@@ -469,6 +469,21 @@ The vse capability set is implemented in `modules/vse/` behind contract protocol
 1. The client calls the canonical action for vse through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
+### PR-Common-001: common
+
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | shared common capability exposed through the module layout | vertical slicing stays consistent across features | P0 |
+#### Proposed Solution
+
+The common capability set is implemented in `modules/common/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for common through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
 ### Priority Order & Dependency Chain
 To ensure stable incremental delivery, features are strictly prioritized based on dependency chains and persona unblocking.
 

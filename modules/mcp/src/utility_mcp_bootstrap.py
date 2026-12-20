@@ -8,8 +8,8 @@ from __future__ import annotations
 import logging
 import os
 
-from modules.common import ServerName
 from modules.mcp.src.taxonomy_mcp_vo import McpServerBootstrapVO
+from modules.shared.src.taxonomy_core_vo import ServerName
 
 logger = logging.getLogger("BlenderMCPServer")
 

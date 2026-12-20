@@ -10,13 +10,13 @@ import json
 
 import pytest
 
-from modules.render.src.capabilities_render_hdri_config_executor import (
-    RenderHdriConfigExecutor,
-)
 from modules.common import (
     FilePath,
     LightStrength,
     Prompt,
+)
+from modules.render.src.capabilities_render_hdri_config_executor import (
+    RenderHdriConfigExecutor,
 )
 from modules.render.src.taxonomy_render_constant import (
     MAX_HDRI_STRENGTH,

@@ -11,10 +11,10 @@ import json
 
 import pytest
 
+from modules.common import Prompt
 from modules.render.src.capabilities_render_camera_config_executor import (
     RenderCameraConfigExecutor,
 )
-from modules.common import Prompt
 from modules.render.src.taxonomy_render_constant import (
     MAX_FOCAL_LENGTH,
     MIN_FOCAL_LENGTH,

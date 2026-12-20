@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import NewType
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     DurationMs,
     EnabledFlag,
     FilePath,
@@ -27,6 +27,7 @@ from modules.common import (
     TaskUuid,
     UseDenoising,
 )
+
 from .taxonomy_render_constant import (
     CAMERA_SENSOR_FIT_AUTO,
     DEFAULT_APERTURE,

@@ -5,7 +5,7 @@ All errors subclass LauncherError with explicit error codes.
 
 from __future__ import annotations
 
-from modules.common import ErrorMessage, ErrorString
+from modules.shared.src.taxonomy_core_vo import ErrorMessage, ErrorString
 
 from .taxonomy_launcher_constant import (
     LAUNCHER_EVENT_CORRUPT_STATE_DETECTED,

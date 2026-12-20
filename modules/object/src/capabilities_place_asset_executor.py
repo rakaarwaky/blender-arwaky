@@ -12,14 +12,14 @@ Structure:
 
 import logging
 
-from modules.common import (
+from modules.object.src.contract_object_protocol import IPlaceAssetProtocol
+from modules.object.src.taxonomy_object_error import ObjectAmbiguityError, ObjectNotFoundError
+from modules.object.src.taxonomy_object_vo import PlaceAssetVO
+from modules.shared.src.taxonomy_core_vo import (
     ObjectName,
     Prompt,
     SuccessFlag,
 )
-from modules.object.src.contract_object_protocol import IPlaceAssetProtocol
-from modules.object.src.taxonomy_object_error import ObjectAmbiguityError, ObjectNotFoundError
-from modules.object.src.taxonomy_object_vo import PlaceAssetVO
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -96,10 +96,9 @@ class PlaceAssetExecutor(IPlaceAssetProtocol):
                     matches = result["matches"]
                     if len(matches) > 1:
                         raise ObjectAmbiguityError(str(request.object_name), matches)
-                elif isinstance(result, list):
+                elif isinstance(result, list) and len(result) > 1:
                     # Executor returned a list of matches directly
-                    if len(result) > 1:
-                        raise ObjectAmbiguityError(str(request.object_name), result)
+                    raise ObjectAmbiguityError(str(request.object_name), result)
                 return str(request.object_name)
             except ObjectAmbiguityError:
                 raise  # Re-raise ambiguity errors — don't swallow them

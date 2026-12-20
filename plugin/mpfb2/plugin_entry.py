@@ -29,7 +29,6 @@ from modules.plugin.src.taxonomy_plugin_vo import (
 
 from .plugin_runtime_facts import Mpfb2RuntimeFacts, probe_blender_runtime
 
-
 MPFB2_UNSUPPORTED_CAPABILITIES = ("rigging", "pose", "deformation")
 
 

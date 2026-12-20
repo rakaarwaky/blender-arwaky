@@ -13,7 +13,7 @@ import logging
 import time
 from collections import deque
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     EnabledFlag,
     PlatformName,
     SuccessFlag,

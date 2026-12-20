@@ -7,13 +7,19 @@ from .contract_plugin_protocol import PluginOperationProtocol, PluginRegistryPro
 from .taxonomy_plugin_vo import (
     BlenderVersion,
     PluginActionName,
+    PluginCapabilitiesRequest,
     PluginCapabilityId,
     PluginCapabilityList,
+    PluginDiscoverRequest,
+    PluginExecuteRequest,
     PluginExecutionVO,
+    PluginHealthCheckRequest,
     PluginHealthVO,
     PluginId,
     PluginIdList,
     PluginMessage,
+    PluginOperationRequest,
+    PluginOperationResult,
     PluginParameterMap,
 )
 
@@ -26,6 +32,18 @@ class PluginAgentOrchestrator(PluginAggregate):
         self._registry = registry
 
 # ─── Block 2: Module Contract ───
+    def execute(self, request: PluginOperationRequest) -> PluginOperationResult:
+        """Dispatch one plugin operation by the request VO type (AES402)."""
+        if isinstance(request, PluginDiscoverRequest):
+            return self.discover(request.blender_version)
+        if isinstance(request, PluginCapabilitiesRequest):
+            return self.capabilities()
+        if isinstance(request, PluginHealthCheckRequest):
+            return self.health_check()
+        if isinstance(request, PluginExecuteRequest):
+            return self._execute_action(request.action, request.params)
+        raise ValueError(f"Unknown plugin operation request: {type(request).__name__}")
+
     def discover(self, blender_version: BlenderVersion) -> PluginIdList:
         """Return providers that report an enabled and compatible discovery state."""
         discovered = self._registry.discover(blender_version)
@@ -62,7 +80,8 @@ class PluginAgentOrchestrator(PluginAggregate):
         """Return provider health through the registry contract."""
         return self._registry.health_check()
 
-    def execute(
+# ─── Block 3: Module Helpers ───
+    def _execute_action(
         self,
         action: PluginActionName,
         params: PluginParameterMap,
@@ -88,5 +107,4 @@ class PluginAgentOrchestrator(PluginAggregate):
                 success=False,
                 message=PluginMessage(f"plugin is not executable in lifecycle state {health.state.value}"),
             )
-# ─── Block 3: Module Helpers ───
         return operation.execute(action, params)

@@ -10,8 +10,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from uuid import UUID, uuid4
 
-from modules.common import ObjectId, ObjectIdList, ObjectName, ObjectType, ScaleFactor
-from modules.common import Vector3D
+from modules.shared.src.taxonomy_core_vo import ObjectId, ObjectIdList, ObjectName, ObjectType, ScaleFactor
+from modules.shared.src.taxonomy_vector3d_vo import Vector3D
+
 from .taxonomy_object_constant import ALLOWED_OBJECT_TYPES
 
 

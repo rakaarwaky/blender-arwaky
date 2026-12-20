@@ -6,7 +6,6 @@ sys.path.insert(0, "/home/ubuntu/blender-arwaky")
 
 from blender_mcp_addon.server import BlenderMCPServer
 
-
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 bpy.ops.preferences.addon_enable(module="rigify")

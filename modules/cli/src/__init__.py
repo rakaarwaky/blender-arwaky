@@ -1,6 +1,7 @@
 """CLI taxonomy — VOs, constants, and events for CLI surface type safety."""
 
-from .utility_cli_registry import Registry
+from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+
 from .taxonomy_cli_constant import (
     CATEGORY_CAPACITY,
     CATEGORY_CONFIGURATION,
@@ -20,8 +21,7 @@ from .taxonomy_cli_constant import (
 )
 from .taxonomy_cli_event import CliEvent, CliEventKind
 from .taxonomy_cli_vo import CliErrorVo, CliResultVo
-
-from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+from .utility_cli_registry import Registry
 
 
 def _registry() -> Registry:

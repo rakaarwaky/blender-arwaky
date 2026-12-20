@@ -10,6 +10,7 @@ from __future__ import annotations
 from modules.job.src.contract_job_protocol import IJobCapacity as IJobCapacityProtocol
 from modules.job.src.taxonomy_job_vo import ActiveCount, CapacityDecision, JobPolicy
 
+
 # ─── Block 1: Module Declaration ───
 class JobCapacityChecker(IJobCapacityProtocol):
     """Evaluates capacity decisions per FR-JOB-005."""

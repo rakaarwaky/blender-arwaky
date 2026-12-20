@@ -12,10 +12,10 @@ Structure:
 
 import logging
 
-from modules.common import ObjectType, Prompt, SuccessFlag
 from modules.object.src.contract_object_protocol import IApplyModifierProtocol
 from modules.object.src.taxonomy_object_error import InvalidModifierTypeError, ModifierActionConfirmationError
 from modules.object.src.taxonomy_object_vo import ApplyModifierVO
+from modules.shared.src.taxonomy_core_vo import ObjectType, Prompt, SuccessFlag
 
 logger = logging.getLogger("BlenderMCPServer")
 

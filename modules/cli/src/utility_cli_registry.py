@@ -12,7 +12,7 @@ import threading
 from modules.cli.src.contract_cli_protocol import IRegistryProtocol
 from modules.cli.src.taxonomy_cli_constant import REGISTRY_DEFAULT_PORT
 from modules.cli.src.taxonomy_cli_vo import BlenderPid, CliResultVo, RegistryStateVo
-from modules.common import FilePath, PortNumber
+from modules.shared.src.taxonomy_core_vo import FilePath, PortNumber
 
 REGISTRY_FILE = "registry.json"
 DEFAULT_PORT = 9876
@@ -79,6 +79,20 @@ class Registry(IRegistryProtocol):
     def is_active(self) -> bool:
         return self._state.active_entity is not None
 
+    def describe(self) -> dict[str, object]:
+        """Return a serializable snapshot of the current registry state.
+
+        Used by diagnostics and debug surfaces that need a stable, read-only
+        view of the active Blender instance registration.
+        """
+        return {
+            "active_entity": self._state.active_entity,
+            "port": int(self._state.port),
+            "pid": self._state.pid,
+            "is_active": self.is_active(),
+            "registry_path": self._path,
+        }
+
     def set_active(self, filepath: FilePath, pid: BlenderPid, port: PortNumber = REGISTRY_DEFAULT_PORT) -> None:
         self._state = RegistryStateVo(active_entity=filepath, port=port, pid=pid)
         self._save()
@@ -115,3 +129,40 @@ class Registry(IRegistryProtocol):
                 ref="cli-409",
             )
         return None
+
+
+def describe_state_vo(state: RegistryStateVo, path: str = REGISTRY_FILE) -> dict[str, object]:
+    """Describe a registry state VO in a stable, serialisable mapping.
+
+    Keys: active_entity, port, pid, active, path.
+    Used by diagnostics that need a plain-dict view without mutating the live registry.
+    """
+    return {
+        "active_entity": state.active_entity,
+        "port": int(state.port),
+        "pid": state.pid,
+        "active": state.active_entity is not None,
+        "path": path,
+    }
+
+
+def registry_from_file(path: FilePath) -> Registry:
+    """Return a Registry instance bound to an explicit registry file path.
+
+    Does not mutate the module-level singleton; used by surfaces that must
+    point at a non-default registry location.
+    """
+    instance = Registry.__new__(Registry)
+    instance._path = str(path)
+    instance._state = RegistryStateVo()
+    instance._file_lock = threading.Lock()
+    instance._load()
+    return instance
+
+
+def registry_state_summary(registry: Registry) -> str:
+    """Return a one-line human-readable summary of the active registry state."""
+    state = registry.get_state()
+    if state.active_entity is None:
+        return "no active Blender instance"
+    return f"active: {state.active_entity} port={registry.get_port()} pid={registry.get_pid()}"

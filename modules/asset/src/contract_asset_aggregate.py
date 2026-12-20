@@ -1,31 +1,35 @@
+"""Contract: Asset aggregate facade.
+
+Single dispatch entry point over the asset feature. Callers pass one
+asset-operation request VO — a union of the operation request VOs declared
+in ``taxonomy_asset_vo`` — and ``execute`` returns the matching result.
+
+The individual operations stay capability seams in
+``contract_asset_protocol``; this aggregate is the one entry point over
+the asset feature.
+
+Implemented by Agent layer (AssetOrchestrator). Surface layer depends on it.
+"""
+
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
 
-from modules.asset.src.taxonomy_asset_data_vo import AssetMetadata
 from modules.asset.src.taxonomy_asset_vo import (
-    AssetDownloadCacheVO,
-    AssetExtractArchiveVO,
-    AssetImportBlenderVO,
+    AssetOperationRequest,
+    AssetOperationResult,
 )
-from modules.common import AssetId, ProviderName, SearchQuery, StringList
 
 
 class IAssetAggregate(ABC):
-    """Aggregate facade for asset operations.
+    """Aggregate facade for the asset feature.
 
-    Implemented by Agent layer (AssetOrchestrator). Surface layer depends on it.
+    Surface layer delegates all asset operations through this interface.
+    Keep exactly one ``execute`` method; per-operation signatures live in
+    the capability protocols in ``contract_asset_protocol``.
     """
 
     @abstractmethod
-    async def search(self, query: SearchQuery, providers: StringList | None = None) -> list[AssetMetadata]: ...
-
-    @abstractmethod
-    async def download_to_cache(self, request: AssetDownloadCacheVO) -> AssetDownloadCacheVO: ...
-
-    @abstractmethod
-    async def extract_archive(self, request: AssetExtractArchiveVO) -> AssetExtractArchiveVO: ...
-
-    @abstractmethod
-    async def import_asset(self, request: AssetImportBlenderVO) -> AssetImportBlenderVO: ...
-
-    @abstractmethod
-    async def get_provider_metadata(self, provider_name: ProviderName, asset_id: AssetId) -> dict[str, object]: ...
+    async def execute(self, request: AssetOperationRequest) -> AssetOperationResult:
+        """Dispatch one asset operation by the request VO type."""
+        ...

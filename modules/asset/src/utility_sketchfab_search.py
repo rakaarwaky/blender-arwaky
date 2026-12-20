@@ -7,7 +7,7 @@ from modules.asset.src.taxonomy_asset_vo import (
     AssetMetadataItem,
     AssetSearchVO,
 )
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     ActionName,
     AssetCount,
     AssetId,
@@ -19,7 +19,7 @@ from modules.common import (
     SearchQuery,
     SuccessFlag,
 )
-from modules.common import ProviderError
+from modules.shared.src.taxonomy_domain_error import ProviderError
 
 logger = logging.getLogger("BlenderMCPServer")
 

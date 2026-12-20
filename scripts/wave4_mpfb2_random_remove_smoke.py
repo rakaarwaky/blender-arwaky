@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 BlenderMCPServer = importlib.import_module("blender_mcp_addon.server").BlenderMCPServer
 
-import bpy  # noqa: E402
+import bpy
 
 
 def run(server: BlenderMCPServer, action: str, params: dict) -> dict:

@@ -15,14 +15,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from modules.object.src.capabilities_apply_modifier_executor import ApplyModifierExecutor
-from modules.object.src.capabilities_create_primitive_executor import CreatePrimitiveExecutor
-from modules.object.src.capabilities_delete_object_executor import DeleteObjectExecutor
-from modules.object.src.capabilities_get_object_info_executor import GetObjectInfoExecutor
-from modules.object.src.capabilities_place_asset_executor import PlaceAssetExecutor
-from modules.object.src.capabilities_set_material_executor import SetMaterialExecutor
-from modules.object.src.capabilities_set_transform_executor import SetTransformExecutor
-from modules.object.src.root_object_container import ObjectContainer
 from modules.common import (
     CoordinateList,
     ObjectName,
@@ -30,7 +22,15 @@ from modules.common import (
     Prompt,
     ScaleVector,
 )
+from modules.object.src.capabilities_apply_modifier_executor import ApplyModifierExecutor
+from modules.object.src.capabilities_create_primitive_executor import CreatePrimitiveExecutor
+from modules.object.src.capabilities_delete_object_executor import DeleteObjectExecutor
+from modules.object.src.capabilities_get_object_info_executor import GetObjectInfoExecutor
+from modules.object.src.capabilities_place_asset_executor import PlaceAssetExecutor
+from modules.object.src.capabilities_set_material_executor import SetMaterialExecutor
+from modules.object.src.capabilities_set_transform_executor import SetTransformExecutor
 from modules.object.src.contract_object_operate_aggregate import IObjectOperateAggregate
+from modules.object.src.root_object_container import ObjectContainer
 from modules.object.src.taxonomy_object_error import (
     DeletionProtectionError,
     InvalidModifierTypeError,

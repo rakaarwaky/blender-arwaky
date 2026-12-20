@@ -23,7 +23,7 @@ from typing import Any
 from modules.asset.src.contract_asset_protocol import (
     IAssetProviderConnection as IAssetProviderConnectionProtocol,
 )
-from modules.common import ProviderName
+from modules.shared.src.taxonomy_core_vo import ProviderName
 
 logger = logging.getLogger("BlenderMCPServer")
 

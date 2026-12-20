@@ -21,7 +21,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import NewType
 
-from modules.common import ConfigPath
+from modules.shared.src.taxonomy_core_vo import ConfigMetadata, ConfigPath
 
 # ─── Domain Type Aliases ──────────────────────────────────────────────────────
 # Typed aliases for YAML-parsed configuration values.
@@ -139,6 +139,65 @@ class SettingsSnapshot:
 
 
 @dataclass(frozen=True)
+class ConfigLoadRequest:
+    """Request VO: load or reload settings (FR-CFG-001)."""
+
+    path: ConfigPath | None = None
+    overrides: SettingsOverrides | None = None
+
+
+@dataclass(frozen=True)
+class ConfigRetrieveRequest:
+    """Request VO: retrieve a value by dot path (FR-CFG-002)."""
+
+    path: ConfigPath = ""
+    default: SettingsValue = None
+    accessor: ConfigStringValue = ConfigStringValue("")
+    """Optional typed accessor: "string", "int", "float", "bool", or "" for raw."""
+
+
+@dataclass(frozen=True)
+class ConfigSetRequest:
+    """Request VO: persist a typed value (FR-CFG-002)."""
+
+    path: ConfigPath
+    value: SettingsValue
+
+
+@dataclass(frozen=True)
+class ConfigRedactRequest:
+    """Request VO: redact or fetch redaction rules (FR-CFG-005)."""
+
+    data: SettingsData | None = None
+    include_rule: bool = False
+
+
+@dataclass(frozen=True)
+class ConfigWorkspaceRequest:
+    """Request VO: resolve the project workspace (FR-CFG-003)."""
+
+
+@dataclass(frozen=True)
+class ConfigEventLimitRequest:
+    """Request VO: fetch metadata, recent events, or redaction rule (FR-CFG-004/T-09)."""
+
+    operation: ConfigStringValue = ConfigStringValue("events")
+    """One of "events", "metadata", "redaction_rule"."""
+    limit: ConfigEventLimit = ConfigEventLimit(0)
+
+
+# One config operation request: union of the 6 operation request VOs.
+ConfigOperationRequest = (
+    ConfigLoadRequest
+    | ConfigRetrieveRequest
+    | ConfigSetRequest
+    | ConfigRedactRequest
+    | ConfigWorkspaceRequest
+    | ConfigEventLimitRequest
+)
+
+
+@dataclass(frozen=True)
 class WorkspacePath:
     """Resolved project workspace directory path."""
 
@@ -171,3 +230,20 @@ class RedactionRule:
         """
         key_lower = key.lower()
         return any(pattern.lower() in key_lower for pattern in self.key_patterns)
+
+
+# One config operation result: union of the matching result types.
+# Declared last so every member type is already defined at evaluation time.
+ConfigOperationResult = (
+    SettingsSnapshot
+    | SettingsValue
+    | ConfigStringValue
+    | ConfigIntValue
+    | ConfigFloatValue
+    | bool
+    | SettingsData
+    | RedactionRule
+    | WorkspacePath
+    | ConfigMetadata
+    | tuple
+)

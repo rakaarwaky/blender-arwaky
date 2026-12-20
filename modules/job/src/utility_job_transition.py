@@ -9,13 +9,6 @@ from __future__ import annotations
 import uuid
 from collections.abc import Callable
 
-from modules.common import (
-    ErrorString,
-    JobId,
-    JobState,
-    Progress,
-    Timestamp,
-)
 from modules.job.src.taxonomy_job_constant import (
     JOB_STATE_CANCELLED,
     JOB_STATE_COMPLETED,
@@ -37,6 +30,13 @@ from modules.job.src.taxonomy_job_vo import (
     JobStatusSnapshot,
     ProgressMessage,
     ResultUrl,
+)
+from modules.shared.src.taxonomy_core_vo import (
+    ErrorString,
+    JobId,
+    JobState,
+    Progress,
+    Timestamp,
 )
 
 

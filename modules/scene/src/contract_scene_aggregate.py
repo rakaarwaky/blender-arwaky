@@ -21,11 +21,6 @@ class ISceneAggregate(ISceneInspectionProtocol, ISceneCleanupProtocol):
     """
 
     @abstractmethod
-    async def get_scene_info(self, request: SceneInspectionVO) -> SceneInspectionVO:
-        """FR-SCN-001: Inspect scene state."""
-        ...
-
-    @abstractmethod
-    async def cleanup_scene(self, request: SceneCleanupVO) -> SceneCleanupVO:
-        """FR-SCN-002: Cleanup scene objects."""
+    async def execute(self, request: SceneInspectionVO | SceneCleanupVO) -> SceneInspectionVO | SceneCleanupVO:
+        """Dispatch scene operation by request type."""
         ...

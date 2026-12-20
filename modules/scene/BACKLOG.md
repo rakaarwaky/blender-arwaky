@@ -7,7 +7,7 @@ Progress tracking for the scene module. Entries mirror the functional requiremen
 ## Backlog Status
 
 ### FR-Scene-001: Scene Inspection and Hierarchy
-10→
+
 | Aspect | Detail |
 | --- | --- |
 | State | Ready |
@@ -17,26 +17,6 @@ Progress tracking for the scene module. Entries mirror the functional requiremen
 | Updated | 2026-12-14 |
 
 ### FR-Scene-002: Bulk Cleanup and History Navigation
-20→
-| Aspect | Detail |
-| --- | --- |
-| State | Ready |
-| Done | None |
-| In Progress | None |
-| Risk | None |
-| Updated | 2026-12-14 |
-
-### DS-Scene-001: Inspect Scene Hierarchy
-
-| Aspect | Detail |
-| --- | --- |
-| State | Ready |
-| Done | None |
-| In Progress | None |
-| Risk | None |
-| Updated | 2026-12-14 |
-
-### DS-Scene-002: Clean Up Scene and Navigate History
 
 | Aspect | Detail |
 | --- | --- |
@@ -47,7 +27,7 @@ Progress tracking for the scene module. Entries mirror the functional requiremen
 | Updated | 2026-12-14 |
 
 ## Reference
-30→
+
 | Artifact | Purpose | Link |
 | --- | --- | --- |
 | PRD | Business goals and scope | [PRD.md](../../PRD.md) |
