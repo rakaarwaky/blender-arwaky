@@ -60,41 +60,41 @@ Progress tracking for the asset module. Entries mirror the nine domain-aligned f
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IAssetMarkingProtocol` and `AssetMarkingCapability` implemented for mark/clear, tags, metadata, and previews; wired through `AssetOrchestrator`, `CliActionRouter`, and `McpContainer` |
 | In Progress | None |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ### FR-Asset-007: Asset Catalog
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IAssetCatalogProtocol` and `AssetCatalogCapability` implemented for catalog create/delete/save, library refresh, and bundle installation; wired through `AssetOrchestrator`, `CliActionRouter`, and `McpContainer` |
 | In Progress | None |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ### FR-Asset-008: Library Link
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IAssetLibraryLinkProtocol` and `AssetLibraryLinkCapability` implemented for link/append data-blocks and listing external libraries; wired through `AssetOrchestrator`, `CliActionRouter`, and `McpContainer` |
 | In Progress | None |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ### FR-Asset-009: File Packing
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IAssetFilePackingProtocol` and `AssetFilePackingCapability` implemented for pack/unpack, missing-file lookup, and path normalization; wired through `AssetOrchestrator`, `CliActionRouter`, and `McpContainer` |
 | In Progress | None |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ## Reference
 

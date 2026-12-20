@@ -16,6 +16,16 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 
 from modules.asset.src.taxonomy_asset_metadata_vo import ProviderMetadataVO
+from modules.asset.src.taxonomy_asset_vo import (
+    AssetCatalogRequestVO,
+    AssetCatalogStateVO,
+    AssetFilePackRequestVO,
+    AssetFilePackStateVO,
+    AssetLibraryLinkRequestVO,
+    AssetLibraryLinkVO,
+    AssetMarkRequestVO,
+    AssetMetadataVO,
+)
 from modules.shared.src.taxonomy_core_vo import (
     AssetCollectionName,
     AssetFormatHint,
@@ -270,4 +280,105 @@ class IAssetSearchProtocol(ABC):
             Dict with normalized assets list, provider status summary,
             pagination metadata, and warnings.
         """
+        ...
+
+
+class IAssetMarkingProtocol(ABC):
+    """Protocol for marking, tagging, and previewing Blender assets (FR-Asset-006)."""
+
+    @abstractmethod
+    async def mark_asset(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
+        """Mark a Blender data-block as an asset with optional metadata and tags."""
+        ...
+
+    @abstractmethod
+    async def clear_asset(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
+        """Clear asset status from a Blender data-block."""
+        ...
+
+    @abstractmethod
+    async def add_asset_tag(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
+        """Add a bounded tag to a marked Blender asset."""
+        ...
+
+    @abstractmethod
+    async def remove_asset_tag(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
+        """Remove a tag from a marked Blender asset."""
+        ...
+
+    @abstractmethod
+    async def generate_asset_preview(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
+        """Generate a preview thumbnail for a marked Blender asset."""
+        ...
+
+
+class IAssetCatalogProtocol(ABC):
+    """Protocol for managing Blender asset catalogs and libraries (FR-Asset-007)."""
+
+    @abstractmethod
+    async def create_catalog(self, request: AssetCatalogRequestVO) -> AssetCatalogStateVO:
+        """Create a hierarchical asset catalog entry."""
+        ...
+
+    @abstractmethod
+    async def delete_catalog(self, request: AssetCatalogRequestVO) -> AssetCatalogStateVO:
+        """Delete an asset catalog entry by UUID."""
+        ...
+
+    @abstractmethod
+    async def save_catalogs(self, request: AssetCatalogRequestVO) -> AssetCatalogStateVO:
+        """Persist asset catalog mutations atomically."""
+        ...
+
+    @abstractmethod
+    async def refresh_library(self, request: AssetCatalogRequestVO) -> AssetCatalogStateVO:
+        """Refresh or reload asset browser library listings."""
+        ...
+
+    @abstractmethod
+    async def install_bundle(self, request: AssetCatalogRequestVO) -> AssetCatalogStateVO:
+        """Install an asset bundle archive into a validated library directory."""
+        ...
+
+
+class IAssetLibraryLinkProtocol(ABC):
+    """Protocol for linking, appending, and listing external .blend libraries (FR-Asset-008)."""
+
+    @abstractmethod
+    async def link_datablocks(self, request: AssetLibraryLinkRequestVO) -> AssetLibraryLinkVO:
+        """Link selected data-blocks from an external .blend file."""
+        ...
+
+    @abstractmethod
+    async def append_datablocks(self, request: AssetLibraryLinkRequestVO) -> AssetLibraryLinkVO:
+        """Append selected data-blocks from an external .blend file."""
+        ...
+
+    @abstractmethod
+    async def list_libraries(self, request: AssetLibraryLinkRequestVO) -> AssetLibraryLinkVO:
+        """List linked external libraries within a bounded limit."""
+        ...
+
+
+class IAssetFilePackingProtocol(ABC):
+    """Protocol for packing, unpacking, and normalizing external files (FR-Asset-009)."""
+
+    @abstractmethod
+    async def pack_all(self, request: AssetFilePackRequestVO) -> AssetFilePackStateVO:
+        """Pack external files or libraries into the active blend file."""
+        ...
+
+    @abstractmethod
+    async def unpack_all(self, request: AssetFilePackRequestVO) -> AssetFilePackStateVO:
+        """Unpack external files or libraries to a validated directory."""
+        ...
+
+    @abstractmethod
+    async def find_missing_files(self, request: AssetFilePackRequestVO) -> AssetFilePackStateVO:
+        """Locate missing external file dependencies inside a validated directory."""
+        ...
+
+    @abstractmethod
+    async def normalize_external_paths(self, request: AssetFilePackRequestVO) -> AssetFilePackStateVO:
+        """Normalize external dependency paths to relative or absolute."""
         ...

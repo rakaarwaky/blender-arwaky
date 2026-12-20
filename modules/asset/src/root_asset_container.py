@@ -72,9 +72,13 @@ class AssetContainer:
                 return self._orchestrator
 
             from .agent_asset_orchestrator import AssetOrchestrator
+            from .capabilities_asset_catalog import AssetCatalogCapability
             from .capabilities_asset_download import AssetDownloadCapability
             from .capabilities_asset_extract import AssetExtractCapability
+            from .capabilities_asset_file_packing import AssetFilePackingCapability
             from .capabilities_asset_import import AssetImportCapability
+            from .capabilities_asset_library_link import AssetLibraryLinkCapability
+            from .capabilities_asset_marking import AssetMarkingCapability
             from .capabilities_asset_provider import AssetProviderMetadataCapability
             from .capabilities_asset_search_handler import AssetSearchHandler
 
@@ -100,6 +104,25 @@ class AssetContainer:
                 event_publisher=self._event_publisher,
             )
             metadata = AssetProviderMetadataCapability()
+            marking = AssetMarkingCapability(
+                gateway_client=self._gateway_client,
+                event_publisher=self._event_publisher,
+            )
+            catalog = AssetCatalogCapability(
+                gateway_client=self._gateway_client,
+                security_validator=self._security_validator,
+                event_publisher=self._event_publisher,
+            )
+            library_link = AssetLibraryLinkCapability(
+                gateway_client=self._gateway_client,
+                security_validator=self._security_validator,
+                event_publisher=self._event_publisher,
+            )
+            file_packing = AssetFilePackingCapability(
+                gateway_client=self._gateway_client,
+                security_validator=self._security_validator,
+                event_publisher=self._event_publisher,
+            )
 
             self._orchestrator = AssetOrchestrator(
                 search_capability=search,
@@ -107,6 +130,10 @@ class AssetContainer:
                 extract_capability=extract,
                 import_capability=import_,
                 metadata_capability=metadata,
+                marking_capability=marking,
+                catalog_capability=catalog,
+                library_link_capability=library_link,
+                file_packing_capability=file_packing,
             )
 
         logger.info("Asset container fully wired")

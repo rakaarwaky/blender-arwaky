@@ -58,3 +58,41 @@ SUPPORTED_EXPORT_FORMATS: Final[tuple[str, ...]] = (
     "OBJ",
     "STL",
 )
+
+# ============================================================
+# ASSET MARKING, CATALOG, LIBRARY LINK & FILE PACKING (FR-006..009)
+# ============================================================
+
+VALID_ASSET_DATABLOCK_TYPES: Final[tuple[str, ...]] = (
+    "OBJECT",
+    "MATERIAL",
+    "COLLECTION",
+    "ACTION",
+    "WORLD",
+)
+MAX_ASSET_TAG_LENGTH: Final[int] = 64
+MAX_ASSET_TAGS_PER_ASSET: Final[int] = 64
+MAX_CATALOG_PATH_LENGTH: Final[int] = 256
+
+VALID_LIBRARY_CATEGORIES: Final[tuple[str, ...]] = (
+    "objects",
+    "collections",
+    "materials",
+    "actions",
+    "node_groups",
+)
+MAX_LIBRARY_ITEM_NAMES: Final[int] = 256
+MIN_LIBRARY_LIST_LIMIT: Final[int] = 1
+MAX_LIBRARY_LIST_LIMIT: Final[int] = 1000
+
+VALID_UNPACK_METHODS: Final[tuple[str, ...]] = (
+    "USE_LOCAL",
+    "WRITE_LOCAL",
+    "USE_ORIGINAL",
+    "WRITE_ORIGINAL",
+    "REMOVE",
+)
+VALID_PATH_NORMALIZATION_MODES: Final[tuple[str, ...]] = (
+    "relative",
+    "absolute",
+)

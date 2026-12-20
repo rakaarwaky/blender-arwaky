@@ -19,6 +19,7 @@ from modules.shared.src.taxonomy_core_vo import (
     ObjectName,
     ProviderName,
     ResolutionPreference,
+    ResultLimit,
     SearchQuery,
     StringList,
     SuccessFlag,
@@ -41,7 +42,116 @@ class AssetMetadataItem:
     tags: TagList = field(default_factory=lambda: TagList([]))
 
 
-AssetMetadataVO = AssetMetadataItem
+@dataclass(frozen=True)
+class AssetMarkRequestVO:
+    """FR-AST-006: Asset marking, tagging, metadata, and preview request."""
+
+    datablock_type: AssetType
+    name: AssetName
+    operation: str = "mark"
+    tag: str | None = None
+    tags: tuple[str, ...] = field(default_factory=tuple)
+    author: str | None = None
+    description: str | None = None
+    license: str | None = None
+    copyright: str | None = None
+    preview: bool = False
+    single_user: bool = False
+
+
+@dataclass(frozen=True)
+class AssetMetadataVO:
+    """FR-AST-006: Asset marking & metadata state VO."""
+
+    datablock_type: AssetType
+    name: AssetName
+    is_asset: bool = False
+    tags: tuple[str, ...] = field(default_factory=tuple)
+    author: str | None = None
+    description: str | None = None
+    license: str | None = None
+    copyright: str | None = None
+    preview_available: bool = False
+    success: SuccessFlag = field(default=SuccessFlag(False))
+    message: str = ""
+    error: ErrorMessage | None = None
+
+
+@dataclass(frozen=True)
+class AssetCatalogRequestVO:
+    """FR-AST-007: Asset catalog and library management request."""
+
+    operation: str = "create"
+    catalog_path: str | None = None
+    catalog_uuid: str | None = None
+    library_name: str | None = None
+    bundle_path: FilePath | None = None
+
+
+@dataclass(frozen=True)
+class AssetCatalogStateVO:
+    """FR-AST-007: Asset catalog and library state VO."""
+
+    catalog_path: str | None = None
+    catalog_uuid: str | None = None
+    library_name: str | None = None
+    catalogs: tuple[dict[str, str], ...] = field(default_factory=tuple)
+    libraries: tuple[str, ...] = field(default_factory=tuple)
+    saved: bool = False
+    success: SuccessFlag = field(default=SuccessFlag(False))
+    message: str = ""
+    error: ErrorMessage | None = None
+
+
+@dataclass(frozen=True)
+class AssetLibraryLinkRequestVO:
+    """FR-AST-008: Link, append, or list external .blend libraries."""
+
+    operation: str = "link"
+    filepath: FilePath = FilePath("")
+    category: str = "collections"
+    item_names: tuple[str, ...] = field(default_factory=tuple)
+    link: bool = True
+    limit: ResultLimit = ResultLimit(100)
+
+
+@dataclass(frozen=True)
+class AssetLibraryLinkVO:
+    """FR-AST-008: Library link/append/list result VO."""
+
+    filepath: FilePath = FilePath("")
+    category: str = ""
+    linked_names: tuple[str, ...] = field(default_factory=tuple)
+    libraries: tuple[dict[str, str], ...] = field(default_factory=tuple)
+    link: bool = True
+    success: SuccessFlag = field(default=SuccessFlag(False))
+    message: str = ""
+    error: ErrorMessage | None = None
+
+
+@dataclass(frozen=True)
+class AssetFilePackRequestVO:
+    """FR-AST-009: Pack, unpack, find missing, or normalize external paths."""
+
+    operation: str = "pack_all"
+    unpack_method: str = "USE_LOCAL"
+    target_directory: FilePath | None = None
+    item_id: str | None = None
+    path_mode: str = "relative"
+
+
+@dataclass(frozen=True)
+class AssetFilePackStateVO:
+    """FR-AST-009: External file packing/relocation state VO."""
+
+    operation: str = ""
+    packed_count: int = 0
+    unpacked_paths: tuple[FilePath, ...] = field(default_factory=tuple)
+    resolved_files: tuple[FilePath, ...] = field(default_factory=tuple)
+    missing_files: tuple[str, ...] = field(default_factory=tuple)
+    success: SuccessFlag = field(default=SuccessFlag(False))
+    message: str = ""
+    error: ErrorMessage | None = None
 
 
 @dataclass(frozen=True)
@@ -280,9 +390,21 @@ AssetOperationRequest = (
     | AssetExtractArchiveVO
     | AssetImportBlenderVO
     | AssetProviderMetadataRequest
+    | AssetMarkRequestVO
+    | AssetCatalogRequestVO
+    | AssetLibraryLinkRequestVO
+    | AssetFilePackRequestVO
 )
 
 # Union of all asset-operation result types — the single execute() output.
 AssetOperationResult = (
-    list[AssetMetadata] | AssetDownloadCacheVO | AssetExtractArchiveVO | AssetImportBlenderVO | dict[str, object]
+    list[AssetMetadata]
+    | AssetDownloadCacheVO
+    | AssetExtractArchiveVO
+    | AssetImportBlenderVO
+    | dict[str, object]
+    | AssetMetadataVO
+    | AssetCatalogStateVO
+    | AssetLibraryLinkVO
+    | AssetFilePackStateVO
 )

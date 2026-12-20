@@ -2,9 +2,13 @@
 
 from .contract_asset_aggregate import IAssetAggregate
 from .contract_asset_protocol import (
+    IAssetCatalogProtocol,
     IAssetDownloadProtocol,
     IAssetExtractProtocol,
+    IAssetFilePackingProtocol,
     IAssetImportProtocol,
+    IAssetLibraryLinkProtocol,
+    IAssetMarkingProtocol,
     IAssetProviderProtocol,
     IAssetSearchProtocol,
 )
@@ -22,10 +26,17 @@ from .taxonomy_asset_data_vo import (
     create_provider_name,
 )
 from .taxonomy_asset_vo import (
+    AssetCatalogRequestVO,
+    AssetCatalogStateVO,
     AssetDownloadCacheVO,
     AssetDownloadVO,
     AssetExtractArchiveVO,
+    AssetFilePackRequestVO,
+    AssetFilePackStateVO,
     AssetImportBlenderVO,
+    AssetLibraryLinkRequestVO,
+    AssetLibraryLinkVO,
+    AssetMarkRequestVO,
     AssetMetadataItem,
     AssetMetadataVO,
     AssetSearchVO,
@@ -43,6 +54,13 @@ __all__ = [
     "AssetMetadata",
     "AssetMetadataItem",
     "AssetMetadataVO",
+    "AssetMarkRequestVO",
+    "AssetCatalogRequestVO",
+    "AssetCatalogStateVO",
+    "AssetLibraryLinkRequestVO",
+    "AssetLibraryLinkVO",
+    "AssetFilePackRequestVO",
+    "AssetFilePackStateVO",
     "ImportedAsset",
     "AssetSearchVO",
     "AssetDownloadVO",
@@ -60,5 +78,9 @@ __all__ = [
     "IAssetImportProtocol",
     "IAssetProviderProtocol",
     "IAssetProviderConnection",
+    "IAssetMarkingProtocol",
+    "IAssetCatalogProtocol",
+    "IAssetLibraryLinkProtocol",
+    "IAssetFilePackingProtocol",
     "IAssetAggregate",
 ]

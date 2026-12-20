@@ -9,9 +9,19 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+from dataclasses import asdict, is_dataclass
 from typing import Any
 
 from modules.asset.src.root_asset_container import create_asset_container
+from modules.asset.src.taxonomy_asset_vo import (
+    AssetCatalogRequestVO,
+    AssetDownloadCacheVO,
+    AssetExtractArchiveVO,
+    AssetFilePackRequestVO,
+    AssetImportBlenderVO,
+    AssetLibraryLinkRequestVO,
+    AssetMarkRequestVO,
+)
 from modules.config.src.root_config_container import ConfigContainer
 from modules.dispatcher.src.root_dispatcher_container import create_dispatcher_feature
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
@@ -29,7 +39,17 @@ from modules.mcp.src.utility_routing_proxy import (
     validate_execute_command_input,
 )
 from modules.security.src.root_security_container import create_security_feature
-from modules.shared.src.taxonomy_core_vo import RequestId, ToolName
+from modules.shared.src.taxonomy_core_vo import (
+    AssetId,
+    AssetType,
+    FilePath,
+    MaxSize,
+    ProviderName,
+    RequestId,
+    ResultLimit,
+    SearchQuery,
+    ToolName,
+)
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -113,17 +133,44 @@ class _McpSchemaAdapter:
 class _McpRoutingAdapter:
     """Thin composition adapter routing MCP tool calls to owning feature contracts."""
 
+    _ASSET_ACTIONS = {
+        "search_assets",
+        "get_provider_metadata",
+        "download_asset",
+        "extract_asset",
+        "import_asset",
+        "mark_asset",
+        "clear_asset",
+        "add_asset_tag",
+        "remove_asset_tag",
+        "generate_asset_preview",
+        "create_catalog",
+        "delete_catalog",
+        "save_catalogs",
+        "refresh_library",
+        "install_bundle",
+        "link_datablocks",
+        "append_datablocks",
+        "list_libraries",
+        "pack_all",
+        "unpack_all",
+        "find_missing_files",
+        "normalize_external_paths",
+    }
+
     def __init__(
         self,
         schema: _McpSchemaAdapter,
         dispatcher: Any = None,
         config: Any = None,
         diagnostics: Any = None,
+        asset: Any = None,
     ) -> None:
         self._schema = schema
         self._dispatcher = dispatcher
         self._config = config
         self._diagnostics = diagnostics
+        self._asset = asset
 
     async def route_tool_call(
         self,
@@ -132,12 +179,15 @@ class _McpRoutingAdapter:
         _tracking_id: RequestId | None = None,
     ) -> dict[str, Any]:
         if tool_name == "execute_command":
-            action = payload.get("action", "")
+            action = str(payload.get("action", ""))
             args = payload.get("args", {})
+            params = args if isinstance(args, dict) else {}
+            if action in self._ASSET_ACTIONS and self._asset is not None:
+                return await self._route_asset_action(action, params)
             if self._dispatcher is not None:
                 request = ActionCommandVO(
-                    action_name=str(action),
-                    parameters=args if isinstance(args, dict) else {},
+                    action_name=action,
+                    parameters=params,
                 )
                 return self._dispatcher.execute_action(request)
             raise RuntimeError("Dispatcher aggregate not configured — check container wiring")
@@ -162,6 +212,124 @@ class _McpRoutingAdapter:
             return build_help_result(payload.get("topic"))
 
         raise ValueError(f"Unknown tool: '{tool_name}' — check tool catalog registration")
+
+    async def _route_asset_action(self, action: str, params: dict[str, Any]) -> dict[str, Any]:
+        if action == "search_assets":
+            query = SearchQuery(str(params.get("query", "curated")))
+            providers = params.get("providers")
+            provider_list = [str(v) for v in providers] if isinstance(providers, list) else None
+            assets = await self._asset.search(query, provider_list)
+            return {"assets": [asdict(a) if is_dataclass(a) else a for a in assets], "total": len(assets)}
+        if action == "get_provider_metadata":
+            return await self._asset.get_provider_metadata(
+                ProviderName(str(params.get("provider", ""))),
+                AssetId(str(params.get("asset_id", ""))),
+            )
+        if action == "download_asset":
+            res = await self._asset.download_to_cache(
+                AssetDownloadCacheVO(
+                    provider=ProviderName(str(params.get("provider", ""))),
+                    asset_id=AssetId(str(params.get("asset_id", ""))),
+                    asset_type=AssetType(str(params.get("asset_type", "model"))),
+                    cache_dir=FilePath(str(params.get("cache_dir", ""))),
+                    resolution=str(params["resolution"]) if params.get("resolution") is not None else None,
+                    overwrite_policy=str(params.get("overwrite_policy", "reuse")),
+                    max_size=MaxSize(int(params["max_size"])) if params.get("max_size") is not None else None,
+                )
+            )
+            return asdict(res) if is_dataclass(res) else res
+        if action == "extract_asset":
+            res = await self._asset.extract_archive(
+                AssetExtractArchiveVO(
+                    artifact_path=FilePath(str(params.get("artifact_path", ""))),
+                    destination=FilePath(str(params.get("destination", ""))),
+                )
+            )
+            return asdict(res) if is_dataclass(res) else res
+        if action == "import_asset":
+            res = await self._asset.import_asset(
+                AssetImportBlenderVO(
+                    file_path=FilePath(str(params.get("file_path", ""))),
+                    asset_type=AssetType(str(params.get("asset_type", "model"))),
+                    asset_name=str(params.get("asset_name", "")),
+                )
+            )
+            return asdict(res) if is_dataclass(res) else res
+        req = self._build_asset_management_request(action, params)
+        res = await self._asset.execute(req)
+        return asdict(res) if is_dataclass(res) else res
+
+    @staticmethod
+    def _build_asset_management_request(action: str, params: dict[str, Any]) -> object:
+        marking_ops = {
+            "mark_asset": "mark",
+            "clear_asset": "clear",
+            "add_asset_tag": "tag_add",
+            "remove_asset_tag": "tag_remove",
+            "generate_asset_preview": "screenshot_preview",
+        }
+        if action in marking_ops:
+            raw_tags = params.get("tags", [])
+            tags = tuple(str(t) for t in raw_tags) if isinstance(raw_tags, (list, tuple)) else ()
+            return AssetMarkRequestVO(
+                datablock_type=str(params.get("datablock_type", "OBJECT")),
+                name=str(params.get("name", "")),
+                operation=marking_ops[action],
+                single_user=bool(params.get("single_user", False)),
+                tags=tags,
+                tag=str(params["tag"]) if params.get("tag") is not None else None,
+                author=str(params["author"]) if params.get("author") is not None else None,
+                description=str(params["description"]) if params.get("description") is not None else None,
+                license=str(params["license"]) if params.get("license") is not None else None,
+                copyright=str(params["copyright"]) if params.get("copyright") is not None else None,
+                preview=bool(params.get("preview", False)),
+            )
+        catalog_ops = {
+            "create_catalog": "create",
+            "delete_catalog": "delete",
+            "save_catalogs": "save",
+            "refresh_library": "refresh",
+            "install_bundle": "install_bundle",
+        }
+        if action in catalog_ops:
+            return AssetCatalogRequestVO(
+                operation=catalog_ops[action],
+                catalog_path=str(params["catalog_path"]) if params.get("catalog_path") is not None else None,
+                catalog_uuid=str(params["catalog_uuid"]) if params.get("catalog_uuid") is not None else None,
+                library_name=str(params["library_name"]) if params.get("library_name") is not None else None,
+                bundle_path=FilePath(str(params["bundle_path"])) if params.get("bundle_path") is not None else None,
+            )
+        library_ops = {
+            "link_datablocks": "link",
+            "append_datablocks": "append",
+            "list_libraries": "list_libraries",
+        }
+        if action in library_ops:
+            raw_names = params.get("item_names", [])
+            names = tuple(str(n) for n in raw_names) if isinstance(raw_names, (list, tuple)) else ()
+            return AssetLibraryLinkRequestVO(
+                filepath=FilePath(str(params.get("filepath", ""))),
+                category=str(params.get("category", "objects")),
+                item_names=names,
+                operation=library_ops[action],
+                link=bool(params.get("link", action == "link_datablocks")),
+                limit=ResultLimit(int(params.get("limit", 100))),
+            )
+        packing_ops = {
+            "pack_all": "pack_all",
+            "unpack_all": "unpack_all",
+            "find_missing_files": "find_missing_files",
+            "normalize_external_paths": "normalize_paths",
+        }
+        return AssetFilePackRequestVO(
+            operation=packing_ops[action],
+            unpack_method=str(params.get("unpack_method", "USE_LOCAL")),
+            target_directory=(
+                FilePath(str(params["target_directory"])) if params.get("target_directory") is not None else None
+            ),
+            item_id=str(params["item_id"]) if params.get("item_id") is not None else None,
+            path_mode=str(params.get("path_mode", "relative")),
+        )
 
     async def validate_tool_input(
         self,
@@ -276,7 +444,7 @@ class McpContainer:
 
         catalog_version = schema.catalog_version()
         self._schema = schema
-        self._routing = _McpRoutingAdapter(schema=schema, dispatcher=dispatcher, config=config)
+        self._routing = _McpRoutingAdapter(schema=schema, dispatcher=dispatcher, config=config, asset=asset)
         self._response = _McpResponseAdapter(catalog_version=catalog_version, redaction_policy=redact_text)
         self._asset = asset
 
