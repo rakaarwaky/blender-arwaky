@@ -397,11 +397,13 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
         try:
             from modules.asset.src.root_asset_container import create_asset_container
             from modules.cli.src.surface_cli_action_router import CliActionRouter
+            from modules.cli.src.surface_cli_store import Registry
             from modules.config.src.root_config_container import ConfigContainer
             from modules.dispatcher.src.root_dispatcher_container import DispatcherContainer
             from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
             from modules.job.src.root_job_container import create_job_feature
             from modules.launcher.src.root_launcher_container import LauncherConfigVO, LauncherContainer
+            from modules.layout.src.root_layout_container import create_layout_feature
             from modules.plugin.src.root_plugin_container import PluginContainer
             from modules.security.src.root_security_container import create_security_feature
 
@@ -424,6 +426,18 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 plugin_container.register_provider(PluginId("rigify"), create_rigify_runtime_provider())
             except (ImportError, OSError, ValueError):
                 pass
+
+            class _CliSocketCodeExecutor:
+                def execute_blender_code(self, code: object) -> dict[str, object]:
+                    raw_code = getattr(code, "code", code)
+                    with BlenderSocketClient(port=Registry.get_instance().get_port()) as client:
+                        response = client.send_command("execute_blender_code", {"code": str(raw_code)})
+                    if response.get("status") != "success":
+                        raise RuntimeError(str(response.get("message", "Blender code execution failed")))
+                    result = response.get("result", {})
+                    return result if isinstance(result, dict) else {"output": result}
+
+            layout = create_layout_feature(code_executor=_CliSocketCodeExecutor())
             action_router = CliActionRouter(
                 launcher_container.agent,
                 job=create_job_feature(),
@@ -431,6 +445,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 security=security,
                 asset=asset,
                 plugin=plugin_container,
+                layout=layout,
                 socket_client_factory=lambda port: BlenderSocketClient(port=port),
             )
             dispatcher_container = DispatcherContainer(launcher_action_router=action_router)

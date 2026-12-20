@@ -16,7 +16,9 @@ from modules.config.src.root_config_container import ConfigContainer
 from modules.dispatcher.src.root_dispatcher_container import create_dispatcher_feature
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
 from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
+from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
 from modules.job.src.root_job_container import create_job_feature
+from modules.layout.src.root_layout_container import create_layout_feature
 from modules.mcp.src.utility_response_formatter import (
     envelope_with_tracking,
     truncate_oversized,
@@ -241,6 +243,19 @@ class _McpResponseAdapter:
         return {"data": redacted}
 
 
+class _McpSocketCodeExecutor:
+    """Thin ICodeExecutionProtocol adapter over BlenderSocketClient for MCP layout wiring."""
+
+    def execute_blender_code(self, code: object) -> dict[str, object]:
+        raw_code = getattr(code, "code", code)
+        with BlenderSocketClient() as client:
+            response = client.send_command("execute_blender_code", {"code": str(raw_code)})
+        if response.get("status") != "success":
+            raise RuntimeError(str(response.get("message", "Blender code execution failed")))
+        result = response.get("result", {})
+        return result if isinstance(result, dict) else {"output": result}
+
+
 class McpContainer:
     """Dependency injection container for the MCP surface module."""
 
@@ -249,6 +264,7 @@ class McpContainer:
         self._schema: _McpSchemaAdapter | None = None
         self._response: _McpResponseAdapter | None = None
         self._asset: Any = None
+        self._layout: Any = None
         self._wired: bool = False
 
     def wire(self) -> None:
@@ -279,6 +295,7 @@ class McpContainer:
         self._routing = _McpRoutingAdapter(schema=schema, dispatcher=dispatcher, config=config)
         self._response = _McpResponseAdapter(catalog_version=catalog_version, redaction_policy=redact_text)
         self._asset = asset
+        self._layout = create_layout_feature(code_executor=_McpSocketCodeExecutor())
 
         self._wired = True
         logger.info("MCP surface module wired successfully")
@@ -300,6 +317,12 @@ class McpContainer:
         if not self._wired or self._asset is None:
             raise RuntimeError("McpContainer not wired — call wire() first")
         return self._asset
+
+    @property
+    def layout(self) -> Any:
+        if not self._wired or self._layout is None:
+            raise RuntimeError("McpContainer not wired — call wire() first")
+        return self._layout
 
     @property
     def response(self) -> _McpResponseAdapter:
