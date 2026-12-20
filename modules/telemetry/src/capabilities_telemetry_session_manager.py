@@ -15,7 +15,7 @@ import threading
 import uuid
 from pathlib import Path
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     EnabledFlag,
     FilePath,
     SessionId,

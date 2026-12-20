@@ -12,9 +12,9 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from modules.common import Timestamp
 from modules.job.src.contract_job_aggregate import IJobAggregate
 from modules.job.src.taxonomy_job_vo import JobPolicy
+from modules.shared.src.taxonomy_core_vo import Timestamp
 
 from .agent_job_orchestrator import JobOrchestrator
 from .capabilities_job_checker import JobCapacityChecker

@@ -36,8 +36,8 @@ bm_mod = _load_module(
 )
 
 registry_mod = _load_module(
-    "cli.utility_cli_registry",
-    os.path.join(_ROOT, "cli", "src", "utility_cli_registry.py"),
+    "cli.surface_cli_store",
+    os.path.join(_ROOT, "cli", "src", "surface_cli_store.py"),
 )
 
 _spec = _importlib_util.spec_from_file_location(

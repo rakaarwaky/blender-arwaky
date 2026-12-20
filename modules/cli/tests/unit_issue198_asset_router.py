@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from modules.cli.src.surface_cli_action_router import CliActionRouter
 from modules.asset.src.taxonomy_asset_data_vo import AssetMetadata
+from modules.cli.src.surface_cli_action_router import CliActionRouter
 
 
 class FakeAssetAggregate:

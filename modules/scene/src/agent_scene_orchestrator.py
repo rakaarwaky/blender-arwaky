@@ -30,6 +30,12 @@ class SceneOrchestrator(ISceneAggregate):
         self._cleanup = cleanup
 
     # ─── Block 2: Module Contract ───
+    async def execute(self, request: SceneInspectionVO | SceneCleanupVO) -> SceneInspectionVO | SceneCleanupVO:
+        """Dispatch scene operation by request type."""
+        if isinstance(request, SceneInspectionVO):
+            return await self.get_scene_info(request)
+        return await self.cleanup_scene(request)
+
     async def get_scene_info(self, request: SceneInspectionVO) -> SceneInspectionVO:
         """FR-SCN-001: delegate to inspection capability."""
         return await self._inspection.get_scene_info(request)

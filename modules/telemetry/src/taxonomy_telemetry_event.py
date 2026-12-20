@@ -13,9 +13,10 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import NewType
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     ActionName,
     BlenderVersion,
+    DurationMs,
     PlatformName,
     SessionId,
     SuccessFlag,
@@ -128,3 +129,52 @@ class TelemetryEvent:
     platform: PlatformName = PlatformName("unknown")
     duration_bucket: DurationBucket | None = None
     metadata: dict[str, str] | None = None
+
+
+# ─── Aggregate request/result VOs (AES402: single execute dispatch) ─────────
+
+
+@dataclass(frozen=True)
+class TelemetryStartupRequest:
+    """Request VO for recording the startup telemetry event."""
+
+
+@dataclass(frozen=True)
+class TelemetryActionRequest:
+    """Request VO for recording an action-execution telemetry event."""
+
+    action_name: ActionName
+    success: SuccessFlag
+    duration_ms: DurationMs
+
+
+@dataclass(frozen=True)
+class TelemetrySystemErrorRequest:
+    """Request VO for recording a system-error telemetry event."""
+
+    error_category: TelemetryErrorCategory
+
+
+@dataclass(frozen=True)
+class TelemetrySessionRequest:
+    """Request VO for session lifecycle operations (initialize / get id)."""
+
+    initialize: bool = False
+
+
+@dataclass(frozen=True)
+class TelemetryEnvironmentRequest:
+    """Request VO for reading environment metadata."""
+
+
+# Union of all telemetry-operation request VOs — the single execute() input.
+TelemetryOperationRequest = (
+    TelemetryStartupRequest
+    | TelemetryActionRequest
+    | TelemetrySystemErrorRequest
+    | TelemetrySessionRequest
+    | TelemetryEnvironmentRequest
+)
+
+# Union of all telemetry-operation result types — the single execute() output.
+TelemetryOperationResult = None | SessionId | EnvironmentMetadata

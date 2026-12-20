@@ -7,7 +7,6 @@ FR-MCP-003: Format MCP Responses — unified envelope via response protocol
 
 import logging
 
-
 logger = logging.getLogger("BlenderMCPServer")
 
 #: Maximum allowed payload size for tool call arguments (bytes)

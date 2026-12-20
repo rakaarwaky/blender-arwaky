@@ -1,9 +1,8 @@
 """Shared domain package.
 
-Shared contracts, taxonomy, and utilities are imported from their canonical
-feature modules, for example ``modules.common``.
-The former root-level re-export surface is intentionally removed; new code must
-use explicit domain imports.
+Shared contracts, taxonomy, and utilities live in this package; new code
+must use explicit domain imports, for example
+``modules.shared.src.taxonomy_core_vo``.
 """
 
 __all__: list[str] = []

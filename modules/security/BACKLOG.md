@@ -36,6 +36,26 @@ Progress tracking for the security module. Entries mirror the functional require
 | Risk | None |
 | Updated | 2026-12-14 |
 
+### FR-Security-004: Redact Sensitive Values
+
+| Aspect | Detail |
+| --- | --- |
+| State | Ready |
+| Done | None |
+| In Progress | None |
+| Risk | None |
+| Updated | 2026-12-14 |
+
+### FR-Security-005: Emit Security Audit Events
+
+| Aspect | Detail |
+| --- | --- |
+| State | Ready |
+| Done | None |
+| In Progress | None |
+| Risk | None |
+| Updated | 2026-12-14 |
+
 ## Reference
 
 | Artifact | Purpose | Link |

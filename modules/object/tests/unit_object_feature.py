@@ -22,15 +22,8 @@ from modules.object.src.capabilities_get_object_info_executor import GetObjectIn
 from modules.object.src.capabilities_place_asset_executor import PlaceAssetExecutor
 from modules.object.src.capabilities_set_material_executor import SetMaterialExecutor
 from modules.object.src.capabilities_set_transform_executor import SetTransformExecutor
-from modules.object.src.root_object_container import ObjectContainer
-from modules.common import (
-    CoordinateList,
-    ObjectName,
-    PrimitiveType,
-    Prompt,
-    ScaleVector,
-)
 from modules.object.src.contract_object_operate_aggregate import IObjectOperateAggregate
+from modules.object.src.root_object_container import ObjectContainer
 from modules.object.src.taxonomy_object_error import (
     DeletionProtectionError,
     InvalidModifierTypeError,
@@ -47,6 +40,13 @@ from modules.object.src.taxonomy_object_vo import (
     PlaceAssetVO,
     SetMaterialVO,
     SetObjectTransformVO,
+)
+from modules.shared.src.taxonomy_core_vo import (
+    CoordinateList,
+    ObjectName,
+    PrimitiveType,
+    Prompt,
+    ScaleVector,
 )
 
 
@@ -167,17 +167,18 @@ async def test_fr_obj_001_no_selected_objects_raises():
 # ─── FR-OBJ-002: Create Primitive ───────────────────────────────────────────
 
 
-def test_fr_obj_002_resolves_supported_primitive_op():
-    assert CreatePrimitiveExecutor._resolve_primitive_op("sphere") == "bpy.ops.mesh.primitive_uv_sphere_add"
-    assert CreatePrimitiveExecutor._resolve_primitive_op("camera") == "bpy.ops.object.camera_add"
+async def test_fr_obj_002_resolves_supported_primitive_op():
+    assert await CreatePrimitiveExecutor._resolve_primitive_op("sphere") == "bpy.ops.mesh.primitive_uv_sphere_add"
+    assert await CreatePrimitiveExecutor._resolve_primitive_op("camera") == "bpy.ops.object.camera_add"
     # Enum-style strings are normalized
     assert (
-        CreatePrimitiveExecutor._resolve_primitive_op("primitivetype.sphere") == "bpy.ops.mesh.primitive_uv_sphere_add"
+        await CreatePrimitiveExecutor._resolve_primitive_op("primitivetype.sphere")
+        == "bpy.ops.mesh.primitive_uv_sphere_add"
     )
 
 
-def test_fr_obj_002_rejects_unsupported_primitive_type():
-    assert CreatePrimitiveExecutor._resolve_primitive_op("not_a_thing") is None
+async def test_fr_obj_002_rejects_unsupported_primitive_type():
+    assert await CreatePrimitiveExecutor._resolve_primitive_op("not_a_thing") is None
 
 
 async def test_fr_obj_002_create_primitive_returns_resolved_reference():

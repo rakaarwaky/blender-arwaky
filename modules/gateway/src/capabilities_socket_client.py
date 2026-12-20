@@ -28,7 +28,7 @@ class BlenderSocketClient(ITransportProtocol):
         self.timeout = timeout
         self._sock: socket.socket | None = None
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     def send_request(self, request: TransportMessageVO) -> TransportOutcomeVO:
         """Send a framed transport request and return the correlated outcome."""
         if not self._sock:
@@ -74,7 +74,7 @@ class BlenderSocketClient(ITransportProtocol):
             raise ConnectionError(f"Failed to send command: {e}") from e
         return self._receive_response()
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     def _receive_response(self) -> dict[str, Any]:
         if not self._sock:
             raise ConnectionError("Not connected to Blender")

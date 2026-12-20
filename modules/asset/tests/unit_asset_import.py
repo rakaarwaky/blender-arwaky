@@ -12,7 +12,10 @@ import pathlib
 import pytest
 
 from modules.asset.src.capabilities_asset_import import AssetImportCapability
-from modules.common import AssetType, FilePath
+from modules.shared.src.taxonomy_core_vo import (
+    AssetType,
+    FilePath,
+)
 
 # ─── Mock Gateway Client ───────────────────────────────────────────────────
 
@@ -254,21 +257,22 @@ async def test_fr_ast_004_import_handoff_boundary():
     assert "material" not in result  # no manipulation
 
 
-def test_fr_ast_004_supported_formats():
+@pytest.mark.asyncio
+async def test_fr_ast_004_supported_formats():
     """Test that supported formats are correctly identified."""
     cap = AssetImportCapability()
 
     # Model formats
     for ext in [".glb", ".gltf", ".fbx", ".obj"]:
-        assert cap._is_supported_format(f"/tmp/model{ext}", AssetType("model"), None) is True
+        assert await cap._is_supported_format(f"/tmp/model{ext}", AssetType("model"), None) is True
 
     # Texture formats
     for ext in [".png", ".jpg", ".exr"]:
-        assert cap._is_supported_format(f"/tmp/texture{ext}", AssetType("texture"), None) is True
+        assert await cap._is_supported_format(f"/tmp/texture{ext}", AssetType("texture"), None) is True
 
     # HDRI formats
     for ext in [".hdr", ".exr"]:
-        assert cap._is_supported_format(f"/tmp/hdr{ext}", AssetType("hdri"), None) is True
+        assert await cap._is_supported_format(f"/tmp/hdr{ext}", AssetType("hdri"), None) is True
 
 
 @pytest.mark.asyncio

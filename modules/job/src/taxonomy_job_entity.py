@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     Details,
     ErrorString,
     JobId,
@@ -14,6 +14,7 @@ from modules.common import (
     ResultUrl,
     Timestamp,
 )
+
 from .taxonomy_job_constant import (
     ACTIVE_JOB_STATES,
     JOB_STATE_PENDING,

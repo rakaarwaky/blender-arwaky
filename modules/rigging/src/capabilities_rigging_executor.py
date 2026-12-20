@@ -6,22 +6,22 @@ import json
 import math
 from collections.abc import Mapping
 
-from modules.common import IWaveFeatureProtocol
 from modules.rigging.src.taxonomy_rigging_vo import (
     ArmatureStateVO,
     DeformationStateVO,
     RiggingMutationVO,
 )
+from modules.shared.src.contract_shared_protocol import IWaveFeatureProtocol
+
 
 # ─── Block 1: Module Declaration ───
 class RiggingExecutor(IWaveFeatureProtocol):
-
     """Delegate rigging operations to the injected Blender gateway."""
 
     def __init__(self, code_executor: object) -> None:
         self._code_executor = code_executor
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def inspect_armature(self, object_name: str, limit: int = 100) -> ArmatureStateVO:
         limit = await self._bounded_limit(limit)
         code = """
@@ -60,7 +60,9 @@ result = {"object_name": obj.name, "bone_count": len(obj.data.bones), "bones": b
         scale: list[float] | None = None,
     ) -> RiggingMutationVO:
         location = await self._bounded_vector(location, "location", -100000.0, 100000.0)
-        rotation_euler = await self._bounded_vector(rotation_euler, "rotation_euler", -math.tau * 1000.0, math.tau * 1000.0)
+        rotation_euler = await self._bounded_vector(
+            rotation_euler, "rotation_euler", -math.tau * 1000.0, math.tau * 1000.0
+        )
         scale = await self._bounded_vector(scale, "scale", -1000.0, 1000.0)
         if location is None and rotation_euler is None and scale is None:
             raise ValueError("at least one pose transform vector is required")
@@ -284,7 +286,7 @@ result = {"object_name": obj.name, "armature_modifiers": armature_modifiers,
             shape_keys=tuple(dict(item) for item in result.get("shape_keys", []) if isinstance(item, Mapping)),
         )
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     _ALLOWED_CONSTRAINT_TYPES = {"COPY_LOCATION", "COPY_ROTATION", "LIMIT_LOCATION", "LIMIT_ROTATION"}
 
     async def _execute(self, code: str) -> Mapping[str, object]:
@@ -308,10 +310,11 @@ result = {"object_name": obj.name, "armature_modifiers": armature_modifiers,
         return scalar
 
     @classmethod
-    async def _bounded_vector(cls, value: list[float] | None, name: str, lower: float, upper: float) -> list[float] | None:
+    async def _bounded_vector(
+        cls, value: list[float] | None, name: str, lower: float, upper: float
+    ) -> list[float] | None:
         if value is None:
             return None
         if len(value) != 3:
             raise ValueError(f"{name} must contain exactly 3 numbers")
         return [cls._bounded_scalar(item, name, lower, upper) for item in value]
-

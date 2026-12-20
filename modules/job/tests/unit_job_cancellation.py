@@ -10,10 +10,6 @@ from __future__ import annotations
 import pytest
 
 from modules.job.src.capabilities_job_evaluator import JobCancellationEvaluator
-from modules.common import (
-    JobId,
-    JobState,
-)
 from modules.job.src.taxonomy_job_constant import (
     CANCELLATION_ACCEPTED,
     CANCELLATION_ALREADY_TERMINAL,
@@ -27,6 +23,10 @@ from modules.job.src.taxonomy_job_constant import (
 from modules.job.src.taxonomy_job_vo import (
     CancellationReason,
     CancelTaskCommand,
+)
+from modules.shared.src.taxonomy_core_vo import (
+    JobId,
+    JobState,
 )
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────

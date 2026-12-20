@@ -215,3 +215,14 @@ class DiagnosticsConfigVO:
     freshness_tolerance_seconds: float = 10.0
     audit_max_buffer_size: int = 1000
     logging_max_buffer_size: int = 10000
+
+
+# ─── Aggregate request/result unions (AES402: single execute dispatch) ──────
+
+# Union of all diagnostics-operation request VOs — the single execute() input.
+DiagnosticsOperationRequest = (
+    HealthCompositionRequestVO | MetricsSampleVO | AuditEventRequestVO | LogRecordRequestVO | SnapshotRequestVO
+)
+
+# Union of all diagnostics-operation result types — the single execute() output.
+DiagnosticsOperationResult = HealthDetailsVO | MetricsSnapshotVO | AuditRecordVO | LogResultVO | DiagnosticsSnapshotVO

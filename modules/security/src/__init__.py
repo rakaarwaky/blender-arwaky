@@ -10,6 +10,7 @@ from . import (
     taxonomy_security_event,
     taxonomy_security_vo,
 )
+from .contract_security_operate_aggregate import ISecurityOperateAggregate
 from .contract_security_protocol import (
     IEmitAuditProtocol,
     IExtractArchiveProtocol,
@@ -17,7 +18,6 @@ from .contract_security_protocol import (
     IValidateCodeProtocol,
     IValidatePathProtocol,
 )
-from .contract_security_operate_aggregate import ISecurityOperateAggregate
 
 __all__ = [
     "IEmitAuditProtocol",

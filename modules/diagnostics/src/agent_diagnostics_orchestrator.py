@@ -62,6 +62,20 @@ class DiagnosticsOrchestrator(IDiagnosticsAggregate):
         self._snapshot_provisioner = snapshot_provisioner
 
     # ─── Block 2: Module Contract ───
+    async def execute(self, request: object) -> object:
+        """Dispatch one diagnostics operation by the request VO type (AES402)."""
+        if isinstance(request, HealthCompositionRequestVO):
+            return await self.compose_health(request)
+        if isinstance(request, MetricsSampleVO):
+            return await self.collect_metrics_snapshot(request)
+        if isinstance(request, AuditEventRequestVO):
+            return await self.emit_audit_event(request)
+        if isinstance(request, LogRecordRequestVO):
+            return await self.log_record(request)
+        if isinstance(request, SnapshotRequestVO):
+            return await self.get_snapshot(request)
+        raise ValueError(f"Unknown diagnostics operation request: {type(request).__name__}")
+
     async def compose_health(
         self,
         request: HealthCompositionRequestVO,

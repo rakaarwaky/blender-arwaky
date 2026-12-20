@@ -399,6 +399,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
             from modules.cli.src.surface_cli_action_router import CliActionRouter
             from modules.config.src.root_config_container import ConfigContainer
             from modules.dispatcher.src.root_dispatcher_container import DispatcherContainer
+            from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
             from modules.job.src.root_job_container import create_job_feature
             from modules.launcher.src.root_launcher_container import LauncherConfigVO, LauncherContainer
             from modules.plugin.src.root_plugin_container import PluginContainer
@@ -430,6 +431,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 security=security,
                 asset=asset,
                 plugin=plugin_container,
+                socket_client_factory=lambda port: BlenderSocketClient(port=port),
             )
             dispatcher_container = DispatcherContainer(launcher_action_router=action_router)
             dispatcher_container.wire()
@@ -453,13 +455,25 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
         elif action_name in ("launch_session", "launch_blender"):
             result = surface_launch_command.handle(args, dispatcher)
         elif action_name in ("close_session", "shutdown_blender") and dispatcher is None:
-            result = surface_close_command.handle(args, dispatcher)
+            from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+
+            result = surface_close_command.handle(
+                args, dispatcher, socket_client_factory=lambda port: BlenderSocketClient(port=port)
+            )
         elif action_name in ("status_session", "get_runtime_status") and dispatcher is None:
             result = surface_status_command.handle(args, dispatcher)
         elif action_name == "get_viewport_screenshot" and dispatcher is None:
-            result = surface_screenshot_command.handle(args, dispatcher)
+            from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+
+            result = surface_screenshot_command.handle(
+                args, dispatcher, socket_client_factory=lambda port: BlenderSocketClient(port=port)
+            )
         elif action_name == "render" and dispatcher is None:
-            result = surface_render_command.handle(args, dispatcher)
+            from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+
+            result = surface_render_command.handle(
+                args, dispatcher, socket_client_factory=lambda port: BlenderSocketClient(port=port)
+            )
         else:
             result = surface_action_command.handle(action_name, params, args, dispatcher)
     except Exception:

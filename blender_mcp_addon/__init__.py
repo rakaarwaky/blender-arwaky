@@ -18,9 +18,9 @@ bl_info = {
     "category": "Interface",
 }
 
-import logging  # noqa: E402
+import logging
 
-import bpy  # type: ignore[import-untyped]  # noqa: E402 -- bl_info first for Blender addon convention
+import bpy  # type: ignore[import-untyped]
 
 logger = logging.getLogger("blender-mcp-addon")
 

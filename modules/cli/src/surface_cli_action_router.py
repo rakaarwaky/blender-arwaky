@@ -4,32 +4,15 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections.abc import Callable
 from dataclasses import asdict, is_dataclass
+from typing import Any
 
-from modules.cli.src import _registry, _socket_client
-from modules.plugin.src.taxonomy_plugin_vo import (
-    PluginActionName,
-    PluginCachePath,
-    PluginId,
-    PluginInstallPath,
-    PluginMessage,
-    PluginPackageRequestVO,
-    PluginSha256,
-    PluginSourceUrl,
-)
 from modules.asset.src.taxonomy_asset_vo import (
     AssetDownloadCacheVO,
     AssetExtractArchiveVO,
 )
-from modules.common import (
-    AssetId,
-    AssetType,
-    FilePath,
-    JobId,
-    MaxSize,
-    ProviderName,
-    SearchQuery,
-)
+from modules.cli.src.surface_cli_store import Registry
 from modules.job.src.taxonomy_job_vo import (
     CancellationReason,
     CancelTaskCommand,
@@ -45,6 +28,29 @@ from modules.launcher.src.taxonomy_launcher_vo import (
     LaunchRequestVO,
     ProbeDepth,
 )
+from modules.plugin.src.taxonomy_plugin_vo import (
+    PluginActionName,
+    PluginCachePath,
+    PluginId,
+    PluginInstallPath,
+    PluginMessage,
+    PluginPackageRequestVO,
+    PluginSha256,
+    PluginSourceUrl,
+)
+from modules.shared.src.taxonomy_core_vo import (
+    AssetId,
+    AssetType,
+    FilePath,
+    JobId,
+    MaxSize,
+    ProviderName,
+    SearchQuery,
+)
+
+
+def _get_registry() -> Registry:
+    return Registry.get_instance()
 
 
 class CliActionRouter:
@@ -97,6 +103,8 @@ class CliActionRouter:
         security: object | None = None,
         asset: object | None = None,
         plugin: object | None = None,
+        dispatcher: object | None = None,
+        socket_client_factory: Callable[[int], Any] | None = None,
     ) -> None:
         self._launcher = launcher
         self._job = job
@@ -104,6 +112,13 @@ class CliActionRouter:
         self._security = security
         self._asset = asset
         self._plugin = plugin
+        self._dispatcher = dispatcher
+        self._socket_client_factory = socket_client_factory
+
+    def _open_socket_client(self, port: int) -> Any:
+        if self._socket_client_factory is None:
+            raise RuntimeError("Socket client factory is not configured")
+        return self._socket_client_factory(port)
 
     def execute_action(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
         if action_name in self._LAUNCHER_ACTIONS:
@@ -119,12 +134,25 @@ class CliActionRouter:
         if action_name in self._PLUGIN_ACTIONS:
             return self._execute_plugin(action_name, params)
 
+        if self._dispatcher is not None:
+            return self._execute_dispatcher(action_name, params)
+
         wire_action = action_name
-        with _socket_client(_registry().get_port()) as client:
+        with self._open_socket_client(_get_registry().get_port()) as client:
             response = client.send_command(wire_action, params)
         if response.get("status") != "success":
             raise RuntimeError(str(response.get("message", f"Action failed: {action_name}")))
         result = response.get("result", {})
+        return result if isinstance(result, dict) else {"result": result}
+
+    def _execute_dispatcher(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        """Delegate a non-local action to the dispatcher aggregate for sync dispatch."""
+        from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
+
+        request = ActionCommandVO(action_name=action_name, parameters=params)
+        result = self._dispatcher.execute_action(request)
+        if is_dataclass(result):
+            return asdict(result)
         return result if isinstance(result, dict) else {"result": result}
 
     def _execute_asset(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
@@ -302,7 +330,7 @@ class CliActionRouter:
             )
         else:
             raise ValueError(f"unsupported provider action: {action_name}")
-        with _socket_client(_registry().get_port()) as client:
+        with self._open_socket_client(_get_registry().get_port()) as client:
             response = client.send_command(command["type"], command["params"])
         if response.get("status") != "success":
             raise RuntimeError(str(response.get("message", "MPFB2 character operation failed")))
@@ -410,7 +438,7 @@ class CliActionRouter:
                 mode=mode,
                 bridge_endpoint=BridgeEndpointVO(port=port),
             )
-            result = self._launcher.launch(request)
+            result = self._launcher.launch_and_verify(request)
         elif action_name == "shutdown_blender":
             result = self._launcher.shutdown(force=bool(params.get("force", False)))
         elif action_name == "get_runtime_status":

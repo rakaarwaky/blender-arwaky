@@ -9,7 +9,6 @@ sys.path.insert(0, "/home/ubuntu/blender-arwaky")
 
 from blender_mcp_addon.server import BlenderMCPServer
 
-
 EVIDENCE_BLEND = Path("/home/ubuntu/mpfb_native_rigify_evidence/native_mpfb2_rigify_character.blend")
 
 bpy.ops.wm.open_mainfile(filepath=str(EVIDENCE_BLEND))

@@ -1,20 +1,31 @@
 """CLI render command — Execute full frame render."""
-from modules.cli.src import _registry, _socket_client
+
+from __future__ import annotations
 
 import os
+from collections.abc import Callable
+from typing import Any
 
+from modules.cli.src.surface_cli_store import Registry
 
 
 def _mask_error(category: str, ref: str, message: str = "Operation failed") -> dict[str, object]:
     return {"success": False, "error": message, "category": category, "ref": ref}
 
 
-def handle(args: object, _dispatcher: object | None = None) -> dict[str, object]:
+def handle(
+    args: object,
+    _dispatcher: object | None = None,
+    socket_client_factory: Callable[[int], Any] | None = None,
+) -> dict[str, object]:
     """Handle render command: execute full frame render."""
-    registry = _registry()
+    registry = Registry.get_instance()
     error = registry.assert_active(args.filepath)
     if error:
         return _mask_error("state", "cli-409", error)
+
+    if socket_client_factory is None:
+        return _mask_error("connection", "cli-503", "Socket client factory is not configured")
 
     port = registry.get_port()
     params = {
@@ -23,7 +34,7 @@ def handle(args: object, _dispatcher: object | None = None) -> dict[str, object]
         "resolution_y": args.resolution_y,
     }
     try:
-        with _socket_client(port) as client:
+        with socket_client_factory(port) as client:
             response = client.send_command("render", params)
             if response.get("status") != "success":
                 return _mask_error("upstream", "cli-502", response.get("message", "Render failed"))

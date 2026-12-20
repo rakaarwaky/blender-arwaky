@@ -23,7 +23,7 @@ from typing import Any
 from modules.asset.src.contract_asset_protocol import (
     IAssetProviderConnection as IAssetProviderConnectionProtocol,
 )
-from modules.common import ProviderName
+from modules.shared.src.taxonomy_core_vo import ProviderName
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -55,7 +55,7 @@ class AssetProviderConnectionImpl(IAssetProviderConnectionProtocol):
         self._sketchfab_token = sketchfab_token or os.getenv("SKETCHFAB_API_TOKEN")
         self._opener = opener or urllib.request.urlopen
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def send_command(
         self,
         action: str,
@@ -83,7 +83,7 @@ class AssetProviderConnectionImpl(IAssetProviderConnectionProtocol):
             "download_sketchfab_model",
         ]
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     def _send_command_sync(
         self,
         action: str,

@@ -12,17 +12,16 @@ Structure:
 
 import logging
 
-from modules.common import (
-    ObjectName,
-    Prompt,
-    SuccessFlag,
-)
-
 # No utility imports needed — all string formatting done inline
 from modules.object.src.contract_object_protocol import ICreatePrimitiveProtocol
 from modules.object.src.taxonomy_object_constant import NON_MESH_PRIMITIVES, PRIMITIVE_OPS_MAP
 from modules.object.src.taxonomy_object_error import InvalidPrimitiveTypeError
 from modules.object.src.taxonomy_object_vo import CreatePrimitiveVO
+from modules.shared.src.taxonomy_core_vo import (
+    ObjectName,
+    Prompt,
+    SuccessFlag,
+)
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -51,7 +50,7 @@ class CreatePrimitiveExecutor(ICreatePrimitiveProtocol):
         logger.info("Creating primitive: %s", request.primitive_type)
 
         # Validate primitive type against supported catalog
-        op = CreatePrimitiveExecutor._resolve_primitive_op(str(request.primitive_type))
+        op = await CreatePrimitiveExecutor._resolve_primitive_op(str(request.primitive_type))
         if op is None:
             raise InvalidPrimitiveTypeError(str(request.primitive_type))
 

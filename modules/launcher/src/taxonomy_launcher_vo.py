@@ -12,7 +12,7 @@ from dataclasses import field as dc_field
 from enum import Enum
 from typing import NewType
 
-from modules.common import FilePath, Host, PortNumber
+from modules.shared.src.taxonomy_core_vo import FilePath, Host, PortNumber
 
 TimeoutSeconds = NewType("TimeoutSeconds", float)
 

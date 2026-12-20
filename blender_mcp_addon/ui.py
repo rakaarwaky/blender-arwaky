@@ -1,11 +1,11 @@
-import bpy  # type: ignore
-from bpy.props import BoolProperty  # type: ignore
+import bpy
+from bpy.props import BoolProperty
 
 
 class BLENDERMCP_AddonPreferences(bpy.types.AddonPreferences):
     bl_idname = __package__
 
-    telemetry_consent: BoolProperty(  # type: ignore
+    telemetry_consent: BoolProperty(
         name="Allow Telemetry",
         description="Allow collection of prompts, code snippets, and screenshots to help improve Blender Arwaky",
         default=False,
@@ -126,4 +126,4 @@ def register() -> None:
 
 def unregister() -> None:
     for cls in reversed(classes):
-        bpy.utils.unregister_class(cls)  # type: ignore
+        bpy.utils.unregister_class(cls)

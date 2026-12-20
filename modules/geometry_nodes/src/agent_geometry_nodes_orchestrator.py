@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from modules.common import IWaveFeatureAggregate
-from modules.common import IWaveFeatureProtocol
-from modules.common import ObjectName
+from modules.shared.src.contract_shared_protocol import IWaveFeatureProtocol
+from modules.shared.src.contract_wave_feature_aggregate import IWaveFeatureAggregate
+from modules.shared.src.taxonomy_core_vo import ObjectName
 
 
 # ─── Block 1: Module Declaration ───
@@ -14,7 +14,7 @@ class GeometryNodesOrchestrator(IWaveFeatureAggregate):
     def __init__(self, executor: IWaveFeatureProtocol) -> None:
         self._executor = executor
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def inspect_group(self, group_name: ObjectName):
         return await self._executor.inspect_group(group_name)
 
@@ -25,5 +25,5 @@ class GeometryNodesOrchestrator(IWaveFeatureAggregate):
         return await self._executor.set_link(group_name, from_node, from_socket, to_node, to_socket)
 
     async def bind_modifier(self, object_name: ObjectName, group_name: ObjectName):
-# ─── Block 3: Module Helpers ───
+        # ─── Block 3: Module Helpers ───
         return await self._executor.bind_modifier(object_name, group_name)

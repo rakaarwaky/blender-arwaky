@@ -26,7 +26,6 @@ logger = logging.getLogger("BlenderMCPServer")
 class MaintenanceExecutor(IConnectionMaintenanceProtocol):
     """Concrete capability executor for gateway connection maintenance."""
 
-
     def __init__(
         self,
         max_retries: int = 3,
@@ -112,11 +111,10 @@ class MaintenanceExecutor(IConnectionMaintenanceProtocol):
         """Wire the reconnect callback after composition (setter injection)."""
         self._reconnect_fn = reconnect_fn
 
-
     def set_active_operation(self, active: bool) -> None:
         self._active_operation = active
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     def _calculate_backoff(self) -> float:
         exponential = self._base_backoff * (2 ** (self._reconnect_attempts - 1))
         capped = min(exponential, self._max_backoff)

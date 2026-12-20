@@ -127,3 +127,40 @@ class PluginPackageResultVO:
     package_path: PluginCachePath
     install_path: PluginInstallPath
     message: PluginMessage
+
+
+# ─── Aggregate request/result VOs (AES402: single execute dispatch) ──────────
+
+
+@dataclass(frozen=True)
+class PluginDiscoverRequest:
+    """Request VO for discovering compatible providers."""
+
+    blender_version: BlenderVersion
+
+
+@dataclass(frozen=True)
+class PluginCapabilitiesRequest:
+    """Request VO for listing registered capabilities."""
+
+
+@dataclass(frozen=True)
+class PluginHealthCheckRequest:
+    """Request VO for reading provider health."""
+
+
+@dataclass(frozen=True)
+class PluginExecuteRequest:
+    """Request VO for executing one declared plugin capability."""
+
+    action: PluginActionName
+    params: PluginParameterMap
+
+
+# Union of all plugin-operation request VOs — the single execute() input.
+PluginOperationRequest = (
+    PluginDiscoverRequest | PluginCapabilitiesRequest | PluginHealthCheckRequest | PluginExecuteRequest
+)
+
+# Union of all plugin-operation result types — the single execute() output.
+PluginOperationResult = PluginIdList | PluginCapabilityList | tuple[PluginHealthVO, ...] | PluginExecutionVO

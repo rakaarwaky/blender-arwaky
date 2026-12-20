@@ -10,7 +10,10 @@ from __future__ import annotations
 
 import pytest
 
-from modules.common import PlatformName, VersionString
+from modules.shared.src.taxonomy_core_vo import (
+    PlatformName,
+    VersionString,
+)
 
 # ─── Mock Protocol for Testing ──────────────────────────────────────────────
 

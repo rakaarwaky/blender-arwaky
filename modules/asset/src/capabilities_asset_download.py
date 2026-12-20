@@ -17,7 +17,12 @@ from modules.asset.src.contract_asset_protocol import (
     IAssetDownloadProtocol,
     IAssetProviderConnection,
 )
-from modules.common import (
+from modules.config.src.contract_config_aggregate import IConfigAggregate
+from modules.job.src.contract_job_protocol import IJobSchedulerProtocol
+from modules.security.src.contract_security_protocol import (
+    IValidatePathProtocol,
+)
+from modules.shared.src.taxonomy_core_vo import (
     AssetId,
     AssetType,
     DuplicatePolicy,
@@ -26,14 +31,9 @@ from modules.common import (
     ProviderName,
     ResolutionPreference,
 )
-from modules.common import (
+from modules.shared.src.taxonomy_domain_error import (
     ProviderError,
     ValidationError,
-)
-from modules.config.src.contract_config_aggregate import IConfigAggregate
-from modules.job.src.contract_job_protocol import IJobSchedulerProtocol
-from modules.security.src.contract_security_protocol import (
-    IValidatePathProtocol,
 )
 
 logger = logging.getLogger("BlenderMCPServer")

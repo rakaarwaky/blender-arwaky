@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from modules.job.src.root_job_container import create_job_feature
-from modules.common import JobId
 from modules.job.src.taxonomy_job_vo import CancelTaskCommand, CreateTaskCommand, OperationType
+from modules.shared.src.taxonomy_core_vo import JobId
 
 
 def test_job_status_and_cancel_are_visible_across_containers(tmp_path) -> None:

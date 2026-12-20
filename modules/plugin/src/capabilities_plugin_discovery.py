@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .contract_plugin_protocol import PluginOperationProtocol as IPluginOperationProtocol
+from .contract_plugin_protocol import IPluginOperationProtocol, PluginOperationProtocol
 from .taxonomy_plugin_vo import (
     BlenderVersion,
     PluginActionName,
@@ -56,5 +56,5 @@ class PluginDiscoveryCapability(IPluginOperationProtocol):
             action=action,
             success=True,
             message=PluginMessage("provider discovery is available through discover"),
-# ─── Block 3: Module Helpers ───
+            # ─── Block 3: Module Helpers ───
         )

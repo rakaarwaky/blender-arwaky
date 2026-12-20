@@ -11,9 +11,9 @@ Structure:
 
 import logging
 
-from modules.common import Prompt, SuccessFlag
 from modules.object.src.contract_object_protocol import ISetMaterialProtocol
 from modules.object.src.taxonomy_object_vo import SetMaterialVO
+from modules.shared.src.taxonomy_core_vo import Prompt, SuccessFlag
 
 logger = logging.getLogger("BlenderMCPServer")
 

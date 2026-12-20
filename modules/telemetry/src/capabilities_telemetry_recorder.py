@@ -13,7 +13,7 @@ import logging
 import time
 from collections import deque
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     EnabledFlag,
     PlatformName,
     SuccessFlag,
@@ -82,5 +82,5 @@ class TelemetryRecordingCapability(ITelemetryRecordingProtocol):
         )
 
         self._buffer.append(record)
-# ─── Block 3: Module Helpers ───
+        # ─── Block 3: Module Helpers ───
         return RecordingResult(recorded=SuccessFlag(True))

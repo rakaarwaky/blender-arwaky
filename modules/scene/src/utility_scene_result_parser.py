@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import logging
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     ObjectCount,
     ObjectName,
     ObjectType,
@@ -18,6 +18,7 @@ from modules.common import (
     ResolutionY,
     SceneId,
 )
+
 from .taxonomy_scene_vo import (
     CameraInfoVO,
     CollectionSummaryVO,

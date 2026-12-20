@@ -14,13 +14,6 @@ import pytest
 from modules.job.src.capabilities_job_checker import JobCapacityChecker
 from modules.job.src.capabilities_job_event_publisher import JobLoggingEventPublisher
 from modules.job.src.capabilities_job_repository import InMemoryJobLifecycleRepository
-from modules.common import (
-    ErrorString,
-    JobId,
-    Progress,
-    ResultUrl,
-    Timestamp,
-)
 from modules.job.src.taxonomy_job_constant import (
     JOB_STATE_CANCELLED,
     JOB_STATE_COMPLETED,
@@ -46,6 +39,13 @@ from modules.job.src.taxonomy_job_vo import (
     ProgressMessage,
     ProgressUpdateCommand,
     TaskMetadata,
+)
+from modules.shared.src.taxonomy_core_vo import (
+    ErrorString,
+    JobId,
+    Progress,
+    ResultUrl,
+    Timestamp,
 )
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────

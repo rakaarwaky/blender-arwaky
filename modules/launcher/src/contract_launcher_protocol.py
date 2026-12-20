@@ -14,7 +14,8 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from modules.common import FilePath
+from modules.shared.src.taxonomy_core_vo import FilePath
+
 from .taxonomy_launcher_vo import (
     LauncherConfigVO,
     LaunchOutcomeVO,

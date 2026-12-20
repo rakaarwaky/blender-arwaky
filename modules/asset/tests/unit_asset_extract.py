@@ -19,7 +19,6 @@ import pytest
 
 from modules.asset.src.capabilities_asset_extract import AssetExtractCapability
 from modules.asset.src.taxonomy_asset_vo import ArchiveExtractionVO
-from modules.common import FilePath
 from modules.security.src.contract_security_protocol import (
     IExtractArchiveProtocol,
 )
@@ -29,6 +28,7 @@ from modules.security.src.taxonomy_security_vo import (
 from modules.security.src.taxonomy_security_vo import (
     RejectedEntryVO,
 )
+from modules.shared.src.taxonomy_core_vo import FilePath
 
 # ─── Mock Security Supervisor ───────────────────────────────────────────────
 

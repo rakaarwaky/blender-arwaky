@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     AssetCount,
     AssetId,
     AssetName,
@@ -20,10 +20,13 @@ from modules.common import (
     ProviderName,
     ResolutionPreference,
     SearchQuery,
+    StringList,
     SuccessFlag,
     TagList,
     ThumbnailUrl,
 )
+
+from .taxonomy_asset_data_vo import AssetMetadata
 
 
 @dataclass(frozen=True)
@@ -248,3 +251,38 @@ class ArchiveExtractionVO:
     destination_directory: str
     entries: tuple[ArchiveEntryVO, ...]
     options: ArchiveExtractionOptionsVO
+
+
+# ─── Aggregate request/result VOs (AES402: single execute dispatch) ──────────
+# Per-operation request VOs for the IAssetAggregate.execute() union.
+
+
+@dataclass(frozen=True)
+class AssetSearchRequest:
+    """FR-AST-001: Search assets across providers."""
+
+    query: SearchQuery
+    providers: StringList | None = None
+
+
+@dataclass(frozen=True)
+class AssetProviderMetadataRequest:
+    """FR-AST-005: Normalize provider metadata."""
+
+    provider_name: ProviderName
+    asset_id: AssetId
+
+
+# Union of all asset-operation request VOs — the single execute() input.
+AssetOperationRequest = (
+    AssetSearchRequest
+    | AssetDownloadCacheVO
+    | AssetExtractArchiveVO
+    | AssetImportBlenderVO
+    | AssetProviderMetadataRequest
+)
+
+# Union of all asset-operation result types — the single execute() output.
+AssetOperationResult = (
+    list[AssetMetadata] | AssetDownloadCacheVO | AssetExtractArchiveVO | AssetImportBlenderVO | dict[str, object]
+)

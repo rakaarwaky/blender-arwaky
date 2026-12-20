@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import pytest
 
-from modules.mcp.src.capabilities_mcp_formatter import McpResponseImpl
+from modules.mcp.src.root_mcp_container import _McpResponseAdapter
 
 
 @pytest.mark.asyncio
 async def test_formatter_preserves_upstream_tracking_id() -> None:
-    formatter = McpResponseImpl()
+    formatter = _McpResponseAdapter()
 
     response = await formatter.format_response(
         {"tracking_id": "track-mcp-001", "value": "ok"},
@@ -20,7 +20,7 @@ async def test_formatter_preserves_upstream_tracking_id() -> None:
 
 @pytest.mark.asyncio
 async def test_formatter_preserves_tracking_id_when_truncating() -> None:
-    formatter = McpResponseImpl(max_size=128)
+    formatter = _McpResponseAdapter(max_size=128)
 
     response = await formatter.format_response(
         {"tracking_id": "track-mcp-002", "payload": "x" * 10_000},

@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from modules.root_cli_main_entry import EXIT_VALIDATION, _build_parser, main
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
 from modules.dispatcher.src.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
+from modules.root_cli_main_entry import EXIT_VALIDATION, _build_parser, main
 
 
 class RecordingDispatcher:

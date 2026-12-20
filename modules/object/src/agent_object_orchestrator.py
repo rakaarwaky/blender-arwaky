@@ -33,6 +33,7 @@ from modules.object.src.taxonomy_object_vo import (
     CreatePrimitiveVO,
     DeleteObjectVO,
     GetObjectInfoVO,
+    ObjectOperationResult,
     PlaceAssetVO,
     SetMaterialVO,
     SetObjectTransformVO,
@@ -66,6 +67,24 @@ class ObjectOrchestrator(IObjectOperateAggregate):
         self._import_export_cap = import_export_cap
 
     # ─── Block 2: Module Contract ───
+    async def execute(self, request: object) -> ObjectOperationResult:
+        """Dispatch one object operation by the request VO type (AES402)."""
+        if isinstance(request, PlaceAssetVO):
+            return await self.place_asset(request)
+        if isinstance(request, CreatePrimitiveVO):
+            return await self.create_primitive(request)
+        if isinstance(request, SetObjectTransformVO):
+            return await self.set_object_transform(request)
+        if isinstance(request, SetMaterialVO):
+            return await self.set_material(request)
+        if isinstance(request, ApplyModifierVO):
+            return await self.apply_modifier(request)
+        if isinstance(request, DeleteObjectVO):
+            return await self.delete_object(request)
+        if isinstance(request, GetObjectInfoVO):
+            return await self.get_object_info(request)
+        raise ValueError(f"Unknown object operation request: {type(request).__name__}")
+
     async def place_asset(self, request: PlaceAssetVO) -> PlaceAssetVO:
         logger.info("Orchestrating place_asset for %s", request.asset_id)
         return await self._place_asset.place_asset(request)

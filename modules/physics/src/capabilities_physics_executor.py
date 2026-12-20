@@ -6,7 +6,6 @@ import json
 import math
 from collections.abc import Mapping
 
-from modules.common import IWaveFeatureProtocol
 from modules.physics.src.taxonomy_physics_vo import (
     PhysicsMutationVO,
     PhysicsStateVO,
@@ -14,16 +13,17 @@ from modules.physics.src.taxonomy_physics_vo import (
     SimulationMutationVO,
     SimulationStateVO,
 )
+from modules.shared.src.contract_shared_protocol import IWaveFeatureProtocol
+
 
 # ─── Block 1: Module Declaration ───
 class PhysicsExecutor(IWaveFeatureProtocol):
-
     """Delegate physics operations to the injected Blender gateway."""
 
     def __init__(self, code_executor: object) -> None:
         self._code_executor = code_executor
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def get_state(self, object_name: str) -> PhysicsStateVO:
         code = """
 import bpy
@@ -489,7 +489,7 @@ else:
             message=str(result.get("message", "")),
         )
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     _ALLOWED_BODY_TYPES = {"ACTIVE", "PASSIVE"}
 
     @staticmethod
@@ -532,4 +532,3 @@ else:
         if not -100000 <= frame <= 100000:
             raise ValueError("frame must be between -100000 and 100000")
         return frame
-

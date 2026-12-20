@@ -2,8 +2,8 @@ import logging
 import os
 import shutil
 
-import bpy  # type: ignore
-import mathutils  # type: ignore
+import bpy
+import mathutils
 
 logger = logging.getLogger(__name__)
 

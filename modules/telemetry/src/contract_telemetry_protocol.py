@@ -18,7 +18,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 
-from modules.common import ActionName, EnabledFlag, SessionId, SuccessFlag
+from modules.shared.src.taxonomy_core_vo import ActionName, EnabledFlag, SessionId, SuccessFlag
 from modules.telemetry.src.taxonomy_telemetry_event import (
     ClassificationResult,
     EnvironmentMetadata,

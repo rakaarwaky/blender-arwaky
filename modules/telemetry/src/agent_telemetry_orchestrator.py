@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     ActionName,
     DurationMs,
     EnabledFlag,
@@ -26,8 +26,14 @@ from modules.telemetry.src.taxonomy_telemetry_event import (
     DurationBucket,
     EnvironmentMetadata,
     OutcomeCategory,
+    TelemetryActionRequest,
     TelemetryDraft,
+    TelemetryEnvironmentRequest,
     TelemetryErrorCategory,
+    TelemetryOperationResult,
+    TelemetrySessionRequest,
+    TelemetryStartupRequest,
+    TelemetrySystemErrorRequest,
 )
 
 logger = logging.getLogger("blender-arwaky.telemetry")
@@ -47,7 +53,27 @@ class TelemetryOrchestrator(ITelemetryAggregate):
         self._session_manager = session_manager
         self._enricher = enricher
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
+    def execute(self, request: object) -> TelemetryOperationResult:
+        """Dispatch one telemetry operation by the request VO type (AES402)."""
+        if isinstance(request, TelemetryStartupRequest):
+            self.record_startup_event()
+            return None
+        if isinstance(request, TelemetryActionRequest):
+            self.record_action_execution(request.action_name, request.success, request.duration_ms)
+            return None
+        if isinstance(request, TelemetrySystemErrorRequest):
+            self.record_system_error(request.error_category)
+            return None
+        if isinstance(request, TelemetrySessionRequest):
+            if request.initialize:
+                self.initialize_session()
+                return None
+            return self.get_session_id()
+        if isinstance(request, TelemetryEnvironmentRequest):
+            return self.get_environment_metadata()
+        raise ValueError(f"Unknown telemetry operation request: {type(request).__name__}")
+
     def record_startup_event(self) -> None:
         self._record(ActionName("startup"), OutcomeCategory("success"), None)
 
@@ -81,7 +107,7 @@ class TelemetryOrchestrator(ITelemetryAggregate):
     def get_environment_metadata(self) -> EnvironmentMetadata:
         return self._enricher.get_environment_metadata()
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     def _record(
         self,
         action_type: ActionName,

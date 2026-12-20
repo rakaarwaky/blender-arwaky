@@ -6,13 +6,13 @@ and redaction rules used by consuming features for masking.
 
 from __future__ import annotations
 
-from modules.common import ConfigPath
 from modules.config.src.contract_config_protocol import IRedactionRulesProtocol
 from modules.config.src.taxonomy_config_constant import (
     REDACTION_PLACEHOLDER,
     SENSITIVE_KEY_PATTERNS,
 )
 from modules.config.src.taxonomy_config_vo import RedactionRule, SettingsData, SettingsValue
+from modules.shared.src.taxonomy_core_vo import ConfigPath
 
 
 # ─── Block 1: Module Declaration ───

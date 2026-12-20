@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .contract_plugin_protocol import PluginOperationProtocol as IPluginOperationProtocol
+from .contract_plugin_protocol import IPluginOperationProtocol, PluginOperationProtocol
 from .taxonomy_plugin_vo import (
     BlenderVersion,
     PluginActionName,
@@ -50,5 +50,5 @@ class PluginOperationCapability(IPluginOperationProtocol):
                 success=False,
                 message=PluginMessage("plugin capability is not declared"),
             )
-# ─── Block 3: Module Helpers ───
+        # ─── Block 3: Module Helpers ───
         return self._provider.execute(action, params)

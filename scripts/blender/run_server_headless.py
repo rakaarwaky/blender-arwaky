@@ -27,7 +27,7 @@ for path in [src_dir, project_root]:
 
 # 2. Import bpy (Must be inside Blender)
 try:
-    import bpy  # type: ignore
+    import bpy
 except ImportError:
     print("[!] ERROR: bpy not found. This script must be run INSIDE Blender!", flush=True)
     sys.exit(1)
@@ -37,7 +37,7 @@ BlenderMCPServer = None
 
 # Strategy A: Try importing as 'blender_mcp_addon'
 try:
-    import blender_mcp_addon as addon_pkg  # type: ignore
+    import blender_mcp_addon as addon_pkg
 
     # Only register if not already enabled to prevent crashes/duplicates
     addon_name = addon_pkg.bl_info.get("name", "Blender MCP")
@@ -46,7 +46,7 @@ try:
     pref = bpy.context.preferences
     is_enabled = False
     if pref and hasattr(pref, "addons"):
-        is_enabled = addon_name in pref.addons or "blender_mcp_addon" in pref.addons  # type: ignore
+        is_enabled = addon_name in pref.addons or "blender_mcp_addon" in pref.addons
 
     if not is_enabled:
         print("[+] Addon not detected in preferences, registering manually...", flush=True)
@@ -63,7 +63,7 @@ except (ImportError, AttributeError) as e:
         addon_pkg_path = os.path.join(project_root, "blender_mcp_addon")
         if addon_pkg_path not in sys.path:
             sys.path.append(addon_pkg_path)
-        import server as server_mod  # type: ignore
+        import server as server_mod
 
         BlenderMCPServer = server_mod.BlenderMCPServer
         print("[+] Loaded BlenderMCPServer via direct path injection", flush=True)
@@ -85,7 +85,7 @@ else:
     print(f"[+] Starting server on port {port}...", flush=True)
     server = BlenderMCPServer(port=port)
     server.start()
-    bpy.types.blendermcp_server = server  # type: ignore
+    bpy.types.blendermcp_server = server
     print(f"[+] Server started (running={server.running})", flush=True)
 
 # 5. Main Loop

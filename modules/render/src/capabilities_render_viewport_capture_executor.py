@@ -9,12 +9,6 @@ import logging
 import time
 from dataclasses import replace
 
-from modules.common import (
-    DurationMs,
-    Prompt,
-    PythonCode,
-    SuccessFlag,
-)
 from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
 from modules.render.src.contract_render_protocol import (
     IRenderViewportCaptureProtocol,
@@ -43,6 +37,12 @@ from modules.security.src.contract_security_protocol import (
 from modules.security.src.taxonomy_security_vo import (
     AccessMode,
     PathValidationVO,
+)
+from modules.shared.src.taxonomy_core_vo import (
+    DurationMs,
+    Prompt,
+    PythonCode,
+    SuccessFlag,
 )
 
 logger = logging.getLogger("BlenderMCPServer")

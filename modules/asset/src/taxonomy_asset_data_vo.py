@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import cast
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     AssetId,
     AssetName,
     AssetType,

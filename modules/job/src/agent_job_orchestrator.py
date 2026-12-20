@@ -8,15 +8,14 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from modules.common import JobId, Timestamp
 from modules.job.src.contract_job_aggregate import IJobAggregate
 from modules.job.src.contract_job_protocol import (
     IJobCancellation,
     IJobCapacity,
     IJobCleanup,
     IJobLifecycle,
+    IJobMonitor,
 )
-from modules.job.src.contract_job_monitor_protocol import IJobMonitor
 from modules.job.src.taxonomy_job_constant import (
     CANCELLATION_ALREADY_TERMINAL,
     CANCELLATION_NOT_FOUND,
@@ -35,10 +34,17 @@ from modules.job.src.taxonomy_job_vo import (
     CompleteTaskCommand,
     CreateTaskCommand,
     FailTaskCommand,
+    JobCapacityStatusRequest,
+    JobCleanupRequest,
+    JobOperationResult,
     JobPolicy,
     JobStatusSnapshot,
+    JobTasksListRequest,
+    JobTaskStartRequest,
+    JobTaskStatusRequest,
     ProgressUpdateCommand,
 )
+from modules.shared.src.taxonomy_core_vo import JobId, Timestamp
 
 
 # ─── Block 1: Module Declaration ───
@@ -61,7 +67,31 @@ class JobOrchestrator(IJobAggregate):
         self._policy = policy
         self._clock = clock
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
+    def execute(self, request: object) -> JobOperationResult:
+        """Dispatch one job operation by the request VO type (AES402)."""
+        if isinstance(request, CreateTaskCommand):
+            return self.submit_task(request)
+        if isinstance(request, JobTaskStartRequest):
+            return self.start_task(request.job_id)
+        if isinstance(request, ProgressUpdateCommand):
+            return self.update_progress(request)
+        if isinstance(request, CompleteTaskCommand):
+            return self.complete_task(request)
+        if isinstance(request, FailTaskCommand):
+            return self.fail_task(request)
+        if isinstance(request, CancelTaskCommand):
+            return self.cancel_task(request)
+        if isinstance(request, JobTaskStatusRequest):
+            return self.get_task_status(request.job_id)
+        if isinstance(request, JobTasksListRequest):
+            return self.list_tasks()
+        if isinstance(request, JobCleanupRequest):
+            return self.cleanup_expired_tasks()
+        if isinstance(request, JobCapacityStatusRequest):
+            return self.get_capacity_status()
+        raise ValueError(f"Unknown job operation request: {type(request).__name__}")
+
     def submit_task(self, command: CreateTaskCommand) -> JobStatusSnapshot:
         active = ActiveCount(self._lifecycle.active_count())
         decision = self._capacity.evaluate(active, self._policy)
@@ -162,5 +192,5 @@ class JobOrchestrator(IJobAggregate):
             active=decision.active,
             limit=decision.limit,
             available=decision.available,
-# ─── Block 3: Module Helpers ───
+            # ─── Block 3: Module Helpers ───
         )

@@ -5,9 +5,9 @@ import shutil
 import tempfile
 import zipfile
 
-import bpy  # type: ignore
-import mathutils  # type: ignore
-import requests  # type: ignore
+import bpy
+import mathutils
+import requests
 
 logger = logging.getLogger(__name__)
 

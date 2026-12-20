@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     DurationMs,
     EnabledFlag,
     FilePath,
@@ -21,6 +21,7 @@ from modules.common import (
     TaskUuid,
     UseDenoising,
 )
+
 from .taxonomy_render_error import RenderErrorCategory
 from .taxonomy_render_vo import FocalLength, RotationDegrees
 

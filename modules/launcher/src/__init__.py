@@ -19,9 +19,11 @@ from .contract_launcher_protocol import (
     IRuntimeStatusProtocol,
     IShutdownProtocol,
 )
+from .root_launcher_container import create_launcher_feature
 
 __all__ = [
     "ILauncherOperateAggregate",
+    "create_launcher_feature",
     "ILaunchProtocol",
     "ILocateRegisterProtocol",
     "IPersistStateProtocol",

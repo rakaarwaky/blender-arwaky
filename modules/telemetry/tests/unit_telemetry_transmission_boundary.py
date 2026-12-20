@@ -1,8 +1,13 @@
 from __future__ import annotations
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     ActionName,
     EnabledFlag,
+)
+from modules.telemetry.src.capabilities_telemetry_enricher import TelemetryEventEnricher
+from modules.telemetry.src.capabilities_telemetry_recorder import TelemetryRecordingCapability
+from modules.telemetry.src.capabilities_telemetry_transmission import (
+    TelemetryTransmissionCapability,
 )
 from modules.telemetry.src.taxonomy_telemetry_event import (
     ClassificationResult,
@@ -12,11 +17,6 @@ from modules.telemetry.src.taxonomy_telemetry_event import (
     SessionId,
     TelemetryCategory,
     TelemetryDraft,
-)
-from modules.telemetry.src.capabilities_telemetry_enricher import TelemetryEventEnricher
-from modules.telemetry.src.capabilities_telemetry_recorder import TelemetryRecordingCapability
-from modules.telemetry.src.capabilities_telemetry_transmission import (
-    TelemetryTransmissionCapability,
 )
 
 

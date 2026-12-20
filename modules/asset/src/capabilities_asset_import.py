@@ -16,13 +16,13 @@ from modules.asset.src.taxonomy_asset_constant import (
     SUPPORTED_IMPORT_FORMATS,
 )
 from modules.asset.src.utility_file_format_detector import detect_format_by_magic
-from modules.common import (
+from modules.gateway.src.contract_gateway_protocol import IGatewayClientProtocol
+from modules.shared.src.taxonomy_core_vo import (
     AssetCollectionName,
     AssetFormatHint,
     AssetType,
     FilePath,
 )
-from modules.gateway.src.contract_gateway_protocol import IGatewayClientProtocol
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -172,7 +172,9 @@ class AssetImportCapability(IAssetImportProtocol):
             }
 
     # ─── Block 3: Module Helpers ───
-    async def _is_supported_format(self, file_path: str, asset_type: AssetType, format_hint: AssetFormatHint | None) -> bool:
+    async def _is_supported_format(
+        self, file_path: str, asset_type: AssetType, format_hint: AssetFormatHint | None
+    ) -> bool:
         """Check if file format is supported for import.
 
         Validates both the file extension and the actual content

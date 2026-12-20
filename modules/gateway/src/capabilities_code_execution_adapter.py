@@ -52,7 +52,7 @@ class CodeExecutionAdapter(ICodeExecutionProtocol):
         self._default_timeout_ms = default_timeout_ms
         self._max_output_bytes = max_output_bytes
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def execute_blender_code(
         self,
         code: str,
@@ -104,6 +104,6 @@ class CodeExecutionAdapter(ICodeExecutionProtocol):
             elapsed_ms = (time.monotonic() - start) * 1000
             raise RuntimeError(f"Code execution failed: {e}") from e
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return f"CodeExecutionAdapter(timeout={self._default_timeout_ms}ms)"

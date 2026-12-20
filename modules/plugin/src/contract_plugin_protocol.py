@@ -20,9 +20,9 @@ from .taxonomy_plugin_vo import (
     PluginHealthVO,
     PluginId,
     PluginIdList,
-    PluginParameterMap,
     PluginPackageRequestVO,
     PluginPackageResultVO,
+    PluginParameterMap,
     PluginRegistrationVO,
 )
 
@@ -53,6 +53,10 @@ class PluginOperationProtocol(ABC):
     ) -> PluginExecutionVO:
         """Execute one declared operation."""
         ...
+
+
+# Backward-compatible alias for AES403 naming convention.
+IPluginOperationProtocol = PluginOperationProtocol
 
 
 class PluginPackageProtocol(ABC):

@@ -5,23 +5,23 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from modules.common import IWaveFeatureProtocol
 from modules.compositor.src.taxonomy_compositor_vo import (
     CompositorGraphVO,
     CompositorLinkVO,
     CompositorMutationVO,
     CompositorNodeVO,
 )
+from modules.shared.src.contract_shared_protocol import IWaveFeatureProtocol
+
 
 # ─── Block 1: Module Declaration ───
 class CompositorExecutor(IWaveFeatureProtocol):
-
     """Delegate compositor graph operations to the injected gateway."""
 
     def __init__(self, code_executor: object) -> None:
         self._code_executor = code_executor
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def inspect_nodes(self, limit: int = 100) -> CompositorGraphVO:
         limit = self._bounded_limit(limit)
         code = """
@@ -134,14 +134,14 @@ else:
         result = await self._execute(code)
         return CompositorMutationVO(changed=bool(result.get("changed", False)), message=str(result.get("message", "")))
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     _ALLOWED_NODE_TYPES = {
-    "CompositorNodeRGB",
-    "CompositorNodeMixRGB",
-    "CompositorNodeBlur",
-    "CompositorNodeComposite",
-    "CompositorNodeViewer",
-}
+        "CompositorNodeRGB",
+        "CompositorNodeMixRGB",
+        "CompositorNodeBlur",
+        "CompositorNodeComposite",
+        "CompositorNodeViewer",
+    }
 
     async def _execute(self, code: str) -> Mapping[str, object]:
         result = await self._code_executor.execute_blender_code(code)
@@ -155,4 +155,3 @@ else:
         if not 1 <= limit <= 1000:
             raise ValueError("limit must be between 1 and 1000")
         return limit
-

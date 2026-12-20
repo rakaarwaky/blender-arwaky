@@ -5,7 +5,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from modules.common import JobId, JobState, Progress, Timestamp
+from modules.shared.src.taxonomy_core_vo import JobId, JobState, Progress, Timestamp
+
 from .taxonomy_job_vo import CorrelationId, OperationType
 
 

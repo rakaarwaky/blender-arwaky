@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import logging
 
-from modules.common import AssetId, ProviderName
 from modules.job.src.contract_job_protocol import IJobSchedulerProtocol
+from modules.shared.src.taxonomy_core_vo import AssetId, ProviderName
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -16,7 +16,7 @@ logger = logging.getLogger("BlenderMCPServer")
 class JobSchedulerCapability(IJobSchedulerProtocol):
     """Capability for submitting background download jobs."""
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def submit_download(
         self,
         provider: ProviderName,

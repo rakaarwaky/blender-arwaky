@@ -4,13 +4,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from modules.common import (
+from modules.shared.src.taxonomy_core_vo import (
     CleanupMode,
     ObjectCount,
     Prompt,
     RequestId,
     SuccessFlag,
 )
+
 from .taxonomy_scene_error import SceneErrorCategory
 
 

@@ -19,7 +19,6 @@ import shutil
 from collections.abc import Callable
 from typing import Protocol
 
-from modules.common import FilePath
 from modules.launcher.src.contract_launcher_protocol import (
     ILocateRegisterProtocol,
     IPersistStateProtocol,
@@ -39,6 +38,7 @@ from modules.launcher.src.taxonomy_launcher_vo import (
     VersionCompatibility,
 )
 from modules.security.src.contract_security_protocol import IValidatePathProtocol
+from modules.shared.src.taxonomy_core_vo import FilePath
 
 
 class ExecutableLocator(ILocateRegisterProtocol):
