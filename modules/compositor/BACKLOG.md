@@ -2,29 +2,79 @@
 
 ## Progress Overview
 
-Progress tracking for the compositor module. Entries mirror the functional requirements in [FRD.md](FRD.md); status vocabulary is defined in the root [ROADMAP.md](../../ROADMAP.md).
+Progress tracking for the compositor module. Entries mirror the seven domain-aligned functional requirements in [FRD.md](FRD.md); status vocabulary is defined in the root [ROADMAP.md](../../ROADMAP.md).
 
 ## Backlog Status
 
-### FR-Compositor-001: Compositor Inspection and Configuration
+### FR-Compositor-001: Input
 
 | Aspect | Detail |
 | --- | --- |
 | State | Ready |
 | Done | None |
 | In Progress | None |
-| Risk | None |
-| Updated | 2026-12-14 |
+| Risk | Only `CompositorNodeRGB` is currently in the legacy executor allowlist; remaining 12 input nodes and metadata readers require `ICompositorInputProtocol` implementation |
+| Updated | 2026-12-20 |
 
-### FR-Compositor-002: Node Creation and Linking
+### FR-Compositor-002: Output
 
 | Aspect | Detail |
 | --- | --- |
 | State | Ready |
 | Done | None |
 | In Progress | None |
-| Risk | None |
-| Updated | 2026-12-14 |
+| Risk | `CompositorNodeViewer` is in the legacy allowlist without configuration; `CompositorNodeOutputFile` and `NodeCompositorFileOutputItem` require `ICompositorOutputProtocol` |
+| Updated | 2026-12-20 |
+
+### FR-Compositor-003: Color
+
+| Aspect | Detail |
+| --- | --- |
+| State | Ready |
+| Done | None |
+| In Progress | None |
+| Risk | Legacy `CompositorNodeMixRGB` exists in allowlist; full 21 color grading and color space node set requires `ICompositorColorProtocol` |
+| Updated | 2026-12-20 |
+
+### FR-Compositor-004: FX
+
+| Aspect | Detail |
+| --- | --- |
+| State | Ready |
+| Done | None |
+| In Progress | None |
+| Risk | Only `CompositorNodeBlur` is in the legacy allowlist; remaining 16 filter/blur/glare/denoise nodes require `ICompositorFxProtocol` |
+| Updated | 2026-12-20 |
+
+### FR-Compositor-005: Mask
+
+| Aspect | Detail |
+| --- | --- |
+| State | Ready |
+| Done | None |
+| In Progress | None |
+| Risk | No mask data or keying/Cryptomatte nodes are implemented yet; requires `ICompositorMaskProtocol` |
+| Updated | 2026-12-20 |
+
+### FR-Compositor-006: Transform
+
+| Aspect | Detail |
+| --- | --- |
+| State | Ready |
+| Done | None |
+| In Progress | None |
+| Risk | No transform, crop, lens distortion, or plane-track nodes are implemented yet; requires `ICompositorTransformProtocol` |
+| Updated | 2026-12-20 |
+
+### FR-Compositor-007: Utility
+
+| Aspect | Detail |
+| --- | --- |
+| State | In Progress |
+| Done | None |
+| In Progress | Graph inspection (`inspect_nodes`), `use_nodes` toggle (`configure`), and socket linking (`set_link`) exist in `CompositorExecutor`; scene compositor effects and utility nodes pending `ICompositorUtilityProtocol` |
+| Risk | `CompositorOrchestrator` currently injects single `IWaveFeatureProtocol` until subsystem protocols are split |
+| Updated | 2026-12-20 |
 
 ## Reference
 
