@@ -10,6 +10,60 @@ from collections.abc import Mapping
 from typing import Any
 
 
+async def execute_gateway_code(code_executor: Any, code: str) -> dict[str, Any]:
+    """Execute Blender Python code via the gateway and normalize the result."""
+    try:
+        raw = await code_executor.execute_blender_code(code)
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise RuntimeError(f"Gateway execution failed: {exc}") from exc
+    return parse_gateway_result(raw)
+
+
+def parse_int(data: Mapping[str, Any], key: str, default: int = 0) -> int:
+    """Safely parse a required/defaulted integer field from a gateway payload."""
+    if key not in data:
+        return default
+    value = data[key]
+    if value is None or isinstance(value, bool):
+        raise RuntimeError(f"Malformed gateway payload: '{key}' must be an integer, got {value!r}")
+    try:
+        return int(value)
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError(f"Malformed gateway payload: '{key}' is not an integer: {value!r}") from exc
+
+
+def parse_optional_int(data: Mapping[str, Any], key: str) -> int | None:
+    """Safely parse an optional integer field from a gateway payload."""
+    value = data.get(key)
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        raise RuntimeError(f"Malformed gateway payload: '{key}' must be an integer, got {value!r}")
+    try:
+        return int(value)
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError(f"Malformed gateway payload: '{key}' is not an integer: {value!r}") from exc
+
+
+def parse_vector3(
+    data: Mapping[str, Any],
+    key: str,
+    default: tuple[float, float, float] = (0.0, 0.0, 0.0),
+) -> tuple[float, float, float]:
+    """Safely parse a 3-element numeric vector from a gateway payload."""
+    if key not in data:
+        return default
+    value = data[key]
+    if not isinstance(value, (list, tuple)) or len(value) != 3:
+        raise RuntimeError(f"Malformed gateway payload: '{key}' must be a 3-element sequence, got {value!r}")
+    try:
+        return (float(value[0]), float(value[1]), float(value[2]))
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError(f"Malformed gateway payload: '{key}' has non-numeric element: {value!r}") from exc
+
+
 def parse_gateway_result(raw: object) -> dict[str, Any]:
     """Normalize a gateway execution result into a dictionary.
 
@@ -141,7 +195,7 @@ def build_topology_edit_code(
         "import bpy\n"
         f"obj_name = {json.dumps(object_name)}\n"
         f"op = {json.dumps(operation)}\n"
-        f"indices = {json.dumps(list(selection_indices))}\n"
+        f"indices = {tuple(selection_indices)!r}\n"
         f"offset = {offset}\n"
         f"cuts = {cuts}\n"
         f"segments = {segments}\n"
@@ -151,25 +205,28 @@ def build_topology_edit_code(
         "if obj.type != 'MESH':\n"
         "    raise ValueError(f'Object is not a MESH: {obj.name}')\n"
         "bpy.context.view_layer.objects.active = obj\n"
-        "bpy.ops.object.mode_set(mode='EDIT')\n"
-        "bpy.ops.mesh.select_all(action='DESELECT' if indices else 'SELECT')\n"
-        "if indices:\n"
-        "    bpy.ops.object.mode_set(mode='OBJECT')\n"
-        "    for i in indices:\n"
-        "        if i < len(obj.data.polygons):\n"
-        "            obj.data.polygons[i].select = True\n"
+        "prev_mode = obj.mode\n"
+        "try:\n"
         "    bpy.ops.object.mode_set(mode='EDIT')\n"
-        "if op == 'extrude':\n"
-        "    bpy.ops.mesh.extrude_region_move(TRANSFORM_OT_translate={'value': (0.0, 0.0, offset)})\n"
-        "elif op == 'inset':\n"
-        "    bpy.ops.mesh.inset(thickness=offset)\n"
-        "elif op == 'bevel':\n"
-        "    bpy.ops.mesh.bevel(offset=offset, segments=segments)\n"
-        "elif op == 'subdivide':\n"
-        "    bpy.ops.mesh.subdivide(number_cuts=cuts)\n"
-        "elif op == 'bridge_loops':\n"
-        "    bpy.ops.mesh.bridge_edge_loops(number_cuts=cuts)\n"
-        "bpy.ops.object.mode_set(mode='OBJECT')\n"
+        "    bpy.ops.mesh.select_all(action='DESELECT' if indices else 'SELECT')\n"
+        "    if indices:\n"
+        "        bpy.ops.object.mode_set(mode='OBJECT')\n"
+        "        for i in indices:\n"
+        "            if i < len(obj.data.polygons):\n"
+        "                obj.data.polygons[i].select = True\n"
+        "        bpy.ops.object.mode_set(mode='EDIT')\n"
+        "    if op == 'extrude':\n"
+        "        bpy.ops.mesh.extrude_region_move(TRANSFORM_OT_translate={'value': (0.0, 0.0, offset)})\n"
+        "    elif op == 'inset':\n"
+        "        bpy.ops.mesh.inset(thickness=offset)\n"
+        "    elif op == 'bevel':\n"
+        "        bpy.ops.mesh.bevel(offset=offset, segments=segments)\n"
+        "    elif op == 'subdivide':\n"
+        "        bpy.ops.mesh.subdivide(number_cuts=cuts)\n"
+        "    elif op == 'bridge_loops':\n"
+        "        bpy.ops.mesh.bridge_edge_loops(number_cuts=cuts)\n"
+        "finally:\n"
+        "    bpy.ops.object.mode_set(mode=prev_mode if prev_mode in ('OBJECT', 'EDIT') else 'OBJECT')\n"
         "result = {\n"
         "    'object_name': obj.name,\n"
         "    'operation': op,\n"
@@ -201,20 +258,23 @@ def build_mesh_cleanup_code(
         "before_v = len(obj.data.vertices)\n"
         "before_f = len(obj.data.polygons)\n"
         "bpy.context.view_layer.objects.active = obj\n"
-        "bpy.ops.object.mode_set(mode='EDIT')\n"
-        "bpy.ops.mesh.select_all(action='SELECT')\n"
-        "if op == 'merge_by_distance':\n"
-        "    bpy.ops.mesh.remove_doubles(threshold=merge_distance)\n"
-        "elif op == 'dissolve_degenerate':\n"
-        "    bpy.ops.mesh.dissolve_degenerate(threshold=merge_distance)\n"
-        "elif op == 'fill_holes':\n"
-        "    bpy.ops.mesh.fill_holes(sides=sides)\n"
-        "elif op == 'convert_tris_quads':\n"
-        "    if sides == 3:\n"
-        "        bpy.ops.mesh.quads_convert_to_tris()\n"
-        "    else:\n"
-        "        bpy.ops.mesh.tris_convert_to_quads()\n"
-        "bpy.ops.object.mode_set(mode='OBJECT')\n"
+        "prev_mode = obj.mode\n"
+        "try:\n"
+        "    bpy.ops.object.mode_set(mode='EDIT')\n"
+        "    bpy.ops.mesh.select_all(action='SELECT')\n"
+        "    if op == 'merge_by_distance':\n"
+        "        bpy.ops.mesh.remove_doubles(threshold=merge_distance)\n"
+        "    elif op == 'dissolve_degenerate':\n"
+        "        bpy.ops.mesh.dissolve_degenerate(threshold=merge_distance)\n"
+        "    elif op == 'fill_holes':\n"
+        "        bpy.ops.mesh.fill_holes(sides=sides)\n"
+        "    elif op == 'convert_tris_quads':\n"
+        "        if sides == 3:\n"
+        "            bpy.ops.mesh.quads_convert_to_tris()\n"
+        "        else:\n"
+        "            bpy.ops.mesh.tris_convert_to_quads()\n"
+        "finally:\n"
+        "    bpy.ops.object.mode_set(mode=prev_mode if prev_mode in ('OBJECT', 'EDIT') else 'OBJECT')\n"
         "after_v = len(obj.data.vertices)\n"
         "after_f = len(obj.data.polygons)\n"
         "removed_v = max(0, before_v - after_v)\n"
@@ -246,7 +306,7 @@ def build_normals_code(
         f"op = {json.dumps(operation)}\n"
         f"inside = {bool(inside)}\n"
         f"smooth = {bool(smooth)}\n"
-        f"angle_degrees = {json.dumps(angle_degrees)}\n"
+        f"angle_degrees = {angle_degrees!r}\n"
         "obj = bpy.data.objects.get(obj_name)\n"
         "if obj is None:\n"
         "    raise ValueError(f'Object not found: {obj_name}')\n"
@@ -254,13 +314,16 @@ def build_normals_code(
         "    raise ValueError(f'Object is not a MESH: {obj.name}')\n"
         "bpy.context.view_layer.objects.active = obj\n"
         "if op in ('recalculate_normals', 'flip_normals'):\n"
-        "    bpy.ops.object.mode_set(mode='EDIT')\n"
-        "    bpy.ops.mesh.select_all(action='SELECT')\n"
-        "    if op == 'recalculate_normals':\n"
-        "        bpy.ops.mesh.normals_make_consistent(inside=inside)\n"
-        "    else:\n"
-        "        bpy.ops.mesh.flip_normals()\n"
-        "    bpy.ops.object.mode_set(mode='OBJECT')\n"
+        "    prev_mode = obj.mode\n"
+        "    try:\n"
+        "        bpy.ops.object.mode_set(mode='EDIT')\n"
+        "        bpy.ops.mesh.select_all(action='SELECT')\n"
+        "        if op == 'recalculate_normals':\n"
+        "            bpy.ops.mesh.normals_make_consistent(inside=inside)\n"
+        "        else:\n"
+        "            bpy.ops.mesh.flip_normals()\n"
+        "    finally:\n"
+        "        bpy.ops.object.mode_set(mode=prev_mode if prev_mode in ('OBJECT', 'EDIT') else 'OBJECT')\n"
         "elif op == 'set_shading':\n"
         "    if smooth:\n"
         "        bpy.ops.object.shade_smooth()\n"

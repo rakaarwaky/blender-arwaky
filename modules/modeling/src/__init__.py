@@ -13,6 +13,7 @@ from .capabilities_modeling_primitive_executor import ModelingPrimitiveExecutor
 from .capabilities_modeling_topology_executor import ModelingTopologyExecutor
 from .contract_modeling_aggregate import IModelingAggregate
 from .contract_modeling_protocol import (
+    IBlenderCodeExecutorProtocol,
     IModelingCleanupProtocol,
     IModelingInspectionProtocol,
     IModelingMeshTransformProtocol,
@@ -26,6 +27,7 @@ from .contract_modeling_protocol import (
 )
 
 __all__ = [
+    "IBlenderCodeExecutorProtocol",
     "IModelingAggregate",
     "IModelingCleanupProtocol",
     "IModelingInspectionProtocol",

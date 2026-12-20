@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from typing import Any
-
-from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
-from modules.modeling.src.contract_modeling_protocol import IModelingCleanupProtocol
+from modules.modeling.src.contract_modeling_protocol import (
+    IBlenderCodeExecutorProtocol,
+    IModelingCleanupProtocol,
+)
 from modules.modeling.src.taxonomy_modeling_vo import MeshCleanupRequestVO, ModelingCleanupVO
 from modules.modeling.src.utility_modeling_code_builder import (
     build_mesh_cleanup_code,
-    parse_gateway_result,
+    execute_gateway_code,
+    parse_int,
 )
 from modules.modeling.src.utility_modeling_validation import validate_cleanup_request
 
@@ -18,7 +19,7 @@ from modules.modeling.src.utility_modeling_validation import validate_cleanup_re
 class ModelingCleanupExecutor(IModelingCleanupProtocol):
     """Capability for FR-Modeling-004: bounded mesh cleanup operations."""
 
-    def __init__(self, code_executor: ICodeExecutionProtocol) -> None:
+    def __init__(self, code_executor: IBlenderCodeExecutorProtocol) -> None:
         if code_executor is None:
             raise ValueError("code_executor must be provided")
         self._code_executor = code_executor
@@ -61,22 +62,13 @@ class ModelingCleanupExecutor(IModelingCleanupProtocol):
             merge_distance=merge_distance,
             sides=sides,
         )
-        data = await self._execute(code)
+        data = await execute_gateway_code(self._code_executor, code)
         return ModelingCleanupVO(
             object_name=str(data.get("object_name", object_name)),
             operation=str(data.get("operation", operation)),
             changed=bool(data.get("changed", False)),
-            removed_vertices=int(data.get("removed_vertices", 0)),
-            removed_faces=int(data.get("removed_faces", 0)),
-            converted_faces=int(data.get("converted_faces", 0)),
+            removed_vertices=parse_int(data, "removed_vertices"),
+            removed_faces=parse_int(data, "removed_faces"),
+            converted_faces=parse_int(data, "converted_faces"),
             message=str(data.get("message", f"Mesh cleanup {operation} completed")),
         )
-
-    async def _execute(self, code: str) -> dict[str, Any]:
-        try:
-            raw = await self._code_executor.execute_blender_code(code)
-        except ValueError:
-            raise
-        except Exception as exc:
-            raise RuntimeError(f"Gateway execution failed: {exc}") from exc
-        return parse_gateway_result(raw)

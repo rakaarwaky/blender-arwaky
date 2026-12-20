@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from typing import Any
-
-from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
-from modules.modeling.src.contract_modeling_protocol import IModelingTopologyProtocol
+from modules.modeling.src.contract_modeling_protocol import (
+    IBlenderCodeExecutorProtocol,
+    IModelingTopologyProtocol,
+)
 from modules.modeling.src.taxonomy_modeling_vo import ModelingMutationVO, TopologyEditRequestVO
 from modules.modeling.src.utility_modeling_code_builder import (
     build_topology_edit_code,
-    parse_gateway_result,
+    execute_gateway_code,
+    parse_optional_int,
 )
 from modules.modeling.src.utility_modeling_validation import validate_topology_request
 
@@ -18,7 +19,7 @@ from modules.modeling.src.utility_modeling_validation import validate_topology_r
 class ModelingTopologyExecutor(IModelingTopologyProtocol):
     """Capability for FR-Modeling-003: bounded mesh topology editing."""
 
-    def __init__(self, code_executor: ICodeExecutionProtocol) -> None:
+    def __init__(self, code_executor: IBlenderCodeExecutorProtocol) -> None:
         if code_executor is None:
             raise ValueError("code_executor must be provided")
         self._code_executor = code_executor
@@ -69,21 +70,12 @@ class ModelingTopologyExecutor(IModelingTopologyProtocol):
             cuts=cuts,
             segments=segments,
         )
-        data = await self._execute(code)
+        data = await execute_gateway_code(self._code_executor, code)
         return ModelingMutationVO(
             object_name=str(data.get("object_name", object_name)),
             operation=str(data.get("operation", operation)),
             changed=bool(data.get("changed", True)),
-            vertex_count=int(data["vertex_count"]) if data.get("vertex_count") is not None else None,
-            face_count=int(data["face_count"]) if data.get("face_count") is not None else None,
+            vertex_count=parse_optional_int(data, "vertex_count"),
+            face_count=parse_optional_int(data, "face_count"),
             message=str(data.get("message", f"Topology {operation} completed")),
         )
-
-    async def _execute(self, code: str) -> dict[str, Any]:
-        try:
-            raw = await self._code_executor.execute_blender_code(code)
-        except ValueError:
-            raise
-        except Exception as exc:
-            raise RuntimeError(f"Gateway execution failed: {exc}") from exc
-        return parse_gateway_result(raw)

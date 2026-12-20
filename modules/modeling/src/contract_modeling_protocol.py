@@ -1,11 +1,16 @@
 """Modeling domain contract: protocol interfaces (ABCs).
 
-Defines all 10 capability protocols for FR-Modeling-001 through FR-Modeling-010.
+Defines all 10 capability protocols for FR-Modeling-001 through FR-Modeling-010,
+plus the local structural protocol for Blender code execution.
+
+Note: Part A implements FR-Modeling-001..005; FR-Modeling-006..010 are
+implemented in Part B.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from typing import Any, Protocol, runtime_checkable
 
 from .taxonomy_modeling_vo import (
     MeshCleanupRequestVO,
@@ -22,6 +27,15 @@ from .taxonomy_modeling_vo import (
     UvLayoutRequestVO,
     VertexAttributeRequestVO,
 )
+
+
+@runtime_checkable
+class IBlenderCodeExecutorProtocol(Protocol):
+    """Structural protocol for async Blender Python code execution."""
+
+    async def execute_blender_code(self, code: str) -> Any:
+        """Execute a Blender Python script and return the raw gateway payload."""
+        ...
 
 
 class IModelingInspectionProtocol(ABC):

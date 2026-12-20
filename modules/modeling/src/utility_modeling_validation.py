@@ -40,9 +40,11 @@ from .taxonomy_modeling_vo import (
 )
 
 
-def validate_object_name(object_name: str) -> str:
+def validate_object_name(object_name: object) -> str:
     """Validate that an object name is a non-empty string."""
-    name = str(object_name).strip()
+    if not isinstance(object_name, str):
+        raise ValueError("object_name must be a string")
+    name = object_name.strip()
     if not name:
         raise ValueError("object_name must not be empty")
     return name
@@ -108,7 +110,7 @@ def validate_topology_request(
     request: TopologyEditRequestVO,
 ) -> tuple[str, str, tuple[int, ...], float, int, int]:
     """Validate FR-Modeling-003 topology edit parameters."""
-    object_name = validate_object_name(str(request.object_name))
+    object_name = validate_object_name(request.object_name)
     operation = str(request.operation).strip().lower()
     if operation not in ALLOWED_TOPOLOGY_OPERATIONS:
         raise ValueError(f"Unsupported topology operation: {request.operation}")
@@ -144,7 +146,7 @@ def validate_topology_request(
 
 def validate_cleanup_request(request: MeshCleanupRequestVO) -> tuple[str, str, float, int]:
     """Validate FR-Modeling-004 mesh cleanup parameters."""
-    object_name = validate_object_name(str(request.object_name))
+    object_name = validate_object_name(request.object_name)
     operation = str(request.operation).strip().lower()
     if operation not in ALLOWED_CLEANUP_OPERATIONS:
         raise ValueError(f"Unsupported cleanup operation: {request.operation}")
@@ -167,7 +169,7 @@ def validate_cleanup_request(request: MeshCleanupRequestVO) -> tuple[str, str, f
 
 def validate_normals_request(request: MeshNormalsRequestVO) -> tuple[str, str, float | None]:
     """Validate FR-Modeling-005 normals parameters."""
-    object_name = validate_object_name(str(request.object_name))
+    object_name = validate_object_name(request.object_name)
     operation = str(request.operation).strip().lower()
     if operation not in ALLOWED_NORMALS_OPERATIONS:
         raise ValueError(f"Unsupported normals operation: {request.operation}")

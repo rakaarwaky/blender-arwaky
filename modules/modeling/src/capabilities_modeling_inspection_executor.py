@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
-from typing import Any
-
-from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
-from modules.modeling.src.contract_modeling_protocol import IModelingInspectionProtocol
+from modules.modeling.src.contract_modeling_protocol import (
+    IBlenderCodeExecutorProtocol,
+    IModelingInspectionProtocol,
+)
 from modules.modeling.src.taxonomy_modeling_vo import MeshInspectionRequestVO, MeshInspectionVO
 from modules.modeling.src.utility_modeling_code_builder import (
     build_mesh_inspection_code,
-    parse_gateway_result,
+    execute_gateway_code,
+    parse_int,
+    parse_vector3,
 )
 from modules.modeling.src.utility_modeling_validation import (
     validate_inspection_limit,
@@ -21,7 +23,7 @@ from modules.modeling.src.utility_modeling_validation import (
 class ModelingInspectionExecutor(IModelingInspectionProtocol):
     """Capability for FR-Modeling-001: mesh topology inspection and validation."""
 
-    def __init__(self, code_executor: ICodeExecutionProtocol) -> None:
+    def __init__(self, code_executor: IBlenderCodeExecutorProtocol) -> None:
         if code_executor is None:
             raise ValueError("code_executor must be provided")
         self._code_executor = code_executor
@@ -37,33 +39,24 @@ class ModelingInspectionExecutor(IModelingInspectionProtocol):
 
     # ─── Block 3: Module Helpers ─────────────────────────────────────────────
     async def _inspect(self, request: MeshInspectionRequestVO, validate: bool) -> MeshInspectionVO:
-        object_name = validate_object_name(str(request.object_name))
+        object_name = validate_object_name(request.object_name)
         limit = validate_inspection_limit(request.limit)
         code = build_mesh_inspection_code(object_name=object_name, limit=limit, validate=validate)
-        data = await self._execute(code)
-        bmin = tuple(float(v) for v in data.get("bounds_min", (0.0, 0.0, 0.0)))
-        bmax = tuple(float(v) for v in data.get("bounds_max", (0.0, 0.0, 0.0)))
-        issues = tuple(str(item) for item in data.get("issues", ()))
+        data = await execute_gateway_code(self._code_executor, code)
+        raw_issues = data.get("issues", ())
+        if not isinstance(raw_issues, (list, tuple)):
+            raise RuntimeError(f"Malformed gateway payload: 'issues' must be a sequence, got {raw_issues!r}")
         return MeshInspectionVO(
             object_name=str(data.get("object_name", object_name)),
-            vertex_count=int(data.get("vertex_count", 0)),
-            edge_count=int(data.get("edge_count", 0)),
-            polygon_count=int(data.get("polygon_count", 0)),
-            triangle_count=int(data.get("triangle_count", 0)),
-            bounds_min=(bmin[0], bmin[1], bmin[2]) if len(bmin) == 3 else (0.0, 0.0, 0.0),
-            bounds_max=(bmax[0], bmax[1], bmax[2]) if len(bmax) == 3 else (0.0, 0.0, 0.0),
-            manifold_edge_count=int(data.get("manifold_edge_count", 0)),
-            non_manifold_edge_count=int(data.get("non_manifold_edge_count", 0)),
+            vertex_count=parse_int(data, "vertex_count"),
+            edge_count=parse_int(data, "edge_count"),
+            polygon_count=parse_int(data, "polygon_count"),
+            triangle_count=parse_int(data, "triangle_count"),
+            bounds_min=parse_vector3(data, "bounds_min"),
+            bounds_max=parse_vector3(data, "bounds_max"),
+            manifold_edge_count=parse_int(data, "manifold_edge_count"),
+            non_manifold_edge_count=parse_int(data, "non_manifold_edge_count"),
             valid=bool(data.get("valid", True)),
-            issues=issues,
+            issues=tuple(str(item) for item in raw_issues),
             message=str(data.get("message", "Mesh inspection completed")),
         )
-
-    async def _execute(self, code: str) -> dict[str, Any]:
-        try:
-            raw = await self._code_executor.execute_blender_code(code)
-        except ValueError:
-            raise
-        except Exception as exc:
-            raise RuntimeError(f"Gateway execution failed: {exc}") from exc
-        return parse_gateway_result(raw)

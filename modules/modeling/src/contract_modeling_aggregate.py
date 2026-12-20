@@ -1,6 +1,8 @@
 """Modeling domain contract: aggregate interface.
 
 Combines all 10 modeling protocols into a single facade for ModelingOrchestrator.
+Part A implements FR-Modeling-001..005; FR-Modeling-006..010 and the concrete
+ModelingOrchestrator are implemented in Part B.
 """
 
 from __future__ import annotations

@@ -23,7 +23,11 @@ class MeshInspectionRequestVO:
 
 @dataclass(frozen=True)
 class PrimitiveCreationRequestVO:
-    """Request VO for FR-Modeling-002: Primitive Creation."""
+    """Request VO for FR-Modeling-002: Primitive Creation.
+
+    An empty ``name`` is intentionally allowed so Blender assigns its default
+    object name (for example ``Cube`` or ``Light``).
+    """
 
     primitive_type: str
     name: str = ""

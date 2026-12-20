@@ -7,8 +7,6 @@ from enum import Enum
 
 from modules.shared.src.taxonomy_core_vo import Prompt
 
-from .taxonomy_modeling_constant import EVENT_MESH_INSPECTED
-
 
 class ModelingErrorCategory(str, Enum):
     """Stable modeling error categories."""
@@ -26,7 +24,7 @@ class ModelingError:
 
     category: ModelingErrorCategory
     message: Prompt | str
-    event_context: str = EVENT_MESH_INSPECTED
+    event_context: str = ""
 
     def to_prompt(self) -> Prompt:
         """Render error as a formatted prompt string."""
