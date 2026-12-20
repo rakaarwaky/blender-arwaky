@@ -241,6 +241,21 @@ class _McpResponseAdapter:
         return {"data": redacted}
 
 
+class _McpSocketCodeExecutor:
+    """Lazy socket-backed code executor for MCP surface feature containers."""
+
+    async def execute_blender_code(self, code: str) -> dict[str, Any]:
+        from modules.cli.src.surface_cli_store import Registry
+        from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+
+        with BlenderSocketClient(port=Registry.get_instance().get_port()) as client:
+            response = client.send_command("execute_blender_code", {"code": code})
+        if response.get("status") != "success":
+            raise RuntimeError(str(response.get("message", "Blender code execution failed")))
+        result = response.get("result", {})
+        return result if isinstance(result, dict) else {"result": result}
+
+
 class McpContainer:
     """Dependency injection container for the MCP surface module."""
 
@@ -249,6 +264,7 @@ class McpContainer:
         self._schema: _McpSchemaAdapter | None = None
         self._response: _McpResponseAdapter | None = None
         self._asset: Any = None
+        self._rigging: Any = None
         self._wired: bool = False
 
     def wire(self) -> None:
@@ -267,6 +283,9 @@ class McpContainer:
             config_getter=config,
         ).get_orchestrator()
         dispatcher = create_dispatcher_feature(job_lifecycle=create_job_feature())
+        from modules.rigging.src.root_rigging_container import create_rigging_feature
+
+        rigging = create_rigging_feature(code_executor=_McpSocketCodeExecutor())
 
         async def redact_text(text: str) -> str:
             from modules.security.src.taxonomy_security_vo import RedactionVO
@@ -279,6 +298,7 @@ class McpContainer:
         self._routing = _McpRoutingAdapter(schema=schema, dispatcher=dispatcher, config=config)
         self._response = _McpResponseAdapter(catalog_version=catalog_version, redaction_policy=redact_text)
         self._asset = asset
+        self._rigging = rigging
 
         self._wired = True
         logger.info("MCP surface module wired successfully")
@@ -300,6 +320,12 @@ class McpContainer:
         if not self._wired or self._asset is None:
             raise RuntimeError("McpContainer not wired — call wire() first")
         return self._asset
+
+    @property
+    def rigging(self) -> Any:
+        if not self._wired or self._rigging is None:
+            raise RuntimeError("McpContainer not wired — call wire() first")
+        return self._rigging
 
     @property
     def response(self) -> _McpResponseAdapter:

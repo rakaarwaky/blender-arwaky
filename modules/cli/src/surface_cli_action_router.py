@@ -53,6 +53,21 @@ def _get_registry() -> Registry:
     return Registry.get_instance()
 
 
+class _SocketCodeExecutor:
+    """Thin socket-backed code execution adapter for CLI-routed rigging actions."""
+
+    def __init__(self, open_client: Callable[[int], Any]) -> None:
+        self._open_client = open_client
+
+    async def execute_blender_code(self, code: str) -> dict[str, object]:
+        with self._open_client(_get_registry().get_port()) as client:
+            response = client.send_command("execute_blender_code", {"code": code})
+        if response.get("status") != "success":
+            raise RuntimeError(str(response.get("message", "Blender code execution failed")))
+        result = response.get("result", {})
+        return result if isinstance(result, dict) else {"result": result}
+
+
 class CliActionRouter:
     """Route local feature actions locally and Blender actions over the active TCP bridge."""
 
@@ -62,17 +77,27 @@ class CliActionRouter:
         "download_asset",
         "extract_asset",
     }
+    _RIGGING_ACTIONS = {
+        "inspect_armature",
+        "create_armature",
+        "configure_edit_bone",
+        "configure_bone_collection",
+        "assign_bone_to_collection",
+        "set_bone_color",
+        "set_pose_bone_transform",
+        "reset_pose",
+        "apply_pose_library",
+        "configure_bone_constraint",
+        "configure_shape_key",
+        "get_deformation_state",
+        "bind_armature_modifier",
+    }
     _PLUGIN_PROVIDER_ACTIONS = {
         "create_character",
         "randomize_character",
         "remove_character",
         "install_mpfb_asset_pack",
         "inspect_mpfb_assets",
-        "inspect_armature",
-        "set_pose_bone_transform",
-        "configure_bone_constraint",
-        "get_deformation_state",
-        "configure_shape_key",
         "bind_character_to_rig",
         "create_rigify_metarig",
     }
@@ -103,6 +128,7 @@ class CliActionRouter:
         security: object | None = None,
         asset: object | None = None,
         plugin: object | None = None,
+        rigging: object | None = None,
         dispatcher: object | None = None,
         socket_client_factory: Callable[[int], Any] | None = None,
     ) -> None:
@@ -112,6 +138,7 @@ class CliActionRouter:
         self._security = security
         self._asset = asset
         self._plugin = plugin
+        self._rigging = rigging
         self._dispatcher = dispatcher
         self._socket_client_factory = socket_client_factory
 
@@ -129,6 +156,8 @@ class CliActionRouter:
             return self._execute_config(action_name, params)
         if action_name in self._ASSET_ACTIONS:
             return self._execute_asset(action_name, params)
+        if action_name in self._RIGGING_ACTIONS:
+            return self._execute_rigging(action_name, params)
         if action_name in self._PLUGIN_PROVIDER_ACTIONS:
             return self._execute_plugin_provider(action_name, params)
         if action_name in self._PLUGIN_ACTIONS:
@@ -193,6 +222,212 @@ class CliActionRouter:
         result = asyncio.run(self._asset.extract_archive(request))
         return asdict(result)
 
+    def _get_rigging(self) -> Any:
+        if self._rigging is None:
+            from modules.rigging.src.root_rigging_container import create_rigging_feature
+
+            if self._socket_client_factory is None:
+                raise RuntimeError("Rigging orchestrator is not configured")
+            self._rigging = create_rigging_feature(code_executor=_SocketCodeExecutor(self._open_socket_client))
+        return self._rigging
+
+    def _execute_rigging(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        from modules.rigging.src.taxonomy_rigging_vo import (
+            RiggingArmatureRequestVO,
+            RiggingBoneCollectionRequestVO,
+            RiggingConstraintRequestVO,
+            RiggingDeformationRequestVO,
+            RiggingPoseRequestVO,
+            RiggingShapeKeyRequestVO,
+        )
+
+        rigging = self._get_rigging()
+        if action_name == "inspect_armature":
+            result = asyncio.run(
+                rigging.inspect_armature(
+                    str(params.get("object_name", "")),
+                    int(params.get("limit", 100)),
+                )
+            )
+            return asdict(result)
+        if action_name == "create_armature":
+            result = asyncio.run(
+                rigging.create_armature(
+                    RiggingArmatureRequestVO(
+                        armature_name=str(params.get("armature_name", "")),
+                        bone_name=str(params["bone_name"]) if params.get("bone_name") is not None else None,
+                        head=params.get("head"),  # type: ignore[arg-type]
+                        tail=params.get("tail"),  # type: ignore[arg-type]
+                        roll=float(params["roll"]) if params.get("roll") is not None else 0.0,
+                        use_deform=bool(params.get("use_deform", True)),
+                    )
+                )
+            )
+            return asdict(result)
+        if action_name == "configure_edit_bone":
+            result = asyncio.run(
+                rigging.configure_edit_bone(
+                    RiggingArmatureRequestVO(
+                        armature_name=str(params.get("armature_name", "")),
+                        operation=str(params.get("operation", "add")),
+                        bone_name=str(params["bone_name"]) if params.get("bone_name") is not None else None,
+                        new_bone_name=(
+                            str(params["new_bone_name"]) if params.get("new_bone_name") is not None else None
+                        ),
+                        parent_name=str(params["parent_name"]) if params.get("parent_name") is not None else None,
+                        head=params.get("head"),  # type: ignore[arg-type]
+                        tail=params.get("tail"),  # type: ignore[arg-type]
+                        roll=float(params["roll"]) if params.get("roll") is not None else 0.0,
+                        use_deform=bool(params.get("use_deform", True)),
+                        subdivide_cuts=int(params.get("subdivide_cuts", 1)),
+                    )
+                )
+            )
+            return asdict(result)
+        if action_name == "configure_bone_collection":
+            result = asyncio.run(
+                rigging.configure_bone_collection(
+                    RiggingBoneCollectionRequestVO(
+                        armature_name=str(params.get("armature_name", "")),
+                        collection_name=str(params.get("collection_name", "")),
+                        operation=str(params.get("operation", "create")),
+                        new_collection_name=(
+                            str(params["new_collection_name"])
+                            if params.get("new_collection_name") is not None
+                            else None
+                        ),
+                        is_visible=bool(params.get("is_visible", True)),
+                    )
+                )
+            )
+            return asdict(result)
+        if action_name == "assign_bone_to_collection":
+            raw_bones = params.get("bone_names")
+            bone_names = tuple(str(b) for b in raw_bones) if isinstance(raw_bones, (list, tuple)) else ()
+            result = asyncio.run(
+                rigging.assign_bone_to_collection(
+                    RiggingBoneCollectionRequestVO(
+                        armature_name=str(params.get("armature_name", "")),
+                        collection_name=str(params.get("collection_name", "")),
+                        bone_name=str(params["bone_name"]) if params.get("bone_name") is not None else None,
+                        bone_names=bone_names,
+                        assign=bool(params.get("assign", True)),
+                    )
+                )
+            )
+            return asdict(result)
+        if action_name == "set_bone_color":
+            result = asyncio.run(
+                rigging.set_bone_color(
+                    RiggingBoneCollectionRequestVO(
+                        armature_name=str(params.get("armature_name", "")),
+                        bone_name=str(params["bone_name"]) if params.get("bone_name") is not None else None,
+                        palette=str(params.get("palette", "DEFAULT")),
+                        custom_color=params.get("custom_color"),  # type: ignore[arg-type]
+                    )
+                )
+            )
+            return asdict(result)
+        if action_name == "set_pose_bone_transform":
+            result = asyncio.run(
+                rigging.set_pose_bone_transform(
+                    RiggingPoseRequestVO(
+                        armature_name=str(params.get("armature_name", "")),
+                        bone_name=str(params["bone_name"]) if params.get("bone_name") is not None else None,
+                        location=params.get("location"),  # type: ignore[arg-type]
+                        rotation_euler=params.get("rotation_euler"),  # type: ignore[arg-type]
+                        rotation_quaternion=params.get("rotation_quaternion"),  # type: ignore[arg-type]
+                        rotation_axis_angle=params.get("rotation_axis_angle"),  # type: ignore[arg-type]
+                        scale=params.get("scale"),  # type: ignore[arg-type]
+                        rotation_mode=(
+                            str(params["rotation_mode"]) if params.get("rotation_mode") is not None else None
+                        ),
+                    )
+                )
+            )
+            return asdict(result)
+        if action_name == "reset_pose":
+            result = asyncio.run(
+                rigging.reset_pose(
+                    RiggingPoseRequestVO(
+                        armature_name=str(params.get("armature_name", "")),
+                        bone_name=str(params["bone_name"]) if params.get("bone_name") is not None else None,
+                    )
+                )
+            )
+            return asdict(result)
+        if action_name == "apply_pose_library":
+            result = asyncio.run(
+                rigging.apply_pose_library(
+                    RiggingPoseRequestVO(
+                        armature_name=str(params.get("armature_name", "")),
+                        pose_asset_name=(
+                            str(params["pose_asset_name"]) if params.get("pose_asset_name") is not None else None
+                        ),
+                        blend_factor=float(params.get("blend_factor", 1.0)),
+                    )
+                )
+            )
+            return asdict(result)
+        if action_name == "configure_bone_constraint":
+            result = asyncio.run(
+                rigging.configure_bone_constraint(
+                    RiggingConstraintRequestVO(
+                        armature_name=str(params.get("armature_name", "")),
+                        bone_name=str(params.get("bone_name", "")),
+                        constraint_type=str(params.get("constraint_type", "")),
+                        enabled=bool(params.get("enabled", True)),
+                        constraint_name=(
+                            str(params["constraint_name"]) if params.get("constraint_name") is not None else None
+                        ),
+                        target_object=str(params["target_object"]) if params.get("target_object") is not None else None,
+                        subtarget=str(params["subtarget"]) if params.get("subtarget") is not None else None,
+                        influence=float(params.get("influence", 1.0)),
+                        chain_count=int(params["chain_count"]) if params.get("chain_count") is not None else None,
+                        pole_target=str(params["pole_target"]) if params.get("pole_target") is not None else None,
+                        pole_subtarget=(
+                            str(params["pole_subtarget"]) if params.get("pole_subtarget") is not None else None
+                        ),
+                    )
+                )
+            )
+            return asdict(result)
+        if action_name == "configure_shape_key":
+            result = asyncio.run(
+                rigging.configure_shape_key(
+                    RiggingShapeKeyRequestVO(
+                        object_name=str(params.get("object_name", "")),
+                        shape_key_name=str(params.get("shape_key_name", "")),
+                        enabled=bool(params.get("enabled", True)),
+                        value=float(params.get("value", 0.0)),
+                        slider_min=float(params.get("slider_min", 0.0)),
+                        slider_max=float(params.get("slider_max", 1.0)),
+                    )
+                )
+            )
+            return asdict(result)
+        if action_name == "get_deformation_state":
+            result = asyncio.run(rigging.get_deformation_state(str(params.get("object_name", ""))))
+            return asdict(result)
+        if action_name == "bind_armature_modifier":
+            result = asyncio.run(
+                rigging.bind_armature_modifier(
+                    RiggingDeformationRequestVO(
+                        object_name=str(params.get("object_name", "")),
+                        armature_name=str(params["armature_name"]) if params.get("armature_name") is not None else None,
+                        modifier_name=str(params.get("modifier_name", "Armature")),
+                        enabled=bool(params.get("enabled", True)),
+                        use_vertex_groups=bool(params.get("use_vertex_groups", True)),
+                        use_bone_envelopes=bool(params.get("use_bone_envelopes", False)),
+                        use_deform_preserve_volume=bool(params.get("use_deform_preserve_volume", False)),
+                        vertex_group=str(params["vertex_group"]) if params.get("vertex_group") is not None else None,
+                        invert_vertex_group=bool(params.get("invert_vertex_group", False)),
+                    )
+                )
+            )
+            return asdict(result)
+        raise ValueError(f"unsupported rigging action: {action_name}")
+
     def _execute_plugin_provider(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
         """Route explicitly mapped provider operations through the Blender bridge."""
         from plugin.mpfb2.plugin_operations import (
@@ -207,28 +442,13 @@ class CliActionRouter:
             map_remove_character,
         )
         from plugin.rigify.plugin_operations import (
-            RigifyBoneConstraintRequest,
             RigifyCharacterBindingRequest,
-            RigifyDeformationStateRequest,
-            RigifyInspectArmatureRequest,
             RigifyMetarigRequest,
-            RigifyPoseBoneTransformRequest,
-            RigifyShapeKeyRequest,
             map_bind_character_to_rig,
-            map_configure_bone_constraint,
-            map_configure_shape_key,
             map_create_rigify_metarig,
-            map_get_deformation_state,
-            map_inspect_armature,
-            map_set_pose_bone_transform,
         )
 
         rigify_actions = {
-            "inspect_armature",
-            "set_pose_bone_transform",
-            "configure_bone_constraint",
-            "get_deformation_state",
-            "configure_shape_key",
             "bind_character_to_rig",
             "create_rigify_metarig",
         }
@@ -261,52 +481,6 @@ class CliActionRouter:
                 Mpfb2RemoveCharacterRequest(
                     object_name=str(params.get("object_name", "")),
                     confirm=params.get("confirm", False),
-                )
-            )
-        elif action_name == "inspect_armature":
-            command = map_inspect_armature(
-                RigifyInspectArmatureRequest(
-                    object_name=str(params.get("object_name", "")),
-                    limit=int(params.get("limit", 100)),
-                )
-            )
-        elif action_name == "set_pose_bone_transform":
-            command = map_set_pose_bone_transform(
-                RigifyPoseBoneTransformRequest(
-                    armature_name=str(params.get("armature_name", "")),
-                    bone_name=str(params.get("bone_name", "")),
-                    location=params.get("location"),
-                    rotation_euler=params.get("rotation_euler"),
-                    scale=params.get("scale"),
-                )
-            )
-        elif action_name == "configure_bone_constraint":
-            command = map_configure_bone_constraint(
-                RigifyBoneConstraintRequest(
-                    armature_name=str(params.get("armature_name", "")),
-                    bone_name=str(params.get("bone_name", "")),
-                    constraint_type=str(params.get("constraint_type", "")),
-                    enabled=params.get("enabled", False),
-                    constraint_name=(
-                        str(params["constraint_name"]) if params.get("constraint_name") is not None else None
-                    ),
-                    target_object=str(params["target_object"]) if params.get("target_object") is not None else None,
-                    subtarget=str(params["subtarget"]) if params.get("subtarget") is not None else None,
-                )
-            )
-        elif action_name == "get_deformation_state":
-            command = map_get_deformation_state(
-                RigifyDeformationStateRequest(object_name=str(params.get("object_name", "")))
-            )
-        elif action_name == "configure_shape_key":
-            command = map_configure_shape_key(
-                RigifyShapeKeyRequest(
-                    object_name=str(params.get("object_name", "")),
-                    shape_key_name=str(params.get("shape_key_name", "")),
-                    enabled=params.get("enabled", False),
-                    value=params.get("value", 0.0),
-                    slider_min=params.get("slider_min", 0.0),
-                    slider_max=params.get("slider_max", 1.0),
                 )
             )
         elif action_name == "bind_character_to_rig":

@@ -1,60 +1,97 @@
-"""Rigging and deformation agent orchestrator for Wave 5."""
+"""Rigging and deformation agent orchestrator.
+
+Agent layer:
+- orchestration only
+- zero I/O
+- zero business logic
+- zero domain computation
+- depends only on contracts and taxonomy
+"""
 
 from __future__ import annotations
 
-from modules.shared.src.contract_shared_protocol import IWaveFeatureProtocol
-from modules.shared.src.contract_wave_feature_aggregate import IWaveFeatureAggregate
-from modules.shared.src.taxonomy_core_vo import ObjectName
+from modules.rigging.src.contract_rigging_aggregate import IRiggingAggregate
+from modules.rigging.src.contract_rigging_protocol import (
+    IRiggingArmatureProtocol,
+    IRiggingBoneCollectionProtocol,
+    IRiggingConstraintProtocol,
+    IRiggingDeformationProtocol,
+    IRiggingPoseProtocol,
+    IRiggingShapeKeyProtocol,
+)
+from modules.rigging.src.taxonomy_rigging_vo import (
+    ArmatureStateVO,
+    DeformationStateVO,
+    RiggingArmatureRequestVO,
+    RiggingBoneCollectionRequestVO,
+    RiggingConstraintRequestVO,
+    RiggingDeformationRequestVO,
+    RiggingMutationVO,
+    RiggingPoseRequestVO,
+    RiggingShapeKeyRequestVO,
+)
 
 
 # ─── Block 1: Module Declaration ───
-class RiggingOrchestrator(IWaveFeatureAggregate):
-    """Coordinate rigging operations without owning Blender transport."""
+class RiggingOrchestrator(IRiggingAggregate):
+    """Coordinate rigging operations across six subsystem protocols."""
 
-    def __init__(self, executor: IWaveFeatureProtocol) -> None:
-        self._executor = executor
+    def __init__(
+        self,
+        armature: IRiggingArmatureProtocol,
+        bone_collection: IRiggingBoneCollectionProtocol,
+        pose: IRiggingPoseProtocol,
+        constraint: IRiggingConstraintProtocol,
+        shape_key: IRiggingShapeKeyProtocol,
+        deformation: IRiggingDeformationProtocol,
+    ) -> None:
+        self._armature = armature
+        self._bone_collection = bone_collection
+        self._pose = pose
+        self._constraint = constraint
+        self._shape_key = shape_key
+        self._deformation = deformation
 
     # ─── Block 2: Module Contract ───
-    async def inspect_armature(self, object_name: ObjectName, limit: int = 100):
-        return await self._executor.inspect_armature(object_name, limit)
+    async def inspect_armature(self, object_name: str, limit: int = 100) -> ArmatureStateVO:
+        return await self._armature.inspect_armature(object_name, limit)
 
-    async def set_pose_bone_transform(
-        self,
-        armature_name: ObjectName,
-        bone_name: ObjectName,
-        location: list[float] | None = None,
-        rotation_euler: list[float] | None = None,
-        scale: list[float] | None = None,
-    ):
-        return await self._executor.set_pose_bone_transform(armature_name, bone_name, location, rotation_euler, scale)
+    async def create_armature(self, request: RiggingArmatureRequestVO) -> RiggingMutationVO:
+        return await self._armature.create_armature(request)
 
-    async def configure_bone_constraint(
-        self,
-        armature_name: ObjectName,
-        bone_name: ObjectName,
-        constraint_type: str,
-        enabled: bool,
-        constraint_name: ObjectName | None = None,
-        target_object: str | None = None,
-        subtarget: str | None = None,
-    ):
-        return await self._executor.configure_bone_constraint(
-            armature_name, bone_name, constraint_type, enabled, constraint_name, target_object, subtarget
-        )
+    async def configure_edit_bone(self, request: RiggingArmatureRequestVO) -> RiggingMutationVO:
+        return await self._armature.configure_edit_bone(request)
 
-    async def configure_shape_key(
-        self,
-        object_name: ObjectName,
-        shape_key_name: ObjectName,
-        enabled: bool,
-        value: float = 0.0,
-        slider_min: float = 0.0,
-        slider_max: float = 1.0,
-    ):
-        return await self._executor.configure_shape_key(
-            object_name, shape_key_name, enabled, value, slider_min, slider_max
-        )
+    async def configure_bone_collection(self, request: RiggingBoneCollectionRequestVO) -> RiggingMutationVO:
+        return await self._bone_collection.configure_bone_collection(request)
 
-    async def get_deformation_state(self, object_name: ObjectName):
-        # ─── Block 3: Module Helpers ───
-        return await self._executor.get_deformation_state(object_name)
+    async def assign_bone_to_collection(self, request: RiggingBoneCollectionRequestVO) -> RiggingMutationVO:
+        return await self._bone_collection.assign_bone_to_collection(request)
+
+    async def set_bone_color(self, request: RiggingBoneCollectionRequestVO) -> RiggingMutationVO:
+        return await self._bone_collection.set_bone_color(request)
+
+    async def set_pose_bone_transform(self, request: RiggingPoseRequestVO) -> RiggingMutationVO:
+        return await self._pose.set_pose_bone_transform(request)
+
+    async def reset_pose(self, request: RiggingPoseRequestVO) -> RiggingMutationVO:
+        return await self._pose.reset_pose(request)
+
+    async def apply_pose_library(self, request: RiggingPoseRequestVO) -> RiggingMutationVO:
+        return await self._pose.apply_pose_library(request)
+
+    async def configure_bone_constraint(self, request: RiggingConstraintRequestVO) -> RiggingMutationVO:
+        return await self._constraint.configure_bone_constraint(request)
+
+    async def configure_shape_key(self, request: RiggingShapeKeyRequestVO) -> RiggingMutationVO:
+        return await self._shape_key.configure_shape_key(request)
+
+    async def get_deformation_state(self, object_name: str) -> DeformationStateVO:
+        return await self._deformation.get_deformation_state(object_name)
+
+    async def bind_armature_modifier(self, request: RiggingDeformationRequestVO) -> RiggingMutationVO:
+        return await self._deformation.bind_armature_modifier(request)
+
+    # ─── Block 3: Module Helpers ───
+    def __repr__(self) -> str:
+        return "RiggingOrchestrator()"
