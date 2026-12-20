@@ -1,6 +1,5 @@
 """CLI taxonomy — VOs, constants, and events for CLI surface type safety."""
 
-from .surface_cli_store import Registry
 from .taxonomy_cli_constant import (
     CATEGORY_CAPACITY,
     CATEGORY_CONFIGURATION,
@@ -20,18 +19,6 @@ from .taxonomy_cli_constant import (
 )
 from .taxonomy_cli_event import CliEvent, CliEventKind
 from .taxonomy_cli_vo import CliErrorVo, CliResultVo
-
-
-def _registry() -> Registry:
-    """Return the live Registry singleton for the current CLI process."""
-    return Registry.get_instance()
-
-
-def _socket_client(port: int):
-    """Return a socket client for the port on the active Blender instance."""
-    from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
-
-    return BlenderSocketClient(port=port)
 
 __all__ = [
     "EXIT_SUCCESS",
@@ -53,7 +40,4 @@ __all__ = [
     "CliEvent",
     "CliResultVo",
     "CliErrorVo",
-    "Registry",
-    "_registry",
-    "_socket_client",
 ]

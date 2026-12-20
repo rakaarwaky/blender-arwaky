@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 
-from modules.cli.src import _registry
+from modules.cli.src.surface_cli_store import Registry
 from modules.cli.src.utility_cli_process import launch_blender
 
 
@@ -14,7 +14,7 @@ def _mask_error(category: str, ref: str, message: str = "Operation failed") -> d
 
 def handle(args: object, _dispatcher: object | None = None) -> dict[str, object]:
     """Handle launch command: start Blender with the given file."""
-    registry = _registry()
+    registry = Registry.get_instance()
 
     error = registry.assert_no_active()
     if error:
