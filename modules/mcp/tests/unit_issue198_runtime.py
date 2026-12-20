@@ -48,9 +48,9 @@ async def test_mcp_response_recursively_redacts_sensitive_values() -> None:
 
 @pytest.mark.asyncio
 async def test_mcp_oversized_response_keeps_catalog_metadata() -> None:
-    from modules.mcp.src.capabilities_mcp_formatter import McpResponseImpl
+    from modules.mcp.src.root_mcp_container import _McpResponseAdapter
 
-    formatter = McpResponseImpl(max_size=32, catalog_version="catalog-198")
+    formatter = _McpResponseAdapter(max_size=32, catalog_version="catalog-198")
     response = await formatter.format_response(
         {"large": "x" * 1000},
         ToolName("execute_command"),

@@ -38,8 +38,7 @@ def route_tool_call(
 ) -> dict[str, Any]:
     """Route a tool call to the correct handler dispatcher.
 
-    Utility function for stateless routing. Used by McpRoutingImpl
-    and standalone routing scenarios.
+    Utility function for stateless routing in standalone routing scenarios.
 
     Args:
         tool_name: Name of the MCP tool to route.

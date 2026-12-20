@@ -1,10 +1,5 @@
-"""MCP taxonomy — VOs, constants, contracts, and implementations for MCP surface type safety."""
+"""MCP taxonomy — VOs, constants, and utilities for the MCP surface."""
 
-from .contract_mcp_protocol import (
-    IMcpResponseProtocol,
-    IMcpRoutingProtocol,
-    IMcpSchemaProtocol,
-)
 from .taxonomy_mcp_constant import (
     DEFAULT_HOST,
     DEFAULT_PORT,
@@ -33,9 +28,6 @@ __all__ = [
     "McpServerConfig",
     "McpServerBootstrapVO",
     "McpResponse",
-    "IMcpResponseProtocol",
-    "IMcpRoutingProtocol",
-    "IMcpSchemaProtocol",
     "envelope_with_tracking",
     "truncate_oversized",
     "mask_secrets",
