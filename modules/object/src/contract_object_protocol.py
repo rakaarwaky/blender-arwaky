@@ -91,6 +91,8 @@ class ISetMaterialProtocol(ABC):
     """Protocol interface for assigning or creating a material on an object.
 
     FR-OBJ-004: Set Material
+    Deprecated: Migrated to ``modules.shading.src.contract_shading_protocol.IShadingSlotProtocol``;
+    retained in ``modules/object`` for legacy ``object`` key compatibility until PR 17.
     """
 
     @abstractmethod

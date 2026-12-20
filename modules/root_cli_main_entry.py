@@ -404,6 +404,19 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
             from modules.launcher.src.root_launcher_container import LauncherConfigVO, LauncherContainer
             from modules.plugin.src.root_plugin_container import PluginContainer
             from modules.security.src.root_security_container import create_security_feature
+            from modules.shading.src.root_shading_container import create_shading_feature
+
+            class _CliBlenderCodeExecutor:
+                async def execute_blender_code(self, code: str) -> dict[str, object]:
+                    from modules.cli.src.surface_cli_store import Registry
+
+                    port = Registry.get_instance().get_port()
+                    with BlenderSocketClient(port=port) as client:
+                        response = client.send_command("execute_blender_code", {"code": code})
+                    if response.get("status") != "success":
+                        raise RuntimeError(str(response.get("message", "Blender shading execution failed")))
+                    result = response.get("result", {})
+                    return result if isinstance(result, dict) else {"executed": True, "result": result}
 
             launcher_container = LauncherContainer(config=LauncherConfigVO())
             launcher_container.wire()
@@ -431,6 +444,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 security=security,
                 asset=asset,
                 plugin=plugin_container,
+                shading=create_shading_feature(_CliBlenderCodeExecutor()),
                 socket_client_factory=lambda port: BlenderSocketClient(port=port),
             )
             dispatcher_container = DispatcherContainer(launcher_action_router=action_router)

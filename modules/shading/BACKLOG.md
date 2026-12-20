@@ -10,8 +10,8 @@ Progress tracking for the shading module. Entries mirror the five domain-aligned
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IShadingMaterialProtocol`, `ShadingMaterialExecutor`, `ShadingOrchestrator` |
 | In Progress | None |
 | Risk | None |
 | Updated | 2026-12-21 |
@@ -20,9 +20,9 @@ Progress tracking for the shading module. Entries mirror the five domain-aligned
 
 | Aspect | Detail |
 | --- | --- |
-| State | In Progress |
-| Done | `ISetMaterialProtocol` implemented in legacy `object` module |
-| In Progress | Migration to `modules/shading` under `IShadingSlotProtocol` |
+| State | Done |
+| Done | `IShadingSlotProtocol`, `ShadingSlotExecutor`, `ISetMaterialProtocol` legacy compatibility kept until PR 17 |
+| In Progress | None |
 | Risk | None |
 | Updated | 2026-12-21 |
 
@@ -30,8 +30,8 @@ Progress tracking for the shading module. Entries mirror the five domain-aligned
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IShadingGraphProtocol`, `ShadingGraphExecutor`, `ShadingOrchestrator` |
 | In Progress | None |
 | Risk | None |
 | Updated | 2026-12-21 |
@@ -40,8 +40,8 @@ Progress tracking for the shading module. Entries mirror the five domain-aligned
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IShadingSurfaceProtocol`, `ShadingSurfaceExecutor`, `ShadingOrchestrator` |
 | In Progress | None |
 | Risk | None |
 | Updated | 2026-12-21 |
@@ -50,8 +50,8 @@ Progress tracking for the shading module. Entries mirror the five domain-aligned
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IShadingLightLinkingProtocol`, `ShadingLightLinkingExecutor`, `ShadingOrchestrator` |
 | In Progress | None |
 | Risk | None |
 | Updated | 2026-12-21 |
