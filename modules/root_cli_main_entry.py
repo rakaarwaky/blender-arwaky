@@ -403,6 +403,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
             from modules.job.src.root_job_container import create_job_feature
             from modules.launcher.src.root_launcher_container import LauncherConfigVO, LauncherContainer
             from modules.plugin.src.root_plugin_container import PluginContainer
+            from modules.render.src.root_render_container import create_render_container
             from modules.security.src.root_security_container import create_security_feature
 
             launcher_container = LauncherContainer(config=LauncherConfigVO())
@@ -413,6 +414,20 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 security_validator=security,
                 security_supervisor=security,
                 config_getter=config,
+            ).get_orchestrator()
+
+            class _SocketCodeExecutor:
+                async def execute_python(self, code: object) -> str:
+                    from modules.cli.src.surface_cli_store import Registry
+
+                    port = Registry.get_instance().get_port()
+                    with BlenderSocketClient(port=port) as client:
+                        resp = client.send_command("execute_blender_code", {"code": str(code)})
+                    return json.dumps(resp.get("result", resp))
+
+            render = create_render_container(
+                code_executor=_SocketCodeExecutor(),
+                security_validator=security,
             ).get_orchestrator()
             plugin_container = PluginContainer()
             try:
@@ -431,6 +446,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 security=security,
                 asset=asset,
                 plugin=plugin_container,
+                render=render,
                 socket_client_factory=lambda port: BlenderSocketClient(port=port),
             )
             dispatcher_container = DispatcherContainer(launcher_action_router=action_router)

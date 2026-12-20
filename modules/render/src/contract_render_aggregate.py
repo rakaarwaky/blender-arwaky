@@ -12,15 +12,25 @@ Surface layers depend on this facade.
 from __future__ import annotations
 
 from .contract_render_protocol import (
+    IRenderBakeProtocol,
     IRenderCameraConfigProtocol,
+    IRenderColorManagementProtocol,
+    IRenderFreestyleProtocol,
     IRenderHdriConfigProtocol,
     IRenderSceneImageProtocol,
+    IRenderSettingsProtocol,
+    IRenderViewLayerProtocol,
     IRenderViewportCaptureProtocol,
 )
 from .taxonomy_render_vo import (
+    BakeVO,
     CameraConfigVO,
+    ColorManagementVO,
+    FreestyleVO,
     HdriConfigVO,
     RenderSceneVO,
+    RenderSettingsVO,
+    ViewLayerVO,
     ViewportCaptureVO,
 )
 
@@ -30,6 +40,11 @@ class IRenderAggregate(
     IRenderSceneImageProtocol,
     IRenderCameraConfigProtocol,
     IRenderHdriConfigProtocol,
+    IRenderSettingsProtocol,
+    IRenderViewLayerProtocol,
+    IRenderColorManagementProtocol,
+    IRenderBakeProtocol,
+    IRenderFreestyleProtocol,
 ):
     """Facade for render feature behavior."""
 
@@ -39,3 +54,8 @@ RenderSceneRequest = RenderSceneVO
 ViewportCaptureRequest = ViewportCaptureVO
 CameraConfigRequest = CameraConfigVO
 HdriConfigRequest = HdriConfigVO
+RenderSettingsRequest = RenderSettingsVO
+ViewLayerRequest = ViewLayerVO
+ColorManagementRequest = ColorManagementVO
+BakeRequest = BakeVO
+FreestyleRequest = FreestyleVO

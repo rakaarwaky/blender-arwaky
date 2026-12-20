@@ -12,9 +12,14 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 
 from .taxonomy_render_vo import (
+    BakeVO,
     CameraConfigVO,
+    ColorManagementVO,
+    FreestyleVO,
     HdriConfigVO,
     RenderSceneVO,
+    RenderSettingsVO,
+    ViewLayerVO,
     ViewportCaptureVO,
 )
 
@@ -37,3 +42,28 @@ class IRenderSceneImageProtocol(ABC):
 class IRenderViewportCaptureProtocol(ABC):
     @abstractmethod
     async def capture_viewport(self, request: ViewportCaptureVO) -> ViewportCaptureVO: ...
+
+
+class IRenderSettingsProtocol(ABC):
+    @abstractmethod
+    async def configure_render_settings(self, request: RenderSettingsVO) -> RenderSettingsVO: ...
+
+
+class IRenderViewLayerProtocol(ABC):
+    @abstractmethod
+    async def configure_view_layer(self, request: ViewLayerVO) -> ViewLayerVO: ...
+
+
+class IRenderColorManagementProtocol(ABC):
+    @abstractmethod
+    async def configure_color_management(self, request: ColorManagementVO) -> ColorManagementVO: ...
+
+
+class IRenderBakeProtocol(ABC):
+    @abstractmethod
+    async def bake_objects(self, request: BakeVO) -> BakeVO: ...
+
+
+class IRenderFreestyleProtocol(ABC):
+    @abstractmethod
+    async def configure_freestyle(self, request: FreestyleVO) -> FreestyleVO: ...

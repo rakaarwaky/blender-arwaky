@@ -93,6 +93,17 @@ class CliActionRouter:
         "get_runtime_status",
         "register_executable",
     }
+    _RENDER_ACTIONS = {
+        "capture_viewport",
+        "render_scene",
+        "configure_camera",
+        "configure_hdri",
+        "configure_render_settings",
+        "configure_view_layer",
+        "configure_color_management",
+        "bake_objects",
+        "configure_freestyle",
+    }
 
     def __init__(
         self,
@@ -103,6 +114,7 @@ class CliActionRouter:
         security: object | None = None,
         asset: object | None = None,
         plugin: object | None = None,
+        render: object | None = None,
         dispatcher: object | None = None,
         socket_client_factory: Callable[[int], Any] | None = None,
     ) -> None:
@@ -112,6 +124,7 @@ class CliActionRouter:
         self._security = security
         self._asset = asset
         self._plugin = plugin
+        self._render = render
         self._dispatcher = dispatcher
         self._socket_client_factory = socket_client_factory
 
@@ -133,6 +146,8 @@ class CliActionRouter:
             return self._execute_plugin_provider(action_name, params)
         if action_name in self._PLUGIN_ACTIONS:
             return self._execute_plugin(action_name, params)
+        if self._render is not None and action_name in self._RENDER_ACTIONS:
+            return self._execute_render(action_name, params)
 
         if self._dispatcher is not None:
             return self._execute_dispatcher(action_name, params)
@@ -449,6 +464,40 @@ class CliActionRouter:
                 LauncherConfigVO(),
                 str(path) if path else None,
             )
+        if is_dataclass(result):
+            return asdict(result)
+        return result if isinstance(result, dict) else {"result": result}
+
+    def _execute_render(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        from modules.render.src.taxonomy_render_vo import (
+            BakeVO,
+            CameraConfigVO,
+            ColorManagementVO,
+            FreestyleVO,
+            HdriConfigVO,
+            RenderSceneVO,
+            RenderSettingsVO,
+            ViewLayerVO,
+            ViewportCaptureVO,
+        )
+
+        vo_map: dict[str, type[Any]] = {
+            "capture_viewport": ViewportCaptureVO,
+            "render_scene": RenderSceneVO,
+            "configure_camera": CameraConfigVO,
+            "configure_hdri": HdriConfigVO,
+            "configure_render_settings": RenderSettingsVO,
+            "configure_view_layer": ViewLayerVO,
+            "configure_color_management": ColorManagementVO,
+            "bake_objects": BakeVO,
+            "configure_freestyle": FreestyleVO,
+        }
+        vo_cls = vo_map.get(action_name)
+        if vo_cls is None:
+            return {"status": "error", "error": f"render action not supported: {action_name}"}
+        request = vo_cls(**params)
+        method = getattr(self._render, action_name)
+        result = asyncio.run(method(request))
         if is_dataclass(result):
             return asdict(result)
         return result if isinstance(result, dict) else {"result": result}

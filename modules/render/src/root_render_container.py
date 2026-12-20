@@ -47,14 +47,27 @@ class RenderContainer:
                 return self._orchestrator
 
             from .agent_render_orchestrator import RenderOrchestrator
+            from .capabilities_render_bake_executor import RenderBakeExecutor
             from .capabilities_render_camera_config_executor import (
                 RenderCameraConfigExecutor,
+            )
+            from .capabilities_render_color_management_executor import (
+                RenderColorManagementExecutor,
+            )
+            from .capabilities_render_freestyle_executor import (
+                RenderFreestyleExecutor,
             )
             from .capabilities_render_hdri_config_executor import (
                 RenderHdriConfigExecutor,
             )
             from .capabilities_render_scene_image_executor import (
                 RenderSceneImageExecutor,
+            )
+            from .capabilities_render_settings_executor import (
+                RenderSettingsExecutor,
+            )
+            from .capabilities_render_view_layer_executor import (
+                RenderViewLayerExecutor,
             )
             from .capabilities_render_viewport_capture_executor import (
                 RenderViewportCaptureExecutor,
@@ -80,12 +93,37 @@ class RenderContainer:
                 self._security_validator,
                 self._event_emitter,
             )
+            render_settings = RenderSettingsExecutor(
+                self._code_executor,
+                self._event_emitter,
+            )
+            view_layer = RenderViewLayerExecutor(
+                self._code_executor,
+                self._event_emitter,
+            )
+            color_management = RenderColorManagementExecutor(
+                self._code_executor,
+                self._event_emitter,
+            )
+            bake = RenderBakeExecutor(
+                self._code_executor,
+                self._event_emitter,
+            )
+            freestyle = RenderFreestyleExecutor(
+                self._code_executor,
+                self._event_emitter,
+            )
 
             self._orchestrator = RenderOrchestrator(
                 viewport_capture=viewport_capture,
                 scene_image=scene_image,
                 camera_config=camera_config,
                 hdri_config=hdri_config,
+                render_settings=render_settings,
+                view_layer=view_layer,
+                color_management=color_management,
+                bake=bake,
+                freestyle=freestyle,
             )
 
         return self._orchestrator
