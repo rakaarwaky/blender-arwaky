@@ -16,13 +16,12 @@ from modules.shared.src.contract_shared_protocol import IWaveFeatureProtocol
 
 # ─── Block 1: Module Declaration ───
 class MeshExecutor(IWaveFeatureProtocol):
-
     """Delegate validated mesh behavior to the injected Blender gateway."""
 
     def __init__(self, code_executor: object) -> None:
         self._code_executor = code_executor
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def get_statistics(self, object_name: str) -> MeshStatisticsVO:
         code = """
 import bpy
@@ -144,7 +143,7 @@ result = {"object_name": obj.name, "operation": "ensure_mesh_uv_layer", "changed
             message=str(result.get("message", "")),
         )
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     _ALLOWED_OPERATIONS = {"recalculate_normals", "triangulate", "remove_doubles"}
 
     async def _execute(self, code: str) -> Mapping[str, object]:
@@ -159,4 +158,3 @@ result = {"object_name": obj.name, "operation": "ensure_mesh_uv_layer", "changed
         if not 1 <= limit <= 1000:
             raise ValueError("limit must be between 1 and 1000")
         return limit
-

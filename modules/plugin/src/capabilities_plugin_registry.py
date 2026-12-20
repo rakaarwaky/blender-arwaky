@@ -127,5 +127,5 @@ class PluginRegistryCapability(IPluginRegistryProtocol):
                     ),
                 )
             )
-# ─── Block 3: Module Helpers ───
+        # ─── Block 3: Module Helpers ───
         return tuple(results)

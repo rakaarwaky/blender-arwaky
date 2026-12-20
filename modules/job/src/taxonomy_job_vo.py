@@ -222,9 +222,5 @@ JobOperationRequest = (
 
 # Union of all job-operation result types — the single execute() output.
 JobOperationResult = (
-    JobStatusSnapshot
-    | CancellationResult
-    | tuple[JobStatusSnapshot, ...]
-    | CleanupSummary
-    | CapacityStatus
+    JobStatusSnapshot | CancellationResult | tuple[JobStatusSnapshot, ...] | CleanupSummary | CapacityStatus
 )

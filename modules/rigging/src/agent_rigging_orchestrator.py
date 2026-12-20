@@ -14,7 +14,7 @@ class RiggingOrchestrator(IWaveFeatureAggregate):
     def __init__(self, executor: IWaveFeatureProtocol) -> None:
         self._executor = executor
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def inspect_armature(self, object_name: ObjectName, limit: int = 100):
         return await self._executor.inspect_armature(object_name, limit)
 
@@ -56,5 +56,5 @@ class RiggingOrchestrator(IWaveFeatureAggregate):
         )
 
     async def get_deformation_state(self, object_name: ObjectName):
-# ─── Block 3: Module Helpers ───
+        # ─── Block 3: Module Helpers ───
         return await self._executor.get_deformation_state(object_name)

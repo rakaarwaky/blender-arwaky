@@ -50,5 +50,5 @@ class PluginOperationCapability(IPluginOperationProtocol):
                 success=False,
                 message=PluginMessage("plugin capability is not declared"),
             )
-# ─── Block 3: Module Helpers ───
+        # ─── Block 3: Module Helpers ───
         return self._provider.execute(action, params)

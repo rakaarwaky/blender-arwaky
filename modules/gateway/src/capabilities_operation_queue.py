@@ -40,6 +40,7 @@ logger = logging.getLogger("BlenderMCPServer")
 @dataclass
 class OperationState:
     """Tracks the lifecycle of a single queued operation."""
+
     started: bool = False
     completed: bool = False
     failed: bool = False

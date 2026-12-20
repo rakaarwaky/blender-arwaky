@@ -163,6 +163,7 @@ class ProcessLauncher(ILaunchProtocol):
                 ),
             )
 
+
 class _ProcessSpawner(Protocol):
     """Spawns Blender; returns a process id. DI boundary."""
 
@@ -186,5 +187,3 @@ class _ReadinessProbe(Protocol):
         bridge_port: int,
         timeout_seconds: float,
     ) -> bool: ...
-
-

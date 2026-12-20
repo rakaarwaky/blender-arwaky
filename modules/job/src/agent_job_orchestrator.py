@@ -67,7 +67,7 @@ class JobOrchestrator(IJobAggregate):
         self._policy = policy
         self._clock = clock
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     def execute(self, request: object) -> JobOperationResult:
         """Dispatch one job operation by the request VO type (AES402)."""
         if isinstance(request, CreateTaskCommand):
@@ -192,5 +192,5 @@ class JobOrchestrator(IJobAggregate):
             active=decision.active,
             limit=decision.limit,
             available=decision.available,
-# ─── Block 3: Module Helpers ───
+            # ─── Block 3: Module Helpers ───
         )

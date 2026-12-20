@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import os
 
-from modules.security.src import create_security_feature
+from modules.security.src.root_security_container import create_security_feature
 from modules.security.src.taxonomy_security_event import (
     PolicyOverrideEvent,
     RedactionFailureEvent,

@@ -18,6 +18,7 @@ from modules.shared.src.contract_shared_protocol import IWaveFeatureProtocol
 
 # ─── Block 1: Module Declaration ───
 
+
 # ─── Block 2: Module Contract ───
 class AnimationNlaExecutor(IWaveFeatureProtocol):
     """Execute bounded native NLA track, strip, layer, mask, bake, and validation actions."""

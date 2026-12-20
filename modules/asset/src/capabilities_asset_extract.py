@@ -42,9 +42,9 @@ logger = logging.getLogger("BlenderMCPServer")
 # supervisor, so "data" adds defense-in-depth without changing approved output.
 # On Python < 3.12 the kwarg does not exist, so omit it entirely.
 
+
 # ─── Block 1: Module Declaration ───
 class AssetExtractCapability(IAssetExtractProtocol):
-
     """Archive extraction capability with security delegation.
 
     FR-AST-003: All archive safety decisions delegated to security policy
@@ -66,7 +66,7 @@ class AssetExtractCapability(IAssetExtractProtocol):
         """
         self.security_supervisor = security_supervisor
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def extract_archive(
         self,
         artifact_path: FilePath,
@@ -198,7 +198,7 @@ class AssetExtractCapability(IAssetExtractProtocol):
             "extraction_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     _TAR_EXTRACT_FILTER = {"filter": "data"} if sys.version_info >= (3, 12) else {}
 
     async def _list_entries(self, artifact_path: str) -> list[ArchiveEntryVO]:
@@ -294,4 +294,3 @@ class AssetExtractCapability(IAssetExtractProtocol):
                     shutil.rmtree(p, ignore_errors=True)
             except OSError as e:
                 logger.warning("Failed to clean up extracted file %s: %s", file_path, e)
-

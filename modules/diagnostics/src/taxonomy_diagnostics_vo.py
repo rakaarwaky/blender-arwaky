@@ -221,14 +221,8 @@ class DiagnosticsConfigVO:
 
 # Union of all diagnostics-operation request VOs — the single execute() input.
 DiagnosticsOperationRequest = (
-    HealthCompositionRequestVO
-    | MetricsSampleVO
-    | AuditEventRequestVO
-    | LogRecordRequestVO
-    | SnapshotRequestVO
+    HealthCompositionRequestVO | MetricsSampleVO | AuditEventRequestVO | LogRecordRequestVO | SnapshotRequestVO
 )
 
 # Union of all diagnostics-operation result types — the single execute() output.
-DiagnosticsOperationResult = (
-    HealthDetailsVO | MetricsSnapshotVO | AuditRecordVO | LogResultVO | DiagnosticsSnapshotVO
-)
+DiagnosticsOperationResult = HealthDetailsVO | MetricsSnapshotVO | AuditRecordVO | LogResultVO | DiagnosticsSnapshotVO

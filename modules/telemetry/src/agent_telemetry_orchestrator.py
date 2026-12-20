@@ -53,7 +53,7 @@ class TelemetryOrchestrator(ITelemetryAggregate):
         self._session_manager = session_manager
         self._enricher = enricher
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     def execute(self, request: object) -> TelemetryOperationResult:
         """Dispatch one telemetry operation by the request VO type (AES402)."""
         if isinstance(request, TelemetryStartupRequest):
@@ -107,7 +107,7 @@ class TelemetryOrchestrator(ITelemetryAggregate):
     def get_environment_metadata(self) -> EnvironmentMetadata:
         return self._enricher.get_environment_metadata()
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     def _record(
         self,
         action_type: ActionName,

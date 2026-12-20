@@ -32,7 +32,6 @@ from modules.security.src.taxonomy_security_vo import AccessMode, PathValidation
 
 # ─── Block 1: Module Declaration ───
 class StatePersistence(IPersistStateProtocol):
-
     """Corruption-safe runtime state persistence with concurrent access safety."""
 
     def __init__(
@@ -46,7 +45,7 @@ class StatePersistence(IPersistStateProtocol):
         self._lock = threading.Lock()
         self._events = event_sink
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     def persist(self, state: RuntimeStateVO) -> PersistenceOutcomeVO:
         """Atomically write runtime state; degrade gracefully on failure."""
         with self._lock:
@@ -57,7 +56,7 @@ class StatePersistence(IPersistStateProtocol):
         with self._lock:
             return self._load_impl()
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     _SECRET_KEYS = ("secret", "token", "password", "credential", "auth")
 
     def _persist_impl(self, state: RuntimeStateVO) -> PersistenceOutcomeVO:
@@ -161,4 +160,3 @@ class StatePersistence(IPersistStateProtocol):
             if os.path.exists(tmp):
                 os.unlink(tmp)
             raise
-

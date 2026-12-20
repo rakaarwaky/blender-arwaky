@@ -8,7 +8,6 @@ import threading
 
 import pytest
 
-from modules.shared.src.taxonomy_core_vo import ConfigPath
 from modules.config.src.capabilities_settings_loader import SettingsLoaderCapability
 from modules.config.src.taxonomy_config_constant import MAX_CONFIG_SIZE_BYTES
 from modules.config.src.taxonomy_config_error import (
@@ -17,6 +16,7 @@ from modules.config.src.taxonomy_config_error import (
     ConfigPathError,
     ConfigValidationError,
 )
+from modules.shared.src.taxonomy_core_vo import ConfigPath
 
 
 def _write(path: str, content: str) -> None:

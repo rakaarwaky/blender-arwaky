@@ -144,4 +144,3 @@ class AssetSearchHandler(IAssetSearchProtocol):
     def _resolve_target(self, providers: list[str] | None) -> list[str]:
         """Resolve effective provider list from explicit override or defaults."""
         return providers if providers is not None else self._providers
-

@@ -112,7 +112,7 @@ async def test_fr_ast_002_cache_reuse_reuse_policy(capability_with_security: Ass
 
     # Compute the actual cache path the capability would use
     cache_key = "polyhaven:hdri_001:default"
-    expected_path = cap._get_cache_path(cache_key)
+    expected_path = await cap._get_cache_path(cache_key)
 
     # Pre-populate cache at the correct path
     with open(expected_path, "w") as f:
@@ -224,7 +224,8 @@ async def test_fr_ast_002_provider_error_returns_error():
     assert "success" in result
 
 
-def test_fr_ast_002_integrity_verification(cache_dir: str):
+@pytest.mark.asyncio
+async def test_fr_ast_002_integrity_verification(cache_dir: str):
     """Test that integrity check verifies file exists and is non-empty."""
     import os as _os
 
@@ -237,34 +238,36 @@ def test_fr_ast_002_integrity_verification(cache_dir: str):
     with open(empty_path, "w") as f:
         pass  # zero bytes
 
-    assert cap._verify_integrity(empty_path) is False
+    assert await cap._verify_integrity(empty_path) is False
 
     # Non-empty file should pass
     good_path = _os.path.join(cache_dir, "good.cache")
     with open(good_path, "w") as f:
         f.write("data")
 
-    assert cap._verify_integrity(good_path) is True
+    assert await cap._verify_integrity(good_path) is True
 
 
-def test_fr_ast_002_cache_path_is_deterministic():
+@pytest.mark.asyncio
+async def test_fr_ast_002_cache_path_is_deterministic():
     """Test that cache path generation uses deterministic hash."""
     cap = AssetDownloadCapability()
     cap._cache_dir = FilePath("/tmp/cache")
 
-    path1 = cap._get_cache_path("polyhaven:hdri_001:default")
-    path2 = cap._get_cache_path("polyhaven:hdri_001:default")
+    path1 = await cap._get_cache_path("polyhaven:hdri_001:default")
+    path2 = await cap._get_cache_path("polyhaven:hdri_001:default")
 
     assert path1 == path2
 
 
-def test_fr_ast_002_unique_cache_path_differs():
+@pytest.mark.asyncio
+async def test_fr_ast_002_unique_cache_path_differs():
     """Test that unique cache paths differ from deterministic ones."""
     cap = AssetDownloadCapability()
     cap._cache_dir = FilePath("/tmp/cache")
 
-    path_det = cap._get_cache_path("polyhaven:hdri_001:default")
-    path_uniq = cap._get_unique_cache_path("polyhaven:hdri_001:default")
+    path_det = await cap._get_cache_path("polyhaven:hdri_001:default")
+    path_uniq = await cap._get_unique_cache_path("polyhaven:hdri_001:default")
 
     assert path_uniq != path_det
 

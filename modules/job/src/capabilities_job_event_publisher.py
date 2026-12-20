@@ -27,6 +27,6 @@ class JobLoggingEventPublisher(IJobEventPublisherProtocol):
             event.operation_type,
         )
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "<JobLoggingEventPublisher>"

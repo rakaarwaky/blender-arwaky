@@ -11,13 +11,12 @@ from modules.vse.src.taxonomy_vse_vo import SequenceMutationVO, SequenceStateVO,
 
 # ─── Block 1: Module Declaration ───
 class VseExecutor(IWaveFeatureProtocol):
-
     """Delegate VSE operations to the injected Blender gateway."""
 
     def __init__(self, code_executor: object) -> None:
         self._code_executor = code_executor
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def inspect(self, limit: int = 100) -> SequenceStateVO:
         limit = await self._bounded_limit(limit)
         code = """
@@ -186,7 +185,7 @@ finally:
             message=str(result.get("message", "")),
         )
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     _ALLOWED_STRIP_TYPES = {"COLOR", "IMAGE", "MOVIE", "SOUND"}
 
     async def _execute(self, code: str) -> Mapping[str, object]:
@@ -215,4 +214,3 @@ finally:
         if not -100000 <= frame <= 100000:
             raise ValueError("frame must be between -100000 and 100000")
         return frame
-

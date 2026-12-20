@@ -56,5 +56,5 @@ class PluginDiscoveryCapability(IPluginOperationProtocol):
             action=action,
             success=True,
             message=PluginMessage("provider discovery is available through discover"),
-# ─── Block 3: Module Helpers ───
+            # ─── Block 3: Module Helpers ───
         )

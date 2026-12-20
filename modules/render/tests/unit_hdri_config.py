@@ -10,11 +10,6 @@ import json
 
 import pytest
 
-from modules.shared.src.taxonomy_core_vo import (
-    FilePath,
-    LightStrength,
-    Prompt,
-)
 from modules.render.src.capabilities_render_hdri_config_executor import (
     RenderHdriConfigExecutor,
 )
@@ -27,6 +22,11 @@ from modules.security.src.contract_security_protocol import (
     IValidatePathProtocol,
 )
 from modules.security.src.taxonomy_security_vo import PathValidationVO
+from modules.shared.src.taxonomy_core_vo import (
+    FilePath,
+    LightStrength,
+    Prompt,
+)
 
 
 class MockCodeExecutor:

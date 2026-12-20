@@ -15,13 +15,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from modules.shared.src.taxonomy_core_vo import (
-    CoordinateList,
-    ObjectName,
-    PrimitiveType,
-    Prompt,
-    ScaleVector,
-)
 from modules.object.src.capabilities_apply_modifier_executor import ApplyModifierExecutor
 from modules.object.src.capabilities_create_primitive_executor import CreatePrimitiveExecutor
 from modules.object.src.capabilities_delete_object_executor import DeleteObjectExecutor
@@ -47,6 +40,13 @@ from modules.object.src.taxonomy_object_vo import (
     PlaceAssetVO,
     SetMaterialVO,
     SetObjectTransformVO,
+)
+from modules.shared.src.taxonomy_core_vo import (
+    CoordinateList,
+    ObjectName,
+    PrimitiveType,
+    Prompt,
+    ScaleVector,
 )
 
 
@@ -167,17 +167,18 @@ async def test_fr_obj_001_no_selected_objects_raises():
 # ─── FR-OBJ-002: Create Primitive ───────────────────────────────────────────
 
 
-def test_fr_obj_002_resolves_supported_primitive_op():
-    assert CreatePrimitiveExecutor._resolve_primitive_op("sphere") == "bpy.ops.mesh.primitive_uv_sphere_add"
-    assert CreatePrimitiveExecutor._resolve_primitive_op("camera") == "bpy.ops.object.camera_add"
+async def test_fr_obj_002_resolves_supported_primitive_op():
+    assert await CreatePrimitiveExecutor._resolve_primitive_op("sphere") == "bpy.ops.mesh.primitive_uv_sphere_add"
+    assert await CreatePrimitiveExecutor._resolve_primitive_op("camera") == "bpy.ops.object.camera_add"
     # Enum-style strings are normalized
     assert (
-        CreatePrimitiveExecutor._resolve_primitive_op("primitivetype.sphere") == "bpy.ops.mesh.primitive_uv_sphere_add"
+        await CreatePrimitiveExecutor._resolve_primitive_op("primitivetype.sphere")
+        == "bpy.ops.mesh.primitive_uv_sphere_add"
     )
 
 
-def test_fr_obj_002_rejects_unsupported_primitive_type():
-    assert CreatePrimitiveExecutor._resolve_primitive_op("not_a_thing") is None
+async def test_fr_obj_002_rejects_unsupported_primitive_type():
+    assert await CreatePrimitiveExecutor._resolve_primitive_op("not_a_thing") is None
 
 
 async def test_fr_obj_002_create_primitive_returns_resolved_reference():

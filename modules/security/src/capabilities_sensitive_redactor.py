@@ -16,7 +16,7 @@ from modules.security.src.taxonomy_security_vo import RedactionVO
 class SensitiveRedactor(IRedactSensitiveProtocol):
     """Detects and redacts sensitive values from text using pattern and key-based detection."""
 
-# ─── Block 1: Module Declaration ───
+    # ─── Block 1: Module Declaration ───
     def __init__(
         self,
         extra_patterns: tuple[str, ...] = (),
@@ -25,7 +25,7 @@ class SensitiveRedactor(IRedactSensitiveProtocol):
         self._patterns = taxonomy_security_constant.REDACTION_SENSITIVE_PATTERNS + extra_patterns
         self._key_names = extra_key_names
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def redact(self, request: RedactionVO) -> RedactionVO:
         """Detect and redact sensitive values from text.
 
@@ -68,6 +68,6 @@ class SensitiveRedactor(IRedactSensitiveProtocol):
                 failure_reason=str(exc),
             )
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "SensitiveRedactor()"

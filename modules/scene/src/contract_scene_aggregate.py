@@ -6,8 +6,6 @@ Surface layers depend on this facade.
 
 from __future__ import annotations
 
-from abc import abstractmethod
-
 from .contract_scene_protocol import ISceneCleanupProtocol, ISceneInspectionProtocol
 from .taxonomy_scene_vo import SceneCleanupVO, SceneInspectionVO
 
@@ -20,7 +18,8 @@ class ISceneAggregate(ISceneInspectionProtocol, ISceneCleanupProtocol):
     - FR-SCN-002 cleanup (cleanup_scene)
     """
 
-    @abstractmethod
     async def execute(self, request: SceneInspectionVO | SceneCleanupVO) -> SceneInspectionVO | SceneCleanupVO:
         """Dispatch scene operation by request type."""
-        ...
+        if isinstance(request, SceneInspectionVO):
+            return await self.get_scene_info(request)
+        return await self.cleanup_scene(request)

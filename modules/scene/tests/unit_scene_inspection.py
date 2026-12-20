@@ -14,11 +14,6 @@ from typing import Any
 
 import pytest
 
-from modules.shared.src.taxonomy_core_vo import (
-    CleanupMode,
-    ObjectCount,
-    SuccessFlag,
-)
 from modules.scene.src.capabilities_scene_cleanup_executor import SceneCleanupExecutor
 from modules.scene.src.capabilities_scene_inspection_executor import SceneInspectionExecutor
 from modules.scene.src.taxonomy_scene_vo import (
@@ -31,6 +26,11 @@ from modules.scene.src.taxonomy_scene_vo import (
 from modules.scene.tests.unit_fixtures import (
     _empty_scene_result,
     _make_executor,
+)
+from modules.shared.src.taxonomy_core_vo import (
+    CleanupMode,
+    ObjectCount,
+    SuccessFlag,
 )
 
 # ─── FR-SCN-001: Inspect Scene State ─────────────────────────

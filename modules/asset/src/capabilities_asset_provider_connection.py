@@ -55,7 +55,7 @@ class AssetProviderConnectionImpl(IAssetProviderConnectionProtocol):
         self._sketchfab_token = sketchfab_token or os.getenv("SKETCHFAB_API_TOKEN")
         self._opener = opener or urllib.request.urlopen
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def send_command(
         self,
         action: str,
@@ -83,7 +83,7 @@ class AssetProviderConnectionImpl(IAssetProviderConnectionProtocol):
             "download_sketchfab_model",
         ]
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     def _send_command_sync(
         self,
         action: str,

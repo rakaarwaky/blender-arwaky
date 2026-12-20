@@ -163,6 +163,4 @@ PluginOperationRequest = (
 )
 
 # Union of all plugin-operation result types — the single execute() output.
-PluginOperationResult = (
-    PluginIdList | PluginCapabilityList | tuple[PluginHealthVO, ...] | PluginExecutionVO
-)
+PluginOperationResult = PluginIdList | PluginCapabilityList | tuple[PluginHealthVO, ...] | PluginExecutionVO

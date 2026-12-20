@@ -31,7 +31,7 @@ class PluginAgentOrchestrator(PluginAggregate):
     def __init__(self, registry: PluginRegistryProtocol) -> None:
         self._registry = registry
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     def execute(self, request: PluginOperationRequest) -> PluginOperationResult:
         """Dispatch one plugin operation by the request VO type (AES402)."""
         if isinstance(request, PluginDiscoverRequest):
@@ -80,7 +80,7 @@ class PluginAgentOrchestrator(PluginAggregate):
         """Return provider health through the registry contract."""
         return self._registry.health_check()
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     def _execute_action(
         self,
         action: PluginActionName,

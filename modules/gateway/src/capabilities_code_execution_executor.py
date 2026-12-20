@@ -57,7 +57,7 @@ class CodeExecutionExecutor(ICodeExecutionProtocol):
         self._max_output_bytes: int = max_output_bytes
         self._execution_timeout_seconds: float = execution_timeout_seconds
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     def execute_blender_code(self, request: CodeExecutionVO) -> CodeExecutionOutcomeVO:
         if self._security_policy is None:
             return CodeExecutionOutcomeVO(
@@ -114,7 +114,7 @@ class CodeExecutionExecutor(ICodeExecutionProtocol):
                 duration_ms=(time.time() - start_time) * 1000,
             )
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     def _validate_code(self, request: CodeExecutionVO) -> None:
         security_request = CodeValidationVO(
             code_text=request.code,

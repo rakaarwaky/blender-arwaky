@@ -82,5 +82,5 @@ class TelemetryRecordingCapability(ITelemetryRecordingProtocol):
         )
 
         self._buffer.append(record)
-# ─── Block 3: Module Helpers ───
+        # ─── Block 3: Module Helpers ───
         return RecordingResult(recorded=SuccessFlag(True))

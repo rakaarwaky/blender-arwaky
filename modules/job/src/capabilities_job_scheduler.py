@@ -16,7 +16,7 @@ logger = logging.getLogger("BlenderMCPServer")
 class JobSchedulerCapability(IJobSchedulerProtocol):
     """Capability for submitting background download jobs."""
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def submit_download(
         self,
         provider: ProviderName,

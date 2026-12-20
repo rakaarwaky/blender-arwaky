@@ -50,7 +50,7 @@ class CreatePrimitiveExecutor(ICreatePrimitiveProtocol):
         logger.info("Creating primitive: %s", request.primitive_type)
 
         # Validate primitive type against supported catalog
-        op = CreatePrimitiveExecutor._resolve_primitive_op(str(request.primitive_type))
+        op = await CreatePrimitiveExecutor._resolve_primitive_op(str(request.primitive_type))
         if op is None:
             raise InvalidPrimitiveTypeError(str(request.primitive_type))
 

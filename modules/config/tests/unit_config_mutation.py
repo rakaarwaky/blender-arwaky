@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from modules.shared.src.taxonomy_core_vo import ConfigPath
 from modules.config.src.root_config_container import ConfigContainer
 from modules.config.src.taxonomy_config_error import ConfigValidationError
+from modules.shared.src.taxonomy_core_vo import ConfigPath
 
 
 def test_set_config_persists_typed_value_atomically(tmp_path, monkeypatch) -> None:

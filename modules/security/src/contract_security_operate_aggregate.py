@@ -18,11 +18,7 @@ from .taxonomy_security_vo import (
 
 # One security operation request: the union of the 5 operation VOs.
 SecurityOperationRequest = (
-    PathValidationVO
-    | ArchiveExtractionVO
-    | CodeValidationVO
-    | RedactionVO
-    | SecurityAuditEventVO
+    PathValidationVO | ArchiveExtractionVO | CodeValidationVO | RedactionVO | SecurityAuditEventVO
 )
 
 

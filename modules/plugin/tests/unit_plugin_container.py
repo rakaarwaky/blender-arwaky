@@ -8,6 +8,7 @@ from modules.plugin.src.taxonomy_plugin_vo import (
     PluginCapabilityId,
     PluginCapabilityList,
     PluginDiscoveryVO,
+    PluginExecuteRequest,
     PluginExecutionVO,
     PluginHealthVO,
     PluginId,
@@ -119,8 +120,7 @@ def test_container_blocks_execution_for_disabled_provider() -> None:
     )
 
     result = container.aggregate().execute(
-        PluginActionName("character.create"),
-        PluginParameterMap({}),
+        PluginExecuteRequest(PluginActionName("character.create"), PluginParameterMap({}))
     )
 
     assert result.success is False
@@ -132,8 +132,10 @@ def test_container_executes_declared_capability() -> None:
     container.register_provider(PluginId("fake"), FakePluginOperation(PluginId("fake")))
 
     result = container.aggregate().execute(
-        PluginActionName("character.create"),
-        PluginParameterMap({"base": "default"}),
+        PluginExecuteRequest(
+            PluginActionName("character.create"),
+            PluginParameterMap({"base": "default"}),
+        )
     )
 
     assert result.success is True
@@ -145,8 +147,7 @@ def test_container_rejects_unknown_capability() -> None:
     container.register_provider(PluginId("fake"), FakePluginOperation(PluginId("fake")))
 
     result = container.aggregate().execute(
-        PluginActionName("character.delete"),
-        PluginParameterMap({}),
+        PluginExecuteRequest(PluginActionName("character.delete"), PluginParameterMap({}))
     )
 
     assert result.success is False

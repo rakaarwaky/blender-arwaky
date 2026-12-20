@@ -1,4 +1,5 @@
 """CLI status command — Show active Blender status."""
+
 from modules.cli.src.surface_cli_store import Registry
 from modules.cli.src.utility_cli_process import is_running
 

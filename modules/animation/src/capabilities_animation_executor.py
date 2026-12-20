@@ -22,13 +22,12 @@ from modules.shared.src.contract_shared_protocol import IWaveFeatureProtocol
 
 # ─── Block 1: Module Declaration ───
 class AnimationExecutor(IWaveFeatureProtocol):
-
     """Delegate validated animation behavior to the injected Blender gateway."""
 
     def __init__(self, code_executor: object) -> None:
         self._code_executor = code_executor
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def get_state(self, object_name: str, limit: int = 100) -> AnimationStateVO:
         limit = await self._bounded_limit(limit)
         code = """
@@ -365,7 +364,7 @@ result = {"mesh_name": obj.name, "shape_key_name": key.name, "value": float(key.
             changed=bool(result.get("changed", True)),
         )
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     _ALLOWED_PATHS = {"location", "rotation_euler", "scale"}
 
     async def _apply_pose_asset(
@@ -475,4 +474,3 @@ result = {"armature_name": obj.name, "asset_name": asset.name,
             current_frame=int(result.get("current_frame", 1)),
             curves=tuple(curves),
         )
-

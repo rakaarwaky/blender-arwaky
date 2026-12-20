@@ -62,9 +62,9 @@ class AssetOrchestrator(IAssetAggregate):
         self._import = import_capability
         self._metadata = metadata_capability
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     async def execute(self, request: object) -> AssetOperationResult:
         """Dispatch one asset operation by the request VO type (AES402)."""
         if isinstance(request, AssetSearchRequest):
@@ -205,6 +205,8 @@ class AssetOrchestrator(IAssetAggregate):
         # Emit provider degraded event if provider has limited capability
         capabilities = await self._metadata.get_provider_capabilities(provider_name)
         if capabilities.get("rate_limit") is not None:
-            emit_asset_event("provider_degraded", provider=str(provider_name), rate_limit=capabilities.get("rate_limit"))
+            emit_asset_event(
+                "provider_degraded", provider=str(provider_name), rate_limit=capabilities.get("rate_limit")
+            )
 
         return {"provider_metadata": result}

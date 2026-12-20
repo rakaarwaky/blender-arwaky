@@ -89,10 +89,12 @@ line-ending = "auto"
 [tool.pytest.ini_options]
 minversion = "9.0"
 testpaths = ["modules", "blender_mcp_addon", "plugin"]
+norecursedirs = [".git", ".venv", "dist", "build", "__pycache__", "src"]
 python_files = ["test_*.py", "contract_*.py", "unit_*.py", "integration_*.py", "dogfood_*.py", "smoke_*.py", "e2e_*.py", "acceptance_*.py", "regression_*.py", "behavioral_*.py", "mock_*.py", "fixture_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 addopts = [
+    "--import-mode=importlib",
     "--strict-markers",
     "--strict-config",
     "--tb=short",

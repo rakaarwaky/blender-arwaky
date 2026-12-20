@@ -9,14 +9,6 @@ from __future__ import annotations
 
 import pytest
 
-from modules.shared.src.taxonomy_core_vo import (
-    ErrorString,
-    JobId,
-    JobState,
-    Progress,
-    ResultUrl,
-    Timestamp,
-)
 from modules.job.src.capabilities_job_monitor import JobStatusMonitor
 from modules.job.src.taxonomy_job_constant import (
     JOB_STATE_CANCELLED,
@@ -31,6 +23,14 @@ from modules.job.src.taxonomy_job_vo import (
     JobStatusSnapshot,
     OperationType,
     ProgressMessage,
+)
+from modules.shared.src.taxonomy_core_vo import (
+    ErrorString,
+    JobId,
+    JobState,
+    Progress,
+    ResultUrl,
+    Timestamp,
 )
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────

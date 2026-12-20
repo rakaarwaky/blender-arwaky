@@ -19,4 +19,3 @@ class TelemetryWaveFeature(IWaveFeatureProtocol):
     # ─── Block 2: Module Contract ───
 
     # ─── Block 3: Module Helpers ───
-

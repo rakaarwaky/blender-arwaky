@@ -70,7 +70,7 @@ class GatewayOrchestrator(IGatewayAggregate):
 
     # \u2500\u2500 Block 2: Protocol Method Implementation \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 
-# ─── Block 2: Module Contract ───
+    # ─── Block 2: Module Contract ───
     def establish_connection(self) -> ConnectionOutcomeVO:
         """FR-GWY-001: Establish connection and wire transport layer."""
         logger.info("Establishing gateway connection")
@@ -126,7 +126,7 @@ class GatewayOrchestrator(IGatewayAggregate):
 
     # \u2500\u2500 Block 3: Dunder Methods, Factories & Helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 
-# ─── Block 3: Module Helpers ───
+    # ─── Block 3: Module Helpers ───
     def _reconnect_with_runtime(self) -> None:
         """FR-GWY-002 / FR-LAU-004: Reconnect consults Launcher runtime status.
 

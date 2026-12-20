@@ -6,7 +6,6 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from modules.shared.src.taxonomy_core_vo import Timestamp
 from modules.job.src.agent_job_orchestrator import JobOrchestrator
 from modules.job.src.capabilities_job_checker import JobCapacityChecker
 from modules.job.src.capabilities_job_evaluator import JobCancellationEvaluator
@@ -22,6 +21,7 @@ from modules.job.src.taxonomy_job_vo import (
     OperationType,
     ProgressMessage,
 )
+from modules.shared.src.taxonomy_core_vo import Timestamp
 
 
 def _build_orchestrator(

@@ -107,11 +107,23 @@ class ConfigOrchestrator(IConfigAggregate):
         accessor = str(request.accessor)
         default = request.default
         if accessor == "string":
-            return self.get_string(request.path, ConfigStringValue(str(default)) if default is not None else DEFAULT_CONFIG_STRING)
+            return self.get_string(
+                request.path, ConfigStringValue(str(default)) if default is not None else DEFAULT_CONFIG_STRING
+            )
         if accessor == "int":
-            return self.get_int(request.path, ConfigIntValue(int(default)) if isinstance(default, (int, float)) and not isinstance(default, bool) else DEFAULT_CONFIG_INT)
+            return self.get_int(
+                request.path,
+                ConfigIntValue(int(default))
+                if isinstance(default, (int, float)) and not isinstance(default, bool)
+                else DEFAULT_CONFIG_INT,
+            )
         if accessor == "float":
-            return self.get_float(request.path, ConfigFloatValue(float(default)) if isinstance(default, (int, float)) and not isinstance(default, bool) else DEFAULT_CONFIG_FLOAT)
+            return self.get_float(
+                request.path,
+                ConfigFloatValue(float(default))
+                if isinstance(default, (int, float)) and not isinstance(default, bool)
+                else DEFAULT_CONFIG_FLOAT,
+            )
         if accessor == "bool":
             return self.get_bool(request.path, bool(default) if default is not None else False)
         return self.get(request.path, default)

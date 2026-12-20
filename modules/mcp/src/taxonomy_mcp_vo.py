@@ -84,10 +84,7 @@ class McpFormatResponseRequest:
 
 # Union of all MCP-operation request VOs — the single execute() input.
 McpOperationRequest = (
-    McpGetToolSchemasRequest
-    | McpGetCatalogVersionRequest
-    | McpRouteToolCallRequest
-    | McpFormatResponseRequest
+    McpGetToolSchemasRequest | McpGetCatalogVersionRequest | McpRouteToolCallRequest | McpFormatResponseRequest
 )
 
 # Union of all MCP-operation result types — the single execute() output.

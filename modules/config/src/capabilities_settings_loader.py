@@ -183,8 +183,7 @@ class SettingsLoaderCapability(ISettingsLoaderProtocol):
                     os.unlink(temporary)
                 raise
 
-            merged, filedata, metadata = self._build_core(ConfigPath(str(target)))
-            self._cached_data = filedata
+            merged, metadata = self._build_core(ConfigPath(str(target)))
             self._cached = SettingsSnapshot(_data=merged)
             self._last_metadata = metadata
             return self._cached
