@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from dataclasses import replace
 
 import pytest
 
@@ -14,11 +13,8 @@ from modules.render.src.taxonomy_render_vo import (
     CameraConfigVO,
     ColorManagementVO,
     FreestyleVO,
-    HdriConfigVO,
-    RenderSceneVO,
     RenderSettingsVO,
     ViewLayerVO,
-    ViewportCaptureVO,
 )
 from modules.shared.src.taxonomy_core_vo import (
     ImageFormat,
@@ -45,7 +41,7 @@ class _StubCodeExecutor:
 
 
 class _StubSecurityValidator:
-    async def validate_path(self, path: object) -> object:  # pragma: no cover - simple stub
+    async def validate_path(self) -> object:  # pragma: no cover - simple stub
         return type("Result", (), {"is_valid": True, "errors": []})()
 
 
