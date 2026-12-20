@@ -1,0 +1,276 @@
+"""Stateless Blender Python code builders and response parsers for modeling.
+
+Utility layer: pure functions, depends only on taxonomy and stdlib.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping
+from typing import Any
+
+
+def parse_gateway_result(raw: object) -> dict[str, Any]:
+    """Normalize a gateway execution result into a dictionary.
+
+    Raises ValueError when Blender reports a domain validation error (missing or
+    non-mesh object) and RuntimeError when the gateway returns an invalid payload.
+    """
+    payload: object = raw
+    if hasattr(raw, "output") and not isinstance(raw, Mapping):
+        payload = raw.output
+
+    if isinstance(payload, str):
+        try:
+            payload = json.loads(payload)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(f"Gateway returned invalid JSON payload: {exc}") from exc
+
+    if not isinstance(payload, Mapping):
+        raise RuntimeError("Gateway returned a non-mapping modeling result")
+
+    data = dict(payload)
+    if "error" in data and data["error"]:
+        error_type = str(data.get("error_type", ""))
+        message = str(data["error"])
+        if error_type == "ValueError":
+            raise ValueError(message)
+        raise RuntimeError(message)
+    return data
+
+
+def build_mesh_inspection_code(object_name: str, limit: int, validate: bool) -> str:
+    """Build Blender Python code for FR-Modeling-001 mesh inspection."""
+    return (
+        "import bpy\n"
+        f"obj_name = {json.dumps(object_name)}\n"
+        f"limit = {int(limit)}\n"
+        f"run_validate = {bool(validate)}\n"
+        "obj = bpy.data.objects.get(obj_name)\n"
+        "if obj is None:\n"
+        "    raise ValueError(f'Object not found: {obj_name}')\n"
+        "if obj.type != 'MESH':\n"
+        "    raise ValueError(f'Object is not a MESH: {obj.name}')\n"
+        "mesh = obj.data\n"
+        "tri_count = sum(max(0, len(p.vertices) - 2) for p in mesh.polygons)\n"
+        "bbox = [tuple(float(c) for c in corner) for corner in obj.bound_box]\n"
+        "bmin = tuple(min(c[i] for c in bbox) for i in range(3)) if bbox else (0.0, 0.0, 0.0)\n"
+        "bmax = tuple(max(c[i] for c in bbox) for i in range(3)) if bbox else (0.0, 0.0, 0.0)\n"
+        "non_manifold = [e.index for e in mesh.edges if not e.is_manifold][:limit]\n"
+        "manifold_count = len(mesh.edges) - len([e for e in mesh.edges if not e.is_manifold])\n"
+        "issues = []\n"
+        "valid = True\n"
+        "if run_validate:\n"
+        "    invalid_found = bool(mesh.validate(verbose=False))\n"
+        "    if invalid_found:\n"
+        "        issues.append('mesh_validate_corrected_geometry')\n"
+        "    if non_manifold:\n"
+        "        issues.append(f'non_manifold_edges:{len(non_manifold)}')\n"
+        "    valid = not invalid_found and not non_manifold\n"
+        "result = {\n"
+        "    'object_name': obj.name,\n"
+        "    'vertex_count': len(mesh.vertices),\n"
+        "    'edge_count': len(mesh.edges),\n"
+        "    'polygon_count': len(mesh.polygons),\n"
+        "    'triangle_count': tri_count,\n"
+        "    'bounds_min': list(bmin),\n"
+        "    'bounds_max': list(bmax),\n"
+        "    'manifold_edge_count': manifold_count,\n"
+        "    'non_manifold_edge_count': len(non_manifold),\n"
+        "    'valid': valid,\n"
+        "    'issues': issues,\n"
+        "}\n"
+    )
+
+
+def build_primitive_creation_code(
+    primitive_type: str,
+    name: str,
+    location: tuple[float, float, float],
+    size: float,
+    segments: int,
+) -> str:
+    """Build Blender Python code for FR-Modeling-002 primitive creation."""
+    return (
+        "import bpy\n"
+        f"ptype = {json.dumps(primitive_type)}\n"
+        f"target_name = {json.dumps(name)}\n"
+        f"loc = ({location[0]}, {location[1]}, {location[2]})\n"
+        f"size = {size}\n"
+        f"segments = {segments}\n"
+        "ops_map = {\n"
+        "    'CUBE': lambda: bpy.ops.mesh.primitive_cube_add(size=size, location=loc),\n"
+        "    'SPHERE': lambda: bpy.ops.mesh.primitive_uv_sphere_add(radius=size / 2.0, segments=segments, ring_count=max(3, segments // 2), location=loc),\n"
+        "    'CYLINDER': lambda: bpy.ops.mesh.primitive_cylinder_add(radius=size / 2.0, depth=size, vertices=segments, location=loc),\n"
+        "    'CONE': lambda: bpy.ops.mesh.primitive_cone_add(radius1=size / 2.0, depth=size, vertices=segments, location=loc),\n"
+        "    'TORUS': lambda: bpy.ops.mesh.primitive_torus_add(major_radius=size / 2.0, minor_radius=size / 6.0, major_segments=segments, minor_segments=max(3, segments // 2), location=loc),\n"
+        "    'PLANE': lambda: bpy.ops.mesh.primitive_plane_add(size=size, location=loc),\n"
+        "    'GRID': lambda: bpy.ops.mesh.primitive_grid_add(size=size, x_subdivisions=segments, y_subdivisions=segments, location=loc),\n"
+        "    'CIRCLE': lambda: bpy.ops.mesh.primitive_circle_add(radius=size / 2.0, vertices=segments, location=loc),\n"
+        "    'MONKEY': lambda: bpy.ops.mesh.primitive_monkey_add(size=size, location=loc),\n"
+        "    'EMPTY': lambda: bpy.ops.object.empty_add(radius=size / 2.0, location=loc),\n"
+        "    'LIGHT': lambda: bpy.ops.object.light_add(type='POINT', radius=size / 2.0, location=loc),\n"
+        "    'CAMERA': lambda: bpy.ops.object.camera_add(location=loc),\n"
+        "}\n"
+        "ops_map[ptype]()\n"
+        "obj = bpy.context.active_object\n"
+        "if target_name and obj is not None:\n"
+        "    obj.name = target_name\n"
+        "vcount = len(obj.data.vertices) if obj and obj.type == 'MESH' else None\n"
+        "fcount = len(obj.data.polygons) if obj and obj.type == 'MESH' else None\n"
+        "result = {\n"
+        "    'object_name': obj.name if obj else target_name,\n"
+        "    'operation': 'create_primitive',\n"
+        "    'changed': True,\n"
+        "    'vertex_count': vcount,\n"
+        "    'face_count': fcount,\n"
+        "}\n"
+    )
+
+
+def build_topology_edit_code(
+    object_name: str,
+    operation: str,
+    selection_indices: tuple[int, ...],
+    offset: float,
+    cuts: int,
+    segments: int,
+) -> str:
+    """Build Blender Python code for FR-Modeling-003 topology editing."""
+    return (
+        "import bpy\n"
+        f"obj_name = {json.dumps(object_name)}\n"
+        f"op = {json.dumps(operation)}\n"
+        f"indices = {json.dumps(list(selection_indices))}\n"
+        f"offset = {offset}\n"
+        f"cuts = {cuts}\n"
+        f"segments = {segments}\n"
+        "obj = bpy.data.objects.get(obj_name)\n"
+        "if obj is None:\n"
+        "    raise ValueError(f'Object not found: {obj_name}')\n"
+        "if obj.type != 'MESH':\n"
+        "    raise ValueError(f'Object is not a MESH: {obj.name}')\n"
+        "bpy.context.view_layer.objects.active = obj\n"
+        "bpy.ops.object.mode_set(mode='EDIT')\n"
+        "bpy.ops.mesh.select_all(action='DESELECT' if indices else 'SELECT')\n"
+        "if indices:\n"
+        "    bpy.ops.object.mode_set(mode='OBJECT')\n"
+        "    for i in indices:\n"
+        "        if i < len(obj.data.polygons):\n"
+        "            obj.data.polygons[i].select = True\n"
+        "    bpy.ops.object.mode_set(mode='EDIT')\n"
+        "if op == 'extrude':\n"
+        "    bpy.ops.mesh.extrude_region_move(TRANSFORM_OT_translate={'value': (0.0, 0.0, offset)})\n"
+        "elif op == 'inset':\n"
+        "    bpy.ops.mesh.inset(thickness=offset)\n"
+        "elif op == 'bevel':\n"
+        "    bpy.ops.mesh.bevel(offset=offset, segments=segments)\n"
+        "elif op == 'subdivide':\n"
+        "    bpy.ops.mesh.subdivide(number_cuts=cuts)\n"
+        "elif op == 'bridge_loops':\n"
+        "    bpy.ops.mesh.bridge_edge_loops(number_cuts=cuts)\n"
+        "bpy.ops.object.mode_set(mode='OBJECT')\n"
+        "result = {\n"
+        "    'object_name': obj.name,\n"
+        "    'operation': op,\n"
+        "    'changed': True,\n"
+        "    'vertex_count': len(obj.data.vertices),\n"
+        "    'face_count': len(obj.data.polygons),\n"
+        "}\n"
+    )
+
+
+def build_mesh_cleanup_code(
+    object_name: str,
+    operation: str,
+    merge_distance: float,
+    sides: int,
+) -> str:
+    """Build Blender Python code for FR-Modeling-004 mesh cleanup."""
+    return (
+        "import bpy\n"
+        f"obj_name = {json.dumps(object_name)}\n"
+        f"op = {json.dumps(operation)}\n"
+        f"merge_distance = {merge_distance}\n"
+        f"sides = {sides}\n"
+        "obj = bpy.data.objects.get(obj_name)\n"
+        "if obj is None:\n"
+        "    raise ValueError(f'Object not found: {obj_name}')\n"
+        "if obj.type != 'MESH':\n"
+        "    raise ValueError(f'Object is not a MESH: {obj.name}')\n"
+        "before_v = len(obj.data.vertices)\n"
+        "before_f = len(obj.data.polygons)\n"
+        "bpy.context.view_layer.objects.active = obj\n"
+        "bpy.ops.object.mode_set(mode='EDIT')\n"
+        "bpy.ops.mesh.select_all(action='SELECT')\n"
+        "if op == 'merge_by_distance':\n"
+        "    bpy.ops.mesh.remove_doubles(threshold=merge_distance)\n"
+        "elif op == 'dissolve_degenerate':\n"
+        "    bpy.ops.mesh.dissolve_degenerate(threshold=merge_distance)\n"
+        "elif op == 'fill_holes':\n"
+        "    bpy.ops.mesh.fill_holes(sides=sides)\n"
+        "elif op == 'convert_tris_quads':\n"
+        "    if sides == 3:\n"
+        "        bpy.ops.mesh.quads_convert_to_tris()\n"
+        "    else:\n"
+        "        bpy.ops.mesh.tris_convert_to_quads()\n"
+        "bpy.ops.object.mode_set(mode='OBJECT')\n"
+        "after_v = len(obj.data.vertices)\n"
+        "after_f = len(obj.data.polygons)\n"
+        "removed_v = max(0, before_v - after_v)\n"
+        "removed_f = max(0, before_f - after_f)\n"
+        "converted_f = abs(before_f - after_f) if op == 'convert_tris_quads' else 0\n"
+        "result = {\n"
+        "    'object_name': obj.name,\n"
+        "    'operation': op,\n"
+        "    'changed': (before_v != after_v) or (before_f != after_f),\n"
+        "    'removed_vertices': removed_v,\n"
+        "    'removed_faces': removed_f,\n"
+        "    'converted_faces': converted_f,\n"
+        "}\n"
+    )
+
+
+def build_normals_code(
+    object_name: str,
+    operation: str,
+    inside: bool,
+    smooth: bool,
+    angle_degrees: float | None,
+) -> str:
+    """Build Blender Python code for FR-Modeling-005 normal control."""
+    return (
+        "import bpy\n"
+        "import math\n"
+        f"obj_name = {json.dumps(object_name)}\n"
+        f"op = {json.dumps(operation)}\n"
+        f"inside = {bool(inside)}\n"
+        f"smooth = {bool(smooth)}\n"
+        f"angle_degrees = {json.dumps(angle_degrees)}\n"
+        "obj = bpy.data.objects.get(obj_name)\n"
+        "if obj is None:\n"
+        "    raise ValueError(f'Object not found: {obj_name}')\n"
+        "if obj.type != 'MESH':\n"
+        "    raise ValueError(f'Object is not a MESH: {obj.name}')\n"
+        "bpy.context.view_layer.objects.active = obj\n"
+        "if op in ('recalculate_normals', 'flip_normals'):\n"
+        "    bpy.ops.object.mode_set(mode='EDIT')\n"
+        "    bpy.ops.mesh.select_all(action='SELECT')\n"
+        "    if op == 'recalculate_normals':\n"
+        "        bpy.ops.mesh.normals_make_consistent(inside=inside)\n"
+        "    else:\n"
+        "        bpy.ops.mesh.flip_normals()\n"
+        "    bpy.ops.object.mode_set(mode='OBJECT')\n"
+        "elif op == 'set_shading':\n"
+        "    if smooth:\n"
+        "        bpy.ops.object.shade_smooth()\n"
+        "    else:\n"
+        "        bpy.ops.object.shade_flat()\n"
+        "    if angle_degrees is not None and hasattr(obj.data, 'auto_smooth_angle'):\n"
+        "        obj.data.auto_smooth_angle = math.radians(angle_degrees)\n"
+        "result = {\n"
+        "    'object_name': obj.name,\n"
+        "    'operation': op,\n"
+        "    'changed': True,\n"
+        "}\n"
+    )
