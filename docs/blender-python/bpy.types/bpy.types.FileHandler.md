@@ -2,29 +2,17 @@
 
 # FileHandler(bpy_struct)
 
-  
-
 ## Basic FileHandler for importing a single file
 
- 
-
-A file handler allows custom drag-and-drop behavior to be associated with a given `Operator` (`FileHandler.bl_import_operator`) and set of file extensions (`FileHandler.bl_file_extensions`). Control over which area of the UI accepts the drag-in-drop action is specified using the `FileHandler.poll_drop` method.
-
- 
+A file handler allows custom drag-and-drop behavior to be associated with a given `Operator` ([`FileHandler.bl_import_operator`](#bpy.types.FileHandler.bl_import_operator)) and set of file extensions ([`FileHandler.bl_file_extensions`](#bpy.types.FileHandler.bl_file_extensions)). Control over which area of the UI accepts the drag-in-drop action is specified using the [`FileHandler.poll_drop`](#bpy.types.FileHandler.poll_drop) method.
 
 Similar to operators that use a file select window, operators participating in drag-and-drop, and only accepting a single file, must define the following property:
-
- 
 
 ```python
 filepath: bpy.props.StringProperty(subtype='FILE_PATH', options={'SKIP_SAVE'})
 ```
 
-  
-
 This `filepath` property will be set to the full path of the file dropped by the user.
-
- 
 
 ```python
 import bpy
@@ -88,30 +76,18 @@ bpy.utils.register_class(CurveTextImport)
 bpy.utils.register_class(CURVE_FH_text_import)
 ```
 
-    
-
 ## FileHandler for Importing multiple files and exposing Operator options
 
- 
-
 Operators which support being executed with multiple files from drag-and-drop require the following properties be defined:
-
- 
 
 ```python
 directory: StringProperty(subtype='DIR_PATH', options={'SKIP_SAVE', 'HIDDEN'})
 files: CollectionProperty(type=OperatorFileListElement, options={'SKIP_SAVE', 'HIDDEN'})
 ```
 
-  
-
 These `directory` and `files` properties will be set with the necessary data from the drag-and-drop operation.
 
- 
-
 Additionally, if the operator provides operator properties that need to be accessible to the user, the `ImportHelper.invoke_popup` method can be used to show a dialog leveraging the standard [`Operator.draw`](bpy.types.Operator.html#bpy.types.Operator.draw) method for layout and display.
-
- 
 
 ```python
 import bpy
@@ -201,135 +177,130 @@ bpy.utils.register_class(ShaderScriptImport)
 bpy.utils.register_class(SHADER_FH_script_import)
 ```
 
-  
-
 base class — [`bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)
-
-  
 
 Subclasses
 
-  
-- [IMAGE_FH_drop_handler(FileHandler)](bpy.types.IMAGE_FH_drop_handler.html) 
-- [IO_FH_gltf2(FileHandler)](bpy.types.IO_FH_gltf2.html) 
-- [IO_FH_svg_as_curves(FileHandler)](bpy.types.IO_FH_svg_as_curves.html) 
-- [NODE_FH_image_node(FileHandler)](bpy.types.NODE_FH_image_node.html) 
-- [SEQUENCER_FH_image_strip(FileHandler)](bpy.types.SEQUENCER_FH_image_strip.html) 
-- [SEQUENCER_FH_movie_strip(FileHandler)](bpy.types.SEQUENCER_FH_movie_strip.html) 
-- [SEQUENCER_FH_sound_strip(FileHandler)](bpy.types.SEQUENCER_FH_sound_strip.html) 
-- [VIEW3D_FH_camera_background_image(FileHandler)](bpy.types.VIEW3D_FH_camera_background_image.html) 
-- [VIEW3D_FH_empty_image(FileHandler)](bpy.types.VIEW3D_FH_empty_image.html) 
-- [VIEW3D_FH_vdb_volume(FileHandler)](bpy.types.VIEW3D_FH_vdb_volume.html)     class bpy.types.FileHandler(bpy_struct) 
+- [IMAGE_FH_drop_handler(FileHandler)](bpy.types.IMAGE_FH_drop_handler.html)
+- [IO_FH_gltf2(FileHandler)](bpy.types.IO_FH_gltf2.html)
+- [IO_FH_svg_as_curves(FileHandler)](bpy.types.IO_FH_svg_as_curves.html)
+- [NODE_FH_image_node(FileHandler)](bpy.types.NODE_FH_image_node.html)
+- [SEQUENCER_FH_image_strip(FileHandler)](bpy.types.SEQUENCER_FH_image_strip.html)
+- [SEQUENCER_FH_movie_strip(FileHandler)](bpy.types.SEQUENCER_FH_movie_strip.html)
+- [SEQUENCER_FH_sound_strip(FileHandler)](bpy.types.SEQUENCER_FH_sound_strip.html)
+- [SEQUENCER_FH_text_strip(FileHandler)](bpy.types.SEQUENCER_FH_text_strip.html)
+- [VIEW3D_FH_camera_background_image(FileHandler)](bpy.types.VIEW3D_FH_camera_background_image.html)
+- [VIEW3D_FH_empty_image(FileHandler)](bpy.types.VIEW3D_FH_empty_image.html)
+- [VIEW3D_FH_vdb_volume(FileHandler)](bpy.types.VIEW3D_FH_vdb_volume.html)
+
+`class bpy.types.FileHandler(bpy_struct)`
 
 Extends functionality to operators that manages files, such as adding drag and drop support
 
-   bl_export_operator 
+`bl_export_operator`
 
 Operator that can handle export for files with the extensions given in bl_file_extensions (default “”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      bl_file_extensions 
+`bl_file_extensions`
 
 Formatted string of file extensions supported by the file handler, each extension should start with a “.” and be separated by “;”. For Example: `".blend;.ble"`
 
- 
-
 (default “”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      bl_idname 
+`bl_idname`
 
 If this is set, the file handler gets a custom ID, otherwise it takes the name of the class used to define the file handler (for example, if the class name is “OBJECT_FH_hello”, and bl_idname is not set by the script, then bl_idname = “OBJECT_FH_hello”) (default “”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      bl_import_operator 
+`bl_import_operator`
 
 Operator that can handle import for files with the extensions given in bl_file_extensions (default “”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      bl_label 
+`bl_label`
 
 The file handler label (default “”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      classmethod poll_drop(context) 
+`classmethod poll_drop(context)`
 
 If this method returns True, can be used to handle the drop of a drag-and-drop action
 
-  Parameters: 
+**Parameters:**
 
-context ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context
+**context** ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context
 
-  Return type: 
+**Return type:**
 
 bool
 
-      classmethod bl_rna_get_subclass(id, default=None, /)  Parameters:  
-- id (str) – The RNA type identifier. 
-- default ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.   Returns: 
+`classmethod label_with_extensions(idname)`
+
+Return the label of the file handler with the given ID, with its file extensions
+
+**Parameters:**
+
+**idname** (*str*) – (never None)
+
+**Returns:**
+
+result, (never None)
+
+**Return type:**
+
+str
+
+`classmethod bl_rna_get_subclass(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.
+
+**Returns:**
 
 The RNA type or default when not found.
 
-  Return type: 
+**Return type:**
 
 [`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct)
 
-      classmethod bl_rna_get_subclass_py(id, default=None, /)  Parameters:  
-- id (str) – The RNA type identifier. 
-- default (type | None) – The value to return when not found.   Returns: 
+`classmethod bl_rna_get_subclass_py(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** (*type** | **None*) – The value to return when not found.
+
+**Returns:**
 
 The class or default when not found.
 
-  Return type: 
+**Return type:**
 
 type
 
-       
-
 ## Inherited Properties
 
-  
-- [`bpy_struct.id_data`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_data)       
+| - `bpy_struct.id_data` |  |
+| --- | --- |
 
 ## Inherited Functions
 
-  
-- [`bpy_struct.as_pointer`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.as_pointer) 
-- [`bpy_struct.driver_add`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.driver_add) 
-- [`bpy_struct.driver_remove`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.driver_remove) 
-- [`bpy_struct.get`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.get) 
-- [`bpy_struct.id_properties_clear`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_clear) 
-- [`bpy_struct.id_properties_ensure`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_ensure) 
-- [`bpy_struct.id_properties_ui`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_ui) 
-- [`bpy_struct.is_property_hidden`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_hidden) 
-- [`bpy_struct.is_property_overridable_library`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_overridable_library) 
-- [`bpy_struct.is_property_readonly`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_readonly) 
-- [`bpy_struct.is_property_set`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_set) 
-- [`bpy_struct.items`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.items)   
-- [`bpy_struct.keyframe_delete`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keyframe_delete) 
-- [`bpy_struct.keyframe_insert`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keyframe_insert) 
-- [`bpy_struct.keys`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keys) 
-- [`bpy_struct.path_from_id`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_from_id) 
-- [`bpy_struct.path_from_module`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_from_module) 
-- [`bpy_struct.path_resolve`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_resolve) 
-- [`bpy_struct.pop`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.pop) 
-- [`bpy_struct.property_overridable_library_set`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.property_overridable_library_set) 
-- [`bpy_struct.property_unset`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.property_unset) 
-- [`bpy_struct.rna_ancestors`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.rna_ancestors) 
-- [`bpy_struct.type_recast`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.type_recast) 
-- [`bpy_struct.values`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.values)
+| - `bpy_struct.as_pointer` - `bpy_struct.driver_add` - `bpy_struct.driver_remove` - `bpy_struct.get` - `bpy_struct.id_properties_clear` - `bpy_struct.id_properties_ensure` - `bpy_struct.id_properties_ui` - `bpy_struct.is_property_hidden` - `bpy_struct.is_property_overridable_library` - `bpy_struct.is_property_readonly` - `bpy_struct.is_property_set` - `bpy_struct.items` | - `bpy_struct.keyframe_delete` - `bpy_struct.keyframe_insert` - `bpy_struct.keys` - `bpy_struct.path_from_id` - `bpy_struct.path_from_module` - `bpy_struct.path_resolve` - `bpy_struct.pop` - `bpy_struct.property_overridable_library_set` - `bpy_struct.property_unset` - `bpy_struct.rna_ancestors` - `bpy_struct.type_recast` - `bpy_struct.values` |
+| --- | --- |

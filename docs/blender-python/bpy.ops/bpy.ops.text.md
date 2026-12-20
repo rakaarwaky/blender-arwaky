@@ -2,651 +2,650 @@
 
 # Text Operators
 
-   bpy.ops.text.autocomplete() 
+`bpy.ops.text.autocomplete()`
 
 Show a list of used text in the open document
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.comment_toggle(*, type='TOGGLE') 
+`bpy.ops.text.comment_toggle(*, type='TOGGLE')`
 
 Undocumented, consider [contributing](https://developer.blender.org/).
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['TOGGLE', 'COMMENT', 'UNCOMMENT']) – Type, Add or remove comments (optional)
+**type** (*Literal**[**'TOGGLE'**, **'COMMENT'**, **'UNCOMMENT'**]*) – Type, Add or remove comments (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.convert_whitespace(*, type='SPACES') 
+`bpy.ops.text.convert_whitespace(*, type='SPACES')`
 
 Convert whitespaces by type
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['SPACES', 'TABS']) – Type, Type of whitespace to convert to (optional)
+**type** (*Literal**[**'SPACES'**, **'TABS'**]*) – Type, Type of whitespace to convert to (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.copy() 
+`bpy.ops.text.copy()`
 
 Copy selected text to clipboard
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.cursor_set(*, x=0, y=0) 
+`bpy.ops.text.cursor_set(*, x=0, y=0)`
 
 Set cursor position
 
-  Parameters:  
-- x (int) – X, (in [-inf, inf], optional) 
-- y (int) – Y, (in [-inf, inf], optional)   Returns: 
+**Parameters:**
+- **x** (*int*) – X, (in [-inf, inf], optional)
+- **y** (*int*) – Y, (in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.cut() 
+`bpy.ops.text.cut()`
 
 Cut selected text to clipboard
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.delete(*, type='NEXT_CHARACTER') 
+`bpy.ops.text.delete(*, type='NEXT_CHARACTER')`
 
 Delete text by cursor position
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['NEXT_CHARACTER', 'PREVIOUS_CHARACTER', 'NEXT_WORD', 'PREVIOUS_WORD']) – Type, Which part of the text to delete (optional)
+**type** (*Literal**[**'NEXT_CHARACTER'**, **'PREVIOUS_CHARACTER'**, **'NEXT_WORD'**, **'PREVIOUS_WORD'**]*) – Type, Which part of the text to delete (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.duplicate_line() 
+`bpy.ops.text.duplicate_line()`
 
 Duplicate the current line
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.find() 
+`bpy.ops.text.find()`
 
 Find specified text
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.find_set_selected() 
+`bpy.ops.text.find_set_selected()`
 
 Find specified text and set as selected
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.indent() 
+`bpy.ops.text.indent()`
 
 Indent selected text
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.indent_or_autocomplete() 
+`bpy.ops.text.indent_or_autocomplete()`
 
 Indent selected text or autocomplete
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.insert(*, text='') 
+`bpy.ops.text.insert(*, text='')`
 
 Insert text at cursor position
 
-  Parameters: 
+**Parameters:**
 
-text (str) – Text, Text to insert at the cursor position (optional, never None)
+**text** (*str*) – Text, Text to insert at the cursor position (optional, never None)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.jump(*, line=1) 
+`bpy.ops.text.jump(*, line=1)`
 
 Jump cursor to line
 
-  Parameters: 
+**Parameters:**
 
-line (int) – Line, Line number to jump to (in [1, inf], optional)
+**line** (*int*) – Line, Line number to jump to (in [1, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.jump_to_file_at_point(*, filepath='', line=0, column=0) 
+`bpy.ops.text.jump_to_file_at_point(*, filepath='', line=0, column=0)`
 
 Jump to a file for the text editor
 
-  Parameters:  
-- filepath (str) – Filepath, (optional, never None) 
-- line (int) – Line, Line to jump to (in [0, inf], optional) 
-- column (int) – Column, Column to jump to (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **filepath** (*str*) – Filepath, (optional, never None)
+- **line** (*int*) – Line, Line to jump to (in [0, inf], optional)
+- **column** (*int*) – Column, Column to jump to (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.line_break() 
+`bpy.ops.text.line_break()`
 
 Insert line break at cursor position
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.line_number() 
+`bpy.ops.text.line_number()`
 
 The current line number
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.make_internal() 
+`bpy.ops.text.make_internal()`
 
 Make active text file internal
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.move(*, type='LINE_BEGIN') 
+`bpy.ops.text.move(*, type='LINE_BEGIN')`
 
 Move cursor to position type
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['LINE_BEGIN', 'LINE_END', 'FILE_TOP', 'FILE_BOTTOM', 'PREVIOUS_CHARACTER', 'NEXT_CHARACTER', 'PREVIOUS_WORD', 'NEXT_WORD', 'PREVIOUS_LINE', 'NEXT_LINE', 'PREVIOUS_PAGE', 'NEXT_PAGE']) – Type, Where to move cursor to (optional)
+**type** (*Literal**[**'LINE_BEGIN'**, **'LINE_END'**, **'FILE_TOP'**, **'FILE_BOTTOM'**, **'PREVIOUS_CHARACTER'**, **'NEXT_CHARACTER'**, **'PREVIOUS_WORD'**, **'NEXT_WORD'**, **'PREVIOUS_LINE'**, **'NEXT_LINE'**, **'PREVIOUS_PAGE'**, **'NEXT_PAGE'**]*) – Type, Where to move cursor to (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.move_lines(*, direction='DOWN') 
+`bpy.ops.text.move_lines(*, direction='DOWN')`
 
 Move the currently selected line(s) up/down
 
-  Parameters: 
+**Parameters:**
 
-direction (Literal['UP', 'DOWN']) – Direction, (optional)
+**direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.move_select(*, type='LINE_BEGIN') 
+`bpy.ops.text.move_select(*, type='LINE_BEGIN')`
 
 Move the cursor while selecting
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['LINE_BEGIN', 'LINE_END', 'FILE_TOP', 'FILE_BOTTOM', 'PREVIOUS_CHARACTER', 'NEXT_CHARACTER', 'PREVIOUS_WORD', 'NEXT_WORD', 'PREVIOUS_LINE', 'NEXT_LINE', 'PREVIOUS_PAGE', 'NEXT_PAGE']) – Type, Where to move cursor to, to make a selection (optional)
+**type** (*Literal**[**'LINE_BEGIN'**, **'LINE_END'**, **'FILE_TOP'**, **'FILE_BOTTOM'**, **'PREVIOUS_CHARACTER'**, **'NEXT_CHARACTER'**, **'PREVIOUS_WORD'**, **'NEXT_WORD'**, **'PREVIOUS_LINE'**, **'NEXT_LINE'**, **'PREVIOUS_PAGE'**, **'NEXT_PAGE'**]*) – Type, Where to move cursor to, to make a selection (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.new() 
+`bpy.ops.text.new()`
 
 Create a new text data-block
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.open(*, filepath='', hide_props_region=True, check_existing=False, filter_blender=False, filter_backup=False, filter_image=False, filter_movie=False, filter_python=True, filter_font=False, filter_sound=False, filter_text=True, filter_archive=False, filter_btx=False, filter_alembic=False, filter_usd=False, filter_obj=False, filter_volume=False, filter_folder=True, filter_blenlib=False, filemode=9, relative_path=True, display_type='DEFAULT', sort_method='', internal=False) 
+`bpy.ops.text.open(*, filepath='', hide_props_region=True, check_existing=False, filter_blender=False, filter_backup=False, filter_image=False, filter_movie=False, filter_python=True, filter_font=False, filter_sound=False, filter_text=True, filter_archive=False, filter_btx=False, filter_alembic=False, filter_usd=False, filter_obj=False, filter_volume=False, filter_folder=True, filter_blenlib=False, filemode=9, relative_path=True, display_type='DEFAULT', sort_method='', internal=False)`
 
 Open a new text data-block
 
-  Parameters:  
-- filepath (str) – File Path, Path to file (optional, never None) 
-- hide_props_region (bool) – Hide Operator Properties, Collapse the region displaying the operator settings (optional) 
-- check_existing (bool) – Check Existing, Check and warn on overwriting existing files (optional) 
-- filter_blender (bool) – Filter .blend files, (optional) 
-- filter_backup (bool) – Filter backup .blend files, (optional) 
-- filter_image (bool) – Filter image files, (optional) 
-- filter_movie (bool) – Filter movie files, (optional) 
-- filter_python (bool) – Filter Python files, (optional) 
-- filter_font (bool) – Filter font files, (optional) 
-- filter_sound (bool) – Filter sound files, (optional) 
-- filter_text (bool) – Filter text files, (optional) 
-- filter_archive (bool) – Filter archive files, (optional) 
-- filter_btx (bool) – Filter btx files, (optional) 
-- filter_alembic (bool) – Filter Alembic files, (optional) 
-- filter_usd (bool) – Filter USD files, (optional) 
-- filter_obj (bool) – Filter OBJ files, (optional) 
-- filter_volume (bool) – Filter OpenVDB volume files, (optional) 
-- filter_folder (bool) – Filter folders, (optional) 
-- filter_blenlib (bool) – Filter Blender IDs, (optional) 
-- filemode (int) – File Browser Mode, The setting for the file browser mode to load a .blend file, a library or a special file (in [1, 9], optional) 
-- relative_path (bool) – Relative Path, Select the file relative to the blend file (optional) 
-- display_type (Literal['DEFAULT', 'LIST_VERTICAL', 'LIST_HORIZONTAL', 'THUMBNAIL']) – 
+**Parameters:**
+- **filepath** (*str*) – File Path, Path to file (optional, never None)
+- **hide_props_region** (*bool*) – Hide Operator Properties, Collapse the region displaying the operator settings (optional)
+- **check_existing** (*bool*) – Check Existing, Check and warn on overwriting existing files (optional)
+- **filter_blender** (*bool*) – Filter .blend files, (optional)
+- **filter_backup** (*bool*) – Filter backup .blend files, (optional)
+- **filter_image** (*bool*) – Filter image files, (optional)
+- **filter_movie** (*bool*) – Filter movie files, (optional)
+- **filter_python** (*bool*) – Filter Python files, (optional)
+- **filter_font** (*bool*) – Filter font files, (optional)
+- **filter_sound** (*bool*) – Filter sound files, (optional)
+- **filter_text** (*bool*) – Filter text files, (optional)
+- **filter_archive** (*bool*) – Filter archive files, (optional)
+- **filter_btx** (*bool*) – Filter btx files, (optional)
+- **filter_alembic** (*bool*) – Filter Alembic files, (optional)
+- **filter_usd** (*bool*) – Filter USD files, (optional)
+- **filter_obj** (*bool*) – Filter OBJ files, (optional)
+- **filter_volume** (*bool*) – Filter OpenVDB volume files, (optional)
+- **filter_folder** (*bool*) – Filter folders, (optional)
+- **filter_blenlib** (*bool*) – Filter Blender IDs, (optional)
+- **filemode** (*int*) – File Browser Mode, The setting for the file browser mode to load a .blend file, a library or a special file (in [1, 9], optional)
+- **relative_path** (*bool*) – Relative Path, Select the file relative to the blend file (optional)
+- **display_type** (*Literal**[**'DEFAULT'**, **'LIST_VERTICAL'**, **'LIST_HORIZONTAL'**, **'THUMBNAIL'**]*) – Display Type, (optional)
+  - `DEFAULT` Default – Automatically determine display type for files.
+  - `LIST_VERTICAL` Short List – Display files as short list.
+  - `LIST_HORIZONTAL` Long List – Display files as a detailed list.
+  - `THUMBNAIL` Thumbnails – Display files as thumbnails.
 
-Display Type, (optional)
+- **sort_method** (*Literal**[**''**, **'DEFAULT'**, **'FILE_SORT_ALPHA'**, **'FILE_SORT_EXTENSION'**, **'FILE_SORT_TIME'**, **'FILE_SORT_SIZE'**, **'ASSET_CATALOG'**]*) – File sorting mode, (optional)
+  - `DEFAULT` Default – Automatically determine sort method for files.
+  - `FILE_SORT_ALPHA` Name – Sort the file list alphabetically.
+  - `FILE_SORT_EXTENSION` Extension – Sort the file list by extension/type.
+  - `FILE_SORT_TIME` Modified Date – Sort files by modification time.
+  - `FILE_SORT_SIZE` Size – Sort files by size.
+  - `ASSET_CATALOG` Asset Catalog – Sort the asset list so that assets in the same catalog are kept together. Within a single catalog, assets are ordered by name. The catalogs are in order of the flattened catalog hierarchy..
 
-  
-- `DEFAULT` Default – Automatically determine display type for files. 
-- `LIST_VERTICAL` Short List – Display files as short list. 
-- `LIST_HORIZONTAL` Long List – Display files as a detailed list. 
-- `THUMBNAIL` Thumbnails – Display files as thumbnails. 
-- sort_method (Literal['', 'DEFAULT', 'FILE_SORT_ALPHA', 'FILE_SORT_EXTENSION', 'FILE_SORT_TIME', 'FILE_SORT_SIZE', 'ASSET_CATALOG']) – 
+- **internal** (*bool*) – Make Internal, Make text file internal after loading (optional)
 
-File sorting mode, (optional)
-
-  
-- `DEFAULT` Default – Automatically determine sort method for files. 
-- `FILE_SORT_ALPHA` Name – Sort the file list alphabetically. 
-- `FILE_SORT_EXTENSION` Extension – Sort the file list by extension/type. 
-- `FILE_SORT_TIME` Modified Date – Sort files by modification time. 
-- `FILE_SORT_SIZE` Size – Sort files by size. 
-- `ASSET_CATALOG` Asset Catalog – Sort the asset list so that assets in the same catalog are kept together. Within a single catalog, assets are ordered by name. The catalogs are in order of the flattened catalog hierarchy.. 
-- internal (bool) – Make Internal, Make text file internal after loading (optional)   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.overwrite_toggle() 
+`bpy.ops.text.overwrite_toggle()`
 
 Toggle overwrite while typing
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.paste(*, selection=False) 
+`bpy.ops.text.paste(*, selection=False)`
 
 Paste text from clipboard
 
-  Parameters: 
+**Parameters:**
 
-selection (bool) – Selection, Paste text selected elsewhere rather than copied (X11/Wayland only) (optional)
+**selection** (*bool*) – Selection, Paste text selected elsewhere rather than copied (X11/Wayland only) (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.reload() 
+`bpy.ops.text.reload()`
 
 Reload active text data-block from its file
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.replace(*, all=False) 
+`bpy.ops.text.replace(*, all=False)`
 
 Replace text with the specified text
 
-  Parameters: 
+**Parameters:**
 
-all (bool) – Replace All, Replace all occurrences (optional)
+**all** (*bool*) – Replace All, Replace all occurrences (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.replace_set_selected() 
+`bpy.ops.text.replace_set_selected()`
 
 Replace text with specified text and set as selected
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.resolve_conflict(*, resolution='IGNORE') 
+`bpy.ops.text.resolve_conflict(*, resolution='IGNORE')`
 
 When external text is out of sync, resolve the conflict
 
-  Parameters: 
+**Parameters:**
 
-resolution (Literal['IGNORE', 'RELOAD', 'SAVE', 'MAKE_INTERNAL']) – Resolution, How to solve conflict due to differences in internal and external text (optional)
+**resolution** (*Literal**[**'IGNORE'**, **'RELOAD'**, **'SAVE'**, **'MAKE_INTERNAL'**]*) – Resolution, How to solve conflict due to differences in internal and external text (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.run_script() 
+`bpy.ops.text.run_script()`
 
 Run active script
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.save() 
+`bpy.ops.text.save()`
 
 Save active text data-block
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.save_as(*, filepath='', hide_props_region=True, check_existing=True, filter_blender=False, filter_backup=False, filter_image=False, filter_movie=False, filter_python=True, filter_font=False, filter_sound=False, filter_text=True, filter_archive=False, filter_btx=False, filter_alembic=False, filter_usd=False, filter_obj=False, filter_volume=False, filter_folder=True, filter_blenlib=False, filemode=9, display_type='DEFAULT', sort_method='') 
+`bpy.ops.text.save_as(*, filepath='', hide_props_region=True, check_existing=True, filter_blender=False, filter_backup=False, filter_image=False, filter_movie=False, filter_python=True, filter_font=False, filter_sound=False, filter_text=True, filter_archive=False, filter_btx=False, filter_alembic=False, filter_usd=False, filter_obj=False, filter_volume=False, filter_folder=True, filter_blenlib=False, filemode=9, display_type='DEFAULT', sort_method='')`
 
 Save active text file with options
 
-  Parameters:  
-- filepath (str) – File Path, Path to file (optional, never None) 
-- hide_props_region (bool) – Hide Operator Properties, Collapse the region displaying the operator settings (optional) 
-- check_existing (bool) – Check Existing, Check and warn on overwriting existing files (optional) 
-- filter_blender (bool) – Filter .blend files, (optional) 
-- filter_backup (bool) – Filter backup .blend files, (optional) 
-- filter_image (bool) – Filter image files, (optional) 
-- filter_movie (bool) – Filter movie files, (optional) 
-- filter_python (bool) – Filter Python files, (optional) 
-- filter_font (bool) – Filter font files, (optional) 
-- filter_sound (bool) – Filter sound files, (optional) 
-- filter_text (bool) – Filter text files, (optional) 
-- filter_archive (bool) – Filter archive files, (optional) 
-- filter_btx (bool) – Filter btx files, (optional) 
-- filter_alembic (bool) – Filter Alembic files, (optional) 
-- filter_usd (bool) – Filter USD files, (optional) 
-- filter_obj (bool) – Filter OBJ files, (optional) 
-- filter_volume (bool) – Filter OpenVDB volume files, (optional) 
-- filter_folder (bool) – Filter folders, (optional) 
-- filter_blenlib (bool) – Filter Blender IDs, (optional) 
-- filemode (int) – File Browser Mode, The setting for the file browser mode to load a .blend file, a library or a special file (in [1, 9], optional) 
-- display_type (Literal['DEFAULT', 'LIST_VERTICAL', 'LIST_HORIZONTAL', 'THUMBNAIL']) – 
+**Parameters:**
+- **filepath** (*str*) – File Path, Path to file (optional, never None)
+- **hide_props_region** (*bool*) – Hide Operator Properties, Collapse the region displaying the operator settings (optional)
+- **check_existing** (*bool*) – Check Existing, Check and warn on overwriting existing files (optional)
+- **filter_blender** (*bool*) – Filter .blend files, (optional)
+- **filter_backup** (*bool*) – Filter backup .blend files, (optional)
+- **filter_image** (*bool*) – Filter image files, (optional)
+- **filter_movie** (*bool*) – Filter movie files, (optional)
+- **filter_python** (*bool*) – Filter Python files, (optional)
+- **filter_font** (*bool*) – Filter font files, (optional)
+- **filter_sound** (*bool*) – Filter sound files, (optional)
+- **filter_text** (*bool*) – Filter text files, (optional)
+- **filter_archive** (*bool*) – Filter archive files, (optional)
+- **filter_btx** (*bool*) – Filter btx files, (optional)
+- **filter_alembic** (*bool*) – Filter Alembic files, (optional)
+- **filter_usd** (*bool*) – Filter USD files, (optional)
+- **filter_obj** (*bool*) – Filter OBJ files, (optional)
+- **filter_volume** (*bool*) – Filter OpenVDB volume files, (optional)
+- **filter_folder** (*bool*) – Filter folders, (optional)
+- **filter_blenlib** (*bool*) – Filter Blender IDs, (optional)
+- **filemode** (*int*) – File Browser Mode, The setting for the file browser mode to load a .blend file, a library or a special file (in [1, 9], optional)
+- **display_type** (*Literal**[**'DEFAULT'**, **'LIST_VERTICAL'**, **'LIST_HORIZONTAL'**, **'THUMBNAIL'**]*) – Display Type, (optional)
+  - `DEFAULT` Default – Automatically determine display type for files.
+  - `LIST_VERTICAL` Short List – Display files as short list.
+  - `LIST_HORIZONTAL` Long List – Display files as a detailed list.
+  - `THUMBNAIL` Thumbnails – Display files as thumbnails.
 
-Display Type, (optional)
+- **sort_method** (*str*) – File sorting mode, (optional)
 
-  
-- `DEFAULT` Default – Automatically determine display type for files. 
-- `LIST_VERTICAL` Short List – Display files as short list. 
-- `LIST_HORIZONTAL` Long List – Display files as a detailed list. 
-- `THUMBNAIL` Thumbnails – Display files as thumbnails. 
-- sort_method (str) – File sorting mode, (optional)   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.scroll(*, lines=1) 
+`bpy.ops.text.scroll(*, lines=1)`
 
 Undocumented, consider [contributing](https://developer.blender.org/).
 
-  Parameters: 
+**Parameters:**
 
-lines (int) – Lines, Number of lines to scroll (in [-inf, inf], optional)
+**lines** (*int*) – Lines, Number of lines to scroll (in [-inf, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.scroll_bar(*, lines=1) 
+`bpy.ops.text.scroll_bar(*, lines=1)`
 
 Undocumented, consider [contributing](https://developer.blender.org/).
 
-  Parameters: 
+**Parameters:**
 
-lines (int) – Lines, Number of lines to scroll (in [-inf, inf], optional)
+**lines** (*int*) – Lines, Number of lines to scroll (in [-inf, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.select_all() 
+`bpy.ops.text.select_all()`
 
 Select all text
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.select_line() 
+`bpy.ops.text.select_line()`
 
 Select text by line
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.select_word() 
+`bpy.ops.text.select_word()`
 
 Select word under cursor
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.selection_set() 
+`bpy.ops.text.selection_set()`
 
 Set text selection
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.start_find() 
+`bpy.ops.text.start_find()`
 
 Start searching text
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.to_3d_object(*, split_lines=False) 
+`bpy.ops.text.to_3d_object(*, split_lines=False)`
 
 Create 3D text object from active text data-block
 
-  Parameters: 
+**Parameters:**
 
-split_lines (bool) – Split Lines, Create one object per line in the text (optional)
+**split_lines** (*bool*) – Split Lines, Create one object per line in the text (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.unindent() 
+`bpy.ops.text.unindent()`
 
 Unindent selected text
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.unlink() 
+`bpy.ops.text.unlink()`
 
 Unlink active text data-block
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.text.update_shader() 
+`bpy.ops.text.update_shader()`
 
 Update users of this shader, such as custom cameras and script nodes, with its new sockets and options
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]

@@ -2,548 +2,549 @@
 
 # Particle Operators
 
-   bpy.ops.particle.brush_edit(*, stroke=None, pen_flip=False) 
+`bpy.ops.particle.brush_edit(*, stroke=(), pen_flip=False)`
 
 Apply a stroke of brush to the particles
 
-  Parameters:  
-- stroke (`bpy_prop_collection`[`OperatorStrokeElement`] | None) – Stroke, (optional) 
-- pen_flip (bool) – Pen Flip, Whether a tablet’s eraser mode is being used (optional)   Returns: 
+**Parameters:**
+- **stroke** (*Sequence**[**dict**[**str**, **Any**]**]*) – Stroke, (optional, [`bpy.types.OperatorStrokeElement`](bpy.types.OperatorStrokeElement.html#bpy.types.OperatorStrokeElement) properties)
+- **pen_flip** (*bool*) – Pen Flip, Whether a tablet’s eraser mode is being used (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.connect_hair(*, all=False) 
+`bpy.ops.particle.connect_hair(*, all=False)`
 
 Connect hair to the emitter mesh
 
-  Parameters: 
+**Parameters:**
 
-all (bool) – All Hair, Connect all hair systems to the emitter mesh (optional)
+**all** (*bool*) – All Hair, Connect all hair systems to the emitter mesh (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.copy_particle_systems(*, space='OBJECT', remove_target_particles=True, use_active=False) 
+`bpy.ops.particle.copy_particle_systems(*, space='OBJECT', remove_target_particles=True, use_active=False)`
 
 Copy particle systems from the active object to selected objects
 
-  Parameters:  
-- space (Literal['OBJECT', 'WORLD']) – 
+**Parameters:**
+- **space** (*Literal**[**'OBJECT'**, **'WORLD'**]*) – Space, Space transform for copying from one object to another (optional)
+  - `OBJECT` Object – Copy inside each object’s local space.
+  - `WORLD` World – Copy in world space.
 
-Space, Space transform for copying from one object to another (optional)
+- **remove_target_particles** (*bool*) – Remove Target Particles, Remove particle systems on the target objects (optional)
+- **use_active** (*bool*) – Use Active, Use the active particle system from the context (optional)
 
-  
-- `OBJECT` Object – Copy inside each object’s local space. 
-- `WORLD` World – Copy in world space. 
-- remove_target_particles (bool) – Remove Target Particles, Remove particle systems on the target objects (optional) 
-- use_active (bool) – Use Active, Use the active particle system from the context (optional)   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.delete(*, type='PARTICLE') 
+`bpy.ops.particle.delete(*, type='PARTICLE')`
 
 Delete selected particles or keys
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['PARTICLE', 'KEY']) – Type, Delete a full particle or only keys (optional)
+**type** (*Literal**[**'PARTICLE'**, **'KEY'**]*) – Type, Delete a full particle or only keys (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.disconnect_hair(*, all=False) 
+`bpy.ops.particle.disconnect_hair(*, all=False)`
 
 Disconnect hair from the emitter mesh
 
-  Parameters: 
+**Parameters:**
 
-all (bool) – All Hair, Disconnect all hair systems from the emitter mesh (optional)
+**all** (*bool*) – All Hair, Disconnect all hair systems from the emitter mesh (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.duplicate_particle_system(*, use_duplicate_settings=False) 
+`bpy.ops.particle.duplicate_particle_system(*, use_duplicate_settings=False)`
 
 Duplicate particle system within the active object
 
-  Parameters: 
+**Parameters:**
 
-use_duplicate_settings (bool) – Duplicate Settings, Duplicate settings as well, so the new particle system uses its own settings (optional)
+**use_duplicate_settings** (*bool*) – Duplicate Settings, Duplicate settings as well, so the new particle system uses its own settings (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.dupliob_copy() 
+`bpy.ops.particle.dupliob_copy()`
 
 Duplicate the current instance object
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.dupliob_move_down() 
+`bpy.ops.particle.dupliob_move_down()`
 
 Move instance object down in the list
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.dupliob_move_up() 
+`bpy.ops.particle.dupliob_move_up()`
 
 Move instance object up in the list
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.dupliob_refresh() 
+`bpy.ops.particle.dupliob_refresh()`
 
 Refresh list of instance objects and their weights
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.dupliob_remove() 
+`bpy.ops.particle.dupliob_remove()`
 
 Remove the selected instance object
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.edited_clear() 
+`bpy.ops.particle.edited_clear()`
 
 Undo all edition performed on the particle system
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.hair_dynamics_preset_add(*, name='', remove_name=False, remove_active=False) 
+`bpy.ops.particle.hair_dynamics_preset_add(*, name='', remove_name=False, remove_active=False)`
 
 Add or remove a Hair Dynamics Preset
 
-  Parameters:  
-- name (str) – Name, Name of the preset, used to make the path name (optional, never None) 
-- remove_name (bool) – remove_name, (optional) 
-- remove_active (bool) – remove_active, (optional)   Returns: 
+**Parameters:**
+- **name** (*str*) – Name, Name of the preset, used to make the path name (optional, never None)
+- **remove_name** (*bool*) – remove_name, (optional)
+- **remove_active** (*bool*) – remove_active, (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/presets.py:119](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/presets.py#L119)
 
-      bpy.ops.particle.hide(*, unselected=False) 
+`bpy.ops.particle.hide(*, unselected=False)`
 
 Hide selected particles
 
-  Parameters: 
+**Parameters:**
 
-unselected (bool) – Unselected, Hide unselected rather than selected (optional)
+**unselected** (*bool*) – Unselected, Hide unselected rather than selected (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.mirror() 
+`bpy.ops.particle.mirror()`
 
 Duplicate and mirror the selected particles along the local X axis
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.new() 
+`bpy.ops.particle.new()`
 
 Add new particle settings
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.new_target() 
+`bpy.ops.particle.new_target()`
 
 Add a new particle target
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.particle_edit_toggle() 
+`bpy.ops.particle.particle_edit_toggle()`
 
 Toggle particle edit mode
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.particle_system_remove_all() 
+`bpy.ops.particle.particle_system_remove_all()`
 
 Remove all particle system within the active object
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.rekey(*, keys_number=2) 
+`bpy.ops.particle.rekey(*, keys_number=2)`
 
 Change the number of keys of selected particles (root and tip keys included)
 
-  Parameters: 
+**Parameters:**
 
-keys_number (int) – Number of Keys, (in [2, inf], optional)
+**keys_number** (*int*) – Number of Keys, (in [2, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.remove_doubles(*, threshold=0.0002) 
+`bpy.ops.particle.remove_doubles(*, threshold=0.0002)`
 
 Remove selected particles close enough to others
 
-  Parameters: 
+**Parameters:**
 
-threshold (float) – Merge Distance, Threshold distance within which particles are removed (in [0, inf], optional)
+**threshold** (*float*) – Merge Distance, Threshold distance within which particles are removed (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.reveal(*, select=True) 
+`bpy.ops.particle.reveal(*, select=True)`
 
 Show hidden particles
 
-  Parameters: 
+**Parameters:**
 
-select (bool) – Select, (optional)
+**select** (*bool*) – Select, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.select_all(*, action='TOGGLE') 
+`bpy.ops.particle.select_all(*, action='TOGGLE')`
 
 (De)select all particles’ keys
 
-  Parameters: 
+**Parameters:**
 
-action (Literal['TOGGLE', 'SELECT', 'DESELECT', 'INVERT']) – 
+**action** (*Literal**[**'TOGGLE'**, **'SELECT'**, **'DESELECT'**, **'INVERT'**]*) –
 
 Action, Selection action to execute (optional)
 
-  
-- `TOGGLE` Toggle – Toggle selection for all elements. 
-- `SELECT` Select – Select all elements. 
-- `DESELECT` Deselect – Deselect all elements. 
+- `TOGGLE` Toggle – Toggle selection for all elements.
+- `SELECT` Select – Select all elements.
+- `DESELECT` Deselect – Deselect all elements.
 - `INVERT` Invert – Invert selection of all elements.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.select_less() 
+`bpy.ops.particle.select_less()`
 
 Deselect boundary selected keys of each particle
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.select_linked() 
+`bpy.ops.particle.select_linked()`
 
 Select all keys linked to already selected ones
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.select_linked_pick(*, deselect=False, location=(0, 0)) 
+`bpy.ops.particle.select_linked_pick(*, deselect=False, location=(0, 0))`
 
 Select nearest particle from mouse pointer
 
-  Parameters:  
-- deselect (bool) – Deselect, Deselect linked keys rather than selecting them (optional) 
-- location (Sequence[int]) – Location, (array of 2 items, in [0, inf], optional)   Returns: 
+**Parameters:**
+- **deselect** (*bool*) – Deselect, Deselect linked keys rather than selecting them (optional)
+- **location** (*Sequence**[**int**]*) – Location, (array of 2 items, in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.select_more() 
+`bpy.ops.particle.select_more()`
 
 Select keys linked to boundary selected keys of each particle
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.select_random(*, ratio=0.5, seed=0, action='SELECT', type='HAIR') 
+`bpy.ops.particle.select_random(*, ratio=0.5, seed=0, action='SELECT', type='HAIR')`
 
 Select a randomly distributed set of hair or points
 
-  Parameters:  
-- ratio (float) – Ratio, Portion of items to select randomly (in [0, 1], optional) 
-- seed (int) – Random Seed, Seed for the random number generator (in [0, inf], optional) 
-- action (Literal['SELECT', 'DESELECT']) – 
+**Parameters:**
+- **ratio** (*float*) – Ratio, Portion of items to select randomly (in [0, 1], optional)
+- **seed** (*int*) – Random Seed, Seed for the random number generator (in [0, inf], optional)
+- **action** (*Literal**[**'SELECT'**, **'DESELECT'**]*) – Action, Selection action to execute (optional)
+  - `SELECT` Select – Select all elements.
+  - `DESELECT` Deselect – Deselect all elements.
 
-Action, Selection action to execute (optional)
+- **type** (*Literal**[**'HAIR'**, **'POINTS'**]*) – Type, Select either hair or points (optional)
 
-  
-- `SELECT` Select – Select all elements. 
-- `DESELECT` Deselect – Deselect all elements. 
-- type (Literal['HAIR', 'POINTS']) – Type, Select either hair or points (optional)   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.select_roots(*, action='SELECT') 
+`bpy.ops.particle.select_roots(*, action='SELECT')`
 
 Select roots of all visible particles
 
-  Parameters: 
+**Parameters:**
 
-action (Literal['TOGGLE', 'SELECT', 'DESELECT', 'INVERT']) – 
+**action** (*Literal**[**'TOGGLE'**, **'SELECT'**, **'DESELECT'**, **'INVERT'**]*) –
 
 Action, Selection action to execute (optional)
 
-  
-- `TOGGLE` Toggle – Toggle selection for all elements. 
-- `SELECT` Select – Select all elements. 
-- `DESELECT` Deselect – Deselect all elements. 
+- `TOGGLE` Toggle – Toggle selection for all elements.
+- `SELECT` Select – Select all elements.
+- `DESELECT` Deselect – Deselect all elements.
 - `INVERT` Invert – Invert selection of all elements.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.select_tips(*, action='SELECT') 
+`bpy.ops.particle.select_tips(*, action='SELECT')`
 
 Select tips of all visible particles
 
-  Parameters: 
+**Parameters:**
 
-action (Literal['TOGGLE', 'SELECT', 'DESELECT', 'INVERT']) – 
+**action** (*Literal**[**'TOGGLE'**, **'SELECT'**, **'DESELECT'**, **'INVERT'**]*) –
 
 Action, Selection action to execute (optional)
 
-  
-- `TOGGLE` Toggle – Toggle selection for all elements. 
-- `SELECT` Select – Select all elements. 
-- `DESELECT` Deselect – Deselect all elements. 
+- `TOGGLE` Toggle – Toggle selection for all elements.
+- `SELECT` Select – Select all elements.
+- `DESELECT` Deselect – Deselect all elements.
 - `INVERT` Invert – Invert selection of all elements.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.shape_cut() 
+`bpy.ops.particle.shape_cut()`
 
 Cut hair to conform to the set shape object
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.subdivide() 
+`bpy.ops.particle.subdivide()`
 
 Subdivide selected particles segments (adds keys)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.target_move_down() 
+`bpy.ops.particle.target_move_down()`
 
 Move particle target down in the list
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.target_move_up() 
+`bpy.ops.particle.target_move_up()`
 
 Move particle target up in the list
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.target_remove() 
+`bpy.ops.particle.target_remove()`
 
 Remove the selected particle target
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.unify_length() 
+`bpy.ops.particle.unify_length()`
 
 Make selected hair the same length
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.particle.weight_set(*, factor=1.0) 
+`bpy.ops.particle.weight_set(*, factor=1.0)`
 
 Set the weight of selected keys
 
-  Parameters: 
+**Parameters:**
 
-factor (float) – Factor, Interpolation factor between current brush weight, and keys’ weights (in [0, 1], optional)
+**factor** (*float*) – Factor, Interpolation factor between current brush weight, and keys’ weights (in [0, 1], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]

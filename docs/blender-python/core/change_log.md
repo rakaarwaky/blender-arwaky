@@ -2,785 +2,517 @@
 
 # Change Log
 
- 
-
 Changes in Blender’s Python API between releases.
 
-  
+## 5.2 to 5.3
 
-## 5.1 to 5.2
-
-  
-
-### bpy.types.AnnotationStroke
-
-  
+### bpy.types.AssetLibrary
 
 #### Added
 
-  
-- [`bpy.types.AnnotationStroke.display_mode`](bpy.types.AnnotationStroke.html#bpy.types.AnnotationStroke.display_mode)     
+- [`bpy.types.AssetLibrary.user_library`](bpy.types.AssetLibrary.html#bpy.types.AssetLibrary.user_library)
 
-### bpy.types.AssetMetaData
-
-  
+### bpy.types.AssetLibraryCollection
 
 #### Added
 
-  
-- [`bpy.types.AssetMetaData.preferred_import_method`](bpy.types.AssetMetaData.html#bpy.types.AssetMetaData.preferred_import_method) 
-- [`bpy.types.AssetMetaData.use_preferred_import_method`](bpy.types.AssetMetaData.html#bpy.types.AssetMetaData.use_preferred_import_method)     
+- [`bpy.types.AssetLibraryCollection.active`](bpy.types.AssetLibraryCollection.html#bpy.types.AssetLibraryCollection.active)
 
-### bpy.types.AssetRepresentation
+#### Function Arguments
 
-  
+- [`bpy.types.AssetLibraryCollection.new`](bpy.types.AssetLibraryCollection.html#bpy.types.AssetLibraryCollection.new) (name, directory, remote_url, extension_id), *was (name, directory)*
+
+### bpy.types.BatchRenameAction
 
 #### Added
 
-  
-- [`bpy.types.AssetRepresentation.is_online`](bpy.types.AssetRepresentation.html#bpy.types.AssetRepresentation.is_online) 
-- [`bpy.types.AssetRepresentation.owner_asset_library`](bpy.types.AssetRepresentation.html#bpy.types.AssetRepresentation.owner_asset_library)     
+- `bpy.types.BatchRenameAction.name`
 
 ### bpy.types.BlendData
 
-  
+#### Added
+
+- [`bpy.types.BlendData.project`](bpy.types.BlendData.html#bpy.types.BlendData.project)
+
+### bpy.types.BlendFileColorspace
 
 #### Added
 
-  
-- [`bpy.types.BlendData.all_ids`](bpy.types.BlendData.html#bpy.types.BlendData.all_ids)     
+- [`bpy.types.BlendFileColorspace.is_failed_opencolorio_config`](bpy.types.BlendFileColorspace.html#bpy.types.BlendFileColorspace.is_failed_opencolorio_config)
+- [`bpy.types.BlendFileColorspace.ocio_config_path`](bpy.types.BlendFileColorspace.html#bpy.types.BlendFileColorspace.ocio_config_path)
+- [`bpy.types.BlendFileColorspace.ocio_config_source`](bpy.types.BlendFileColorspace.html#bpy.types.BlendFileColorspace.ocio_config_source)
 
 ### bpy.types.Brush
 
-  
-
 #### Added
 
-  
-- [`bpy.types.Brush.minimum_distance`](bpy.types.Brush.html#bpy.types.Brush.minimum_distance) 
-- [`bpy.types.Brush.project_ray_direction_type`](bpy.types.Brush.html#bpy.types.Brush.project_ray_direction_type)    
-
-#### Removed
-
-  
-- automasking_boundary_edges_propagation_steps 
-- automasking_cavity_blur_steps 
-- automasking_cavity_factor 
-- automasking_start_normal_falloff 
-- automasking_start_normal_limit 
-- automasking_view_normal_falloff 
-- automasking_view_normal_limit 
-- use_automasking_boundary_edges 
-- use_automasking_boundary_face_sets 
-- use_automasking_cavity_inverted 
-- use_automasking_custom_cavity_curve 
-- use_automasking_face_sets 
-- use_automasking_start_normal 
-- use_automasking_topology 
-- use_automasking_view_normal 
-- use_automasking_view_occlusion    
+- [`bpy.types.Brush.curve_auto_smooth`](bpy.types.Brush.html#bpy.types.Brush.curve_auto_smooth)
+- [`bpy.types.Brush.curve_hardness`](bpy.types.Brush.html#bpy.types.Brush.curve_hardness)
+- [`bpy.types.Brush.curve_spacing`](bpy.types.Brush.html#bpy.types.Brush.curve_spacing)
+- [`bpy.types.Brush.use_unified_color`](bpy.types.Brush.html#bpy.types.Brush.use_unified_color)
+- [`bpy.types.Brush.use_unified_size`](bpy.types.Brush.html#bpy.types.Brush.use_unified_size)
 
 #### Renamed
 
-  
-- automasking_cavity_curve -> [`bpy.types.Brush.mesh_automasking_settings`](bpy.types.Brush.html#bpy.types.Brush.mesh_automasking_settings) 
-- use_automasking_cavity -> [`bpy.types.Brush.use_bidirectional`](bpy.types.Brush.html#bpy.types.Brush.use_bidirectional)     
+- **use_inverse_smooth_pressure** -> [`bpy.types.Brush.use_smooth_pressure`](bpy.types.Brush.html#bpy.types.Brush.use_smooth_pressure)
+- **use_inverse_smooth_pressure** -> [`bpy.types.Brush.use_unified_input_samples`](bpy.types.Brush.html#bpy.types.Brush.use_unified_input_samples)
+- **use_inverse_smooth_pressure** -> [`bpy.types.Brush.use_unified_strength`](bpy.types.Brush.html#bpy.types.Brush.use_unified_strength)
+- **use_inverse_smooth_pressure** -> [`bpy.types.Brush.use_unified_weight`](bpy.types.Brush.html#bpy.types.Brush.use_unified_weight)
+
+### bpy.types.BrushCapabilitiesSculpt
+
+#### Added
+
+- [`bpy.types.BrushCapabilitiesSculpt.has_tip_roundness`](bpy.types.BrushCapabilitiesSculpt.html#bpy.types.BrushCapabilitiesSculpt.has_tip_roundness)
 
 ### bpy.types.BrushGpencilSettings
 
-  
+#### Added
+
+- [`bpy.types.BrushGpencilSettings.use_cyclic_stroke`](bpy.types.BrushGpencilSettings.html#bpy.types.BrushGpencilSettings.use_cyclic_stroke)
+
+### bpy.types.CYCLES
 
 #### Added
 
-  
-- [`bpy.types.BrushGpencilSettings.conversion_threshold`](bpy.types.BrushGpencilSettings.html#bpy.types.BrushGpencilSettings.conversion_threshold) 
-- [`bpy.types.BrushGpencilSettings.curve_type`](bpy.types.BrushGpencilSettings.html#bpy.types.BrushGpencilSettings.curve_type) 
-- [`bpy.types.BrushGpencilSettings.fill_gap_factor`](bpy.types.BrushGpencilSettings.html#bpy.types.BrushGpencilSettings.fill_gap_factor) 
-- [`bpy.types.BrushGpencilSettings.fill_internal_gaps`](bpy.types.BrushGpencilSettings.html#bpy.types.BrushGpencilSettings.fill_internal_gaps) 
-- [`bpy.types.BrushGpencilSettings.fill_solver`](bpy.types.BrushGpencilSettings.html#bpy.types.BrushGpencilSettings.fill_solver)     
+- `bpy.types.CYCLES.view_pause`
+- `bpy.types.CYCLES.view_resume`
 
-### bpy.types.ColorStrip
-
-  
+### bpy.types.Collection
 
 #### Added
 
-  
-- [`bpy.types.ColorStrip.height`](bpy.types.ColorStrip.html#bpy.types.ColorStrip.height) 
-- [`bpy.types.ColorStrip.width`](bpy.types.ColorStrip.html#bpy.types.ColorStrip.width)     
+- [`bpy.types.Collection.importer`](bpy.types.Collection.html#bpy.types.Collection.importer)
 
-### bpy.types.CompositorNodeOutputFile
-
-  
+### bpy.types.CollectionChild
 
 #### Added
 
-  
-- [`bpy.types.CompositorNodeOutputFile.use_file_extension`](bpy.types.CompositorNodeOutputFile.html#bpy.types.CompositorNodeOutputFile.use_file_extension)     
+- [`bpy.types.CollectionChild.sort_index`](bpy.types.CollectionChild.html#bpy.types.CollectionChild.sort_index)
+
+### bpy.types.CollectionImport
+
+#### Added
+
+- [`bpy.types.CollectionImport.archive_library`](bpy.types.CollectionImport.html#bpy.types.CollectionImport.archive_library)
+- [`bpy.types.CollectionImport.filepath`](bpy.types.CollectionImport.html#bpy.types.CollectionImport.filepath)
+
+### bpy.types.CollectionObject
+
+#### Added
+
+- [`bpy.types.CollectionObject.parented_sort_index`](bpy.types.CollectionObject.html#bpy.types.CollectionObject.parented_sort_index)
+- [`bpy.types.CollectionObject.sort_index`](bpy.types.CollectionObject.html#bpy.types.CollectionObject.sort_index)
+
+### bpy.types.ColorManagedInputColorspaceSettings
+
+#### Added
+
+- [`bpy.types.ColorManagedInputColorspaceSettings.interop_id`](bpy.types.ColorManagedInputColorspaceSettings.html#bpy.types.ColorManagedInputColorspaceSettings.interop_id)
+
+### bpy.types.ColorManagedSequencerColorspaceSettings
+
+#### Added
+
+- [`bpy.types.ColorManagedSequencerColorspaceSettings.interop_id`](bpy.types.ColorManagedSequencerColorspaceSettings.html#bpy.types.ColorManagedSequencerColorspaceSettings.interop_id)
+
+### bpy.types.CompositorNodeConvertColorSpace
+
+#### Added
+
+- [`bpy.types.CompositorNodeConvertColorSpace.from_interop_id`](bpy.types.CompositorNodeConvertColorSpace.html#bpy.types.CompositorNodeConvertColorSpace.from_interop_id)
+- [`bpy.types.CompositorNodeConvertColorSpace.to_interop_id`](bpy.types.CompositorNodeConvertColorSpace.html#bpy.types.CompositorNodeConvertColorSpace.to_interop_id)
 
 ### bpy.types.CompositorNodeTree
 
-  
+#### Added
+
+- [`bpy.types.CompositorNodeTree.allow_usage_in_scene_compositor_effect`](bpy.types.CompositorNodeTree.html#bpy.types.CompositorNodeTree.allow_usage_in_scene_compositor_effect)
+
+### bpy.types.CompositorStrip
 
 #### Added
 
-  
-- [`bpy.types.CompositorNodeTree.is_strip_modifier`](bpy.types.CompositorNodeTree.html#bpy.types.CompositorNodeTree.is_strip_modifier)     
+- [`bpy.types.CompositorStrip.properties`](bpy.types.CompositorStrip.html#bpy.types.CompositorStrip.properties)
+
+### bpy.types.CyclesCurveRenderSettings
+
+#### Added
+
+- `bpy.types.CyclesCurveRenderSettings.name`
+
+### bpy.types.CyclesCustomCameraSettings
+
+#### Added
+
+- `bpy.types.CyclesCustomCameraSettings.name`
+
+### bpy.types.CyclesLightSettings
+
+#### Added
+
+- `bpy.types.CyclesLightSettings.name`
+
+### bpy.types.CyclesMaterialSettings
+
+#### Added
+
+- `bpy.types.CyclesMaterialSettings.name`
+
+### bpy.types.CyclesMeshSettings
+
+#### Added
+
+- `bpy.types.CyclesMeshSettings.name`
+
+### bpy.types.CyclesObjectSettings
+
+#### Added
+
+- `bpy.types.CyclesObjectSettings.name`
+
+### bpy.types.CyclesPreferences
+
+#### Added
+
+- `bpy.types.CyclesPreferences.has_dlss_gpu_devices`
 
 ### bpy.types.CyclesRenderLayerSettings
 
-  
-
 #### Added
 
-  
-- `bpy.types.CyclesRenderLayerSettings.denoising_pass_follow_reflections` 
-- `bpy.types.CyclesRenderLayerSettings.denoising_pass_use_albedo_roughness_weighting`     
+- `bpy.types.CyclesRenderLayerSettings.denoising_store_motion_passes`
+- `bpy.types.CyclesRenderLayerSettings.name`
 
 ### bpy.types.CyclesRenderSettings
 
-  
+#### Added
+
+- `bpy.types.CyclesRenderSettings.name`
+- `bpy.types.CyclesRenderSettings.preview_denoising_upscale_quality`
+
+### bpy.types.CyclesView3DShadingSettings
 
 #### Added
 
-  
-- `bpy.types.CyclesRenderSettings.debug_texture_cache_preserve_unused` 
-- `bpy.types.CyclesRenderSettings.debug_use_texture_cache_eviction` 
-- `bpy.types.CyclesRenderSettings.texture_resolution` 
-- `bpy.types.CyclesRenderSettings.texture_resolution_render` 
-- `bpy.types.CyclesRenderSettings.use_pixel_jitter`     
+- `bpy.types.CyclesView3DShadingSettings.name`
+
+### bpy.types.CyclesVisibilitySettings
+
+#### Added
+
+- `bpy.types.CyclesVisibilitySettings.name`
 
 ### bpy.types.CyclesWorldSettings
 
-  
+#### Added
+
+- `bpy.types.CyclesWorldSettings.name`
+
+### bpy.types.FileHandler
 
 #### Added
 
-  
-- `bpy.types.CyclesWorldSettings.use_shadows`     
+- [`bpy.types.FileHandler.label_with_extensions`](bpy.types.FileHandler.html#bpy.types.FileHandler.label_with_extensions)
 
-### bpy.types.FileAssetSelectParams
-
-  
+### bpy.types.GLTF2_filter_action
 
 #### Added
 
-  
-- [`bpy.types.FileAssetSelectParams.asset_access`](bpy.types.FileAssetSelectParams.html#bpy.types.FileAssetSelectParams.asset_access) 
-- [`bpy.types.FileAssetSelectParams.asset_catalog_visibility`](bpy.types.FileAssetSelectParams.html#bpy.types.FileAssetSelectParams.asset_catalog_visibility)     
+- `bpy.types.GLTF2_filter_action.name`
 
-### bpy.types.FunctionNodeInputString
-
-  
+### bpy.types.ID
 
 #### Added
 
-  
-- [`bpy.types.FunctionNodeInputString.textbox_state`](bpy.types.FunctionNodeInputString.html#bpy.types.FunctionNodeInputString.textbox_state)     
-
-### bpy.types.FunctionNodeInputVector
-
-  
-
-#### Added
-
-  
-- [`bpy.types.FunctionNodeInputVector.vector_dimensions`](bpy.types.FunctionNodeInputVector.html#bpy.types.FunctionNodeInputVector.vector_dimensions)     
-
-### bpy.types.GreasePencil
-
-  
-
-#### Added
-
-  
-- [`bpy.types.GreasePencil.unit_test_compare`](bpy.types.GreasePencil.html#bpy.types.GreasePencil.unit_test_compare)     
-
-### bpy.types.GreasePencilLayerMasks
-
-  
-
-#### Added
-
-  
-- [`bpy.types.GreasePencilLayerMasks.add`](bpy.types.GreasePencilLayerMasks.html#bpy.types.GreasePencilLayerMasks.add) 
-- [`bpy.types.GreasePencilLayerMasks.remove`](bpy.types.GreasePencilLayerMasks.html#bpy.types.GreasePencilLayerMasks.remove)     
-
-### bpy.types.GreasePencilLineartModifier
-
-  
-
-#### Added
-
-  
-- [`bpy.types.GreasePencilLineartModifier.fill_strokes`](bpy.types.GreasePencilLineartModifier.html#bpy.types.GreasePencilLineartModifier.fill_strokes)     
-
-### bpy.types.IDOverrideLibraryPropertyOperation
-
-  
-
-#### Added
-
-  
-- [`bpy.types.IDOverrideLibraryPropertyOperation.label`](bpy.types.IDOverrideLibraryPropertyOperation.html#bpy.types.IDOverrideLibraryPropertyOperation.label) 
-- [`bpy.types.IDOverrideLibraryPropertyOperation.tooltip`](bpy.types.IDOverrideLibraryPropertyOperation.html#bpy.types.IDOverrideLibraryPropertyOperation.tooltip)     
-
-### bpy.types.LightProbePlane
-
-  
-
-#### Added
-
-  
-- [`bpy.types.LightProbePlane.parallax_distance`](bpy.types.LightProbePlane.html#bpy.types.LightProbePlane.parallax_distance)     
-
-### bpy.types.MaskLayer
-
-  
-
-#### Added
-
-  
-- [`bpy.types.MaskLayer.fill_solver`](bpy.types.MaskLayer.html#bpy.types.MaskLayer.fill_solver)     
+- [`bpy.types.ID.deep_hash`](bpy.types.ID.html#bpy.types.ID.deep_hash)
 
 ### bpy.types.MaterialGPencilStyle
 
-  
+#### Added
+
+- [`bpy.types.MaterialGPencilStyle.gradient`](bpy.types.MaterialGPencilStyle.html#bpy.types.MaterialGPencilStyle.gradient)
+
+### bpy.types.NodeSetting
 
 #### Added
 
-  
-- [`bpy.types.MaterialGPencilStyle.placement_count`](bpy.types.MaterialGPencilStyle.html#bpy.types.MaterialGPencilStyle.placement_count) 
-- [`bpy.types.MaterialGPencilStyle.placement_density`](bpy.types.MaterialGPencilStyle.html#bpy.types.MaterialGPencilStyle.placement_density) 
-- [`bpy.types.MaterialGPencilStyle.placement_mode`](bpy.types.MaterialGPencilStyle.html#bpy.types.MaterialGPencilStyle.placement_mode) 
-- [`bpy.types.MaterialGPencilStyle.placement_radius_spacing`](bpy.types.MaterialGPencilStyle.html#bpy.types.MaterialGPencilStyle.placement_radius_spacing) 
-- [`bpy.types.MaterialGPencilStyle.random_hue_factor`](bpy.types.MaterialGPencilStyle.html#bpy.types.MaterialGPencilStyle.random_hue_factor) 
-- [`bpy.types.MaterialGPencilStyle.random_noise_scale`](bpy.types.MaterialGPencilStyle.html#bpy.types.MaterialGPencilStyle.random_noise_scale) 
-- [`bpy.types.MaterialGPencilStyle.random_rotation_factor`](bpy.types.MaterialGPencilStyle.html#bpy.types.MaterialGPencilStyle.random_rotation_factor) 
-- [`bpy.types.MaterialGPencilStyle.random_saturation_factor`](bpy.types.MaterialGPencilStyle.html#bpy.types.MaterialGPencilStyle.random_saturation_factor) 
-- [`bpy.types.MaterialGPencilStyle.random_size_factor`](bpy.types.MaterialGPencilStyle.html#bpy.types.MaterialGPencilStyle.random_size_factor) 
-- [`bpy.types.MaterialGPencilStyle.random_strength_factor`](bpy.types.MaterialGPencilStyle.html#bpy.types.MaterialGPencilStyle.random_strength_factor) 
-- [`bpy.types.MaterialGPencilStyle.random_value_factor`](bpy.types.MaterialGPencilStyle.html#bpy.types.MaterialGPencilStyle.random_value_factor) 
-- [`bpy.types.MaterialGPencilStyle.use_randomization`](bpy.types.MaterialGPencilStyle.html#bpy.types.MaterialGPencilStyle.use_randomization)     
+- `bpy.types.NodeSetting.name`
 
-### bpy.types.Menu
-
-  
-
-#### Function Arguments
-
-  
-- [`bpy.types.Menu.draw_preset`](bpy.types.Menu.html#bpy.types.Menu.draw_preset) (self, context), was (self, _context) 
-- [`bpy.types.Menu.path_menu`](bpy.types.Menu.html#bpy.types.Menu.path_menu) (self, searchpaths, operator, props_default, prop_filepath, filter_ext, filter_path, display_name, add_operator, add_operator_props, translate, recursive_paths), was (self, searchpaths, operator, props_default, prop_filepath, filter_ext, filter_path, display_name, add_operator, add_operator_props, translate)     
-
-### bpy.types.MovieClipProxy
-
-  
-
-#### Removed
-
-  
-- build_record_run 
-- timecode     
-
-### bpy.types.Node
-
-  
+### bpy.types.NodeTreeInterface
 
 #### Added
 
-  
-- [`bpy.types.Node.panel_states`](bpy.types.Node.html#bpy.types.Node.panel_states)    
-
-#### Function Arguments
-
-  
-- [`bpy.types.Node.poll`](bpy.types.Node.html#bpy.types.Node.poll) (ntree), was (_ntree)     
-
-### bpy.types.NodeCustomGroup
-
-  
-
-#### Function Arguments
-
-  
-- `bpy.types.NodeCustomGroup.poll` (ntree), was (_ntree)     
-
-### bpy.types.NodeTreeInterfacePanel
-
-  
-
-#### Added
-
-  
-- [`bpy.types.NodeTreeInterfacePanel.identifier`](bpy.types.NodeTreeInterfacePanel.html#bpy.types.NodeTreeInterfacePanel.identifier)     
+- [`bpy.types.NodeTreeInterface.root_panel`](bpy.types.NodeTreeInterface.html#bpy.types.NodeTreeInterface.root_panel)
 
 ### bpy.types.NodesModifier
 
-  
-
-#### Added
-
-  
-- [`bpy.types.NodesModifier.is_input_used`](bpy.types.NodesModifier.html#bpy.types.NodesModifier.is_input_used) 
-- [`bpy.types.NodesModifier.is_input_visible`](bpy.types.NodesModifier.html#bpy.types.NodesModifier.is_input_visible) 
-- [`bpy.types.NodesModifier.properties`](bpy.types.NodesModifier.html#bpy.types.NodesModifier.properties)    
-
 #### Removed
 
-  
-- bl_system_properties_get     
+- **panels**
 
 ### bpy.types.Object
 
-  
-
 #### Added
 
-  
-- [`bpy.types.Object.parent_bone_head_tail_factor`](bpy.types.Object.html#bpy.types.Object.parent_bone_head_tail_factor) 
-- [`bpy.types.Object.visible_raycast`](bpy.types.Object.html#bpy.types.Object.visible_raycast)     
+- [`bpy.types.Object.convert_rotation_mode`](bpy.types.Object.html#bpy.types.Object.convert_rotation_mode)
+
+### bpy.types.ObjectConstraints
+
+#### Function Arguments
+
+- [`bpy.types.ObjectConstraints.new`](bpy.types.ObjectConstraints.html#bpy.types.ObjectConstraints.new) (type, name), *was (type)*
 
 ### bpy.types.Paint
 
-  
+#### Added
 
-#### Removed
+- [`bpy.types.Paint.show_auto_smooth_curve`](bpy.types.Paint.html#bpy.types.Paint.show_auto_smooth_curve)
+- [`bpy.types.Paint.show_hardness_curve`](bpy.types.Paint.html#bpy.types.Paint.show_hardness_curve)
+- [`bpy.types.Paint.show_spacing_curve`](bpy.types.Paint.html#bpy.types.Paint.show_spacing_curve)
 
-  
-- eraser_brush    
-
-#### Renamed
-
-  
-- eraser_brush_asset_reference -> [`bpy.types.Paint.mesh_automasking_settings`](bpy.types.Paint.html#bpy.types.Paint.mesh_automasking_settings)     
-
-### bpy.types.Panel
-
-  
+### bpy.types.PointCloud
 
 #### Added
 
-  
-- [`bpy.types.Panel.bl_icon`](bpy.types.Panel.html#bpy.types.Panel.bl_icon) 
-- [`bpy.types.Panel.bl_icon_value`](bpy.types.Panel.html#bpy.types.Panel.bl_icon_value)     
+- [`bpy.types.PointCloud.type`](bpy.types.PointCloud.html#bpy.types.PointCloud.type)
+
+### bpy.types.PoseBone
+
+#### Added
+
+- [`bpy.types.PoseBone.convert_rotation_mode`](bpy.types.PoseBone.html#bpy.types.PoseBone.convert_rotation_mode)
+
+### bpy.types.PoseBoneConstraints
+
+#### Function Arguments
+
+- [`bpy.types.PoseBoneConstraints.new`](bpy.types.PoseBoneConstraints.html#bpy.types.PoseBoneConstraints.new) (type, name), *was (type)*
 
 ### bpy.types.Preferences
 
-  
+#### Added
+
+- [`bpy.types.Preferences.use_project_auto_save`](bpy.types.Preferences.html#bpy.types.Preferences.use_project_auto_save)
+- [`bpy.types.Preferences.use_project_remember`](bpy.types.Preferences.html#bpy.types.Preferences.use_project_remember)
+
+### bpy.types.PreferencesEdit
 
 #### Added
 
-  
-- [`bpy.types.Preferences.asset_libraries`](bpy.types.Preferences.html#bpy.types.Preferences.asset_libraries)     
+- [`bpy.types.PreferencesEdit.clamp_strips_by_default`](bpy.types.PreferencesEdit.html#bpy.types.PreferencesEdit.clamp_strips_by_default)
+- [`bpy.types.PreferencesEdit.default_strip_length`](bpy.types.PreferencesEdit.html#bpy.types.PreferencesEdit.default_strip_length)
 
 ### bpy.types.PreferencesExperimental
 
-  
-
 #### Removed
 
-  
-- use_geometry_bundle    
+- **use_sculpt_texture_paint**
 
 #### Renamed
 
-  
-- use_geometry_nodes_lists -> [`bpy.types.PreferencesExperimental.use_collection_importer`](bpy.types.PreferencesExperimental.html#bpy.types.PreferencesExperimental.use_collection_importer) 
-- use_geometry_nodes_lists -> [`bpy.types.PreferencesExperimental.use_remote_asset_libraries`](bpy.types.PreferencesExperimental.html#bpy.types.PreferencesExperimental.use_remote_asset_libraries)     
-
-### bpy.types.PreferencesFilePaths
-
-  
-
-#### Added
-
-  
-- [`bpy.types.PreferencesFilePaths.save_modified_images`](bpy.types.PreferencesFilePaths.html#bpy.types.PreferencesFilePaths.save_modified_images) 
-- [`bpy.types.PreferencesFilePaths.texture_cache_directory`](bpy.types.PreferencesFilePaths.html#bpy.types.PreferencesFilePaths.texture_cache_directory)     
+- **use_collection_importer** -> [`bpy.types.PreferencesExperimental.use_3d_texture_paint`](bpy.types.PreferencesExperimental.html#bpy.types.PreferencesExperimental.use_3d_texture_paint)
+- **use_collection_importer** -> [`bpy.types.PreferencesExperimental.use_video_decoding_debug`](bpy.types.PreferencesExperimental.html#bpy.types.PreferencesExperimental.use_video_decoding_debug)
 
 ### bpy.types.PreferencesSystem
 
-  
+#### Added
+
+- [`bpy.types.PreferencesSystem.use_hardware_video_decoding`](bpy.types.PreferencesSystem.html#bpy.types.PreferencesSystem.use_hardware_video_decoding)
+- [`bpy.types.PreferencesSystem.use_rt_shadows`](bpy.types.PreferencesSystem.html#bpy.types.PreferencesSystem.use_rt_shadows)
+- [`bpy.types.PreferencesSystem.video_decoding_device`](bpy.types.PreferencesSystem.html#bpy.types.PreferencesSystem.video_decoding_device)
+
+#### Renamed
+
+- **geometry_nodes_stack_limit** -> [`bpy.types.PreferencesSystem.nodes_stack_limit`](bpy.types.PreferencesSystem.html#bpy.types.PreferencesSystem.nodes_stack_limit)
+
+### bpy.types.Region
 
 #### Added
 
-  
-- [`bpy.types.PreferencesSystem.geometry_nodes_stack_limit`](bpy.types.PreferencesSystem.html#bpy.types.PreferencesSystem.geometry_nodes_stack_limit) 
-- [`bpy.types.PreferencesSystem.show_panel_tabs_compact`](bpy.types.PreferencesSystem.html#bpy.types.PreferencesSystem.show_panel_tabs_compact)    
+- [`bpy.types.Region.search_filter`](bpy.types.Region.html#bpy.types.Region.search_filter)
 
-#### Removed
-
-  
-- image_draw_method     
-
-### bpy.types.PreferencesView
-
-  
+### bpy.types.RegionView3D
 
 #### Added
 
-  
-- [`bpy.types.PreferencesView.asset_access`](bpy.types.PreferencesView.html#bpy.types.PreferencesView.asset_access) 
-- [`bpy.types.PreferencesView.date_format`](bpy.types.PreferencesView.html#bpy.types.PreferencesView.date_format) 
-- [`bpy.types.PreferencesView.time_format`](bpy.types.PreferencesView.html#bpy.types.PreferencesView.time_format)     
+- [`bpy.types.RegionView3D.pause_render`](bpy.types.RegionView3D.html#bpy.types.RegionView3D.pause_render)
+- [`bpy.types.RegionView3D.support_pause_render`](bpy.types.RegionView3D.html#bpy.types.RegionView3D.support_pause_render)
+- [`bpy.types.RegionView3D.use_view_flip_x`](bpy.types.RegionView3D.html#bpy.types.RegionView3D.use_view_flip_x)
+- [`bpy.types.RegionView3D.view_camera_roll`](bpy.types.RegionView3D.html#bpy.types.RegionView3D.view_camera_roll)
 
-### bpy.types.RaytraceEEVEE
-
-  
+### bpy.types.RenderEngine
 
 #### Added
 
-  
-- [`bpy.types.RaytraceEEVEE.backface_radiance_scale`](bpy.types.RaytraceEEVEE.html#bpy.types.RaytraceEEVEE.backface_radiance_scale) 
-- [`bpy.types.RaytraceEEVEE.use_backface_hit`](bpy.types.RaytraceEEVEE.html#bpy.types.RaytraceEEVEE.use_backface_hit)     
+- [`bpy.types.RenderEngine.bl_write_viewport_depth`](bpy.types.RenderEngine.html#bpy.types.RenderEngine.bl_write_viewport_depth)
+- [`bpy.types.RenderEngine.view_pause`](bpy.types.RenderEngine.html#bpy.types.RenderEngine.view_pause)
+- [`bpy.types.RenderEngine.view_resume`](bpy.types.RenderEngine.html#bpy.types.RenderEngine.view_resume)
 
 ### bpy.types.RenderSettings
 
-  
-
 #### Added
 
-  
-- [`bpy.types.RenderSettings.anisotropic_filter`](bpy.types.RenderSettings.html#bpy.types.RenderSettings.anisotropic_filter) 
-- [`bpy.types.RenderSettings.save_output`](bpy.types.RenderSettings.html#bpy.types.RenderSettings.save_output) 
-- [`bpy.types.RenderSettings.use_auto_generate_texture_cache`](bpy.types.RenderSettings.html#bpy.types.RenderSettings.use_auto_generate_texture_cache) 
-- [`bpy.types.RenderSettings.use_texture_cache`](bpy.types.RenderSettings.html#bpy.types.RenderSettings.use_texture_cache)     
-
-### bpy.types.SCENE_UL_gltf2_filter_action
-
-  
-
-#### Added
-
-  
-- `bpy.types.SCENE_UL_gltf2_filter_action.filter_items`     
+- [`bpy.types.RenderSettings.use_compositor_frames_cache`](bpy.types.RenderSettings.html#bpy.types.RenderSettings.use_compositor_frames_cache)
 
 ### bpy.types.Scene
 
-  
-
 #### Added
 
-  
-- [`bpy.types.Scene.allow_preroll`](bpy.types.Scene.html#bpy.types.Scene.allow_preroll) 
-- [`bpy.types.Scene.playback_loop_mode`](bpy.types.Scene.html#bpy.types.Scene.playback_loop_mode)     
+- [`bpy.types.Scene.compositor_effects`](bpy.types.Scene.html#bpy.types.Scene.compositor_effects)
+- [`bpy.types.Scene.wrap_timeline_navigation`](bpy.types.Scene.html#bpy.types.Scene.wrap_timeline_navigation)
 
 ### bpy.types.SceneEEVEE
 
-  
-
-#### Removed
-
-  
-- fast_gi_thickness_far     
-
-### bpy.types.SceneStrip
-
-  
-
 #### Added
 
-  
-- [`bpy.types.SceneStrip.view_layer`](bpy.types.SceneStrip.html#bpy.types.SceneStrip.view_layer)     
-
-### bpy.types.Sculpt
-
-  
-
-#### Removed
-
-  
-- automasking_boundary_edges_propagation_steps 
-- automasking_cavity_blur_steps 
-- automasking_cavity_curve 
-- automasking_cavity_curve_op 
-- automasking_cavity_factor 
-- automasking_start_normal_falloff 
-- automasking_start_normal_limit 
-- automasking_view_normal_falloff 
-- automasking_view_normal_limit 
-- use_automasking_boundary_edges 
-- use_automasking_boundary_face_sets 
-- use_automasking_cavity 
-- use_automasking_cavity_inverted 
-- use_automasking_custom_cavity_curve 
-- use_automasking_face_sets 
-- use_automasking_start_normal 
-- use_automasking_topology 
-- use_automasking_view_normal 
-- use_automasking_view_occlusion     
-
-### bpy.types.SequencerCompositorModifierData
-
-  
-
-#### Added
-
-  
-- [`bpy.types.SequencerCompositorModifierData.properties`](bpy.types.SequencerCompositorModifierData.html#bpy.types.SequencerCompositorModifierData.properties) 
-- [`bpy.types.SequencerCompositorModifierData.show_group_selector`](bpy.types.SequencerCompositorModifierData.html#bpy.types.SequencerCompositorModifierData.show_group_selector)     
-
-### bpy.types.SequencerPreviewOverlay
-
-  
-
-#### Added
-
-  
-- [`bpy.types.SequencerPreviewOverlay.composition_guide_color`](bpy.types.SequencerPreviewOverlay.html#bpy.types.SequencerPreviewOverlay.composition_guide_color) 
-- [`bpy.types.SequencerPreviewOverlay.show_composition_center`](bpy.types.SequencerPreviewOverlay.html#bpy.types.SequencerPreviewOverlay.show_composition_center) 
-- [`bpy.types.SequencerPreviewOverlay.show_composition_center_diagonal`](bpy.types.SequencerPreviewOverlay.html#bpy.types.SequencerPreviewOverlay.show_composition_center_diagonal) 
-- [`bpy.types.SequencerPreviewOverlay.show_composition_golden`](bpy.types.SequencerPreviewOverlay.html#bpy.types.SequencerPreviewOverlay.show_composition_golden) 
-- [`bpy.types.SequencerPreviewOverlay.show_composition_golden_tria_a`](bpy.types.SequencerPreviewOverlay.html#bpy.types.SequencerPreviewOverlay.show_composition_golden_tria_a) 
-- [`bpy.types.SequencerPreviewOverlay.show_composition_golden_tria_b`](bpy.types.SequencerPreviewOverlay.html#bpy.types.SequencerPreviewOverlay.show_composition_golden_tria_b) 
-- [`bpy.types.SequencerPreviewOverlay.show_composition_guides`](bpy.types.SequencerPreviewOverlay.html#bpy.types.SequencerPreviewOverlay.show_composition_guides) 
-- [`bpy.types.SequencerPreviewOverlay.show_composition_harmony_tri_a`](bpy.types.SequencerPreviewOverlay.html#bpy.types.SequencerPreviewOverlay.show_composition_harmony_tri_a) 
-- [`bpy.types.SequencerPreviewOverlay.show_composition_harmony_tri_b`](bpy.types.SequencerPreviewOverlay.html#bpy.types.SequencerPreviewOverlay.show_composition_harmony_tri_b) 
-- [`bpy.types.SequencerPreviewOverlay.show_composition_thirds`](bpy.types.SequencerPreviewOverlay.html#bpy.types.SequencerPreviewOverlay.show_composition_thirds)     
+- [`bpy.types.SceneEEVEE.time_limit`](bpy.types.SceneEEVEE.html#bpy.types.SceneEEVEE.time_limit)
 
 ### bpy.types.SequencerTimelineOverlay
 
-  
-
 #### Added
 
-  
-- [`bpy.types.SequencerTimelineOverlay.thumbnail_display_style`](bpy.types.SequencerTimelineOverlay.html#bpy.types.SequencerTimelineOverlay.thumbnail_display_style)    
-
-#### Removed
-
-  
-- show_thumbnails     
+- [`bpy.types.SequencerTimelineOverlay.show_thumbnails`](bpy.types.SequencerTimelineOverlay.html#bpy.types.SequencerTimelineOverlay.show_thumbnails)
 
 ### bpy.types.SequencerToolSettings
 
-  
+#### Added
+
+- [`bpy.types.SequencerToolSettings.ripple_all_channels`](bpy.types.SequencerToolSettings.html#bpy.types.SequencerToolSettings.ripple_all_channels)
+- [`bpy.types.SequencerToolSettings.ripple_clear_ranges`](bpy.types.SequencerToolSettings.html#bpy.types.SequencerToolSettings.ripple_clear_ranges)
+- [`bpy.types.SequencerToolSettings.ripple_insert`](bpy.types.SequencerToolSettings.html#bpy.types.SequencerToolSettings.ripple_insert)
+- [`bpy.types.SequencerToolSettings.ripple_markers`](bpy.types.SequencerToolSettings.html#bpy.types.SequencerToolSettings.ripple_markers)
+
+### bpy.types.SpaceDopeSheetEditor
 
 #### Added
 
-  
-- [`bpy.types.SequencerToolSettings.snap_to_all_channels`](bpy.types.SequencerToolSettings.html#bpy.types.SequencerToolSettings.snap_to_all_channels)     
-
-### bpy.types.ShaderNodeRaycast
-
-  
-
-#### Added
-
-  
-- [`bpy.types.ShaderNodeRaycast.active_index`](bpy.types.ShaderNodeRaycast.html#bpy.types.ShaderNodeRaycast.active_index) 
-- [`bpy.types.ShaderNodeRaycast.active_item`](bpy.types.ShaderNodeRaycast.html#bpy.types.ShaderNodeRaycast.active_item) 
-- [`bpy.types.ShaderNodeRaycast.sample_attribute_items`](bpy.types.ShaderNodeRaycast.html#bpy.types.ShaderNodeRaycast.sample_attribute_items)     
-
-### bpy.types.SpaceImageEditor
-
-  
-
-#### Added
-
-  
-- [`bpy.types.SpaceImageEditor.show_gizmo_active_node`](bpy.types.SpaceImageEditor.html#bpy.types.SpaceImageEditor.show_gizmo_active_node)     
+- [`bpy.types.SpaceDopeSheetEditor.cache_compositor`](bpy.types.SpaceDopeSheetEditor.html#bpy.types.SpaceDopeSheetEditor.cache_compositor)
 
 ### bpy.types.SpaceNodeOverlay
 
-  
-
 #### Added
 
-  
-- [`bpy.types.SpaceNodeOverlay.passepartout_alpha`](bpy.types.SpaceNodeOverlay.html#bpy.types.SpaceNodeOverlay.passepartout_alpha) 
-- [`bpy.types.SpaceNodeOverlay.show_render_size`](bpy.types.SpaceNodeOverlay.html#bpy.types.SpaceNodeOverlay.show_render_size)     
+- [`bpy.types.SpaceNodeOverlay.show_text_info`](bpy.types.SpaceNodeOverlay.html#bpy.types.SpaceNodeOverlay.show_text_info)
 
 ### bpy.types.SpaceOutliner
 
-  
+#### Added
+
+- [`bpy.types.SpaceOutliner.expand_on_focus`](bpy.types.SpaceOutliner.html#bpy.types.SpaceOutliner.expand_on_focus)
+- [`bpy.types.SpaceOutliner.show_users_column`](bpy.types.SpaceOutliner.html#bpy.types.SpaceOutliner.show_users_column)
+- [`bpy.types.SpaceOutliner.sort_method`](bpy.types.SpaceOutliner.html#bpy.types.SpaceOutliner.sort_method)
+
+#### Renamed
+
+- **use_sort_alpha** -> [`bpy.types.SpaceOutliner.use_filter_bone_collections`](bpy.types.SpaceOutliner.html#bpy.types.SpaceOutliner.use_filter_bone_collections)
+- **use_sort_alpha** -> [`bpy.types.SpaceOutliner.use_filter_grease_pencil_effects`](bpy.types.SpaceOutliner.html#bpy.types.SpaceOutliner.use_filter_grease_pencil_effects)
+- **use_sort_alpha** -> [`bpy.types.SpaceOutliner.use_filter_object_animation`](bpy.types.SpaceOutliner.html#bpy.types.SpaceOutliner.use_filter_object_animation)
+- **use_sort_alpha** -> [`bpy.types.SpaceOutliner.use_filter_object_constraints`](bpy.types.SpaceOutliner.html#bpy.types.SpaceOutliner.use_filter_object_constraints)
+- **use_sort_alpha** -> [`bpy.types.SpaceOutliner.use_filter_object_data`](bpy.types.SpaceOutliner.html#bpy.types.SpaceOutliner.use_filter_object_data)
+- **use_sort_alpha** -> [`bpy.types.SpaceOutliner.use_filter_object_materials`](bpy.types.SpaceOutliner.html#bpy.types.SpaceOutliner.use_filter_object_materials)
+- **use_sort_alpha** -> [`bpy.types.SpaceOutliner.use_filter_object_modifiers`](bpy.types.SpaceOutliner.html#bpy.types.SpaceOutliner.use_filter_object_modifiers)
+- **use_sort_alpha** -> [`bpy.types.SpaceOutliner.use_filter_object_shape_keys`](bpy.types.SpaceOutliner.html#bpy.types.SpaceOutliner.use_filter_object_shape_keys)
+- **use_sort_alpha** -> [`bpy.types.SpaceOutliner.use_filter_object_vertex_groups`](bpy.types.SpaceOutliner.html#bpy.types.SpaceOutliner.use_filter_object_vertex_groups)
+- **use_sort_alpha** -> [`bpy.types.SpaceOutliner.use_filter_pose_bones`](bpy.types.SpaceOutliner.html#bpy.types.SpaceOutliner.use_filter_pose_bones)
+
+### bpy.types.SpaceProperties
 
 #### Added
 
-  
-- [`bpy.types.SpaceOutliner.scroll_to_active`](bpy.types.SpaceOutliner.html#bpy.types.SpaceOutliner.scroll_to_active)     
+- [`bpy.types.SpaceProperties.show_properties_compositor`](bpy.types.SpaceProperties.html#bpy.types.SpaceProperties.show_properties_compositor)
 
-### bpy.types.SpaceSequenceEditor
-
-  
-
-#### Added
-
-  
-- [`bpy.types.SpaceSequenceEditor.show_scrubbing_region`](bpy.types.SpaceSequenceEditor.html#bpy.types.SpaceSequenceEditor.show_scrubbing_region)     
-
-### bpy.types.SpreadsheetRowFilter
-
-  
-
-#### Added
-
-  
-- [`bpy.types.SpreadsheetRowFilter.value_float4`](bpy.types.SpreadsheetRowFilter.html#bpy.types.SpreadsheetRowFilter.value_float4)     
-
-### bpy.types.Strip
-
-  
-
-#### Added
-
-  
-- [`bpy.types.Strip.connections`](bpy.types.Strip.html#bpy.types.Strip.connections)    
+### bpy.types.ThemeFileBrowser
 
 #### Removed
 
-  
-- use_linear_modifiers     
+- **selected_file**
 
-### bpy.types.StripModifier
-
-  
-
-#### Added
-
-  
-- [`bpy.types.StripModifier.show_preview`](bpy.types.StripModifier.html#bpy.types.StripModifier.show_preview)     
-
-### bpy.types.StripProxy
-
-  
+### bpy.types.ThemeSpaceGeneric
 
 #### Removed
 
-  
-- build_record_run 
-- timecode     
+- **header_text**
+- **header_text_hi**
+- **title**
 
-### bpy.types.StripsMeta
+### bpy.types.ThemeSpaceGradient
 
-  
+#### Removed
 
-#### Function Arguments
+- **header_text**
+- **header_text_hi**
+- **title**
 
-  
-- [`bpy.types.StripsMeta.new_movie`](bpy.types.StripsMeta.html#bpy.types.StripsMeta.new_movie) (name, filepath, channel, frame_start, fit_method, stream), was (name, filepath, channel, frame_start, fit_method) 
-- [`bpy.types.StripsMeta.new_sound`](bpy.types.StripsMeta.html#bpy.types.StripsMeta.new_sound) (name, filepath, channel, frame_start, stream), was (name, filepath, channel, frame_start)     
-
-### bpy.types.StripsTopLevel
-
-  
-
-#### Function Arguments
-
-  
-- [`bpy.types.StripsTopLevel.new_movie`](bpy.types.StripsTopLevel.html#bpy.types.StripsTopLevel.new_movie) (name, filepath, channel, frame_start, fit_method, stream), was (name, filepath, channel, frame_start, fit_method) 
-- [`bpy.types.StripsTopLevel.new_sound`](bpy.types.StripsTopLevel.html#bpy.types.StripsTopLevel.new_sound) (name, filepath, channel, frame_start, stream), was (name, filepath, channel, frame_start)     
-
-### bpy.types.TextStrip
-
-  
+### bpy.types.ToolSettings
 
 #### Added
 
-  
-- [`bpy.types.TextStrip.abs_space_line`](bpy.types.TextStrip.html#bpy.types.TextStrip.abs_space_line) 
-- [`bpy.types.TextStrip.space_line`](bpy.types.TextStrip.html#bpy.types.TextStrip.space_line) 
-- [`bpy.types.TextStrip.textbox_state`](bpy.types.TextStrip.html#bpy.types.TextStrip.textbox_state) 
-- [`bpy.types.TextStrip.use_absolute_line_spacing`](bpy.types.TextStrip.html#bpy.types.TextStrip.use_absolute_line_spacing)     
-
-### bpy.types.ThemeUserInterface
-
-  
-
-#### Added
-
-  
-- [`bpy.types.ThemeUserInterface.link`](bpy.types.ThemeUserInterface.html#bpy.types.ThemeUserInterface.link)     
-
-### bpy.types.ThemeView3D
-
-  
-
-#### Added
-
-  
-- [`bpy.types.ThemeView3D.grid_axis_brightness`](bpy.types.ThemeView3D.html#bpy.types.ThemeView3D.grid_axis_brightness)     
+- [`bpy.types.ToolSettings.use_transform_data_pivot`](bpy.types.ToolSettings.html#bpy.types.ToolSettings.use_transform_data_pivot)
 
 ### bpy.types.UILayout
 
-  
-
 #### Added
 
-  
-- [`bpy.types.UILayout.link`](bpy.types.UILayout.html#bpy.types.UILayout.link) 
-- [`bpy.types.UILayout.template_collection_importer`](bpy.types.UILayout.html#bpy.types.UILayout.template_collection_importer) 
-- [`bpy.types.UILayout.textbox`](bpy.types.UILayout.html#bpy.types.UILayout.textbox) 
-- [`bpy.types.UILayout.textbox_with_state`](bpy.types.UILayout.html#bpy.types.UILayout.textbox_with_state)    
+- [`bpy.types.UILayout.label_markdown`](bpy.types.UILayout.html#bpy.types.UILayout.label_markdown)
+- [`bpy.types.UILayout.label_multiline`](bpy.types.UILayout.html#bpy.types.UILayout.label_multiline)
+- [`bpy.types.UILayout.property_split_factor`](bpy.types.UILayout.html#bpy.types.UILayout.property_split_factor)
+- [`bpy.types.UILayout.template_compositor_strip_inputs`](bpy.types.UILayout.html#bpy.types.UILayout.template_compositor_strip_inputs)
+- [`bpy.types.UILayout.template_filepath`](bpy.types.UILayout.html#bpy.types.UILayout.template_filepath)
+- [`bpy.types.UILayout.template_project_asset_libraries_tree`](bpy.types.UILayout.html#bpy.types.UILayout.template_project_asset_libraries_tree)
+- [`bpy.types.UILayout.template_project_splash`](bpy.types.UILayout.html#bpy.types.UILayout.template_project_splash)
+- [`bpy.types.UILayout.template_recent_projects`](bpy.types.UILayout.html#bpy.types.UILayout.template_recent_projects)
+- [`bpy.types.UILayout.template_scene_compositor_effects`](bpy.types.UILayout.html#bpy.types.UILayout.template_scene_compositor_effects)
 
 #### Function Arguments
 
-  
-- [`bpy.types.UILayout.prop`](bpy.types.UILayout.html#bpy.types.UILayout.prop) (data, property, text, text_ctxt, translate, icon, placeholder, expand, slider, toggle, icon_only, event, full_event, emboss, index, icon_value, invert_checkbox, text_align), was (data, property, text, text_ctxt, translate, icon, placeholder, expand, slider, toggle, icon_only, event, full_event, emboss, index, icon_value, invert_checkbox) 
-- [`bpy.types.UILayout.template_palette`](bpy.types.UILayout.html#bpy.types.UILayout.template_palette) (data, property), was (data, property, color)     
-
-### bpy.types.UVLoopLayers
-
-  
-
-#### Added
-
-  
-- [`bpy.types.UVLoopLayers.active_render`](bpy.types.UVLoopLayers.html#bpy.types.UVLoopLayers.active_render) 
-- [`bpy.types.UVLoopLayers.active_render_index`](bpy.types.UVLoopLayers.html#bpy.types.UVLoopLayers.active_render_index)     
+- [`bpy.types.UILayout.template_recent_files`](bpy.types.UILayout.html#bpy.types.UILayout.template_recent_files) (rows, filter, project_ratio), *was (rows)*
+- [`bpy.types.UILayout.textbox`](bpy.types.UILayout.html#bpy.types.UILayout.textbox) (data, property, text, text_ctxt, translate, initial_visible_lines, placeholder), *was (data, property, initial_visible_lines, placeholder, text_ctxt, translate)*
+- [`bpy.types.UILayout.textbox_with_state`](bpy.types.UILayout.html#bpy.types.UILayout.textbox_with_state) (data, property, text, text_ctxt, translate, textbox_state, placeholder), *was (data, property, textbox_state, placeholder, text_ctxt, translate)*
 
 ### bpy.types.UserAssetLibrary
 
-  
+#### Added
+
+- [`bpy.types.UserAssetLibrary.is_available`](bpy.types.UserAssetLibrary.html#bpy.types.UserAssetLibrary.is_available)
+- [`bpy.types.UserAssetLibrary.is_project_defined`](bpy.types.UserAssetLibrary.html#bpy.types.UserAssetLibrary.is_project_defined)
+- [`bpy.types.UserAssetLibrary.use_auth_token`](bpy.types.UserAssetLibrary.html#bpy.types.UserAssetLibrary.use_auth_token)
+
+#### Renamed
+
+- **path** -> [`bpy.types.UserAssetLibrary.auth_token`](bpy.types.UserAssetLibrary.html#bpy.types.UserAssetLibrary.auth_token)
+- **path** -> [`bpy.types.UserAssetLibrary.extension_id`](bpy.types.UserAssetLibrary.html#bpy.types.UserAssetLibrary.extension_id)
+- **path** -> [`bpy.types.UserAssetLibrary.invalid_uuid`](bpy.types.UserAssetLibrary.html#bpy.types.UserAssetLibrary.invalid_uuid)
+- **path** -> [`bpy.types.UserAssetLibrary.uuid`](bpy.types.UserAssetLibrary.html#bpy.types.UserAssetLibrary.uuid)
+
+### bpy.types.UserExtensionRepo
 
 #### Added
 
-  
-- [`bpy.types.UserAssetLibrary.remote_url`](bpy.types.UserAssetLibrary.html#bpy.types.UserAssetLibrary.remote_url) 
-- [`bpy.types.UserAssetLibrary.use_remote_url`](bpy.types.UserAssetLibrary.html#bpy.types.UserAssetLibrary.use_remote_url)     
+- [`bpy.types.UserExtensionRepo.show_expanded`](bpy.types.UserExtensionRepo.html#bpy.types.UserExtensionRepo.show_expanded)
+- [`bpy.types.UserExtensionRepo.use_access_token_for_asset_libraries`](bpy.types.UserExtensionRepo.html#bpy.types.UserExtensionRepo.use_access_token_for_asset_libraries)
+
+### bpy.types.ViewLayerEEVEE
+
+#### Added
+
+- [`bpy.types.ViewLayerEEVEE.denoising_pass_use_albedo_roughness_weighting`](bpy.types.ViewLayerEEVEE.html#bpy.types.ViewLayerEEVEE.denoising_pass_use_albedo_roughness_weighting)
+- [`bpy.types.ViewLayerEEVEE.denoising_store_passes`](bpy.types.ViewLayerEEVEE.html#bpy.types.ViewLayerEEVEE.denoising_store_passes)
+
+### bpy.types.Window
+
+#### Added
+
+- [`bpy.types.Window.global_areas`](bpy.types.Window.html#bpy.types.Window.global_areas)
 
 ### bpy.types.WindowManager
 
-  
-
 #### Added
 
-  
-- [`bpy.types.WindowManager.asset_library_status_begin_loading`](bpy.types.WindowManager.html#bpy.types.WindowManager.asset_library_status_begin_loading) 
-- [`bpy.types.WindowManager.asset_library_status_failed_loading`](bpy.types.WindowManager.html#bpy.types.WindowManager.asset_library_status_failed_loading) 
-- [`bpy.types.WindowManager.asset_library_status_finished_loading`](bpy.types.WindowManager.html#bpy.types.WindowManager.asset_library_status_finished_loading) 
-- [`bpy.types.WindowManager.asset_library_status_ping_asset_file_failed`](bpy.types.WindowManager.html#bpy.types.WindowManager.asset_library_status_ping_asset_file_failed) 
-- [`bpy.types.WindowManager.asset_library_status_ping_asset_file_progress`](bpy.types.WindowManager.html#bpy.types.WindowManager.asset_library_status_ping_asset_file_progress) 
-- [`bpy.types.WindowManager.asset_library_status_ping_asset_file_succeeded`](bpy.types.WindowManager.html#bpy.types.WindowManager.asset_library_status_ping_asset_file_succeeded) 
-- [`bpy.types.WindowManager.asset_library_status_ping_finished_download_queue`](bpy.types.WindowManager.html#bpy.types.WindowManager.asset_library_status_ping_finished_download_queue) 
-- [`bpy.types.WindowManager.asset_library_status_ping_loaded_new_pages`](bpy.types.WindowManager.html#bpy.types.WindowManager.asset_library_status_ping_loaded_new_pages) 
-- [`bpy.types.WindowManager.asset_library_status_ping_loaded_new_preview`](bpy.types.WindowManager.html#bpy.types.WindowManager.asset_library_status_ping_loaded_new_preview) 
-- [`bpy.types.WindowManager.asset_library_status_ping_metafiles_in_place`](bpy.types.WindowManager.html#bpy.types.WindowManager.asset_library_status_ping_metafiles_in_place) 
-- [`bpy.types.WindowManager.asset_library_status_ping_still_loading`](bpy.types.WindowManager.html#bpy.types.WindowManager.asset_library_status_ping_still_loading) 
-- [`bpy.types.WindowManager.is_event_handling_break`](bpy.types.WindowManager.html#bpy.types.WindowManager.is_event_handling_break) 
-- [`bpy.types.WindowManager.register_node_group_operators`](bpy.types.WindowManager.html#bpy.types.WindowManager.register_node_group_operators) 
-- [`bpy.types.WindowManager.reports`](bpy.types.WindowManager.html#bpy.types.WindowManager.reports)     
+- [`bpy.types.WindowManager.try_activate_rna_button`](bpy.types.WindowManager.html#bpy.types.WindowManager.try_activate_rna_button)
+- [`bpy.types.WindowManager.undo_stack`](bpy.types.WindowManager.html#bpy.types.WindowManager.undo_stack)
 
-### bpy.types.XrSessionSettings
+#### Function Arguments
 
-  
-
-#### Added
-
-  
-- [`bpy.types.XrSessionSettings.viewfinder_crosshair_enabled`](bpy.types.XrSessionSettings.html#bpy.types.XrSessionSettings.viewfinder_crosshair_enabled) 
-- [`bpy.types.XrSessionSettings.viewfinder_enabled`](bpy.types.XrSessionSettings.html#bpy.types.XrSessionSettings.viewfinder_enabled) 
-- [`bpy.types.XrSessionSettings.viewfinder_hand`](bpy.types.XrSessionSettings.html#bpy.types.XrSessionSettings.viewfinder_hand) 
-- [`bpy.types.XrSessionSettings.viewfinder_passepartout_opacity`](bpy.types.XrSessionSettings.html#bpy.types.XrSessionSettings.viewfinder_passepartout_opacity) 
-- [`bpy.types.XrSessionSettings.viewfinder_passepartout_overscan`](bpy.types.XrSessionSettings.html#bpy.types.XrSessionSettings.viewfinder_passepartout_overscan) 
-- [`bpy.types.XrSessionSettings.viewfinder_scale`](bpy.types.XrSessionSettings.html#bpy.types.XrSessionSettings.viewfinder_scale)     
-
-### bpy.types.XrSessionState
-
-  
-
-#### Added
-
-  
-- [`bpy.types.XrSessionState.viewfinder`](bpy.types.XrSessionState.html#bpy.types.XrSessionState.viewfinder)
+- [`bpy.types.WindowManager.popover`](bpy.types.WindowManager.html#bpy.types.WindowManager.popover) (self, draw_func, ui_units_x, keymap, from_active_button, auto_keymap), *was (self, draw_func, ui_units_x, keymap, from_active_button)*
+- [`bpy.types.WindowManager.popover_begin__internal`](bpy.types.WindowManager.html#bpy.types.WindowManager.popover_begin__internal) (ui_units_x, from_active_button, auto_keymap), *was (ui_units_x, from_active_button)*

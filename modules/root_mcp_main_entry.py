@@ -1,7 +1,6 @@
 """MCP server composition root."""
 
 from modules.mcp.src import (
-    surface_asset_command,
     surface_execute_command,
     surface_get_config_command,
     surface_health_command,
@@ -15,7 +14,6 @@ from modules.mcp.src import (
 )
 
 _surfaces = (
-    surface_asset_command,
     surface_execute_command,
     surface_get_config_command,
     surface_health_command,

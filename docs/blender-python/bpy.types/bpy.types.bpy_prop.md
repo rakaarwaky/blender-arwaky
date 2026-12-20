@@ -2,152 +2,164 @@
 
 # bpy_prop
 
-   class bpy.types.bpy_prop 
+`class bpy.types.bpy_prop`
 
 built-in base class for all property classes.
 
-   as_bytes() 
+`as_bytes()`
 
 Returns this string property as a byte rather than a Python string.
 
-  Returns: 
+**Returns:**
 
 The string as bytes.
 
-  Return type: 
+**Return type:**
 
 bytes
 
-      path_from_id() 
+`path_from_id()`
 
 Returns the data path from the ID to this property (string).
 
-  Returns: 
+**Returns:**
 
 The path from [`bpy.types.bpy_struct.id_data`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_data) to this property.
 
-  Return type: 
+**Return type:**
 
 str
 
-      path_from_module() 
+`path_from_module()`
 
 Returns the full data path to this struct (as a string) from the bpy module.
 
-  Returns: 
+**Returns:**
 
 The full path to the data.
 
-  Return type: 
+**Return type:**
 
 str
 
-  Raises: 
+**Raises:**
 
-ValueError – 
+**ValueError** –
 
 if the input data cannot be converted into a full data path.
 
-  
+> **Note:**
 
-Note
+> Even if all input data is correct, this function might error out because Blender cannot derive a valid path. The incomplete path will be printed in the error message.
 
- 
-
-Even if all input data is correct, this function might error out because Blender cannot derive a valid path. The incomplete path will be printed in the error message.
-
-      update() 
+`update()`
 
 Execute the properties update callback.
 
-  
+> **Note:**
 
-Note
+> This is called when assigning a property, however in rare cases it’s useful to call explicitly.
 
- 
-
-This is called when assigning a property, however in rare cases it’s useful to call explicitly.
-
-     data 
+`data`
 
 The data this property is using, (readonly)
 
-  Type: 
+**Type:**
 
 [`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)
 
-      id_data 
+`id_data`
 
 The [`bpy.types.ID`](bpy.types.ID.html#bpy.types.ID) object this data-block is from or None, (not available for all data types) (readonly)
 
-  Type: 
+**Type:**
 
 [`bpy.types.ID`](bpy.types.ID.html#bpy.types.ID)
 
-      rna_type 
+`rna_type`
 
 The property type for introspection.
 
-  Type: 
+**Type:**
 
 [`bpy.types.Property`](bpy.types.Property.html#bpy.types.Property)
 
-    Special Methods  __eq__(other)  Parameters: 
+Special Methods
 
-other (object) – The other operand.
+`__eq__(other)`
 
-  Return type: 
+**Parameters:**
 
-bool
+**other** (*object*) – The other operand.
 
-      __ge__(other)  Parameters: 
-
-other (Self) – The other operand.
-
-  Return type: 
+**Return type:**
 
 bool
 
-      __gt__(other)  Parameters: 
+`__ge__(other)`
 
-other (Self) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** (*Self*) – The other operand.
+
+**Return type:**
 
 bool
 
-      __hash__()  Return type: 
+`__gt__(other)`
+
+**Parameters:**
+
+**other** (*Self*) – The other operand.
+
+**Return type:**
+
+bool
+
+`__hash__()`
+
+**Return type:**
 
 int
 
-      __le__(other)  Parameters: 
+`__le__(other)`
 
-other (Self) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** (*Self*) – The other operand.
 
-bool
-
-      __lt__(other)  Parameters: 
-
-other (Self) – The other operand.
-
-  Return type: 
+**Return type:**
 
 bool
 
-      __ne__(other)  Parameters: 
+`__lt__(other)`
 
-other (object) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** (*Self*) – The other operand.
+
+**Return type:**
 
 bool
 
-      __repr__()  Return type: 
+`__ne__(other)`
+
+**Parameters:**
+
+**other** (*object*) – The other operand.
+
+**Return type:**
+
+bool
+
+`__repr__()`
+
+**Return type:**
 
 str
 
-      __str__()  Return type: 
+`__str__()`
+
+**Return type:**
 
 str

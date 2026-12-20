@@ -2,102 +2,102 @@
 
 # Boid Operators
 
-   bpy.ops.boid.rule_add(*, type='GOAL') 
+`bpy.ops.boid.rule_add(*, type='GOAL')`
 
 Add a boid rule to the current boid state
 
-  Parameters: 
+**Parameters:**
 
-type (Literal[[Boidrule Type Items](bpy_types_enum_items/boidrule_type_items.html#rna-enum-boidrule-type-items)]) – Type, (optional)
+**type** (Literal[[Boidrule Type Items](bpy_types_enum_items/boidrule_type_items.html#rna-enum-boidrule-type-items)]) – Type, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.boid.rule_del() 
+`bpy.ops.boid.rule_del()`
 
 Delete current boid rule
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.boid.rule_move_down() 
+`bpy.ops.boid.rule_move_down()`
 
 Move boid rule down in the list
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.boid.rule_move_up() 
+`bpy.ops.boid.rule_move_up()`
 
 Move boid rule up in the list
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.boid.state_add() 
+`bpy.ops.boid.state_add()`
 
 Add a boid state to the particle system
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.boid.state_del() 
+`bpy.ops.boid.state_del()`
 
 Delete current boid state
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.boid.state_move_down() 
+`bpy.ops.boid.state_move_down()`
 
 Move boid state down in the list
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.boid.state_move_up() 
+`bpy.ops.boid.state_move_up()`
 
 Move boid state up in the list
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]

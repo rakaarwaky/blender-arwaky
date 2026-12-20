@@ -2,27 +2,15 @@
 
 # UIList(bpy_struct)
 
-  
-
 ## Basic UIList Example
-
- 
 
 This script is the UIList subclass used to show material slots, with a bunch of additional commentaries.
 
- 
-
 Notice the name of the class, this naming convention is similar as the one for panels or menus.
 
-  
+> **Note:**
 
-Note
-
- 
-
-UIList subclasses must be registered for Blender to use them.
-
-  
+> UIList subclasses must be registered for Blender to use them.
 
 ```python
 import bpy
@@ -89,15 +77,9 @@ if __name__ == "__main__":
     register()
 ```
 
-    
-
 ## Advanced UIList Example - Filtering and Reordering
 
- 
-
 This script is an extended version of the `UIList` subclass used to show vertex groups. It is not used ‘as is’, because iterating over all vertices in a ‘draw’ function is a very bad idea for UI performance! However, it’s a good example of how to create/use filtering/reordering callbacks.
-
- 
 
 ```python
 import bpy
@@ -305,280 +287,269 @@ if __name__ == "__main__":
     register()
 ```
 
-  
-
 base class — [`bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)
-
-  
 
 Subclasses
 
-  
-- [ASSETBROWSER_UL_metadata_tags(UIList)](bpy.types.ASSETBROWSER_UL_metadata_tags.html) 
-- [CLIP_UL_tracking_objects(UIList)](bpy.types.CLIP_UL_tracking_objects.html) 
-- [CURVES_UL_attributes(UIList)](bpy.types.CURVES_UL_attributes.html) 
-- [DATA_UL_bone_collections(UIList)](bpy.types.DATA_UL_bone_collections.html) 
-- [FILEBROWSER_UL_dir(UIList)](bpy.types.FILEBROWSER_UL_dir.html) 
-- [GPENCIL_UL_annotation_layer(UIList)](bpy.types.GPENCIL_UL_annotation_layer.html) 
-- [GPENCIL_UL_matslots(UIList)](bpy.types.GPENCIL_UL_matslots.html) 
-- [GREASE_PENCIL_UL_attributes(UIList)](bpy.types.GREASE_PENCIL_UL_attributes.html) 
-- [GREASE_PENCIL_UL_masks(UIList)](bpy.types.GREASE_PENCIL_UL_masks.html) 
-- [IMAGE_UL_render_slots(UIList)](bpy.types.IMAGE_UL_render_slots.html) 
-- [IMAGE_UL_udim_tiles(UIList)](bpy.types.IMAGE_UL_udim_tiles.html) 
-- [MASK_UL_layers(UIList)](bpy.types.MASK_UL_layers.html) 
-- [MATERIAL_UL_matslots(UIList)](bpy.types.MATERIAL_UL_matslots.html) 
-- [MESH_UL_attributes(UIList)](bpy.types.MESH_UL_attributes.html) 
-- [MESH_UL_color_attributes(UIList)](bpy.types.MESH_UL_color_attributes.html) 
-- [MESH_UL_color_attributes_selector(UIList)](bpy.types.MESH_UL_color_attributes_selector.html) 
-- [MESH_UL_uvmaps(UIList)](bpy.types.MESH_UL_uvmaps.html) 
-- [MESH_UL_vgroups(UIList)](bpy.types.MESH_UL_vgroups.html) 
-- [PARTICLE_UL_particle_systems(UIList)](bpy.types.PARTICLE_UL_particle_systems.html) 
-- [PHYSICS_UL_dynapaint_surfaces(UIList)](bpy.types.PHYSICS_UL_dynapaint_surfaces.html) 
-- [POINTCLOUD_UL_attributes(UIList)](bpy.types.POINTCLOUD_UL_attributes.html) 
-- [POSE_UL_selection_set(UIList)](bpy.types.POSE_UL_selection_set.html) 
-- [RENDER_UL_renderviews(UIList)](bpy.types.RENDER_UL_renderviews.html) 
-- [SCENE_UL_gltf2_filter_action(UIList)](bpy.types.SCENE_UL_gltf2_filter_action.html) 
-- [SCENE_UL_keying_set_paths(UIList)](bpy.types.SCENE_UL_keying_set_paths.html) 
-- [TEXTURE_UL_texpaintslots(UIList)](bpy.types.TEXTURE_UL_texpaintslots.html) 
-- [TEXTURE_UL_texslots(UIList)](bpy.types.TEXTURE_UL_texslots.html) 
-- [UI_UL_list(UIList)](bpy.types.UI_UL_list.html) 
-- [USERPREF_UL_extension_repos(UIList)](bpy.types.USERPREF_UL_extension_repos.html) 
-- [VIEWLAYER_UL_aov(UIList)](bpy.types.VIEWLAYER_UL_aov.html) 
-- [VIEWLAYER_UL_linesets(UIList)](bpy.types.VIEWLAYER_UL_linesets.html) 
-- [VOLUME_UL_grids(UIList)](bpy.types.VOLUME_UL_grids.html) 
-- [WORKSPACE_UL_addons_items(UIList)](bpy.types.WORKSPACE_UL_addons_items.html)     class bpy.types.UIList(bpy_struct) 
+- [ASSETBROWSER_UL_metadata_tags(UIList)](bpy.types.ASSETBROWSER_UL_metadata_tags.html)
+- [CLIP_UL_tracking_objects(UIList)](bpy.types.CLIP_UL_tracking_objects.html)
+- [CURVES_UL_attributes(UIList)](bpy.types.CURVES_UL_attributes.html)
+- [DATA_UL_bone_collections(UIList)](bpy.types.DATA_UL_bone_collections.html)
+- [FILEBROWSER_UL_dir(UIList)](bpy.types.FILEBROWSER_UL_dir.html)
+- [GPENCIL_UL_annotation_layer(UIList)](bpy.types.GPENCIL_UL_annotation_layer.html)
+- [GPENCIL_UL_matslots(UIList)](bpy.types.GPENCIL_UL_matslots.html)
+- [GREASE_PENCIL_UL_attributes(UIList)](bpy.types.GREASE_PENCIL_UL_attributes.html)
+- [GREASE_PENCIL_UL_masks(UIList)](bpy.types.GREASE_PENCIL_UL_masks.html)
+- [IMAGE_UL_render_slots(UIList)](bpy.types.IMAGE_UL_render_slots.html)
+- [IMAGE_UL_udim_tiles(UIList)](bpy.types.IMAGE_UL_udim_tiles.html)
+- [MASK_UL_layers(UIList)](bpy.types.MASK_UL_layers.html)
+- [MATERIAL_UL_matslots(UIList)](bpy.types.MATERIAL_UL_matslots.html)
+- [MESH_UL_attributes(UIList)](bpy.types.MESH_UL_attributes.html)
+- [MESH_UL_color_attributes(UIList)](bpy.types.MESH_UL_color_attributes.html)
+- [MESH_UL_color_attributes_selector(UIList)](bpy.types.MESH_UL_color_attributes_selector.html)
+- [MESH_UL_uvmaps(UIList)](bpy.types.MESH_UL_uvmaps.html)
+- [MESH_UL_vgroups(UIList)](bpy.types.MESH_UL_vgroups.html)
+- [PARTICLE_UL_particle_systems(UIList)](bpy.types.PARTICLE_UL_particle_systems.html)
+- [PHYSICS_UL_dynapaint_surfaces(UIList)](bpy.types.PHYSICS_UL_dynapaint_surfaces.html)
+- [POINTCLOUD_UL_attributes(UIList)](bpy.types.POINTCLOUD_UL_attributes.html)
+- [POSE_UL_selection_set(UIList)](bpy.types.POSE_UL_selection_set.html)
+- [PROJECT_UL_variables(UIList)](bpy.types.PROJECT_UL_variables.html)
+- [RENDER_UL_renderviews(UIList)](bpy.types.RENDER_UL_renderviews.html)
+- [SCENE_UL_gltf2_filter_action(UIList)](bpy.types.SCENE_UL_gltf2_filter_action.html)
+- [SCENE_UL_keying_set_paths(UIList)](bpy.types.SCENE_UL_keying_set_paths.html)
+- [TEXTURE_UL_texpaintslots(UIList)](bpy.types.TEXTURE_UL_texpaintslots.html)
+- [TEXTURE_UL_texslots(UIList)](bpy.types.TEXTURE_UL_texslots.html)
+- [UI_UL_list(UIList)](bpy.types.UI_UL_list.html)
+- [USERPREF_UL_extension_repos(UIList)](bpy.types.USERPREF_UL_extension_repos.html)
+- [VIEWLAYER_UL_aov(UIList)](bpy.types.VIEWLAYER_UL_aov.html)
+- [VIEWLAYER_UL_linesets(UIList)](bpy.types.VIEWLAYER_UL_linesets.html)
+- [VOLUME_UL_grids(UIList)](bpy.types.VOLUME_UL_grids.html)
+- [WORKSPACE_UL_addons_items(UIList)](bpy.types.WORKSPACE_UL_addons_items.html)
+
+`class bpy.types.UIList(bpy_struct)`
 
 UI list containing the elements of a collection
 
-   bitflag_filter_item 
+`bitflag_filter_item`
 
 The value of the reserved bitflag ‘FILTER_ITEM’ (in filter_flags values) (in [0, inf], default 0, readonly)
 
-  Type: 
+**Type:**
 
 int
 
-      bitflag_item_never_show 
+`bitflag_item_never_show`
 
 Skip the item from displaying in the list (in [0, inf], default 0, readonly)
 
-  Type: 
+**Type:**
 
 int
 
-      bl_idname 
+`bl_idname`
 
 If this is set, the uilist gets a custom ID, otherwise it takes the name of the class used to define the uilist (for example, if the class name is “OBJECT_UL_vgroups”, and bl_idname is not set by the script, then bl_idname = “OBJECT_UL_vgroups”) (default “”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      filter_name 
+`filter_name`
 
 Only show items matching this name (use ‘*’ as wildcard) (default “”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      layout_type 
+`layout_type`
 
 (default `'DEFAULT'`, readonly)
 
-  Type: 
+**Type:**
 
 Literal[[Uilist Layout Type Items](bpy_types_enum_items/uilist_layout_type_items.html#rna-enum-uilist-layout-type-items)]
 
-      list_id 
+`list_id`
 
 Identifier of the list, if any was passed to the “list_id” parameter of “template_list()” (default “”, readonly, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      use_filter_invert 
+`use_filter_invert`
 
 Invert filtering (show hidden items, and vice versa) (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      use_filter_show 
+`use_filter_show`
 
 Show filtering options (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      use_filter_sort_alpha 
+`use_filter_sort_alpha`
 
 Sort items by their name (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      use_filter_sort_lock 
+`use_filter_sort_lock`
 
 Lock the order of shown items (user cannot change it) (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      use_filter_sort_reverse 
+`use_filter_sort_reverse`
 
 Reverse the order of shown items (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      bl_system_properties_get(*, do_create=False) 
+`bl_system_properties_get(*, do_create=False)`
 
 DEBUG ONLY. Internal access to runtime-defined RNA data storage, intended solely for testing and debugging purposes. Do not access it in regular scripting work, and in particular, do not assume that it contains writable data
 
-  Parameters: 
+**Parameters:**
 
-do_create (bool) – Ensure that system properties are created if they do not exist yet (optional)
+**do_create** (*bool*) – Ensure that system properties are created if they do not exist yet (optional)
 
-  Returns: 
+**Returns:**
 
 The system properties root container, or None if there are no system properties stored in this data yet, and its creation was not requested
 
-  Return type: 
+**Return type:**
 
-[`PropertyGroup`](bpy.types.PropertyGroup.html#bpy.types.PropertyGroup)
+[`PropertyGroup`](bpy.types.PropertyGroup.html#bpy.types.PropertyGroup) | None
 
-      draw_item(context, layout, data, item, icon, active_data, active_property, index, flt_flag) 
+`draw_item(context, layout, data, item, icon, active_data, active_property, index, flt_flag)`
 
 Draw an item in the list (NOTE: when you define your own draw_item function, you may want to check given ‘item’ is of the right type…)
 
-  Parameters:  
-- context ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context 
-- layout ([`UILayout`](bpy.types.UILayout.html#bpy.types.UILayout) | None) – Layout to draw the item (never None) 
-- data ([`AnyType`](bpy.types.AnyType.html#bpy.types.AnyType) | None) – Data from which to take Collection property 
-- item ([`AnyType`](bpy.types.AnyType.html#bpy.types.AnyType) | None) – Item of the collection property 
-- icon (int) – Icon of the item in the collection (in [0, inf]) 
-- active_data ([`AnyType`](bpy.types.AnyType.html#bpy.types.AnyType) | None) – Data from which to take property for the active element (never None) 
-- active_property (str) – Identifier of property in active_data, for the active element (optional for registration, never None) 
-- index (int) – Index of the item in the collection (in [0, inf]) 
-- flt_flag (int) – The filter-flag result for this item (in [0, inf])       draw_filter(context, layout) 
+**Parameters:**
+- **context** ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context
+- **layout** ([`UILayout`](bpy.types.UILayout.html#bpy.types.UILayout)) – Layout to draw the item (never None)
+- **data** ([`AnyType`](bpy.types.AnyType.html#bpy.types.AnyType) | None) – Data from which to take Collection property
+- **item** ([`AnyType`](bpy.types.AnyType.html#bpy.types.AnyType) | None) – Item of the collection property
+- **icon** (*int*) – Icon of the item in the collection (in [0, inf])
+- **active_data** ([`AnyType`](bpy.types.AnyType.html#bpy.types.AnyType)) – Data from which to take property for the active element (never None)
+- **active_property** (*str*) – Identifier of property in active_data, for the active element (optional for registration, never None)
+- **index** (*int*) – Index of the item in the collection (in [0, inf])
+- **flt_flag** (*int*) – The filter-flag result for this item (in [0, inf])
+
+`draw_filter(context, layout)`
 
 Draw filtering options
 
-  Parameters:  
-- context ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context 
-- layout ([`UILayout`](bpy.types.UILayout.html#bpy.types.UILayout) | None) – Layout to draw the item (never None)       filter_items(context, data, property) 
+**Parameters:**
+- **context** ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context
+- **layout** ([`UILayout`](bpy.types.UILayout.html#bpy.types.UILayout)) – Layout to draw the item (never None)
+
+`filter_items(context, data, property)`
 
 Filter and/or re-order items of the collection (output filter results in filter_flags, and reorder results in filter_neworder arrays)
 
-  Parameters:  
-- context ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context 
-- data ([`AnyType`](bpy.types.AnyType.html#bpy.types.AnyType) | None) – Data from which to take Collection property 
-- property (str) – Identifier of property in data, for the collection (never None)   Returns: 
+**Parameters:**
+- **context** ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context
+- **data** ([`AnyType`](bpy.types.AnyType.html#bpy.types.AnyType) | None) – Data from which to take Collection property
+- **property** (*str*) – Identifier of property in data, for the collection (never None)
+
+**Returns:**
 
 `filter_flags`, An array of filter flags, one for each item in the collection (NOTE: The upper 16 bits, including FILTER_ITEM, are reserved, only use the lower 16 bits for custom usages), [`bpy_prop_array`](bpy.types.bpy_prop_array.html#bpy.types.bpy_prop_array)[int]
 
- 
-
 `filter_neworder`, An array of indices, one for each item in the collection, mapping the org index to the new one, [`bpy_prop_array`](bpy.types.bpy_prop_array.html#bpy.types.bpy_prop_array)[int]
 
-  Return type: 
+**Return type:**
 
 tuple[[`bpy_prop_array`](bpy.types.bpy_prop_array.html#bpy.types.bpy_prop_array)[int], [`bpy_prop_array`](bpy.types.bpy_prop_array.html#bpy.types.bpy_prop_array)[int]]
 
-      classmethod append(draw_func) 
+`classmethod append(draw_func)`
 
-Append a draw function to this menu, takes the same arguments as the menus draw function
+Append a draw function to this UI element.
 
-  Parameters: 
+The function is called after the `draw()` of the element. It must have two arguments: the element instance and the current context.
 
-draw_func (Callable[[Self, [`Context`](bpy.types.Context.html#bpy.types.Context)], None]) – Draw function to append.
+**Parameters:**
 
-      classmethod is_extended() 
+**draw_func** (Callable[[Self, [`Context`](bpy.types.Context.html#bpy.types.Context)], None]) – Draw function to append.
 
-Test if any draw function has been added via `append()` or `prepend()`.
+`classmethod is_extended()`
 
-  Returns: 
+Test if any draw function has been added via [`append()`](#bpy.types.UIList.append) or [`prepend()`](#bpy.types.UIList.prepend).
+
+**Returns:**
 
 True when at least one draw function has been added.
 
-  Return type: 
+**Return type:**
 
 bool
 
-      classmethod prepend(draw_func) 
+`classmethod prepend(draw_func)`
 
-Prepend a draw function to this menu, takes the same arguments as the menus draw function
+Prepend a draw function to this UI element.
 
-  Parameters: 
+The function is called before the `draw()` of the element. It must have two arguments: the element instance and the current context.
 
-draw_func (Callable[[Self, [`Context`](bpy.types.Context.html#bpy.types.Context)], None]) – Draw function to prepend.
+**Parameters:**
 
-      classmethod remove(draw_func) 
+**draw_func** (Callable[[Self, [`Context`](bpy.types.Context.html#bpy.types.Context)], None]) – Draw function to prepend.
 
-Remove a draw function that has been added to this menu.
+`classmethod remove(draw_func)`
 
-  Parameters: 
+Remove a draw function that has been added to this UI element.
 
-draw_func (Callable[[Self, [`Context`](bpy.types.Context.html#bpy.types.Context)], None]) – Draw function previously registered via `append()` or `prepend()`.
+**Parameters:**
 
-      classmethod bl_rna_get_subclass(id, default=None, /)  Parameters:  
-- id (str) – The RNA type identifier. 
-- default ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.   Returns: 
+**draw_func** (Callable[[Self, [`Context`](bpy.types.Context.html#bpy.types.Context)], None]) – Draw function previously registered via [`append()`](#bpy.types.UIList.append) or [`prepend()`](#bpy.types.UIList.prepend).
+
+`classmethod bl_rna_get_subclass(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.
+
+**Returns:**
 
 The RNA type or default when not found.
 
-  Return type: 
+**Return type:**
 
 [`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct)
 
-      classmethod bl_rna_get_subclass_py(id, default=None, /)  Parameters:  
-- id (str) – The RNA type identifier. 
-- default (type | None) – The value to return when not found.   Returns: 
+`classmethod bl_rna_get_subclass_py(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** (*type** | **None*) – The value to return when not found.
+
+**Returns:**
 
 The class or default when not found.
 
-  Return type: 
+**Return type:**
 
 type
 
-      
-
 ### Inherited Properties
 
-  
-- [`bpy_struct.id_data`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_data)       
+| - `bpy_struct.id_data` |  |
+| --- | --- |
 
 ### Inherited Functions
 
-  
-- [`bpy_struct.as_pointer`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.as_pointer) 
-- [`bpy_struct.driver_add`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.driver_add) 
-- [`bpy_struct.driver_remove`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.driver_remove) 
-- [`bpy_struct.get`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.get) 
-- [`bpy_struct.id_properties_clear`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_clear) 
-- [`bpy_struct.id_properties_ensure`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_ensure) 
-- [`bpy_struct.id_properties_ui`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_ui) 
-- [`bpy_struct.is_property_hidden`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_hidden) 
-- [`bpy_struct.is_property_overridable_library`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_overridable_library) 
-- [`bpy_struct.is_property_readonly`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_readonly) 
-- [`bpy_struct.is_property_set`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_set) 
-- [`bpy_struct.items`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.items)   
-- [`bpy_struct.keyframe_delete`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keyframe_delete) 
-- [`bpy_struct.keyframe_insert`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keyframe_insert) 
-- [`bpy_struct.keys`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keys) 
-- [`bpy_struct.path_from_id`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_from_id) 
-- [`bpy_struct.path_from_module`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_from_module) 
-- [`bpy_struct.path_resolve`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_resolve) 
-- [`bpy_struct.pop`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.pop) 
-- [`bpy_struct.property_overridable_library_set`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.property_overridable_library_set) 
-- [`bpy_struct.property_unset`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.property_unset) 
-- [`bpy_struct.rna_ancestors`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.rna_ancestors) 
-- [`bpy_struct.type_recast`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.type_recast) 
-- [`bpy_struct.values`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.values)
+| - `bpy_struct.as_pointer` - `bpy_struct.driver_add` - `bpy_struct.driver_remove` - `bpy_struct.get` - `bpy_struct.id_properties_clear` - `bpy_struct.id_properties_ensure` - `bpy_struct.id_properties_ui` - `bpy_struct.is_property_hidden` - `bpy_struct.is_property_overridable_library` - `bpy_struct.is_property_readonly` - `bpy_struct.is_property_set` - `bpy_struct.items` | - `bpy_struct.keyframe_delete` - `bpy_struct.keyframe_insert` - `bpy_struct.keys` - `bpy_struct.path_from_id` - `bpy_struct.path_from_module` - `bpy_struct.path_resolve` - `bpy_struct.pop` - `bpy_struct.property_overridable_library_set` - `bpy_struct.property_unset` - `bpy_struct.rna_ancestors` - `bpy_struct.type_recast` - `bpy_struct.values` |
+| --- | --- |

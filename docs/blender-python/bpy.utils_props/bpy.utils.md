@@ -2,130 +2,115 @@
 
 # Utilities (bpy.utils)
 
- 
-
 This module contains utility functions specific to blender but not associated with blenders internal data.
-
-  
 
 Submodules
 
-  
-- [bpy.utils submodule (bpy.utils.previews)](bpy.utils.previews.html) 
-- [bpy.utils submodule (bpy.utils.units)](bpy.utils.units.html)     bpy.utils.blend_paths(*, absolute=False, packed=False, local=False) 
+- [bpy.utils submodule (bpy.utils.previews)](bpy.utils.previews.html)
+- [bpy.utils submodule (bpy.utils.units)](bpy.utils.units.html)
+
+`bpy.utils.blend_paths(*, absolute=False, packed=False, local=False)`
 
 Returns a list of paths to external files referenced by the loaded .blend file.
 
-  Parameters:  
-- absolute (bool) – When true the paths returned are made absolute. 
-- packed (bool) – When true include file paths for packed data. 
-- local (bool) – When true skip linked library paths.   Returns: 
+**Parameters:**
+- **absolute** (*bool*) – When true the paths returned are made absolute.
+- **packed** (*bool*) – When true include file paths for packed data.
+- **local** (*bool*) – When true skip linked library paths.
+
+**Returns:**
 
 path list.
 
-  Return type: 
+**Return type:**
 
 list[str]
 
-      bpy.utils.escape_identifier(string) 
+`bpy.utils.escape_identifier(string)`
 
 Simple string escaping function used for animation paths.
 
-  Parameters: 
+**Parameters:**
 
-string (str) – text
+**string** (*str*) – text
 
-  Returns: 
+**Returns:**
 
 The escaped string.
 
-  Return type: 
+**Return type:**
 
 str
 
-      bpy.utils.flip_name(name, *, strip_digits=False) 
+`bpy.utils.flip_name(name, *, strip_digits=False)`
 
 Flip a name between left/right sides, useful for mirroring bone names.
 
-  Parameters:  
-- name (str) – Bone name to flip. 
-- strip_digits (bool) – Whether to remove `.###` suffix.   Returns: 
+**Parameters:**
+- **name** (*str*) – Bone name to flip.
+- **strip_digits** (*bool*) – Whether to remove `.###` suffix.
+
+**Returns:**
 
 The flipped name.
 
-  Return type: 
+**Return type:**
 
 str
 
-      bpy.utils.unescape_identifier(string) 
+`bpy.utils.unescape_identifier(string)`
 
-Simple string un-escape function used for animation paths. This performs the reverse of `escape_identifier()`.
+Simple string un-escape function used for animation paths. This performs the reverse of [`escape_identifier()`](#bpy.utils.escape_identifier).
 
-  Parameters: 
+**Parameters:**
 
-string (str) – text
+**string** (*str*) – text
 
-  Returns: 
+**Returns:**
 
 The un-escaped string.
 
-  Return type: 
+**Return type:**
 
 str
 
-      bpy.utils.register_class(cls) 
+`bpy.utils.register_class(cls)`
 
 Register a subclass of a Blender type class.
 
-  Parameters: 
+**Parameters:**
 
-cls (type[[`bpy.types.Panel`](bpy.types.Panel.html#bpy.types.Panel) | [`bpy.types.UIList`](bpy.types.UIList.html#bpy.types.UIList) | [`bpy.types.Menu`](bpy.types.Menu.html#bpy.types.Menu) | [`bpy.types.Header`](bpy.types.Header.html#bpy.types.Header) | [`bpy.types.Operator`](bpy.types.Operator.html#bpy.types.Operator) | [`bpy.types.KeyingSetInfo`](bpy.types.KeyingSetInfo.html#bpy.types.KeyingSetInfo) | [`bpy.types.RenderEngine`](bpy.types.RenderEngine.html#bpy.types.RenderEngine) | [`bpy.types.AssetShelf`](bpy.types.AssetShelf.html#bpy.types.AssetShelf) | [`bpy.types.FileHandler`](bpy.types.FileHandler.html#bpy.types.FileHandler) | [`bpy.types.PropertyGroup`](bpy.types.PropertyGroup.html#bpy.types.PropertyGroup) | [`bpy.types.AddonPreferences`](bpy.types.AddonPreferences.html#bpy.types.AddonPreferences) | [`bpy.types.NodeTree`](bpy.types.NodeTree.html#bpy.types.NodeTree) | [`bpy.types.Node`](bpy.types.Node.html#bpy.types.Node) | [`bpy.types.NodeSocket`](bpy.types.NodeSocket.html#bpy.types.NodeSocket) | [`bpy.types.Gizmo`](bpy.types.Gizmo.html#bpy.types.Gizmo) | [`bpy.types.GizmoGroup`](bpy.types.GizmoGroup.html#bpy.types.GizmoGroup)]) – Registerable Blender class type.
+**cls** (type[[`bpy.types.Panel`](bpy.types.Panel.html#bpy.types.Panel) | [`bpy.types.UIList`](bpy.types.UIList.html#bpy.types.UIList) | [`bpy.types.Menu`](bpy.types.Menu.html#bpy.types.Menu) | [`bpy.types.Header`](bpy.types.Header.html#bpy.types.Header) | [`bpy.types.Operator`](bpy.types.Operator.html#bpy.types.Operator) | [`bpy.types.KeyingSetInfo`](bpy.types.KeyingSetInfo.html#bpy.types.KeyingSetInfo) | [`bpy.types.RenderEngine`](bpy.types.RenderEngine.html#bpy.types.RenderEngine) | [`bpy.types.AssetShelf`](bpy.types.AssetShelf.html#bpy.types.AssetShelf) | [`bpy.types.FileHandler`](bpy.types.FileHandler.html#bpy.types.FileHandler) | [`bpy.types.PropertyGroup`](bpy.types.PropertyGroup.html#bpy.types.PropertyGroup) | [`bpy.types.AddonPreferences`](bpy.types.AddonPreferences.html#bpy.types.AddonPreferences) | [`bpy.types.NodeTree`](bpy.types.NodeTree.html#bpy.types.NodeTree) | [`bpy.types.Node`](bpy.types.Node.html#bpy.types.Node) | [`bpy.types.NodeSocket`](bpy.types.NodeSocket.html#bpy.types.NodeSocket) | [`bpy.types.Gizmo`](bpy.types.Gizmo.html#bpy.types.Gizmo) | [`bpy.types.GizmoGroup`](bpy.types.GizmoGroup.html#bpy.types.GizmoGroup)]) – Registerable Blender class type.
 
-  Raises: 
+**Raises:**
 
-ValueError – if the class is not a subclass of a registerable blender class.
+**ValueError** – if the class is not a subclass of a registerable blender class.
 
-    
+> **Note:**
 
-Note
+> If the class has a *register* class method it will be called before registration.
 
- 
-
-If the class has a register class method it will be called before registration.
-
-     bpy.utils.register_cli_command(id, execute) 
+`bpy.utils.register_cli_command(id, execute)`
 
 Register a command, accessible via the (`-c` / `--command`) command-line argument.
 
-  Parameters:  
-- id (str) – 
+**Parameters:**
+- **id** (*str*) – The command identifier (must pass an `str.isidentifier` check). If the `id` is already registered, a warning is printed and the command is inaccessible to prevent accidents invoking the wrong command.
+- **execute** (*Callable**[**[**list**[**str**]**]**, **int**]*) – Callback, taking a single list of strings and returns an int. The arguments are built from all command-line arguments following the command id. The return value should be 0 for success, 1 on failure (specific error codes from the `os` module can also be used).
 
-The command identifier (must pass an `str.isidentifier` check).
+**Returns:**
 
- 
-
-If the `id` is already registered, a warning is printed and the command is inaccessible to prevent accidents invoking the wrong command. 
-- execute (Callable[[list[str]], int]) – Callback, taking a single list of strings and returns an int. The arguments are built from all command-line arguments following the command id. The return value should be 0 for success, 1 on failure (specific error codes from the `os` module can also be used).   Returns: 
-
-The command handle which can be passed to `unregister_cli_command()`.
-
- 
+The command handle which can be passed to [`unregister_cli_command()`](#bpy.utils.unregister_cli_command).
 
 This uses Python’s capsule type however the result should be considered an opaque handle only used for unregistering.
 
-  Return type: 
+**Return type:**
 
 Any
 
-   
-
-Custom Commands
-
- 
+**Custom Commands**
 
 Registering commands makes it possible to conveniently expose command line functionality via commands passed to (`-c` / `--command`).
-
- 
 
 ```python
 import os
@@ -208,19 +193,11 @@ if __name__ == "__main__":
     register()
 ```
 
-  
-
-Using Python Argument Parsing
-
- 
+**Using Python Argument Parsing**
 
 This example shows how the Python `argparse` module can be used with a custom command.
 
- 
-
 Using `argparse` is generally recommended as it has many useful utilities and generates a `--help` message for your command.
-
- 
 
 ```python
 import os
@@ -283,435 +260,437 @@ if __name__ == "__main__":
     register()
 ```
 
-     bpy.utils.unregister_cli_command(handle) 
+`bpy.utils.unregister_cli_command(handle)`
 
 Unregister a CLI command.
 
-  Parameters: 
+**Parameters:**
 
-handle (Any) – The return value of `register_cli_command()`.
+**handle** (*Any*) – The return value of [`register_cli_command()`](#bpy.utils.register_cli_command).
 
-      bpy.utils.resource_path(type, *, major=None, minor=None) 
+`bpy.utils.resource_path(type, *, major=None, minor=None)`
 
 Return the base path for storing system files.
 
-  Parameters:  
-- type (Literal['USER', 'LOCAL', 'SYSTEM', 'SYSTEM_LIBS']) – The resource type. 
-- major (int | None) – Major version. None (the default) uses `bpy.app.version[0]`. 
-- minor (int | None) – Minor version. None (the default) uses `bpy.app.version[1]`.   Returns: 
+**Parameters:**
+- **type** (*Literal**[**'USER'**, **'LOCAL'**, **'SYSTEM'**, **'SYSTEM_LIBS'**]*) – The resource type.
+- **major** (*int** | **None*) – Major version. None (the default) uses `bpy.app.version[0]`.
+- **minor** (*int** | **None*) – Minor version. None (the default) uses `bpy.app.version[1]`.
+
+**Returns:**
 
 the resource path (not necessarily existing).
 
-  Return type: 
+**Return type:**
 
 str
 
-    
+> **Note:**
 
-Note
+> `SYSTEM_LIBS` mirrors `SYSTEM` but resolves to the directory for architecture-dependent libraries (typically under `/usr/lib/...` rather than `/usr/share/...`). It is an empty string on builds without a separate library directory, such as portable builds and the Python module.
 
- 
-
-`SYSTEM_LIBS` mirrors `SYSTEM` but resolves to the directory for architecture-dependent libraries (typically under `/usr/lib/...` rather than `/usr/share/...`). It is an empty string on builds without a separate library directory, such as portable builds and the Python module.
-
-     bpy.utils.unregister_class(cls) 
+`bpy.utils.unregister_class(cls)`
 
 Unload the Python class from blender.
 
-  Parameters: 
+**Parameters:**
 
-cls (type[[`bpy.types.Panel`](bpy.types.Panel.html#bpy.types.Panel) | [`bpy.types.UIList`](bpy.types.UIList.html#bpy.types.UIList) | [`bpy.types.Menu`](bpy.types.Menu.html#bpy.types.Menu) | [`bpy.types.Header`](bpy.types.Header.html#bpy.types.Header) | [`bpy.types.Operator`](bpy.types.Operator.html#bpy.types.Operator) | [`bpy.types.KeyingSetInfo`](bpy.types.KeyingSetInfo.html#bpy.types.KeyingSetInfo) | [`bpy.types.RenderEngine`](bpy.types.RenderEngine.html#bpy.types.RenderEngine) | [`bpy.types.AssetShelf`](bpy.types.AssetShelf.html#bpy.types.AssetShelf) | [`bpy.types.FileHandler`](bpy.types.FileHandler.html#bpy.types.FileHandler) | [`bpy.types.PropertyGroup`](bpy.types.PropertyGroup.html#bpy.types.PropertyGroup) | [`bpy.types.AddonPreferences`](bpy.types.AddonPreferences.html#bpy.types.AddonPreferences) | [`bpy.types.NodeTree`](bpy.types.NodeTree.html#bpy.types.NodeTree) | [`bpy.types.Node`](bpy.types.Node.html#bpy.types.Node) | [`bpy.types.NodeSocket`](bpy.types.NodeSocket.html#bpy.types.NodeSocket) | [`bpy.types.Gizmo`](bpy.types.Gizmo.html#bpy.types.Gizmo) | [`bpy.types.GizmoGroup`](bpy.types.GizmoGroup.html#bpy.types.GizmoGroup)]) – Blender type class, see `bpy.utils.register_class()` for classes which can be registered.
+**cls** (type[[`bpy.types.Panel`](bpy.types.Panel.html#bpy.types.Panel) | [`bpy.types.UIList`](bpy.types.UIList.html#bpy.types.UIList) | [`bpy.types.Menu`](bpy.types.Menu.html#bpy.types.Menu) | [`bpy.types.Header`](bpy.types.Header.html#bpy.types.Header) | [`bpy.types.Operator`](bpy.types.Operator.html#bpy.types.Operator) | [`bpy.types.KeyingSetInfo`](bpy.types.KeyingSetInfo.html#bpy.types.KeyingSetInfo) | [`bpy.types.RenderEngine`](bpy.types.RenderEngine.html#bpy.types.RenderEngine) | [`bpy.types.AssetShelf`](bpy.types.AssetShelf.html#bpy.types.AssetShelf) | [`bpy.types.FileHandler`](bpy.types.FileHandler.html#bpy.types.FileHandler) | [`bpy.types.PropertyGroup`](bpy.types.PropertyGroup.html#bpy.types.PropertyGroup) | [`bpy.types.AddonPreferences`](bpy.types.AddonPreferences.html#bpy.types.AddonPreferences) | [`bpy.types.NodeTree`](bpy.types.NodeTree.html#bpy.types.NodeTree) | [`bpy.types.Node`](bpy.types.Node.html#bpy.types.Node) | [`bpy.types.NodeSocket`](bpy.types.NodeSocket.html#bpy.types.NodeSocket) | [`bpy.types.Gizmo`](bpy.types.Gizmo.html#bpy.types.Gizmo) | [`bpy.types.GizmoGroup`](bpy.types.GizmoGroup.html#bpy.types.GizmoGroup)]) – Blender type class, see [`bpy.utils.register_class()`](#bpy.utils.register_class) for classes which can be registered.
 
-    
+> **Note:**
 
-Note
+> If the class has an *unregister* class method it will be called before unregistering.
 
- 
-
-If the class has an unregister class method it will be called before unregistering.
-
-     bpy.utils.keyconfig_init() 
+`bpy.utils.keyconfig_init()`
 
 Initialize and refresh key configurations, called from the Blender window manager on startup and refresh.
 
-    bpy.utils.keyconfig_set(filepath, *, report=None) 
+`bpy.utils.keyconfig_set(filepath, *, report=None)`
 
 Load and activate a key configuration from a file.
 
-  Parameters:  
-- filepath (str) – The file path to the key configuration preset. 
-- report (Callable[[set[str], str], None] | None) – An optional callable for reporting errors.       bpy.utils.load_scripts(*, reload_scripts=False, refresh_scripts=False, extensions=True) 
+**Parameters:**
+- **filepath** (*str*) – The file path to the key configuration preset.
+- **report** (*Callable**[**[**set**[**str**]**, **str**]**, **None**] **| **None*) – An optional callable for reporting errors.
+
+`bpy.utils.load_scripts(*, reload_scripts=False, refresh_scripts=False, extensions=True)`
 
 Load scripts and run each modules register function.
 
-  Parameters:  
-- reload_scripts (bool) – Causes all scripts to have their unregister method called before loading. 
-- refresh_scripts (bool) – only load scripts which are not already loaded as modules. 
-- extensions (bool) – Loads additional scripts (add-ons & app-templates).       bpy.utils.modules_from_path(path, loaded_modules) 
+**Parameters:**
+- **reload_scripts** (*bool*) – Causes all scripts to have their unregister method called before loading.
+- **refresh_scripts** (*bool*) – only load scripts which are not already loaded as modules.
+- **extensions** (*bool*) – Loads additional scripts (add-ons & app-templates).
+
+`bpy.utils.modules_from_path(path, loaded_modules)`
 
 Load all modules in a path and return them as a list.
 
-  Parameters:  
-- path (str) – this path is scanned for scripts and packages. 
-- loaded_modules (set[str]) – already loaded module names, files matching these names will be ignored.   Returns: 
+**Parameters:**
+- **path** (*str*) – this path is scanned for scripts and packages.
+- **loaded_modules** (*set**[**str**]*) – already loaded module names, files matching these names will be ignored.
+
+**Returns:**
 
 all loaded modules.
 
-  Return type: 
+**Return type:**
 
 list[ModuleType]
 
-      bpy.utils.preset_find(name, preset_path, *, display_name=False, ext='.py') 
+`bpy.utils.preset_find(name, preset_path, *, display_name=False, ext='.py')`
 
 Search for a preset by name.
 
-  Parameters:  
-- name (str) – The preset name. 
-- preset_path (str) – The preset subdirectory (e.g. `"keyconfig"`). 
-- display_name (bool) – When True, search by display name instead of filename. 
-- ext (str) – The file extension for the preset.   Returns: 
+**Parameters:**
+- **name** (*str*) – The preset name.
+- **preset_path** (*str*) – The preset subdirectory (e.g. `"keyconfig"`).
+- **display_name** (*bool*) – When True, search by display name instead of filename.
+- **ext** (*str*) – The file extension for the preset.
+
+**Returns:**
 
 The file path of the preset or None if not found.
 
-  Return type: 
+**Return type:**
 
 str | None
 
-      bpy.utils.preset_paths(subdir) 
+`bpy.utils.preset_paths(subdir)`
 
 Returns a list of paths for a specific preset.
 
-  Parameters: 
+**Parameters:**
 
-subdir (str) – preset subdirectory (must not be an absolute path).
+**subdir** (*str*) – preset subdirectory (must not be an absolute path).
 
-  Returns: 
+**Returns:**
 
 Script paths.
 
-  Return type: 
+**Return type:**
 
 list[str]
 
-      bpy.utils.refresh_script_paths() 
+`bpy.utils.refresh_script_paths()`
 
 Run this after creating new script paths to update sys.path
 
-    bpy.utils.app_template_paths(*, path=None) 
+`bpy.utils.app_template_paths(*, path=None)`
 
 Returns valid application template paths.
 
-  Parameters: 
+**Parameters:**
 
-path (str | None) – Optional subdir.
+**path** (*str** | **None*) – Optional subdir.
 
-  Returns: 
+**Returns:**
 
 App template paths.
 
-  Return type: 
+**Return type:**
 
 Iterator[str]
 
-      bpy.utils.time_from_frame(frame, *, fps=None, fps_base=None) 
+`bpy.utils.time_from_frame(frame, *, fps=None, fps_base=None)`
 
 Returns the time from a frame number.
 
- 
+If *fps* and *fps_base* are not given the current scene is used.
 
-If fps and fps_base are not given the current scene is used.
+**Parameters:**
+- **frame** (*int** | **float*) – number.
+- **fps** (*float** | **None*) – Frames per second, if not given the current scene is used.
+- **fps_base** (*float** | **None*) – Frames per second base, if not given the current scene is used.
 
-  Parameters:  
-- frame (int | float) – number. 
-- fps (float | None) – Frames per second, if not given the current scene is used. 
-- fps_base (float | None) – Frames per second base, if not given the current scene is used.   Returns: 
+**Returns:**
 
 the time in seconds.
 
-  Return type: 
+**Return type:**
 
 datetime.timedelta
 
-      bpy.utils.register_manual_map(manual_hook) 
+`bpy.utils.register_manual_map(manual_hook)`
 
 Register a function to provide manual URL mappings.
 
-  Parameters: 
+**Parameters:**
 
-manual_hook (Callable[[], tuple[str, list[tuple[str, str]]]]) – A callable that returns `(prefix, mapping)` where mapping is a sequence of `(pattern, url)` pairs.
+**manual_hook** (*Callable**[**[**]**, **tuple**[**str**, **list**[**tuple**[**str**, **str**]**]**]**]*) – A callable that returns `(prefix, mapping)` where *mapping* is a sequence of `(pattern, url)` pairs.
 
-      bpy.utils.unregister_manual_map(manual_hook) 
+`bpy.utils.unregister_manual_map(manual_hook)`
 
 Unregister a previously registered manual map hook.
 
-  Parameters: 
+**Parameters:**
 
-manual_hook (Callable[[], tuple[str, list[tuple[str, str]]]]) – The hook function to remove.
+**manual_hook** (*Callable**[**[**]**, **tuple**[**str**, **list**[**tuple**[**str**, **str**]**]**]**]*) – The hook function to remove.
 
-      bpy.utils.register_preset_path(path) 
+`bpy.utils.register_preset_path(path)`
 
 Register a preset search path.
 
-  Parameters: 
+**Parameters:**
 
-path (str) – 
+**path** (*str*) –
 
 preset directory (must be an absolute path).
-
- 
 
 This path must contain a “presets” subdirectory which will typically contain presets for add-ons.
 
- 
-
 You may call `bpy.utils.register_preset_path(os.path.dirname(__file__))` from an add-ons `__init__.py` file. When the `__init__.py` is in the same location as a `presets` directory. For example an operators preset would be located under: `presets/operator/{operator.id}/` where `operator.id` is the `bl_idname` of the operator.
 
-  Returns: 
+**Returns:**
 
 success
 
-  Return type: 
+**Return type:**
 
 bool
 
-      bpy.utils.unregister_preset_path(path) 
+`bpy.utils.unregister_preset_path(path)`
 
 Unregister a preset search path.
 
-  Parameters: 
+**Parameters:**
 
-path (str) – 
+**path** (*str*) –
 
 preset directory (must be an absolute path).
 
- 
-
 This must match the registered path exactly.
 
-  Returns: 
+**Returns:**
 
 success
 
-  Return type: 
+**Return type:**
 
 bool
 
-      bpy.utils.register_classes_factory(classes) 
+`bpy.utils.register_classes_factory(classes)`
 
 Utility function to create register and unregister functions which simply registers and unregisters a sequence of classes.
 
-  Parameters: 
+**Parameters:**
 
-classes (Sequence[type]) – Sequence of classes to register and unregister.
+**classes** (*Sequence**[**type**]*) – Sequence of classes to register and unregister.
 
-  Returns: 
+**Returns:**
 
 register and unregister functions.
 
-  Return type: 
+**Return type:**
 
 tuple[Callable[[], None], Callable[[], None]]
 
-      bpy.utils.register_submodule_factory(module_name, submodule_names) 
+`bpy.utils.register_submodule_factory(module_name, submodule_names)`
 
 Utility function to create register and unregister functions which simply load submodules, calling their register & unregister functions.
 
-  
+> **Note:**
 
-Note
+> Modules are registered in the order given, unregistered in reverse order.
 
- 
+**Parameters:**
+- **module_name** (*str*) – The module name, typically `__name__`.
+- **submodule_names** (*list**[**str**]*) – List of submodule names to load and unload.
 
-Modules are registered in the order given, unregistered in reverse order.
-
-   Parameters:  
-- module_name (str) – The module name, typically `__name__`. 
-- submodule_names (list[str]) – List of submodule names to load and unload.   Returns: 
+**Returns:**
 
 register and unregister functions.
 
-  Return type: 
+**Return type:**
 
 tuple[Callable[[], None], Callable[[], None]]
 
-      bpy.utils.register_tool(tool_cls, *, after=None, separator=False, group=False) 
+`bpy.utils.register_tool(tool_cls, *, after=None, separator=False, group=False)`
 
 Register a tool in the toolbar.
 
-  Parameters:  
-- tool_cls (type[[`bpy.types.WorkSpaceTool`](bpy.types.WorkSpaceTool.html#bpy.types.WorkSpaceTool)]) – A tool subclass. 
-- after (Sequence[str] | set[str] | None) – Optional identifiers this tool will be added after. 
-- separator (bool) – When true, add a separator before this tool. 
-- group (bool) – When true, add a new nested group of tools.       bpy.utils.make_rna_paths(struct_name, prop_name, enum_name) 
+**Parameters:**
+- **tool_cls** (type[[`bpy.types.WorkSpaceTool`](bpy.types.WorkSpaceTool.html#bpy.types.WorkSpaceTool)]) – A tool subclass.
+- **after** (*Sequence**[**str**] **| **set**[**str**] **| **None*) – Optional identifiers this tool will be added after.
+- **separator** (*bool*) – When true, add a separator before this tool.
+- **group** (*bool*) – When true, add a new nested group of tools.
+
+`bpy.utils.make_rna_paths(struct_name, prop_name, enum_name)`
 
 Create RNA “paths” from given names.
 
-  Parameters:  
-- struct_name (str) – Name of a RNA struct (like e.g. “Scene”). 
-- prop_name (str) – Name of a RNA struct’s property. 
-- enum_name (str) – Name of a RNA enum identifier.   Returns: 
+**Parameters:**
+- **struct_name** (*str*) – Name of a RNA struct (like e.g. “Scene”).
+- **prop_name** (*str*) – Name of a RNA struct’s property.
+- **enum_name** (*str*) – Name of a RNA enum identifier.
+
+**Returns:**
 
 A triple of three “RNA paths” (most_complete_path, “struct.prop”, “struct.prop:’enum’”). If no enum_name is given, the third element will always be empty.
 
-  Return type: 
+**Return type:**
 
 tuple[str, str, str]
 
-      bpy.utils.manual_map() 
+`bpy.utils.manual_map()`
 
 Yield manual URL mappings from all registered hooks.
 
-  Returns: 
+**Returns:**
 
 An iterator of `(prefix, mapping)` pairs.
 
-  Return type: 
+**Return type:**
 
 Iterator[tuple[str, list[tuple[str, str]]]]
 
-      bpy.utils.manual_language_code(default='en')  Parameters: 
+`bpy.utils.manual_language_code(default='en')`
 
-default (str) – The fallback language code to use when the current language is unavailable.
+**Parameters:**
 
-  Returns: 
+**default** (*str*) – The fallback language code to use when the current language is unavailable.
+
+**Returns:**
 
 The language code used for user manual URL component based on the current language user-preference, falling back to the `default` when unavailable.
 
-  Return type: 
+**Return type:**
 
 str
 
-      bpy.utils.script_path_user() 
+`bpy.utils.script_path_user()`
 
 Return the user script path or None.
 
-  Returns: 
+**Returns:**
 
 The user script path, or None if not found.
 
-  Return type: 
+**Return type:**
 
 str | None
 
-      bpy.utils.extension_path_user(package, *, path='', create=False) 
+`bpy.utils.extension_path_user(package, *, path='', create=False)`
 
 Return a user writable directory associated with an extension.
 
-  
+> **Note:**
 
-Note
+> This allows each extension to have its own user directory to store files.
 
- 
+> The location of the extension it self is not a suitable place to store files because it is cleared each upgrade and the users may not have write permissions to the repository (typically “System” repositories).
 
-This allows each extension to have its own user directory to store files.
+**Parameters:**
+- **package** (*str*) – The `__package__` of the extension.
+- **path** (*str*) – Optional subdirectory.
+- **create** (*bool*) – Treat the path as a directory and create it if its not existing.
 
- 
-
-The location of the extension it self is not a suitable place to store files because it is cleared each upgrade and the users may not have write permissions to the repository (typically “System” repositories).
-
-   Parameters:  
-- package (str) – The `__package__` of the extension. 
-- path (str) – Optional subdirectory. 
-- create (bool) – Treat the path as a directory and create it if its not existing.   Returns: 
+**Returns:**
 
 a path.
 
-  Return type: 
+**Return type:**
 
 str
 
-      bpy.utils.script_paths(*, subdir=None, user_pref=True, check_all=False, use_user=True, use_system_environment=True) 
+`bpy.utils.script_paths(*, subdir=None, user_pref=True, check_all=False, use_user=True, use_system_environment=True)`
 
 Returns a list of valid script paths.
 
-  Parameters:  
-- subdir (str | None) – Optional subdir. 
-- user_pref (bool) – Include the user preference script paths. 
-- check_all (bool) – Include local, user and system paths rather just the paths Blender uses. 
-- use_user (bool) – Include user paths 
-- use_system_environment (bool) – Include BLENDER_SYSTEM_SCRIPTS variable path   Returns: 
+**Parameters:**
+- **subdir** (*str** | **None*) – Optional subdir.
+- **user_pref** (*bool*) – Include the user preference script paths.
+- **check_all** (*bool*) – Include local, user and system paths rather just the paths Blender uses.
+- **use_user** (*bool*) – Include user paths
+- **use_system_environment** (*bool*) – Include BLENDER_SYSTEM_SCRIPTS variable path
+
+**Returns:**
 
 script paths.
 
-  Return type: 
+**Return type:**
 
 list[str]
 
-      bpy.utils.smpte_from_frame(frame, *, fps=None, fps_base=None) 
+`bpy.utils.smpte_from_frame(frame, *, fps=None, fps_base=None)`
 
-Returns an SMPTE formatted string from the frame: `HH:MM:SS:FF`.
+Returns an SMPTE formatted string from the *frame*: `HH:MM:SS:FF`.
 
- 
+If *fps* and *fps_base* are not given the current scene is used.
 
-If fps and fps_base are not given the current scene is used.
+**Parameters:**
+- **frame** (*int** | **float*) – frame number.
+- **fps** (*float** | **None*) – Frames per second, if not given the current scene is used.
+- **fps_base** (*float** | **None*) – Frames per second base, if not given the current scene is used.
 
-  Parameters:  
-- frame (int | float) – frame number. 
-- fps (float | None) – Frames per second, if not given the current scene is used. 
-- fps_base (float | None) – Frames per second base, if not given the current scene is used.   Returns: 
-
-the frame string.
-
-  Return type: 
-
-str
-
-      bpy.utils.smpte_from_seconds(time, *, fps=None, fps_base=None) 
-
-Returns an SMPTE formatted string from the time: `HH:MM:SS:FF`.
-
- 
-
-If fps and fps_base are not given the current scene is used.
-
-  Parameters:  
-- time (int | float | datetime.timedelta) – time in seconds. 
-- fps (float | None) – Frames per second, if not given the current scene is used. 
-- fps_base (float | None) – Frames per second base, if not given the current scene is used.   Returns: 
+**Returns:**
 
 the frame string.
 
-  Return type: 
+**Return type:**
 
 str
 
-      bpy.utils.unregister_tool(tool_cls) 
+`bpy.utils.smpte_from_seconds(time, *, fps=None, fps_base=None)`
+
+Returns an SMPTE formatted string from the *time*: `HH:MM:SS:FF`.
+
+If *fps* and *fps_base* are not given the current scene is used.
+
+**Parameters:**
+- **time** (*int** | **float** | **datetime.timedelta*) – time in seconds.
+- **fps** (*float** | **None*) – Frames per second, if not given the current scene is used.
+- **fps_base** (*float** | **None*) – Frames per second base, if not given the current scene is used.
+
+**Returns:**
+
+the frame string.
+
+**Return type:**
+
+str
+
+`bpy.utils.unregister_tool(tool_cls)`
 
 Unregister a previously registered tool.
 
-  Parameters: 
+**Parameters:**
 
-tool_cls (type[[`bpy.types.WorkSpaceTool`](bpy.types.WorkSpaceTool.html#bpy.types.WorkSpaceTool)]) – The tool class to unregister.
+**tool_cls** (type[[`bpy.types.WorkSpaceTool`](bpy.types.WorkSpaceTool.html#bpy.types.WorkSpaceTool)]) – The tool class to unregister.
 
-      bpy.utils.user_resource(resource_type, *, path='', create=False) 
+`bpy.utils.user_resource(resource_type, *, path='', create=False)`
 
 Return a user resource path (normally from the users home directory).
 
-  Parameters:  
-- resource_type (Literal['DATAFILES', 'CONFIG', 'SCRIPTS', 'EXTENSIONS']) – The resource type. 
-- path (str) – Optional subdirectory. 
-- create (bool) – Treat the path as a directory and create it if its not existing.   Returns: 
+**Parameters:**
+- **resource_type** (*Literal**[**'DATAFILES'**, **'CONFIG'**, **'SCRIPTS'**, **'EXTENSIONS'**]*) – The resource type.
+- **path** (*str*) – Optional subdirectory.
+- **create** (*bool*) – Treat the path as a directory and create it if its not existing.
+
+**Returns:**
 
 a path.
 
-  Return type: 
+**Return type:**
 
 str
 
-      bpy.utils.execfile(filepath, *, mod=None) 
+`bpy.utils.execfile(filepath, *, mod=None)`
 
 Execute a file path as a Python script.
 
-  Parameters:  
-- filepath (str) – Path of the script to execute. 
-- mod (ModuleType | None) – Optional cached module, the result of a previous execution.   Returns: 
+**Parameters:**
+- **filepath** (*str*) – Path of the script to execute.
+- **mod** (*ModuleType** | **None*) – Optional cached module, the result of a previous execution.
+
+**Returns:**
 
 The module which can be passed back in as `mod`.
 
-  Return type: 
+**Return type:**
 
 ModuleType
 
-      bpy.utils.expose_bundled_modules() 
+`bpy.utils.expose_bundled_modules()`
 
 For Blender as a Python module, add bundled VFX library python bindings to `sys.path`. These may be used instead of dedicated packages, to ensure the libraries are compatible with Blender.

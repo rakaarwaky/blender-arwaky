@@ -2,43 +2,23 @@
 
 # Property Definitions (bpy.props)
 
- 
-
 This module defines properties to extend Blender’s internal data. The result of these functions is used to assign properties to classes registered with Blender and can’t be used directly.
 
-  
+> **Note:**
 
-Note
-
- 
-
-All parameters to these functions must be passed as keywords.
-
-   
+> All parameters to these functions must be passed as keywords.
 
 ## Assigning to Existing Classes
 
- 
-
 Custom properties can be added to any subclass of an `ID`, `Bone` and `PoseBone`.
-
- 
 
 These properties can be animated, accessed by the user interface and Python like Blender’s existing properties.
 
-  
+> **Warning:**
 
-Warning
+> Access to these properties might happen in threaded context, on a per-data-block level. This has to be carefully considered when using accessors or update callbacks.
 
- 
-
-Access to these properties might happen in threaded context, on a per-data-block level. This has to be carefully considered when using accessors or update callbacks.
-
- 
-
-Typically, these callbacks should not affect any other data that the one owned by their data-block. When accessing external non-Blender data, thread safety mechanisms should be considered.
-
-  
+> Typically, these callbacks should not affect any other data that the one owned by their data-block. When accessing external non-Blender data, thread safety mechanisms should be considered.
 
 ```python
 import bpy
@@ -50,15 +30,9 @@ bpy.types.Material.custom_float = bpy.props.FloatProperty(name="Test Property")
 bpy.data.materials[0].custom_float = 5.0
 ```
 
-    
-
 ## Operator Example
 
- 
-
 A common use of custom properties is for Python based `Operator` classes. Test this code by running it in the text editor, or by clicking the button in the 3D Viewport’s Tools panel. The latter will show the properties in the Redo panel and allow you to change them.
-
- 
 
 ```python
 import bpy
@@ -114,15 +88,9 @@ bpy.ops.object.property_example(
 )
 ```
 
-    
-
 ## PropertyGroup Example
 
- 
-
 PropertyGroups can be used for collecting custom settings into one value to avoid many individual settings mixed in together.
-
- 
 
 ```python
 import bpy
@@ -144,15 +112,9 @@ material.my_settings.my_float = 3.0
 material.my_settings.my_string = "Foo"
 ```
 
-    
-
 ## Collection Example
 
- 
-
 Custom properties can be added to any subclass of an `ID`, `Bone` and `PoseBone`.
-
- 
 
 ```python
 import bpy
@@ -181,35 +143,19 @@ for my_item in bpy.context.scene.my_settings:
     print(my_item.name, my_item.value)
 ```
 
-    
-
 ## Update Example
-
- 
 
 It can be useful to perform an action when a property is changed and can be used to update other properties or synchronize with external data.
 
- 
-
 All properties define update functions except for CollectionProperty.
 
-  
+> **Warning:**
 
-Warning
+> Remember that these callbacks may be executed in threaded context.
 
- 
+> **Warning:**
 
-Remember that these callbacks may be executed in threaded context.
-
-   
-
-Warning
-
- 
-
-If the property belongs to an Operator, the update callback’s first parameter will be an OperatorProperties instance, rather than an instance of the operator itself. This means you can’t access other internal functions of the operator, only its other properties.
-
-  
+> If the property belongs to an Operator, the update callback’s first parameter will be an OperatorProperties instance, rather than an instance of the operator itself. This means you can’t access other internal functions of the operator, only its other properties.
 
 ```python
 import bpy
@@ -224,53 +170,30 @@ bpy.context.scene.testprop = 11.0
 # >>> my test function <bpy_struct, Scene("Scene")>
 ```
 
-    
-
 ## Getter/Setter Example
-
- 
 
 Accessor functions can be used for boolean, int, float, string and enum properties.
 
- 
-
 If `get` or `set` callbacks are defined, the property will not be stored in the ID properties automatically. Instead, the `get` and `set` functions will be called when the property is respectively read or written from the API, and are responsible to handle the data storage.
-
- 
 
 Note that:
 
-  
-- It is illegal to define a `set` callback without a matching `get` one. 
-- When a `get` callback is defined but no `set` one, the property is read-only.  
+- It is illegal to define a `set` callback without a matching `get` one.
+- When a `get` callback is defined but no `set` one, the property is read-only.
 
 `get_transform` and `set_transform` can be used when the returned value needs to be modified, but the default internal storage is still used. They can only transform the value before it is set or returned, but do not control how/where that data is stored.
 
-  
+> **Note:**
 
-Note
+> It is possible to define both `get`/`set` and `get_transform`/`set_transform` callbacks for the same property. In practice however, this should rarely be needed, as most ‘transform’ operation can also happen within a `get`/`set` callback.
 
- 
+> **Warning:**
 
-It is possible to define both `get`/`set` and `get_transform`/`set_transform` callbacks for the same property. In practice however, this should rarely be needed, as most ‘transform’ operation can also happen within a `get`/`set` callback.
+> Remember that these callbacks may be executed in threaded context.
 
-   
+> **Warning:**
 
-Warning
-
- 
-
-Remember that these callbacks may be executed in threaded context.
-
-   
-
-Warning
-
- 
-
-Take care when accessing other properties in these callbacks, as it can easily trigger complex issues, such as infinite loops (if e.g. two properties try to also set the other property’s value in their own `set` callback), or unexpected side effects due to changes in data, caused e.g. by an `update` callback.
-
-  
+> Take care when accessing other properties in these callbacks, as it can easily trigger complex issues, such as infinite loops (if e.g. two properties try to also set the other property’s value in their own `set` callback), or unexpected side effects due to changes in data, caused e.g. by an `update` callback.
 
 ```python
 import bpy
@@ -424,710 +347,491 @@ print("test_string_transform:", scene.test_string_transform)
 # test_string_transform:
 ```
 
-    bpy.props.BoolProperty(*, name='', description='', translation_context='*', default=False, options={'ANIMATABLE'}, override=set(), tags=set(), subtype='NONE', update=None, get=None, set=None, get_transform=None, set_transform=None) 
+`bpy.props.BoolProperty(*, name='', description='', translation_context='*', default=False, options={'ANIMATABLE'}, override=set(), tags=set(), subtype='NONE', update=None, get=None, set=None, get_transform=None, set_transform=None)`
 
 Returns a new boolean property definition.
 
-  Parameters:  
-- name (str) – Name used in the user interface. 
-- description (str) – Text used for the tooltip and api documentation. 
-- translation_context (str) – Text used as context to disambiguate translations. 
-- default (bool) – The default value for this property. 
-- options (set[str]) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items). 
-- override (set[str]) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items). 
-- tags (set[str]) – Enumerator of tags that are defined by parent class. 
-- subtype (str) – Enumerator in [Property Subtype Number Items](bpy_types_enum_items/property_subtype_number_items.html#rna-enum-property-subtype-number-items). 
-- update (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. Warning there are no safety checks to avoid infinite recursion. 
-- get (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)], bool] | None) – 
+**Parameters:**
+- **name** (*str*) – Name used in the user interface.
+- **description** (*str*) – Text used for the tooltip and api documentation.
+- **translation_context** (*str*) – Text used as context to disambiguate translations.
+- **default** (*bool*) – The default value for this property.
+- **options** (*set**[**str**]*) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items).
+- **override** (*set**[**str**]*) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items).
+- **tags** (*set**[**str**]*) – Enumerator of tags that are defined by parent class.
+- **subtype** (*str*) – Enumerator in [Property Subtype Number Items](bpy_types_enum_items/property_subtype_number_items.html#rna-enum-property-subtype-number-items).
+- **update** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. *Warning* there are no safety checks to avoid infinite recursion.
+- **get** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)], bool] | None) – Function to be called when this value is ‘read’, and the default, system-defined storage is not used for this property. This function must take 1 value (self) and return the value of the property.
 
-Function to be called when this value is ‘read’, and the default, system-defined storage is not used for this property. This function must take 1 value (self) and return the value of the property.
+> **Note:**
+> Defining this callback without a matching `set` one will make the property read-only (even if `READ_ONLY` option is not set).
 
-  
+- **set** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), bool], None] | None) – Function to be called when this value is ‘written’, and the default, system-defined storage is not used for this property. This function must take 2 values (self, value) and return None.
 
-Note
+> **Note:**
+> Defining this callback without a matching `get` one is invalid.
 
- 
+- **get_transform** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), bool, bool], bool] | None) – Function to be called when this value is ‘read’, if some additional processing must be performed on the stored value. This function must take three arguments (self, the stored value, and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
 
-Defining this callback without a matching `set` one will make the property read-only (even if `READ_ONLY` option is not set). 
-- set (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), bool], None] | None) – 
+> **Note:**
+> The callback is responsible to ensure that value limits of the property (min/max, length…) are respected. Otherwise a ValueError exception is raised.
 
-Function to be called when this value is ‘written’, and the default, system-defined storage is not used for this property. This function must take 2 values (self, value) and return None.
+- **set_transform** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), bool, bool, bool], bool] | None) – Function to be called when this value is ‘written’, if some additional processing must be performed on the given value before storing it. This function must take four arguments (self, the given value to store, the currently stored value (‘raw’ value, without any `get_transform` applied to it), and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
 
-  
+> **Note:**
+> The callback is responsible to ensure that value limits (min/max, length…) are respected. Otherwise a ValueError exception is raised.
 
-Note
-
- 
-
-Defining this callback without a matching `get` one is invalid. 
-- get_transform (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), bool, bool], bool] | None) – 
-
-Function to be called when this value is ‘read’, if some additional processing must be performed on the stored value. This function must take three arguments (self, the stored value, and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
-
-  
-
-Note
-
- 
-
-The callback is responsible to ensure that value limits of the property (min/max, length…) are respected. Otherwise a ValueError exception is raised. 
-- set_transform (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), bool, bool, bool], bool] | None) – 
-
-Function to be called when this value is ‘written’, if some additional processing must be performed on the given value before storing it. This function must take four arguments (self, the given value to store, the currently stored value (‘raw’ value, without any `get_transform` applied to it), and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
-
-  
-
-Note
-
- 
-
-The callback is responsible to ensure that value limits (min/max, length…) are respected. Otherwise a ValueError exception is raised.   Returns: 
+**Returns:**
 
 Opaque type used for registration.
 
-  Return type: 
+**Return type:**
 
-`_PropertyDeferred`
+[`_PropertyDeferred`](#bpy.props._PropertyDeferred)
 
-      bpy.props.BoolVectorProperty(*, name='', description='', translation_context='*', default=(False, False, False), options={'ANIMATABLE'}, override=set(), tags=set(), subtype='NONE', size=3, update=None, get=None, set=None, get_transform=None, set_transform=None) 
+`bpy.props.BoolVectorProperty(*, name='', description='', translation_context='*', default=(False, False, False), options={'ANIMATABLE'}, override=set(), tags=set(), subtype='NONE', size=3, update=None, get=None, set=None, get_transform=None, set_transform=None)`
 
 Returns a new vector boolean property definition.
 
-  Parameters:  
-- name (str) – Name used in the user interface. 
-- description (str) – Text used for the tooltip and api documentation. 
-- translation_context (str) – Text used as context to disambiguate translations. 
-- default (Sequence[bool]) – sequence of booleans the length of size. 
-- options (set[str]) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items). 
-- override (set[str]) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items). 
-- tags (set[str]) – Enumerator of tags that are defined by parent class. 
-- subtype (str) – Enumerator in [Property Subtype Number Array Items](bpy_types_enum_items/property_subtype_number_array_items.html#rna-enum-property-subtype-number-array-items). 
-- size (int | Sequence[int]) – Vector dimensions in [1, 32]. An int sequence can be used to define multi-dimension arrays. 
-- update (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. Warning there are no safety checks to avoid infinite recursion. 
-- get (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)], Sequence[bool]] | None) – 
+**Parameters:**
+- **name** (*str*) – Name used in the user interface.
+- **description** (*str*) – Text used for the tooltip and api documentation.
+- **translation_context** (*str*) – Text used as context to disambiguate translations.
+- **default** (*Sequence**[**bool**]*) – sequence of booleans the length of *size*.
+- **options** (*set**[**str**]*) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items).
+- **override** (*set**[**str**]*) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items).
+- **tags** (*set**[**str**]*) – Enumerator of tags that are defined by parent class.
+- **subtype** (*str*) – Enumerator in [Property Subtype Number Array Items](bpy_types_enum_items/property_subtype_number_array_items.html#rna-enum-property-subtype-number-array-items).
+- **size** (*int** | **Sequence**[**int**]*) – Vector dimensions in [1, 32]. An int sequence can be used to define multi-dimension arrays.
+- **update** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. *Warning* there are no safety checks to avoid infinite recursion.
+- **get** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)], Sequence[bool]] | None) – Function to be called when this value is ‘read’, and the default, system-defined storage is not used for this property. This function must take 1 value (self) and return the value of the property.
 
-Function to be called when this value is ‘read’, and the default, system-defined storage is not used for this property. This function must take 1 value (self) and return the value of the property.
+> **Note:**
+> Defining this callback without a matching `set` one will make the property read-only (even if `READ_ONLY` option is not set).
 
-  
+- **set** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), tuple[bool, …]], None] | None) – Function to be called when this value is ‘written’, and the default, system-defined storage is not used for this property. This function must take 2 values (self, value) and return None.
 
-Note
+> **Note:**
+> Defining this callback without a matching `get` one is invalid.
 
- 
+- **get_transform** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), Sequence[bool], bool], Sequence[bool]] | None) – Function to be called when this value is ‘read’, if some additional processing must be performed on the stored value. This function must take three arguments (self, the stored value, and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
 
-Defining this callback without a matching `set` one will make the property read-only (even if `READ_ONLY` option is not set). 
-- set (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), tuple[bool, …]], None] | None) – 
+> **Note:**
+> The callback is responsible to ensure that value limits of the property (min/max, length…) are respected. Otherwise a ValueError exception is raised.
 
-Function to be called when this value is ‘written’, and the default, system-defined storage is not used for this property. This function must take 2 values (self, value) and return None.
+- **set_transform** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), Sequence[bool], Sequence[bool], bool], Sequence[bool]] | None) – Function to be called when this value is ‘written’, if some additional processing must be performed on the given value before storing it. This function must take four arguments (self, the given value to store, the currently stored value (‘raw’ value, without any `get_transform` applied to it), and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
 
-  
+> **Note:**
+> The callback is responsible to ensure that value limits (min/max, length…) are respected. Otherwise a ValueError exception is raised.
 
-Note
-
- 
-
-Defining this callback without a matching `get` one is invalid. 
-- get_transform (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), Sequence[bool], bool], Sequence[bool]] | None) – 
-
-Function to be called when this value is ‘read’, if some additional processing must be performed on the stored value. This function must take three arguments (self, the stored value, and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
-
-  
-
-Note
-
- 
-
-The callback is responsible to ensure that value limits of the property (min/max, length…) are respected. Otherwise a ValueError exception is raised. 
-- set_transform (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), Sequence[bool], Sequence[bool], bool], Sequence[bool]] | None) – 
-
-Function to be called when this value is ‘written’, if some additional processing must be performed on the given value before storing it. This function must take four arguments (self, the given value to store, the currently stored value (‘raw’ value, without any `get_transform` applied to it), and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
-
-  
-
-Note
-
- 
-
-The callback is responsible to ensure that value limits (min/max, length…) are respected. Otherwise a ValueError exception is raised.   Returns: 
+**Returns:**
 
 Opaque type used for registration.
 
-  Return type: 
+**Return type:**
 
-`_PropertyDeferred`
+[`_PropertyDeferred`](#bpy.props._PropertyDeferred)
 
-      bpy.props.CollectionProperty(type, *, name='', description='', translation_context='*', options={'ANIMATABLE'}, override=set(), tags=set()) 
+`bpy.props.CollectionProperty(type, *, name='', description='', translation_context='*', options={'ANIMATABLE'}, override=set(), tags=set())`
 
 Returns a new collection property definition.
 
-  Parameters:  
-- type (type[[`bpy.types.PropertyGroup`](bpy.types.PropertyGroup.html#bpy.types.PropertyGroup)]) – A subclass of a property group. 
-- name (str) – Name used in the user interface. 
-- description (str) – Text used for the tooltip and api documentation. 
-- translation_context (str) – Text used as context to disambiguate translations. 
-- options (set[str]) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items). 
-- override (set[str]) – Enumerator in [Property Override Flag Collection Items](bpy_types_enum_items/property_override_flag_collection_items.html#rna-enum-property-override-flag-collection-items). 
-- tags (set[str]) – Enumerator of tags that are defined by parent class.   Returns: 
+**Parameters:**
+- **type** (type[[`bpy.types.PropertyGroup`](bpy.types.PropertyGroup.html#bpy.types.PropertyGroup)]) – A subclass of a property group.
+- **name** (*str*) – Name used in the user interface.
+- **description** (*str*) – Text used for the tooltip and api documentation.
+- **translation_context** (*str*) – Text used as context to disambiguate translations.
+- **options** (*set**[**str**]*) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items).
+- **override** (*set**[**str**]*) – Enumerator in [Property Override Flag Collection Items](bpy_types_enum_items/property_override_flag_collection_items.html#rna-enum-property-override-flag-collection-items).
+- **tags** (*set**[**str**]*) – Enumerator of tags that are defined by parent class.
+
+**Returns:**
 
 Opaque type used for registration.
 
-  Return type: 
+**Return type:**
 
-`_PropertyDeferred`
+[`_PropertyDeferred`](#bpy.props._PropertyDeferred)
 
-      bpy.props.EnumProperty(items, *, name='', description='', translation_context='*', default=None, options={'ANIMATABLE'}, override=set(), tags=set(), update=None, get=None, set=None, get_transform=None, set_transform=None) 
+`bpy.props.EnumProperty(items, *, name='', description='', translation_context='*', default=None, options={'ANIMATABLE'}, override=set(), tags=set(), update=None, get=None, set=None, get_transform=None, set_transform=None)`
 
 Returns a new enumerator property definition.
 
-  Parameters:  
-- items (Iterable[tuple[str, str, str] | tuple[str, str, str, int] | tuple[str, str, str, str | int, int] | None] | Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context) | None], Iterable[tuple[str, str, str] | tuple[str, str, str, int] | tuple[str, str, str, str | int, int] | None]]) – 
+**Parameters:**
+- **items** (Iterable[tuple[str, str, str] | tuple[str, str, str, int] | tuple[str, str, str, str | int, int] | None] | Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context) | None], Iterable[tuple[str, str, str] | tuple[str, str, str, int] | tuple[str, str, str, str | int, int] | None]]) – sequence of enum items formatted: `[(identifier, name, description, icon, number), ...]`. The first three elements of the tuples are mandatory.
 
-sequence of enum items formatted: `[(identifier, name, description, icon, number), ...]`.
-
- 
-
-The first three elements of the tuples are mandatory.
-
-  identifier: 
-
+**identifier:**
 The identifier is used for Python access. An empty identifier means that the item is a separator
 
-  name: 
-
+**name:**
 Name for the interface.
 
-  description: 
-
+**description:**
 Used for documentation and tooltips.
 
-  icon: 
-
+**icon:**
 An icon string identifier or integer icon value (e.g. returned by [`bpy.types.UILayout.icon`](bpy.types.UILayout.html#bpy.types.UILayout.icon))
 
-  number: 
+**number:**
+Unique value used as the identifier for this item (stored in file data). Use when the identifier may need to change. If the *ENUM_FLAG* option is used, the values are bit-masks and should be powers of two.
 
-Unique value used as the identifier for this item (stored in file data). Use when the identifier may need to change. If the ENUM_FLAG option is used, the values are bit-masks and should be powers of two.
+When an item only contains 4 items they define `(identifier, name, description, number)`. Separators may be added using either None (nameless separator), or a regular item tuple with an empty identifier string, in which case the name, if non-empty, will be displayed in the UI above the separator line. For dynamic values a callback can be passed which returns a list in the same format as the static list. This function must take 2 arguments `(self, context)`, **context may be None**.
 
-   
+> **Warning:**
+> There is a known bug with using a callback, Python must keep a reference to the strings returned by the callback or Blender will misbehave or even crash.
 
-When an item only contains 4 items they define `(identifier, name, description, number)`.
+- **name** (*str*) – Name used in the user interface.
+- **description** (*str*) – Text used for the tooltip and api documentation.
+- **translation_context** (*str*) – Text used as context to disambiguate translations.
+- **default** (*str** | **int** | **set**[**str**] **| **None*) – The default value for this enum, a string from the identifiers used in *items*, or integer matching an item number. If the *ENUM_FLAG* option is used this must be a set of such string identifiers instead. WARNING: Strings cannot be specified for dynamic enums (i.e. if a callback function is given as *items* parameter).
+- **options** (*set**[**str**]*) – Enumerator in [Property Flag Enum Items](bpy_types_enum_items/property_flag_enum_items.html#rna-enum-property-flag-enum-items).
+- **override** (*set**[**str**]*) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items).
+- **tags** (*set**[**str**]*) – Enumerator of tags that are defined by parent class.
+- **update** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. *Warning* there are no safety checks to avoid infinite recursion.
+- **get** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)], int] | None) – Function to be called when this value is ‘read’, and the default, system-defined storage is not used for this property. This function must take 1 value (self) and return the value of the property.
 
- 
+> **Note:**
+> Defining this callback without a matching `set` one will make the property read-only (even if `READ_ONLY` option is not set).
 
-Separators may be added using either None (nameless separator), or a regular item tuple with an empty identifier string, in which case the name, if non-empty, will be displayed in the UI above the separator line. For dynamic values a callback can be passed which returns a list in the same format as the static list. This function must take 2 arguments `(self, context)`, context may be None.
+- **set** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), int], None] | None) – Function to be called when this value is ‘written’, and the default, system-defined storage is not used for this property. This function must take 2 values (self, value) and return None.
 
-  
+> **Note:**
+> Defining this callback without a matching `get` one is invalid.
 
-Warning
+- **get_transform** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), int, bool], int] | None) – Function to be called when this value is ‘read’, if some additional processing must be performed on the stored value. This function must take three arguments (self, the stored value, and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
 
- 
+> **Note:**
+> The callback is responsible to ensure that value limits of the property (min/max, length…) are respected. Otherwise a ValueError exception is raised.
 
-There is a known bug with using a callback, Python must keep a reference to the strings returned by the callback or Blender will misbehave or even crash. 
-- name (str) – Name used in the user interface. 
-- description (str) – Text used for the tooltip and api documentation. 
-- translation_context (str) – Text used as context to disambiguate translations. 
-- default (str | int | set[str] | None) – The default value for this enum, a string from the identifiers used in items, or integer matching an item number. If the ENUM_FLAG option is used this must be a set of such string identifiers instead. WARNING: Strings cannot be specified for dynamic enums (i.e. if a callback function is given as items parameter). 
-- options (set[str]) – Enumerator in [Property Flag Enum Items](bpy_types_enum_items/property_flag_enum_items.html#rna-enum-property-flag-enum-items). 
-- override (set[str]) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items). 
-- tags (set[str]) – Enumerator of tags that are defined by parent class. 
-- update (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. Warning there are no safety checks to avoid infinite recursion. 
-- get (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)], int] | None) – 
+- **set_transform** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), int, int, bool], int] | None) – Function to be called when this value is ‘written’, if some additional processing must be performed on the given value before storing it. This function must take four arguments (self, the given value to store, the currently stored value (‘raw’ value, without any `get_transform` applied to it), and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
 
-Function to be called when this value is ‘read’, and the default, system-defined storage is not used for this property. This function must take 1 value (self) and return the value of the property.
+> **Note:**
+> The callback is responsible to ensure that value limits (min/max, length…) are respected. Otherwise a ValueError exception is raised.
 
-  
-
-Note
-
- 
-
-Defining this callback without a matching `set` one will make the property read-only (even if `READ_ONLY` option is not set). 
-- set (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), int], None] | None) – 
-
-Function to be called when this value is ‘written’, and the default, system-defined storage is not used for this property. This function must take 2 values (self, value) and return None.
-
-  
-
-Note
-
- 
-
-Defining this callback without a matching `get` one is invalid. 
-- get_transform (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), int, bool], int] | None) – 
-
-Function to be called when this value is ‘read’, if some additional processing must be performed on the stored value. This function must take three arguments (self, the stored value, and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
-
-  
-
-Note
-
- 
-
-The callback is responsible to ensure that value limits of the property (min/max, length…) are respected. Otherwise a ValueError exception is raised. 
-- set_transform (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), int, int, bool], int] | None) – 
-
-Function to be called when this value is ‘written’, if some additional processing must be performed on the given value before storing it. This function must take four arguments (self, the given value to store, the currently stored value (‘raw’ value, without any `get_transform` applied to it), and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
-
-  
-
-Note
-
- 
-
-The callback is responsible to ensure that value limits (min/max, length…) are respected. Otherwise a ValueError exception is raised.   Returns: 
+**Returns:**
 
 Opaque type used for registration.
 
-  Return type: 
+**Return type:**
 
-`_PropertyDeferred`
+[`_PropertyDeferred`](#bpy.props._PropertyDeferred)
 
-      bpy.props.FloatProperty(*, name='', description='', translation_context='*', default=0.0, min=-3.402823e+38, max=3.402823e+38, soft_min=-3.402823e+38, soft_max=3.402823e+38, step=3, precision=2, options={'ANIMATABLE'}, override=set(), tags=set(), subtype='NONE', unit='NONE', update=None, get=None, set=None, get_transform=None, set_transform=None) 
+`bpy.props.FloatProperty(*, name='', description='', translation_context='*', default=0.0, min=-3.402823e+38, max=3.402823e+38, soft_min=-3.402823e+38, soft_max=3.402823e+38, step=3, precision=2, options={'ANIMATABLE'}, override=set(), tags=set(), subtype='NONE', unit='NONE', update=None, get=None, set=None, get_transform=None, set_transform=None)`
 
 Returns a new float (single precision) property definition.
 
-  Parameters:  
-- name (str) – Name used in the user interface. 
-- description (str) – Text used for the tooltip and api documentation. 
-- translation_context (str) – Text used as context to disambiguate translations. 
-- default (float) – The default value for this property. 
-- min (float) – Hard minimum, trying to assign a value below will silently assign this minimum instead. 
-- max (float) – Hard maximum, trying to assign a value above will silently assign this maximum instead. 
-- soft_min (float) – Soft minimum (>= min), user won’t be able to drag the widget below this value in the UI. 
-- soft_max (float) – Soft maximum (<= max), user won’t be able to drag the widget above this value in the UI. 
-- step (float) – Step of increment/decrement in UI, in [1, 100], defaults to 3 (WARNING: actual value is /100). 
-- precision (int) – Maximum number of decimal digits to display, in [0, 6]. Fraction is automatically hidden for exact integer values of fields with unit ‘NONE’ or ‘TIME’ (frame count) and step divisible by 100. 
-- options (set[str]) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items). 
-- override (set[str]) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items). 
-- tags (set[str]) – Enumerator of tags that are defined by parent class. 
-- subtype (str) – Enumerator in [Property Subtype Number Items](bpy_types_enum_items/property_subtype_number_items.html#rna-enum-property-subtype-number-items). 
-- unit (str) – Enumerator in [Property Unit Items](bpy_types_enum_items/property_unit_items.html#rna-enum-property-unit-items). 
-- update (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. Warning there are no safety checks to avoid infinite recursion. 
-- get (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)], float] | None) – 
+**Parameters:**
+- **name** (*str*) – Name used in the user interface.
+- **description** (*str*) – Text used for the tooltip and api documentation.
+- **translation_context** (*str*) – Text used as context to disambiguate translations.
+- **default** (*float*) – The default value for this property.
+- **min** (*float*) – Hard minimum, trying to assign a value below will silently assign this minimum instead.
+- **max** (*float*) – Hard maximum, trying to assign a value above will silently assign this maximum instead.
+- **soft_min** (*float*) – Soft minimum (>= *min*), user won’t be able to drag the widget below this value in the UI.
+- **soft_max** (*float*) – Soft maximum (<= *max*), user won’t be able to drag the widget above this value in the UI.
+- **step** (*float*) – Step of increment/decrement in UI, in [1, 100], defaults to 3 (WARNING: actual value is /100).
+- **precision** (*int*) – Maximum number of decimal digits to display, in [0, 6]. Fraction is automatically hidden for exact integer values of fields with unit ‘NONE’ or ‘TIME’ (frame count) and step divisible by 100.
+- **options** (*set**[**str**]*) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items).
+- **override** (*set**[**str**]*) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items).
+- **tags** (*set**[**str**]*) – Enumerator of tags that are defined by parent class.
+- **subtype** (*str*) – Enumerator in [Property Subtype Number Items](bpy_types_enum_items/property_subtype_number_items.html#rna-enum-property-subtype-number-items).
+- **unit** (*str*) – Enumerator in [Property Unit Items](bpy_types_enum_items/property_unit_items.html#rna-enum-property-unit-items).
+- **update** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. *Warning* there are no safety checks to avoid infinite recursion.
+- **get** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)], float] | None) – Function to be called when this value is ‘read’, and the default, system-defined storage is not used for this property. This function must take 1 value (self) and return the value of the property.
 
-Function to be called when this value is ‘read’, and the default, system-defined storage is not used for this property. This function must take 1 value (self) and return the value of the property.
+> **Note:**
+> Defining this callback without a matching `set` one will make the property read-only (even if `READ_ONLY` option is not set).
 
-  
+- **set** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), float], None] | None) – Function to be called when this value is ‘written’, and the default, system-defined storage is not used for this property. This function must take 2 values (self, value) and return None.
 
-Note
+> **Note:**
+> Defining this callback without a matching `get` one is invalid.
 
- 
+- **get_transform** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), float, bool], float] | None) – Function to be called when this value is ‘read’, if some additional processing must be performed on the stored value. This function must take three arguments (self, the stored value, and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
 
-Defining this callback without a matching `set` one will make the property read-only (even if `READ_ONLY` option is not set). 
-- set (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), float], None] | None) – 
+> **Note:**
+> The callback is responsible to ensure that value limits of the property (min/max, length…) are respected. Otherwise a ValueError exception is raised.
 
-Function to be called when this value is ‘written’, and the default, system-defined storage is not used for this property. This function must take 2 values (self, value) and return None.
+- **set_transform** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), float, float, bool], float] | None) – Function to be called when this value is ‘written’, if some additional processing must be performed on the given value before storing it. This function must take four arguments (self, the given value to store, the currently stored value (‘raw’ value, without any `get_transform` applied to it), and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
 
-  
+> **Note:**
+> The callback is responsible to ensure that value limits (min/max, length…) are respected. Otherwise a ValueError exception is raised.
 
-Note
-
- 
-
-Defining this callback without a matching `get` one is invalid. 
-- get_transform (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), float, bool], float] | None) – 
-
-Function to be called when this value is ‘read’, if some additional processing must be performed on the stored value. This function must take three arguments (self, the stored value, and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
-
-  
-
-Note
-
- 
-
-The callback is responsible to ensure that value limits of the property (min/max, length…) are respected. Otherwise a ValueError exception is raised. 
-- set_transform (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), float, float, bool], float] | None) – 
-
-Function to be called when this value is ‘written’, if some additional processing must be performed on the given value before storing it. This function must take four arguments (self, the given value to store, the currently stored value (‘raw’ value, without any `get_transform` applied to it), and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
-
-  
-
-Note
-
- 
-
-The callback is responsible to ensure that value limits (min/max, length…) are respected. Otherwise a ValueError exception is raised.   Returns: 
+**Returns:**
 
 Opaque type used for registration.
 
-  Return type: 
+**Return type:**
 
-`_PropertyDeferred`
+[`_PropertyDeferred`](#bpy.props._PropertyDeferred)
 
-      bpy.props.FloatVectorProperty(*, name='', description='', translation_context='*', default=(0.0, 0.0, 0.0), min=-sys.float_info.max, max=sys.float_info.max, soft_min=-sys.float_info.max, soft_max=sys.float_info.max, step=3, precision=2, options={'ANIMATABLE'}, override=set(), tags=set(), subtype='NONE', unit='NONE', size=3, update=None, get=None, set=None, get_transform=None, set_transform=None) 
+`bpy.props.FloatVectorProperty(*, name='', description='', translation_context='*', default=(0.0, 0.0, 0.0), min=-sys.float_info.max, max=sys.float_info.max, soft_min=-sys.float_info.max, soft_max=sys.float_info.max, step=3, precision=2, options={'ANIMATABLE'}, override=set(), tags=set(), subtype='NONE', unit='NONE', size=3, update=None, get=None, set=None, get_transform=None, set_transform=None)`
 
 Returns a new vector float property definition.
 
-  Parameters:  
-- name (str) – Name used in the user interface. 
-- description (str) – Text used for the tooltip and api documentation. 
-- translation_context (str) – Text used as context to disambiguate translations. 
-- default (Sequence[float]) – Sequence of floats the length of size. 
-- min (float) – Hard minimum, trying to assign a value below will silently assign this minimum instead. 
-- max (float) – Hard maximum, trying to assign a value above will silently assign this maximum instead. 
-- soft_min (float) – Soft minimum (>= min), user won’t be able to drag the widget below this value in the UI. 
-- soft_max (float) – Soft maximum (<= max), user won’t be able to drag the widget above this value in the UI. 
-- step (float) – Step of increment/decrement in UI, in [1, 100], defaults to 3 (WARNING: actual value is /100). 
-- precision (int) – Maximum number of decimal digits to display, in [0, 6]. Fraction is automatically hidden for exact integer values of fields with unit ‘NONE’ or ‘TIME’ (frame count) and step divisible by 100. 
-- options (set[str]) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items). 
-- override (set[str]) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items). 
-- tags (set[str]) – Enumerator of tags that are defined by parent class. 
-- subtype (str) – Enumerator in [Property Subtype Number Array Items](bpy_types_enum_items/property_subtype_number_array_items.html#rna-enum-property-subtype-number-array-items). 
-- unit (str) – Enumerator in [Property Unit Items](bpy_types_enum_items/property_unit_items.html#rna-enum-property-unit-items). 
-- size (int | Sequence[int]) – Vector dimensions in [1, 32]. An int sequence can be used to define multi-dimension arrays. 
-- update (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. Warning there are no safety checks to avoid infinite recursion. 
-- get (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)], Sequence[float]] | None) – 
+**Parameters:**
+- **name** (*str*) – Name used in the user interface.
+- **description** (*str*) – Text used for the tooltip and api documentation.
+- **translation_context** (*str*) – Text used as context to disambiguate translations.
+- **default** (*Sequence**[**float**]*) – Sequence of floats the length of *size*.
+- **min** (*float*) – Hard minimum, trying to assign a value below will silently assign this minimum instead.
+- **max** (*float*) – Hard maximum, trying to assign a value above will silently assign this maximum instead.
+- **soft_min** (*float*) – Soft minimum (>= *min*), user won’t be able to drag the widget below this value in the UI.
+- **soft_max** (*float*) – Soft maximum (<= *max*), user won’t be able to drag the widget above this value in the UI.
+- **step** (*float*) – Step of increment/decrement in UI, in [1, 100], defaults to 3 (WARNING: actual value is /100).
+- **precision** (*int*) – Maximum number of decimal digits to display, in [0, 6]. Fraction is automatically hidden for exact integer values of fields with unit ‘NONE’ or ‘TIME’ (frame count) and step divisible by 100.
+- **options** (*set**[**str**]*) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items).
+- **override** (*set**[**str**]*) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items).
+- **tags** (*set**[**str**]*) – Enumerator of tags that are defined by parent class.
+- **subtype** (*str*) – Enumerator in [Property Subtype Number Array Items](bpy_types_enum_items/property_subtype_number_array_items.html#rna-enum-property-subtype-number-array-items).
+- **unit** (*str*) – Enumerator in [Property Unit Items](bpy_types_enum_items/property_unit_items.html#rna-enum-property-unit-items).
+- **size** (*int** | **Sequence**[**int**]*) – Vector dimensions in [1, 32]. An int sequence can be used to define multi-dimension arrays.
+- **update** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. *Warning* there are no safety checks to avoid infinite recursion.
+- **get** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)], Sequence[float]] | None) – Function to be called when this value is ‘read’, and the default, system-defined storage is not used for this property. This function must take 1 value (self) and return the value of the property.
 
-Function to be called when this value is ‘read’, and the default, system-defined storage is not used for this property. This function must take 1 value (self) and return the value of the property.
+> **Note:**
+> Defining this callback without a matching `set` one will make the property read-only (even if `READ_ONLY` option is not set).
 
-  
+- **set** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), tuple[float, …]], None] | None) – Function to be called when this value is ‘written’, and the default, system-defined storage is not used for this property. This function must take 2 values (self, value) and return None.
 
-Note
+> **Note:**
+> Defining this callback without a matching `get` one is invalid.
 
- 
+- **get_transform** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), Sequence[float], bool], Sequence[float]] | None) – Function to be called when this value is ‘read’, if some additional processing must be performed on the stored value. This function must take three arguments (self, the stored value, and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
 
-Defining this callback without a matching `set` one will make the property read-only (even if `READ_ONLY` option is not set). 
-- set (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), tuple[float, …]], None] | None) – 
+> **Note:**
+> The callback is responsible to ensure that value limits of the property (min/max, length…) are respected. Otherwise a ValueError exception is raised.
 
-Function to be called when this value is ‘written’, and the default, system-defined storage is not used for this property. This function must take 2 values (self, value) and return None.
+- **set_transform** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), Sequence[float], Sequence[float], bool], Sequence[float]] | None) – Function to be called when this value is ‘written’, if some additional processing must be performed on the given value before storing it. This function must take four arguments (self, the given value to store, the currently stored value (‘raw’ value, without any `get_transform` applied to it), and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
 
-  
+> **Note:**
+> The callback is responsible to ensure that value limits (min/max, length…) are respected. Otherwise a ValueError exception is raised.
 
-Note
-
- 
-
-Defining this callback without a matching `get` one is invalid. 
-- get_transform (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), Sequence[float], bool], Sequence[float]] | None) – 
-
-Function to be called when this value is ‘read’, if some additional processing must be performed on the stored value. This function must take three arguments (self, the stored value, and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
-
-  
-
-Note
-
- 
-
-The callback is responsible to ensure that value limits of the property (min/max, length…) are respected. Otherwise a ValueError exception is raised. 
-- set_transform (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), Sequence[float], Sequence[float], bool], Sequence[float]] | None) – 
-
-Function to be called when this value is ‘written’, if some additional processing must be performed on the given value before storing it. This function must take four arguments (self, the given value to store, the currently stored value (‘raw’ value, without any `get_transform` applied to it), and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
-
-  
-
-Note
-
- 
-
-The callback is responsible to ensure that value limits (min/max, length…) are respected. Otherwise a ValueError exception is raised.   Returns: 
+**Returns:**
 
 Opaque type used for registration.
 
-  Return type: 
+**Return type:**
 
-`_PropertyDeferred`
+[`_PropertyDeferred`](#bpy.props._PropertyDeferred)
 
-      bpy.props.IntProperty(*, name='', description='', translation_context='*', default=0, min=-2**31, max=2**31 - 1, soft_min=-2**31, soft_max=2**31 - 1, step=1, options={'ANIMATABLE'}, override=set(), tags=set(), subtype='NONE', update=None, get=None, set=None, get_transform=None, set_transform=None) 
+`bpy.props.IntProperty(*, name='', description='', translation_context='*', default=0, min=-2**31, max=2**31 - 1, soft_min=-2**31, soft_max=2**31 - 1, step=1, options={'ANIMATABLE'}, override=set(), tags=set(), subtype='NONE', update=None, get=None, set=None, get_transform=None, set_transform=None)`
 
 Returns a new int property definition.
 
-  Parameters:  
-- name (str) – Name used in the user interface. 
-- description (str) – Text used for the tooltip and api documentation. 
-- translation_context (str) – Text used as context to disambiguate translations. 
-- default (int) – The default value for this property. 
-- min (int) – Hard minimum, trying to assign a value below will silently assign this minimum instead. 
-- max (int) – Hard maximum, trying to assign a value above will silently assign this maximum instead. 
-- soft_min (int) – Soft minimum (>= min), user won’t be able to drag the widget below this value in the UI. 
-- soft_max (int) – Soft maximum (<= max), user won’t be able to drag the widget above this value in the UI. 
-- step (int) – Step of increment/decrement in UI, in [1, 100], defaults to 1 (WARNING: unused currently!). 
-- options (set[str]) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items). 
-- override (set[str]) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items). 
-- tags (set[str]) – Enumerator of tags that are defined by parent class. 
-- subtype (str) – Enumerator in [Property Subtype Number Items](bpy_types_enum_items/property_subtype_number_items.html#rna-enum-property-subtype-number-items). 
-- update (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. Warning there are no safety checks to avoid infinite recursion. 
-- get (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)], int] | None) – 
+**Parameters:**
+- **name** (*str*) – Name used in the user interface.
+- **description** (*str*) – Text used for the tooltip and api documentation.
+- **translation_context** (*str*) – Text used as context to disambiguate translations.
+- **default** (*int*) – The default value for this property.
+- **min** (*int*) – Hard minimum, trying to assign a value below will silently assign this minimum instead.
+- **max** (*int*) – Hard maximum, trying to assign a value above will silently assign this maximum instead.
+- **soft_min** (*int*) – Soft minimum (>= *min*), user won’t be able to drag the widget below this value in the UI.
+- **soft_max** (*int*) – Soft maximum (<= *max*), user won’t be able to drag the widget above this value in the UI.
+- **step** (*int*) – Step of increment/decrement in UI, in [1, 100], defaults to 1 (WARNING: unused currently!).
+- **options** (*set**[**str**]*) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items).
+- **override** (*set**[**str**]*) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items).
+- **tags** (*set**[**str**]*) – Enumerator of tags that are defined by parent class.
+- **subtype** (*str*) – Enumerator in [Property Subtype Number Items](bpy_types_enum_items/property_subtype_number_items.html#rna-enum-property-subtype-number-items).
+- **update** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. *Warning* there are no safety checks to avoid infinite recursion.
+- **get** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)], int] | None) – Function to be called when this value is ‘read’, and the default, system-defined storage is not used for this property. This function must take 1 value (self) and return the value of the property.
 
-Function to be called when this value is ‘read’, and the default, system-defined storage is not used for this property. This function must take 1 value (self) and return the value of the property.
+> **Note:**
+> Defining this callback without a matching `set` one will make the property read-only (even if `READ_ONLY` option is not set).
 
-  
+- **set** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), int], None] | None) – Function to be called when this value is ‘written’, and the default, system-defined storage is not used for this property. This function must take 2 values (self, value) and return None.
 
-Note
+> **Note:**
+> Defining this callback without a matching `get` one is invalid.
 
- 
+- **get_transform** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), int, bool], int] | None) – Function to be called when this value is ‘read’, if some additional processing must be performed on the stored value. This function must take three arguments (self, the stored value, and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
 
-Defining this callback without a matching `set` one will make the property read-only (even if `READ_ONLY` option is not set). 
-- set (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), int], None] | None) – 
+> **Note:**
+> The callback is responsible to ensure that value limits of the property (min/max, length…) are respected. Otherwise a ValueError exception is raised.
 
-Function to be called when this value is ‘written’, and the default, system-defined storage is not used for this property. This function must take 2 values (self, value) and return None.
+- **set_transform** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), int, int, bool], int] | None) – Function to be called when this value is ‘written’, if some additional processing must be performed on the given value before storing it. This function must take four arguments (self, the given value to store, the currently stored value (‘raw’ value, without any `get_transform` applied to it), and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
 
-  
+> **Note:**
+> The callback is responsible to ensure that value limits (min/max, length…) are respected. Otherwise a ValueError exception is raised.
 
-Note
-
- 
-
-Defining this callback without a matching `get` one is invalid. 
-- get_transform (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), int, bool], int] | None) – 
-
-Function to be called when this value is ‘read’, if some additional processing must be performed on the stored value. This function must take three arguments (self, the stored value, and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
-
-  
-
-Note
-
- 
-
-The callback is responsible to ensure that value limits of the property (min/max, length…) are respected. Otherwise a ValueError exception is raised. 
-- set_transform (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), int, int, bool], int] | None) – 
-
-Function to be called when this value is ‘written’, if some additional processing must be performed on the given value before storing it. This function must take four arguments (self, the given value to store, the currently stored value (‘raw’ value, without any `get_transform` applied to it), and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
-
-  
-
-Note
-
- 
-
-The callback is responsible to ensure that value limits (min/max, length…) are respected. Otherwise a ValueError exception is raised.   Returns: 
+**Returns:**
 
 Opaque type used for registration.
 
-  Return type: 
+**Return type:**
 
-`_PropertyDeferred`
+[`_PropertyDeferred`](#bpy.props._PropertyDeferred)
 
-      bpy.props.IntVectorProperty(*, name='', description='', translation_context='*', default=(0, 0, 0), min=-2**31, max=2**31 - 1, soft_min=-2**31, soft_max=2**31 - 1, step=1, options={'ANIMATABLE'}, override=set(), tags=set(), subtype='NONE', size=3, update=None, get=None, set=None, get_transform=None, set_transform=None) 
+`bpy.props.IntVectorProperty(*, name='', description='', translation_context='*', default=(0, 0, 0), min=-2**31, max=2**31 - 1, soft_min=-2**31, soft_max=2**31 - 1, step=1, options={'ANIMATABLE'}, override=set(), tags=set(), subtype='NONE', size=3, update=None, get=None, set=None, get_transform=None, set_transform=None)`
 
 Returns a new vector int property definition.
 
-  Parameters:  
-- name (str) – Name used in the user interface. 
-- description (str) – Text used for the tooltip and api documentation. 
-- translation_context (str) – Text used as context to disambiguate translations. 
-- default (Sequence[int]) – sequence of ints the length of size. 
-- min (int) – Hard minimum, trying to assign a value below will silently assign this minimum instead. 
-- max (int) – Hard maximum, trying to assign a value above will silently assign this maximum instead. 
-- soft_min (int) – Soft minimum (>= min), user won’t be able to drag the widget below this value in the UI. 
-- soft_max (int) – Soft maximum (<= max), user won’t be able to drag the widget above this value in the UI. 
-- step (int) – Step of increment/decrement in UI, in [1, 100], defaults to 1 (WARNING: unused currently!). 
-- options (set[str]) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items). 
-- override (set[str]) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items). 
-- tags (set[str]) – Enumerator of tags that are defined by parent class. 
-- subtype (str) – Enumerator in [Property Subtype Number Array Items](bpy_types_enum_items/property_subtype_number_array_items.html#rna-enum-property-subtype-number-array-items). 
-- size (int | Sequence[int]) – Vector dimensions in [1, 32]. An int sequence can be used to define multi-dimension arrays. 
-- update (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. Warning there are no safety checks to avoid infinite recursion. 
-- get (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)], Sequence[int]] | None) – 
+**Parameters:**
+- **name** (*str*) – Name used in the user interface.
+- **description** (*str*) – Text used for the tooltip and api documentation.
+- **translation_context** (*str*) – Text used as context to disambiguate translations.
+- **default** (*Sequence**[**int**]*) – sequence of ints the length of *size*.
+- **min** (*int*) – Hard minimum, trying to assign a value below will silently assign this minimum instead.
+- **max** (*int*) – Hard maximum, trying to assign a value above will silently assign this maximum instead.
+- **soft_min** (*int*) – Soft minimum (>= *min*), user won’t be able to drag the widget below this value in the UI.
+- **soft_max** (*int*) – Soft maximum (<= *max*), user won’t be able to drag the widget above this value in the UI.
+- **step** (*int*) – Step of increment/decrement in UI, in [1, 100], defaults to 1 (WARNING: unused currently!).
+- **options** (*set**[**str**]*) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items).
+- **override** (*set**[**str**]*) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items).
+- **tags** (*set**[**str**]*) – Enumerator of tags that are defined by parent class.
+- **subtype** (*str*) – Enumerator in [Property Subtype Number Array Items](bpy_types_enum_items/property_subtype_number_array_items.html#rna-enum-property-subtype-number-array-items).
+- **size** (*int** | **Sequence**[**int**]*) – Vector dimensions in [1, 32]. An int sequence can be used to define multi-dimension arrays.
+- **update** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. *Warning* there are no safety checks to avoid infinite recursion.
+- **get** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)], Sequence[int]] | None) – Function to be called when this value is ‘read’, and the default, system-defined storage is not used for this property. This function must take 1 value (self) and return the value of the property.
 
-Function to be called when this value is ‘read’, and the default, system-defined storage is not used for this property. This function must take 1 value (self) and return the value of the property.
+> **Note:**
+> Defining this callback without a matching `set` one will make the property read-only (even if `READ_ONLY` option is not set).
 
-  
+- **set** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), tuple[int, …]], None] | None) – Function to be called when this value is ‘written’, and the default, system-defined storage is not used for this property. This function must take 2 values (self, value) and return None.
 
-Note
+> **Note:**
+> Defining this callback without a matching `get` one is invalid.
 
- 
+- **get_transform** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), Sequence[int], bool], Sequence[int]] | None) – Function to be called when this value is ‘read’, if some additional processing must be performed on the stored value. This function must take three arguments (self, the stored value, and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
 
-Defining this callback without a matching `set` one will make the property read-only (even if `READ_ONLY` option is not set). 
-- set (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), tuple[int, …]], None] | None) – 
+> **Note:**
+> The callback is responsible to ensure that value limits of the property (min/max, length…) are respected. Otherwise a ValueError exception is raised.
 
-Function to be called when this value is ‘written’, and the default, system-defined storage is not used for this property. This function must take 2 values (self, value) and return None.
+- **set_transform** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), Sequence[int], Sequence[int], bool], Sequence[int]] | None) – Function to be called when this value is ‘written’, if some additional processing must be performed on the given value before storing it. This function must take four arguments (self, the given value to store, the currently stored value (‘raw’ value, without any `get_transform` applied to it), and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
 
-  
+> **Note:**
+> The callback is responsible to ensure that value limits (min/max, length…) are respected. Otherwise a ValueError exception is raised.
 
-Note
-
- 
-
-Defining this callback without a matching `get` one is invalid. 
-- get_transform (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), Sequence[int], bool], Sequence[int]] | None) – 
-
-Function to be called when this value is ‘read’, if some additional processing must be performed on the stored value. This function must take three arguments (self, the stored value, and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
-
-  
-
-Note
-
- 
-
-The callback is responsible to ensure that value limits of the property (min/max, length…) are respected. Otherwise a ValueError exception is raised. 
-- set_transform (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), Sequence[int], Sequence[int], bool], Sequence[int]] | None) – 
-
-Function to be called when this value is ‘written’, if some additional processing must be performed on the given value before storing it. This function must take four arguments (self, the given value to store, the currently stored value (‘raw’ value, without any `get_transform` applied to it), and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
-
-  
-
-Note
-
- 
-
-The callback is responsible to ensure that value limits (min/max, length…) are respected. Otherwise a ValueError exception is raised.   Returns: 
+**Returns:**
 
 Opaque type used for registration.
 
-  Return type: 
+**Return type:**
 
-`_PropertyDeferred`
+[`_PropertyDeferred`](#bpy.props._PropertyDeferred)
 
-      bpy.props.PointerProperty(type, *, name='', description='', translation_context='*', options={'ANIMATABLE'}, override=set(), tags=set(), poll=None, update=None) 
+`bpy.props.PointerProperty(type, *, name='', description='', translation_context='*', options={'ANIMATABLE'}, override=set(), tags=set(), poll=None, update=None)`
 
 Returns a new pointer property definition.
 
-  Parameters:  
-- type (type[[`bpy.types.PropertyGroup`](bpy.types.PropertyGroup.html#bpy.types.PropertyGroup) | [`bpy.types.ID`](bpy.types.ID.html#bpy.types.ID)]) – A subclass of PropertyGroup or ID. 
-- name (str) – Name used in the user interface. 
-- description (str) – Text used for the tooltip and api documentation. 
-- translation_context (str) – Text used as context to disambiguate translations. 
-- options (set[str]) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items). 
-- override (set[str]) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items). 
-- tags (set[str]) – Enumerator of tags that are defined by parent class. 
-- poll (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.ID`](bpy.types.ID.html#bpy.types.ID)], bool] | None) – 
+**Parameters:**
+- **type** (type[[`bpy.types.PropertyGroup`](bpy.types.PropertyGroup.html#bpy.types.PropertyGroup) | [`bpy.types.ID`](bpy.types.ID.html#bpy.types.ID)]) – A subclass of PropertyGroup or ID.
+- **name** (*str*) – Name used in the user interface.
+- **description** (*str*) – Text used for the tooltip and api documentation.
+- **translation_context** (*str*) – Text used as context to disambiguate translations.
+- **options** (*set**[**str**]*) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items).
+- **override** (*set**[**str**]*) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items).
+- **tags** (*set**[**str**]*) – Enumerator of tags that are defined by parent class.
+- **poll** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.ID`](bpy.types.ID.html#bpy.types.ID)], bool] | None) – Function that determines whether an item is valid for this property. The function must take 2 values (self, object) and return a boolean.
 
-Function that determines whether an item is valid for this property. The function must take 2 values (self, object) and return a boolean.
+> **Note:**
+> The return value will be checked only when assigning an item from the UI, but it is still possible to assign an “invalid” item to the property directly.
 
-  
+- **update** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. *Warning* there are no safety checks to avoid infinite recursion.
 
-Note
-
- 
-
-The return value will be checked only when assigning an item from the UI, but it is still possible to assign an “invalid” item to the property directly. 
-- update (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. Warning there are no safety checks to avoid infinite recursion.   Returns: 
+**Returns:**
 
 Opaque type used for registration.
 
-  Return type: 
+**Return type:**
 
-`_PropertyDeferred`
+[`_PropertyDeferred`](#bpy.props._PropertyDeferred)
 
-     
+> **Note:**
 
-Note
+> Pointer properties do not support storing references to embedded IDs (e.g. [`bpy.types.Scene.collection`](bpy.types.Scene.html#bpy.types.Scene.collection), [`bpy.types.Material.node_tree`](bpy.types.Material.html#bpy.types.Material.node_tree)). These should exclusively be referenced and accessed through their owner ID (e.g. the scene or material).
 
- 
-
-Pointer properties do not support storing references to embedded IDs (e.g. [`bpy.types.Scene.collection`](bpy.types.Scene.html#bpy.types.Scene.collection), [`bpy.types.Material.node_tree`](bpy.types.Material.html#bpy.types.Material.node_tree)). These should exclusively be referenced and accessed through their owner ID (e.g. the scene or material).
-
-    bpy.props.RemoveProperty(cls, attr) 
+`bpy.props.RemoveProperty(cls, attr)`
 
 Removes a dynamically defined property.
 
-  Parameters:  
-- cls (type[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)]) – The class containing the property (must be a positional argument). 
-- attr (str) – Property name (must be passed as a keyword).     
+**Parameters:**
+- **cls** (type[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)]) – The class containing the property (must be a positional argument).
+- **attr** (*str*) – Property name (must be passed as a keyword).
 
-Note
+> **Note:**
 
- 
+> Typically this function doesn’t need to be accessed directly. Instead use `del cls.attr`
 
-Typically this function doesn’t need to be accessed directly. Instead use `del cls.attr`
-
-     bpy.props.StringProperty(*, name='', description='', translation_context='*', default='', maxlen=0, options={'ANIMATABLE'}, override=set(), tags=set(), subtype='NONE', update=None, get=None, set=None, get_transform=None, set_transform=None, search=None, search_options={'SUGGESTION'}) 
+`bpy.props.StringProperty(*, name='', description='', translation_context='*', default='', maxlen=0, options={'ANIMATABLE'}, override=set(), tags=set(), subtype='NONE', update=None, get=None, set=None, get_transform=None, set_transform=None, search=None, search_options={'SUGGESTION'})`
 
 Returns a new string property definition.
 
-  Parameters:  
-- name (str) – Name used in the user interface. 
-- description (str) – Text used for the tooltip and api documentation. 
-- translation_context (str) – Text used as context to disambiguate translations. 
-- default (str) – initializer string. 
-- maxlen (int) – maximum length of the string. 
-- options (set[str]) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items). 
-- override (set[str]) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items). 
-- tags (set[str]) – Enumerator of tags that are defined by parent class. 
-- subtype (str) – Enumerator in [Property Subtype String Items](bpy_types_enum_items/property_subtype_string_items.html#rna-enum-property-subtype-string-items). 
-- update (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. Warning there are no safety checks to avoid infinite recursion. 
-- get (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)], str] | None) – 
+**Parameters:**
+- **name** (*str*) – Name used in the user interface.
+- **description** (*str*) – Text used for the tooltip and api documentation.
+- **translation_context** (*str*) – Text used as context to disambiguate translations.
+- **default** (*str*) – initializer string.
+- **maxlen** (*int*) – maximum length of the string.
+- **options** (*set**[**str**]*) – Enumerator in [Property Flag Items](bpy_types_enum_items/property_flag_items.html#rna-enum-property-flag-items).
+- **override** (*set**[**str**]*) – Enumerator in [Property Override Flag Items](bpy_types_enum_items/property_override_flag_items.html#rna-enum-property-override-flag-items).
+- **tags** (*set**[**str**]*) – Enumerator of tags that are defined by parent class.
+- **subtype** (*str*) – Enumerator in [Property Subtype String Items](bpy_types_enum_items/property_subtype_string_items.html#rna-enum-property-subtype-string-items).
+- **update** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context)], None] | None) – Function to be called when this value is modified, This function must take 2 values (self, context) and return None. *Warning* there are no safety checks to avoid infinite recursion.
+- **get** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)], str] | None) – Function to be called when this value is ‘read’, and the default, system-defined storage is not used for this property. This function must take 1 value (self) and return the value of the property.
 
-Function to be called when this value is ‘read’, and the default, system-defined storage is not used for this property. This function must take 1 value (self) and return the value of the property.
+> **Note:**
+> Defining this callback without a matching `set` one will make the property read-only (even if `READ_ONLY` option is not set).
 
-  
+- **set** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), str], None] | None) – Function to be called when this value is ‘written’, and the default, system-defined storage is not used for this property. This function must take 2 values (self, value) and return None.
 
-Note
+> **Note:**
+> Defining this callback without a matching `get` one is invalid.
 
- 
+- **get_transform** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), str, bool], str] | None) – Function to be called when this value is ‘read’, if some additional processing must be performed on the stored value. This function must take three arguments (self, the stored value, and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
 
-Defining this callback without a matching `set` one will make the property read-only (even if `READ_ONLY` option is not set). 
-- set (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), str], None] | None) – 
+> **Note:**
+> The callback is responsible to ensure that value limits of the property (min/max, length…) are respected. Otherwise a ValueError exception is raised.
 
-Function to be called when this value is ‘written’, and the default, system-defined storage is not used for this property. This function must take 2 values (self, value) and return None.
+- **set_transform** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), str, str, bool], str] | None) – Function to be called when this value is ‘written’, if some additional processing must be performed on the given value before storing it. This function must take four arguments (self, the given value to store, the currently stored value (‘raw’ value, without any `get_transform` applied to it), and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
 
-  
+> **Note:**
+> The callback is responsible to ensure that value limits (min/max, length…) are respected. Otherwise a ValueError exception is raised.
 
-Note
+- **search** (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context), str], Iterable[str | tuple[str, str]]] | None) – Function to be called to show candidates for this string (shown in the UI). This function must take 3 values (self, context, edit_text) and return a sequence, iterator or generator where each item must be:
+  - A single string (representing a candidate to display).
+  - A tuple-pair of strings, where the first is a candidate and the second is additional information about the candidate.
 
- 
+- **search_options** (*set**[**str**]*) – Set of strings in:
+  - ’SORT’ sorts the resulting items.
+  - ’SUGGESTION’ lets the user enter values not found in search candidates. **WARNING** disabling this flag causes the search callback to run on redraw, so only disable this flag if it’s not likely to cause performance issues.
 
-Defining this callback without a matching `get` one is invalid. 
-- get_transform (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), str, bool], str] | None) – 
-
-Function to be called when this value is ‘read’, if some additional processing must be performed on the stored value. This function must take three arguments (self, the stored value, and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
-
-  
-
-Note
-
- 
-
-The callback is responsible to ensure that value limits of the property (min/max, length…) are respected. Otherwise a ValueError exception is raised. 
-- set_transform (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), str, str, bool], str] | None) – 
-
-Function to be called when this value is ‘written’, if some additional processing must be performed on the given value before storing it. This function must take four arguments (self, the given value to store, the currently stored value (‘raw’ value, without any `get_transform` applied to it), and a boolean indicating if the property is currently set), and return the final, transformed value of the property.
-
-  
-
-Note
-
- 
-
-The callback is responsible to ensure that value limits (min/max, length…) are respected. Otherwise a ValueError exception is raised. 
-- search (Callable[[[`bpy.types.bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct), [`bpy.types.Context`](bpy.types.Context.html#bpy.types.Context), str], Iterable[str | tuple[str, str]]] | None) – 
-
-Function to be called to show candidates for this string (shown in the UI). This function must take 3 values (self, context, edit_text) and return a sequence, iterator or generator where each item must be:
-
-  
-- A single string (representing a candidate to display). 
-- A tuple-pair of strings, where the first is a candidate and the second is additional information about the candidate. 
-- search_options (set[str]) – 
-
-Set of strings in:
-
-  
-- ’SORT’ sorts the resulting items. 
-- ’SUGGESTION’ lets the user enter values not found in search candidates. WARNING disabling this flag causes the search callback to run on redraw, so only disable this flag if it’s not likely to cause performance issues.   Returns: 
+**Returns:**
 
 Opaque type used for registration.
 
-  Return type: 
+**Return type:**
 
-`_PropertyDeferred`
+[`_PropertyDeferred`](#bpy.props._PropertyDeferred)
 
-      class bpy.props._PropertyDeferred 
+`class bpy.props._PropertyDeferred`
 
 Intermediate storage for properties before registration.
 
-  
+> **Note:**
 
-Note
+> This is not part of the stable API and may change between releases.
 
- 
+`function`
 
-This is not part of the stable API and may change between releases.
+The property registration function (e.g. [`bpy.props.IntProperty()`](#bpy.props.IntProperty)).
 
-    function 
-
-The property registration function (e.g. `bpy.props.IntProperty()`).
-
-  Type: 
+**Type:**
 
 Callable
 
-      keywords 
+`keywords`
 
 The keyword arguments passed to the property registration function.
 
-  Type: 
+**Type:**
 
 dict[str, Any]
 
-    Special Methods  __repr__()  Return type: 
+Special Methods
+
+`__repr__()`
+
+**Return type:**
 
 str

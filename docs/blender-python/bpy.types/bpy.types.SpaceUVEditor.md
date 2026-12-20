@@ -2,234 +2,219 @@
 
 # SpaceUVEditor(bpy_struct)
 
- 
-
 base class — [`bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)
 
-   class bpy.types.SpaceUVEditor(bpy_struct) 
+`class bpy.types.SpaceUVEditor(bpy_struct)`
 
 UV editor data for the image editor space
 
-   custom_grid_subdivisions 
+`custom_grid_subdivisions`
 
 Number of grid units in UV space that make one UV Unit (array of 2 items, in [1, 5000], default (0, 0))
 
-  Type: 
+**Type:**
 
 [`bpy_prop_array`](bpy.types.bpy_prop_array.html#bpy.types.bpy_prop_array)[int]
 
-      display_stretch_type 
+`display_stretch_type`
 
 Type of stretch to display (default `'ANGLE'`)
 
-  
-- `ANGLE` Angle – Angular distortion between UV and 3D angles. 
-- `AREA` Area – Area distortion between UV and 3D faces.   Type: 
+- `ANGLE` Angle – Angular distortion between UV and 3D angles.
+- `AREA` Area – Area distortion between UV and 3D faces.
+
+**Type:**
 
 Literal[‘ANGLE’, ‘AREA’]
 
-      edge_display_type 
+`edge_display_type`
 
 Display style for UV edges (default `'OUTLINE'`)
 
-  
-- `OUTLINE` Outline – Display white edges with black outline. 
-- `DASH` Dash – Display dashed black-white edges. 
-- `BLACK` Black – Display black edges. 
-- `WHITE` White – Display white edges.   Type: 
+- `OUTLINE` Outline – Display white edges with black outline.
+- `DASH` Dash – Display dashed black-white edges.
+- `BLACK` Black – Display black edges.
+- `WHITE` White – Display white edges.
+
+**Type:**
 
 Literal[‘OUTLINE’, ‘DASH’, ‘BLACK’, ‘WHITE’]
 
-      grid_shape_source 
+`grid_shape_source`
 
 Specify source for the grid shape (default `'DYNAMIC'`)
 
-  
-- `DYNAMIC` Dynamic – Dynamic grid. 
-- `FIXED` Fixed – Manually set grid divisions. 
-- `PIXEL` Pixel – Grid aligns with pixels from image.   Type: 
+- `DYNAMIC` Dynamic – Dynamic grid.
+- `FIXED` Fixed – Manually set grid divisions.
+- `PIXEL` Pixel – Grid aligns with pixels from image.
+
+**Type:**
 
 Literal[‘DYNAMIC’, ‘FIXED’, ‘PIXEL’]
 
-      lock_bounds 
+`lock_bounds`
 
 Constraint to stay within the image bounds while editing (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      pixel_round_mode 
+`pixel_round_mode`
 
 Round UVs to pixels while editing (default `'DISABLED'`)
 
-  
-- `DISABLED` Disabled – Don’t round to pixels. 
-- `CORNER` Corner – Round to pixel corners. 
-- `CENTER` Center – Round to pixel centers.   Type: 
+- `DISABLED` Disabled – Don’t round to pixels.
+- `CORNER` Corner – Round to pixel corners.
+- `CENTER` Center – Round to pixel centers.
+
+**Type:**
 
 Literal[‘DISABLED’, ‘CORNER’, ‘CENTER’]
 
-      show_faces 
+`show_faces`
 
 Display faces over the image (default True)
 
-  Type: 
+**Type:**
 
 bool
 
-      show_grid_over_image 
+`show_grid_over_image`
 
 Show the grid over the image (default True)
 
-  Type: 
+**Type:**
 
 bool
 
-      show_metadata 
+`show_metadata`
 
 Display metadata properties of the image (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      show_modified_edges 
+`show_modified_edges`
 
 Display edges after modifiers are applied (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      show_pixel_coords 
+`show_pixel_coords`
 
 Display UV coordinates in pixels rather than from 0.0 to 1.0 (default True)
 
-  Type: 
+**Type:**
 
 bool
 
-      show_stretch 
+`show_stretch`
 
 Display faces colored according to the difference in shape between UVs and their 3D coordinates (blue for low distortion, red for high distortion) (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      show_uv 
+`show_uv`
 
 Display overlay of UV layer (default True)
 
-  Type: 
+**Type:**
 
 bool
 
-      stretch_opacity 
+`stretch_opacity`
 
 Opacity of the UV Stretch overlay (in [0, 1], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      tile_grid_shape 
+`tile_grid_shape`
 
 How many tiles will be shown in the background (array of 2 items, in [1, 100], default (0, 0))
 
-  Type: 
+**Type:**
 
 [`bpy_prop_array`](bpy.types.bpy_prop_array.html#bpy.types.bpy_prop_array)[int]
 
-      use_live_unwrap 
+`use_live_unwrap`
 
 Continuously unwrap the selected UV island while transforming pinned vertices (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      uv_edge_opacity 
+`uv_edge_opacity`
 
 Opacity of edges in UV overlays (in [0, 1], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      uv_face_opacity 
+`uv_face_opacity`
 
 Opacity of faces in UV overlays (in [0, 1], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      uv_opacity 
+`uv_opacity`
 
 Opacity of UV overlays (in [0, 1], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      classmethod bl_rna_get_subclass(id, default=None, /)  Parameters:  
-- id (str) – The RNA type identifier. 
-- default ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.   Returns: 
+`classmethod bl_rna_get_subclass(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.
+
+**Returns:**
 
 The RNA type or default when not found.
 
-  Return type: 
+**Return type:**
 
 [`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct)
 
-      classmethod bl_rna_get_subclass_py(id, default=None, /)  Parameters:  
-- id (str) – The RNA type identifier. 
-- default (type | None) – The value to return when not found.   Returns: 
+`classmethod bl_rna_get_subclass_py(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** (*type** | **None*) – The value to return when not found.
+
+**Returns:**
 
 The class or default when not found.
 
-  Return type: 
+**Return type:**
 
 type
 
-      
-
 ## Inherited Properties
 
-  
-- [`bpy_struct.id_data`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_data)       
+| - `bpy_struct.id_data` |  |
+| --- | --- |
 
 ## Inherited Functions
 
-  
-- [`bpy_struct.as_pointer`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.as_pointer) 
-- [`bpy_struct.driver_add`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.driver_add) 
-- [`bpy_struct.driver_remove`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.driver_remove) 
-- [`bpy_struct.get`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.get) 
-- [`bpy_struct.id_properties_clear`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_clear) 
-- [`bpy_struct.id_properties_ensure`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_ensure) 
-- [`bpy_struct.id_properties_ui`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_ui) 
-- [`bpy_struct.is_property_hidden`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_hidden) 
-- [`bpy_struct.is_property_overridable_library`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_overridable_library) 
-- [`bpy_struct.is_property_readonly`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_readonly) 
-- [`bpy_struct.is_property_set`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_set) 
-- [`bpy_struct.items`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.items)   
-- [`bpy_struct.keyframe_delete`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keyframe_delete) 
-- [`bpy_struct.keyframe_insert`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keyframe_insert) 
-- [`bpy_struct.keys`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keys) 
-- [`bpy_struct.path_from_id`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_from_id) 
-- [`bpy_struct.path_from_module`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_from_module) 
-- [`bpy_struct.path_resolve`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_resolve) 
-- [`bpy_struct.pop`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.pop) 
-- [`bpy_struct.property_overridable_library_set`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.property_overridable_library_set) 
-- [`bpy_struct.property_unset`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.property_unset) 
-- [`bpy_struct.rna_ancestors`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.rna_ancestors) 
-- [`bpy_struct.type_recast`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.type_recast) 
-- [`bpy_struct.values`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.values)     
+| - `bpy_struct.as_pointer` - `bpy_struct.driver_add` - `bpy_struct.driver_remove` - `bpy_struct.get` - `bpy_struct.id_properties_clear` - `bpy_struct.id_properties_ensure` - `bpy_struct.id_properties_ui` - `bpy_struct.is_property_hidden` - `bpy_struct.is_property_overridable_library` - `bpy_struct.is_property_readonly` - `bpy_struct.is_property_set` - `bpy_struct.items` | - `bpy_struct.keyframe_delete` - `bpy_struct.keyframe_insert` - `bpy_struct.keys` - `bpy_struct.path_from_id` - `bpy_struct.path_from_module` - `bpy_struct.path_resolve` - `bpy_struct.pop` - `bpy_struct.property_overridable_library_set` - `bpy_struct.property_unset` - `bpy_struct.rna_ancestors` - `bpy_struct.type_recast` - `bpy_struct.values` |
+| --- | --- |
 
 ## References
 
-  
-- [`SpaceImageEditor.uv_editor`](bpy.types.SpaceImageEditor.html#bpy.types.SpaceImageEditor.uv_editor)
+| - `SpaceImageEditor.uv_editor` |  |
+| --- | --- |

@@ -2,41 +2,43 @@
 
 # Application Icons (bpy.app.icons)
 
-   bpy.app.icons.new_triangles(range, coords, colors) 
+`bpy.app.icons.new_triangles(range, coords, colors)`
 
 Create a new icon from triangle geometry.
 
-  Parameters:  
-- range (tuple[int, int]) – Pair of ints. 
-- coords (bytes) – Sequence of bytes (6 floats for one triangle) for (X, Y) coordinates. 
-- colors (bytes) – Sequence of bytes (12 for one triangle) for RGBA.   Returns: 
+**Parameters:**
+- **range** (*tuple**[**int**, **int**]*) – Pair of ints.
+- **coords** (*bytes*) – Sequence of bytes (6 floats for one triangle) for (X, Y) coordinates.
+- **colors** (*bytes*) – Sequence of bytes (12 for one triangle) for RGBA.
+
+**Returns:**
 
 Unique icon value (pass to interface `icon_value` argument).
 
-  Return type: 
+**Return type:**
 
 int
 
-      bpy.app.icons.new_triangles_from_file(filepath) 
+`bpy.app.icons.new_triangles_from_file(filepath)`
 
 Create a new icon from triangle geometry.
 
-  Parameters: 
+**Parameters:**
 
-filepath (str | bytes) – File path.
+**filepath** (*str** | **bytes*) – File path.
 
-  Returns: 
+**Returns:**
 
 Unique icon value (pass to interface `icon_value` argument).
 
-  Return type: 
+**Return type:**
 
 int
 
-      bpy.app.icons.release(icon_id) 
+`bpy.app.icons.release(icon_id)`
 
 Release the icon.
 
-  Parameters: 
+**Parameters:**
 
-icon_id (int) – The icon id to release.
+**icon_id** (*int*) – The icon id to release.

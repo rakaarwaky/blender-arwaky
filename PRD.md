@@ -108,8 +108,13 @@ flowchart TB
 | **Launcher**    | Finds, launches, and terminates the Blender process. Single authority for process lifecycle.                                                                                             |
 | **Gateway**     | Transport layer to Blender (socket/pipe). Manages connection, heartbeat, reconnection, operation queue, and raw Python code execution.                                                   |
 | **Dispatcher**  | Action catalog + routing. CLI and MCP never call domain modules directly — they submit requests to dispatcher, which validates, routes, and returns results in a standardized envelope. |
-| **Object**      | Technical operations on 3D objects: create primitives, transform, material, modifier, delete, and inspect. One object per request.                                                       |
-| **Scene**       | Scene state inspection and bulk cleanup. Determines preservation policy (cameras, lights, protected) and delegates deletion execution to Object.                                         |
+| **Object**      | Technical operations on 3D objects: create primitives, transform, material, modifier, delete, and inspect. One object per request. *Migrating to `Modeling` for geometric operations and `Shading` for material operations.*  |
+| **Scene**       | Scene state inspection and bulk cleanup. Determines preservation policy (cameras, lights, protected) and delegates deletion execution to Object. *Migrating to `Layout` (scene assembly, collections, workspaces).* |
+| **Modeling**    | Mesh editing and object-level creation: inspection, primitives, topology, cleanup, normals, transforms, modifiers, UVs, and vertex attributes. Consolidates legacy `object` and `mesh` geometric domains. |
+| **Layout**      | Scene assembly, collection hierarchy, asset placement, object deletion/cleanup, and Blender workspace/viewport layout. Consolidates legacy `scene` domains. |
+| **Sculpting**   | High-resolution digital sculpting: Sculpt Mode, brushes, Dynamic Topology, Multiresolution/Remesh, masks, and face sets. |
+| **Texturing**   | Surface painting and image-map management: image data-blocks, texture/vertex/weight painting, procedural textures, UDIM tiles. |
+| **Shading**     | Look-development materials: material data-blocks, object material slots, shader node graphs, BSDF parameters, and light linking. |
 | **Render**      | Viewport screenshot, scene render, camera configuration (lens, framing, depth of field), and HDRI lighting. Long renders → Background Job.                                              |
 | **Asset**       | Searches, downloads, extracts, and imports external assets (including HDRI) into Blender. Delegates path/archive security to Security module.                                            |
 | **Job**         | Tracks background task lifecycle: create, progress, cancel, cleanup, capacity. Single authority for task records.                                                                        |
@@ -161,68 +166,12 @@ flowchart TB
 ---
 
 ## Project Requirements
-### PR-ANIMATION-001: animation
-#### User Stories
-
-| As a | I want | So that | Priority |
-| --- | --- | --- | --- |
-| Blender artist | animation operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
-#### Proposed Solution
-
-The animation capability set is implemented in `modules/animation/` behind contract protocols and dispatched through the validated action catalog.
-#### Main User Flow
-
-1. The client calls the canonical action for animation through `execute_command` or the CLI.
-2. The dispatcher validates and routes the request.
-3. The result returns in the standardized envelope.
-### PR-ASSET-001: asset
-#### User Stories
-
-| As a | I want | So that | Priority |
-| --- | --- | --- | --- |
-| Blender artist | asset operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
-#### Proposed Solution
-
-The asset capability set is implemented in `modules/asset/` behind contract protocols and dispatched through the validated action catalog.
-#### Main User Flow
-
-1. The client calls the canonical action for asset through `execute_command` or the CLI.
-2. The dispatcher validates and routes the request.
-3. The result returns in the standardized envelope.
-### PR-CLI-001: cli
-#### User Stories
-
-| As a | I want | So that | Priority |
-| --- | --- | --- | --- |
-| Blender artist | cli operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
-#### Proposed Solution
-
-The cli capability set is implemented in `modules/cli/` behind contract protocols and dispatched through the validated action catalog.
-#### Main User Flow
-
-1. The client calls the canonical action for cli through `execute_command` or the CLI.
-2. The dispatcher validates and routes the request.
-3. The result returns in the standardized envelope.
-### PR-COMPOSITOR-001: compositor
-#### User Stories
-
-| As a | I want | So that | Priority |
-| --- | --- | --- | --- |
-| Blender artist | compositor operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
-#### Proposed Solution
-
-The compositor capability set is implemented in `modules/compositor/` behind contract protocols and dispatched through the validated action catalog.
-#### Main User Flow
-
-1. The client calls the canonical action for compositor through `execute_command` or the CLI.
-2. The dispatcher validates and routes the request.
-3. The result returns in the standardized envelope.
 ### PR-CONFIG-001: config
 #### User Stories
 
 | As a | I want | So that | Priority |
 | --- | --- | --- | --- |
-| Blender artist | config operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
+| Blender artist | config operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P0 |
 #### Proposed Solution
 
 The config capability set is implemented in `modules/config/` behind contract protocols and dispatched through the validated action catalog.
@@ -231,60 +180,32 @@ The config capability set is implemented in `modules/config/` behind contract pr
 1. The client calls the canonical action for config through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
-### PR-DIAGNOSTICS-001: diagnostics
+### PR-SECURITY-001: security
 #### User Stories
 
 | As a | I want | So that | Priority |
 | --- | --- | --- | --- |
-| Blender artist | diagnostics operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
+| Blender artist | security operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P0 |
 #### Proposed Solution
 
-The diagnostics capability set is implemented in `modules/diagnostics/` behind contract protocols and dispatched through the validated action catalog.
+The security capability set is implemented in `modules/security/` behind contract protocols and dispatched through the validated action catalog.
 #### Main User Flow
 
-1. The client calls the canonical action for diagnostics through `execute_command` or the CLI.
+1. The client calls the canonical action for security through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
-### PR-DISPATCHER-001: dispatcher
+### PR-PLUGIN-001: plugin
 #### User Stories
 
 | As a | I want | So that | Priority |
 | --- | --- | --- | --- |
-| Blender artist | dispatcher operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
+| Blender artist | plugin operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P0 |
 #### Proposed Solution
 
-The dispatcher capability set is implemented in `modules/dispatcher/` behind contract protocols and dispatched through the validated action catalog.
+The plugin capability set is implemented in `modules/plugin/` behind contract protocols and dispatched through the validated action catalog.
 #### Main User Flow
 
-1. The client calls the canonical action for dispatcher through `execute_command` or the CLI.
-2. The dispatcher validates and routes the request.
-3. The result returns in the standardized envelope.
-### PR-GATEWAY-001: gateway
-#### User Stories
-
-| As a | I want | So that | Priority |
-| --- | --- | --- | --- |
-| Blender artist | gateway operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
-#### Proposed Solution
-
-The gateway capability set is implemented in `modules/gateway/` behind contract protocols and dispatched through the validated action catalog.
-#### Main User Flow
-
-1. The client calls the canonical action for gateway through `execute_command` or the CLI.
-2. The dispatcher validates and routes the request.
-3. The result returns in the standardized envelope.
-### PR-GEOMETRY_NODES-001: geometry_nodes
-#### User Stories
-
-| As a | I want | So that | Priority |
-| --- | --- | --- | --- |
-| Blender artist | geometry_nodes operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
-#### Proposed Solution
-
-The geometry_nodes capability set is implemented in `modules/geometry/` behind contract protocols and dispatched through the validated action catalog.
-#### Main User Flow
-
-1. The client calls the canonical action for geometry_nodes through `execute_command` or the CLI.
+1. The client calls the canonical action for plugin through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
 ### PR-JOB-001: job
@@ -292,7 +213,7 @@ The geometry_nodes capability set is implemented in `modules/geometry/` behind c
 
 | As a | I want | So that | Priority |
 | --- | --- | --- | --- |
-| Blender artist | job operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
+| Blender artist | job operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P0 |
 #### Proposed Solution
 
 The job capability set is implemented in `modules/job/` behind contract protocols and dispatched through the validated action catalog.
@@ -306,7 +227,7 @@ The job capability set is implemented in `modules/job/` behind contract protocol
 
 | As a | I want | So that | Priority |
 | --- | --- | --- | --- |
-| Blender artist | launcher operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
+| Blender artist | launcher operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P1 |
 #### Proposed Solution
 
 The launcher capability set is implemented in `modules/launcher/` behind contract protocols and dispatched through the validated action catalog.
@@ -315,32 +236,46 @@ The launcher capability set is implemented in `modules/launcher/` behind contrac
 1. The client calls the canonical action for launcher through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
-### PR-MCP-001: mcp
+### PR-DIAGNOSTICS-001: diagnostics
 #### User Stories
 
 | As a | I want | So that | Priority |
 | --- | --- | --- | --- |
-| Blender artist | mcp operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
+| Blender artist | diagnostics operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P1 |
 #### Proposed Solution
 
-The mcp capability set is implemented in `modules/mcp/` behind contract protocols and dispatched through the validated action catalog.
+The diagnostics capability set is implemented in `modules/diagnostics/` behind contract protocols and dispatched through the validated action catalog.
 #### Main User Flow
 
-1. The client calls the canonical action for mcp through `execute_command` or the CLI.
+1. The client calls the canonical action for diagnostics through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
-### PR-MESH-001: mesh
+### PR-DISPATCHER-001: dispatcher
 #### User Stories
 
 | As a | I want | So that | Priority |
 | --- | --- | --- | --- |
-| Blender artist | mesh operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
+| Blender artist | dispatcher operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P1 |
 #### Proposed Solution
 
-The mesh capability set is implemented in `modules/mesh/` behind contract protocols and dispatched through the validated action catalog.
+The dispatcher capability set is implemented in `modules/dispatcher/` behind contract protocols and dispatched through the validated action catalog.
 #### Main User Flow
 
-1. The client calls the canonical action for mesh through `execute_command` or the CLI.
+1. The client calls the canonical action for dispatcher through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-GATEWAY-001: gateway
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | gateway operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P1 |
+#### Proposed Solution
+
+The gateway capability set is implemented in `modules/gateway/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for gateway through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
 ### PR-OBJECT-001: object
@@ -357,32 +292,32 @@ The object capability set is implemented in `modules/object/` behind contract pr
 1. The client calls the canonical action for object through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
-### PR-PHYSICS-001: physics
+### PR-SCENE-001: scene
 #### User Stories
 
 | As a | I want | So that | Priority |
 | --- | --- | --- | --- |
-| Blender artist | physics operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
+| Blender artist | scene operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
 #### Proposed Solution
 
-The physics capability set is implemented in `modules/physics/` behind contract protocols and dispatched through the validated action catalog.
+The scene capability set is implemented in `modules/scene/` behind contract protocols and dispatched through the validated action catalog.
 #### Main User Flow
 
-1. The client calls the canonical action for physics through `execute_command` or the CLI.
+1. The client calls the canonical action for scene through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
-### PR-PLUGIN-001: plugin
+### PR-ASSET-001: asset
 #### User Stories
 
 | As a | I want | So that | Priority |
 | --- | --- | --- | --- |
-| Blender artist | plugin operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
+| Blender artist | asset operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
 #### Proposed Solution
 
-The plugin capability set is implemented in `modules/plugin/` behind contract protocols and dispatched through the validated action catalog.
+The asset capability set is implemented in `modules/asset/` behind contract protocols and dispatched through the validated action catalog.
 #### Main User Flow
 
-1. The client calls the canonical action for plugin through `execute_command` or the CLI.
+1. The client calls the canonical action for asset through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
 ### PR-RENDER-001: render
@@ -399,12 +334,110 @@ The render capability set is implemented in `modules/render/` behind contract pr
 1. The client calls the canonical action for render through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
+### PR-CLI-001: cli
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | cli operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P3 |
+#### Proposed Solution
+
+The cli capability set is implemented in `modules/cli/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for cli through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-MCP-001: mcp
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | mcp operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P3 |
+#### Proposed Solution
+
+The mcp capability set is implemented in `modules/mcp/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for mcp through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-ANIMATION-001: animation
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | animation operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P4 |
+#### Proposed Solution
+
+The animation capability set is implemented in `modules/animation/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for animation through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-COMPOSITOR-001: compositor
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | compositor operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P4 |
+#### Proposed Solution
+
+The compositor capability set is implemented in `modules/compositor/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for compositor through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-GEOMETRY_NODES-001: geometry_nodes
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | geometry_nodes operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P4 |
+#### Proposed Solution
+
+The geometry_nodes capability set is implemented in `modules/geometry/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for geometry_nodes through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-MESH-001: mesh
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | mesh operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P4 |
+#### Proposed Solution
+
+The mesh capability set is implemented in `modules/mesh/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for mesh through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-PHYSICS-001: physics
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | physics operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P4 |
+#### Proposed Solution
+
+The physics capability set is implemented in `modules/physics/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for physics through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
 ### PR-RIGGING-001: rigging
 #### User Stories
 
 | As a | I want | So that | Priority |
 | --- | --- | --- | --- |
-| Blender artist | rigging operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
+| Blender artist | rigging operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P4 |
 #### Proposed Solution
 
 The rigging capability set is implemented in `modules/rigging/` behind contract protocols and dispatched through the validated action catalog.
@@ -413,54 +446,12 @@ The rigging capability set is implemented in `modules/rigging/` behind contract 
 1. The client calls the canonical action for rigging through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
-### PR-SCENE-001: scene
-#### User Stories
-
-| As a | I want | So that | Priority |
-| --- | --- | --- | --- |
-| Blender artist | scene operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
-#### Proposed Solution
-
-The scene capability set is implemented in `modules/scene/` behind contract protocols and dispatched through the validated action catalog.
-#### Main User Flow
-
-1. The client calls the canonical action for scene through `execute_command` or the CLI.
-2. The dispatcher validates and routes the request.
-3. The result returns in the standardized envelope.
-### PR-SECURITY-001: security
-#### User Stories
-
-| As a | I want | So that | Priority |
-| --- | --- | --- | --- |
-| Blender artist | security operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
-#### Proposed Solution
-
-The security capability set is implemented in `modules/security/` behind contract protocols and dispatched through the validated action catalog.
-#### Main User Flow
-
-1. The client calls the canonical action for security through `execute_command` or the CLI.
-2. The dispatcher validates and routes the request.
-3. The result returns in the standardized envelope.
-### PR-TELEMETRY-001: telemetry
-#### User Stories
-
-| As a | I want | So that | Priority |
-| --- | --- | --- | --- |
-| Blender artist | telemetry operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
-#### Proposed Solution
-
-The telemetry capability set is implemented in `modules/telemetry/` behind contract protocols and dispatched through the validated action catalog.
-#### Main User Flow
-
-1. The client calls the canonical action for telemetry through `execute_command` or the CLI.
-2. The dispatcher validates and routes the request.
-3. The result returns in the standardized envelope.
 ### PR-VSE-001: vse
 #### User Stories
 
 | As a | I want | So that | Priority |
 | --- | --- | --- | --- |
-| Blender artist | vse operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
+| Blender artist | vse operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P4 |
 #### Proposed Solution
 
 The vse capability set is implemented in `modules/vse/` behind contract protocols and dispatched through the validated action catalog.
@@ -469,26 +460,112 @@ The vse capability set is implemented in `modules/vse/` behind contract protocol
 1. The client calls the canonical action for vse through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
+### PR-MODELING-001: modeling
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | modeling operations exposed through CLI and MCP | mesh and object geometry automation runs without opening the Blender GUI | P4 |
+#### Proposed Solution
+
+The modeling capability set is implemented in `modules/modeling/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for modeling through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-LAYOUT-001: layout
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | layout operations exposed through CLI and MCP | scene assembly, collection hierarchy, and workspace automation runs without opening the Blender GUI | P4 |
+#### Proposed Solution
+
+The layout capability set is implemented in `modules/layout/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for layout through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-SCULPTING-001: sculpting
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | sculpting operations exposed through CLI and MCP | digital sculpting, dyntopo, remeshing, and mask automation runs without opening the Blender GUI | P4 |
+#### Proposed Solution
+
+The sculpting capability set is implemented in `modules/sculpting/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for sculpting through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-TEXTURING-001: texturing
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | texturing operations exposed through CLI and MCP | image management, texture/vertex/weight painting, and UDIM automation runs without opening the Blender GUI | P4 |
+#### Proposed Solution
+
+The texturing capability set is implemented in `modules/texturing/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for texturing through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-SHADING-001: shading
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | shading operations exposed through CLI and MCP | material, shader node graph, BSDF, and light-linking automation runs without opening the Blender GUI | P4 |
+#### Proposed Solution
+
+The shading capability set is implemented in `modules/shading/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for shading through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
+### PR-TELEMETRY-001: telemetry
+#### User Stories
+
+| As a | I want | So that | Priority |
+| --- | --- | --- | --- |
+| Blender artist | telemetry operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P5 |
+#### Proposed Solution
+
+The telemetry capability set is implemented in `modules/telemetry/` behind contract protocols and dispatched through the validated action catalog.
+#### Main User Flow
+
+1. The client calls the canonical action for telemetry through `execute_command` or the CLI.
+2. The dispatcher validates and routes the request.
+3. The result returns in the standardized envelope.
 ### Priority Order & Dependency Chain
-To ensure stable incremental delivery, features are strictly prioritized based on dependency chains and persona unblocking.
+To ensure stable incremental delivery, features are strictly prioritized based on the actual module dependency graph (`modules/*/src/`) so no lower-priority tier is imported by a higher-priority tier.
 
 | Feature | Priority | Rationale & Dependency Chain | Risk if Delayed |
 | --- | --- | --- | --- |
-| **Shared Foundation** | **P0** | **Blocker.** Defines VOs, Errors, Events. Every other module imports from this. Cannot write P1/P2 code without it. | Complete development paralysis. |
-| **Config** | **P0** | **Blocker.** Provides workspace root, settings, and redaction rules. Security and Gateway cannot initialize without it. | Security bypasses, hardcoded paths. |
-| **Security** | **P0** | **Blocker.** Path traversal and code injection guards. Asset, Render, and Gateway delegate all safety checks here. | CVEs, remote code execution vulnerabilities. |
-| **Launcher** | **P1** | **Critical.** Spawns the Blender process. Gateway cannot connect if Blender isn't running. | System cannot start. |
-| **Gateway** | **P1** | **Critical.** The transport layer. All domain features (Object, Scene, Render) depend on Gateway to send commands to Blender. | No Blender interaction possible. |
-| **Dispatcher** | **P1** | **Critical.** The routing catalog. CLI and MCP cannot function without the Dispatcher to validate and route requests. | Surfaces are blind and unusable. |
-| **CLI & MCP** | **P1** | **Critical.** The user/agent interfaces. Depends on Dispatcher. Required for any external integration or testing. | No way to interact with the system. |
-| **Object & Scene** | **P2** | **High Value.** Core 3D manipulation. Depends on Gateway. Required for basic scene setup and cleanup. | Cannot modify or inspect 3D data. |
-| **Asset** | **P2** | **High Value.** Import/Export/HDRI. Depends on Security (paths) and Gateway. Essential for populating scenes. | Empty scenes, manual file management. |
-| **Render** | **P2** | **High Value.** Image production. Depends on Asset (HDRI), Object (Cameras), and Gateway. Primary output mechanism. | No visual output or verification. |
-| **Job** | **P3** | **Operational.** Background tracking. Depends on Config. Required for long renders/downloads to prevent timeouts. | Blocking calls, pipeline timeouts. |
-| **Diagnostics** | **P3** | **Operational.** Health and logs. Depends on all modules. Required for debugging and production monitoring. | Blind failures, impossible to support. |
-| **Advanced Domains** | **P4** | **Enhancement.** Animation, Mesh, Physics, Rigging, VSE, Compositor, Geometry Nodes. Can be added iteratively once core P2 workflows are stable. | Limited to basic static scene assembly. |
-| **Telemetry** | **P5** | **Nice-to-have.** Anonymous analytics. Strictly opt-in, zero impact on core functionality. | Lack of product usage insights. |
-| **Plugin (MPFB2)** | **P5** | **Speculative.** External provider integration. High maintenance burden, depends on external Blender addon compatibility. | Brittle external dependencies block core releases. |
+| **Shared Foundation** | **P0** | **Blocker.** Defines VOs, Errors, Events, Protocols. Zero internal deps; imported by all other modules. | Complete development paralysis. |
+| **Config** | **P0** | **Blocker.** Depends only on `shared`. Provides workspace root, settings, and redaction rules to `dispatcher`, `asset`, and `mcp`. | Hardcoded paths, broken configuration. |
+| **Security** | **P0** | **Blocker.** Depends only on `shared`. Path traversal and code injection guards delegated by `diagnostics`, `launcher`, `gateway`, `asset`, `render`, and `mcp`. | CVEs, remote code execution vulnerabilities. |
+| **Plugin** | **P0** | **Blocker.** Zero internal deps. Imported directly by `cli` for dynamic plugin discovery and loading. | CLI cannot resolve plugin commands. |
+| **Job** | **P0** | **Blocker.** Depends only on `shared`. Background task lifecycle imported by `dispatcher`, `asset`, `render`, `cli`, and `mcp`. | Blocking calls, broken dispatcher/surface wiring. |
+| **Launcher** | **P1** | **Infrastructure.** Depends on `security` and `shared`. Spawns the Blender process required by `gateway` and `cli`. | System cannot start Blender. |
+| **Diagnostics** | **P1** | **Infrastructure.** Depends only on `security`. Health, audit, and logging consumed by `mcp`. | Blind failures in MCP surface. |
+| **Dispatcher** | **P1** | **Infrastructure.** Depends on `config`, `job`, and `shared`. Validated routing catalog required by `cli` and `mcp`. | Surfaces cannot route commands. |
+| **Gateway** | **P1** | **Infrastructure.** Depends on `launcher`, `security`, and `shared`. Transport layer required by `scene`, `asset`, and `render`. | No Blender interaction possible. |
+| **Object** | **P2** | **Core Domain.** Depends on `shared`. Core 3D object manipulation. | Cannot modify or inspect 3D objects. |
+| **Scene** | **P2** | **Core Domain.** Depends on `gateway` and `shared`. Scene inspection and cleanup; consumed by `mcp`. | Cannot inspect or clean up scenes. |
+| **Asset** | **P2** | **Core Domain.** Depends on `config`, `gateway`, `job`, `security`, and `shared`. Import/Export/HDRI; consumed by `cli` and `mcp`. | Empty scenes, manual file management. |
+| **Render** | **P2** | **Core Domain.** Depends on `gateway`, `job`, `security`, and `shared`. Image and viewport rendering. | No visual output or verification. |
+| **CLI** | **P3** | **Surface.** Depends on `asset`, `dispatcher`, `job`, `launcher`, `plugin`, and `shared`. Terminal interface built once infra and core domains are ready. | No terminal interaction. |
+| **MCP** | **P3** | **Surface.** Depends on `asset`, `config`, `diagnostics`, `dispatcher`, `job`, `scene`, `security`, and `shared`. Agent interface built atop infra and core domains. | No AI-agent integration. |
+| **Advanced Domains** | **P4** | **Enhancement.** `animation`, `compositor`, `geometry`, `mesh`, `physics`, `rigging`, `vse` (each depends only on `shared`). Can be built iteratively or in parallel. | Limited to basic static scene assembly. |
+| **Telemetry** | **P5** | **Optional.** Depends only on `shared`. Anonymous opt-in analytics with zero impact on core functionality. | Lack of product usage insights. |
 
 ---
 ### Open Questions / Risks

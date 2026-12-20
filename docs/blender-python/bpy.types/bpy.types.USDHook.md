@@ -2,220 +2,141 @@
 
 # USDHook(bpy_struct)
 
-  
-
 ## USD Hook Example
-
- 
 
 This example shows an implementation of `USDHook` to extend USD export and import functionality.
 
-  
-
 ### Callback Function API
-
- 
 
 One may optionally define any or all of the following callback functions in the `USDHook` subclass.
 
-  
-
 #### on_export
-
- 
 
 Called before the USD export finalizes, allowing modifications to the USD stage immediately before it is saved.
 
- 
-
 Args:
 
-  
-- `export_context` (USDSceneExportContext): Provides access to the stage and dependency graph  
+- `export_context` ([USDSceneExportContext](#usdsceneexportcontext)): Provides access to the stage and dependency graph
 
 Returns:
 
-  
-- `True` on success or `False` if the operation was bypassed or otherwise failed to complete    
+- `True` on success or `False` if the operation was bypassed or otherwise failed to complete
 
 #### on_material_export
 
- 
-
 Called for each material that is exported, allowing modifications to the USD material, such as shader generation.
-
- 
 
 Args:
 
-  
-- `export_context` (USDMaterialExportContext): Provides access to the stage and a texture export utility function 
-- `bl_material` (`bpy.types.Material`): The source Blender material 
-- `usd_material` (`pxr.UsdShade.Material`): The target USD material to be exported  
+- `export_context` ([USDMaterialExportContext](#usdmaterialexportcontext)): Provides access to the stage and a texture export utility function
+- `bl_material` (`bpy.types.Material`): The source Blender material
+- `usd_material` (`pxr.UsdShade.Material`): The target USD material to be exported
 
 Returns:
 
-  
-- `True` on success or `False` if the operation was bypassed or otherwise failed to complete  
+- `True` on success or `False` if the operation was bypassed or otherwise failed to complete
 
 Note that the target USD material might already have connected shaders created by the USD exporter or by other material export hooks.
 
-   
-
 #### on_import
-
- 
 
 Called after the USD import finalizes.
 
- 
-
 Args:
 
-  
-- `import_context` (USDSceneImportContext): Provides access to the stage and a map associating USD prim paths and Blender IDs  
+- `import_context` ([USDSceneImportContext](#usdsceneimportcontext)): Provides access to the stage and a map associating USD prim paths and Blender IDs
 
 Returns:
 
-  
-- `True` on success or `False` if the operation was bypassed or otherwise failed to complete    
+- `True` on success or `False` if the operation was bypassed or otherwise failed to complete
 
 #### material_import_poll
 
- 
-
 Called to determine if the `USDHook` implementation can convert a given USD material.
-
- 
 
 Args:
 
-  
-- `import_context` (USDMaterialImportContext): Provides access to the stage and a texture import utility function 
-- `usd_material` (`pxr.UsdShade.Material`): The source USD material to be exported  
+- `import_context` ([USDMaterialImportContext](#usdmaterialimportcontext)): Provides access to the stage and a texture import utility function
+- `usd_material` (`pxr.UsdShade.Material`): The source USD material to be exported
 
 Returns:
 
-  
-- `True` if the hook can convert the material or `False` otherwise  
+- `True` if the hook can convert the material or `False` otherwise
 
-If any hook returns `True` from `material_import_poll`, the USD importer will skip standard `USD Preview Surface` or `MaterialX` import and invoke the hook’s on_material_import method to convert the material instead.
-
-   
+If any hook returns `True` from `material_import_poll`, the USD importer will skip standard `USD Preview Surface` or `MaterialX` import and invoke the hook’s [on_material_import](#on-material-import) method to convert the material instead.
 
 #### on_material_import
 
- 
-
 Called for each material that is imported, to allow converting the USD material to nodes on the Blender material. To ensure that this function gets called, the hook must also implement the `material_import_poll()` callback to return `True` for the given USD material.
-
- 
 
 Args:
 
-  
-- `import_context` (USDMaterialImportContext): Provides access to the stage and a texture import utility function 
-- `bl_material` (`bpy.types.Material`): The target Blender material with an empty node tree 
-- `usd_material` (`pxr.UsdShade.Material`): The source USD material to be imported  
+- `import_context` ([USDMaterialImportContext](#usdmaterialimportcontext)): Provides access to the stage and a texture import utility function
+- `bl_material` (`bpy.types.Material`): The target Blender material with an empty node tree
+- `usd_material` (`pxr.UsdShade.Material`): The source USD material to be imported
 
 Returns:
 
-  
-- `True` on success or `False` if the conversion failed or otherwise did not complete     
+- `True` on success or `False` if the conversion failed or otherwise did not complete
 
 ### Context Classes
 
- 
-
 Instances of the following built-in classes are provided as arguments to the callbacks.
-
-  
 
 #### USDSceneExportContext
 
- 
-
-Argument for on_export.
-
- 
+Argument for [on_export](#on-export).
 
 Methods:
 
-  
-- `get_stage()`: returns the USD stage to be saved 
-- `get_depsgraph()`: returns the Blender scene dependency graph 
-- `get_prim_map()` returns a `dict` where the key is an exported USD Prim path and the value a `list` of the IDs associated with that prim.    
+- `get_stage()`: returns the USD stage to be saved
+- `get_depsgraph()`: returns the Blender scene dependency graph
+- `get_prim_map()` returns a `dict` where the key is an exported USD Prim path and the value a `list` of the IDs associated with that prim.
 
 #### USDMaterialExportContext
 
- 
-
-Argument for on_material_export.
-
- 
+Argument for [on_material_export](#on-material-export).
 
 Methods:
 
-  
-- `get_stage()`: returns the USD stage to be saved 
-- `export_texture(image: bpy.types.Image)`: Returns the USD asset path for the given texture image  
+- `get_stage()`: returns the USD stage to be saved
+- `export_texture(image: bpy.types.Image)`: Returns the USD asset path for the given texture image
 
 The `export_texture` function will save in-memory images and may copy texture assets, depending on the current USD export options. For example, by default calling `export_texture(/foo/bar.png)` will copy the file to a `textures` directory next to the exported USD and will return the relative path `./textures/bar.png`.
 
-   
-
 #### USDSceneImportContext
 
- 
-
-Argument for on_import.
-
- 
+Argument for [on_import](#on-import).
 
 Methods:
 
-  
-- `get_prim_map()` returns a `dict` where the key is an imported USD Prim path and the value a `list` of the IDs created by the imported prim. 
-- `get_stage()` returns the USD stage which was imported.    
+- `get_prim_map()` returns a `dict` where the key is an imported USD Prim path and the value a `list` of the IDs created by the imported prim.
+- `get_stage()` returns the USD stage which was imported.
 
 #### USDMaterialImportContext
 
- 
-
-Argument for material_import_poll and on_material_import.
-
- 
+Argument for [material_import_poll](#material-import-poll) and [on_material_import](#on-material-import).
 
 Methods:
 
-  
-- `get_stage()`: returns the USD stage to be saved. 
-- `import_texture(asset_path: str)`: for the given USD texture asset path, returns a `tuple[str, bool]`, containing the asset’s local path and a bool indicating whether the path references a temporary file.  
+- `get_stage()`: returns the USD stage to be saved.
+- `import_texture(asset_path: str)`: for the given USD texture asset path, returns a `tuple[str, bool]`, containing the asset’s local path and a bool indicating whether the path references a temporary file.
 
 The `import_texture` function may copy the texture to the local file system if the given asset path is a package-relative path for a USDZ archive, depending on the current USD `Import Textures` options. When the `Import Textures` mode is `Packed`, the texture is saved to a temporary location and the second element of the returned tuple is `True`, indicating that the file is temporary, in which case it may be necessary to pack the image. The original asset path will be returned unchanged if it’s already a local file or if it could not be copied to a local destination.
 
-    
-
 ### Errors
-
- 
 
 Exceptions raised by these functions will be reported in Blender with the exception details printed to the console.
 
-   
-
 ### Example Code
-
- 
 
 The `USDHookExample` class in the example below implements the following functions:
 
-  
-- `on_export()` function to add custom data to the stage’s root layer. 
-- `on_material_export()` function to create a simple `MaterialX` shader on the given USD material. 
-- `on_import()` function to create a text object to display the stage’s custom layer data. 
-- `material_import_poll()` returns `True` if the given USD material has an `mtlx` context. 
-- `on_material_import()` function to convert a simple `MaterialX` shader with a `base_color` input.  
+- `on_export()` function to add custom data to the stage’s root layer.
+- `on_material_export()` function to create a simple `MaterialX` shader on the given USD material.
+- `on_import()` function to create a text object to display the stage’s custom layer data.
+- `material_import_poll()` returns `True` if the given USD material has an `mtlx` context.
+- `on_material_import()` function to convert a simple `MaterialX` shader with a `base_color` input.
 
 ```python
 bl_info = {
@@ -407,89 +328,70 @@ if __name__ == "__main__":
     register()
 ```
 
-  
-
 base class — [`bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)
 
-   class bpy.types.USDHook(bpy_struct) 
+`class bpy.types.USDHook(bpy_struct)`
 
 Defines callback functions to extend USD IO
 
-   bl_description 
+`bl_description`
 
 A short description of the USD hook (default “”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      bl_idname 
+`bl_idname`
 
 (default “”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      bl_label 
+`bl_label`
 
 (default “”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      classmethod bl_rna_get_subclass(id, default=None, /)  Parameters:  
-- id (str) – The RNA type identifier. 
-- default ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.   Returns: 
+`classmethod bl_rna_get_subclass(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.
+
+**Returns:**
 
 The RNA type or default when not found.
 
-  Return type: 
+**Return type:**
 
 [`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct)
 
-      classmethod bl_rna_get_subclass_py(id, default=None, /)  Parameters:  
-- id (str) – The RNA type identifier. 
-- default (type | None) – The value to return when not found.   Returns: 
+`classmethod bl_rna_get_subclass_py(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** (*type** | **None*) – The value to return when not found.
+
+**Returns:**
 
 The class or default when not found.
 
-  Return type: 
+**Return type:**
 
 type
 
-       
-
 ### Inherited Properties
 
-  
-- [`bpy_struct.id_data`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_data)       
+| - `bpy_struct.id_data` |  |
+| --- | --- |
 
 ### Inherited Functions
 
-  
-- [`bpy_struct.as_pointer`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.as_pointer) 
-- [`bpy_struct.driver_add`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.driver_add) 
-- [`bpy_struct.driver_remove`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.driver_remove) 
-- [`bpy_struct.get`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.get) 
-- [`bpy_struct.id_properties_clear`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_clear) 
-- [`bpy_struct.id_properties_ensure`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_ensure) 
-- [`bpy_struct.id_properties_ui`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_ui) 
-- [`bpy_struct.is_property_hidden`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_hidden) 
-- [`bpy_struct.is_property_overridable_library`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_overridable_library) 
-- [`bpy_struct.is_property_readonly`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_readonly) 
-- [`bpy_struct.is_property_set`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_set) 
-- [`bpy_struct.items`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.items)   
-- [`bpy_struct.keyframe_delete`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keyframe_delete) 
-- [`bpy_struct.keyframe_insert`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keyframe_insert) 
-- [`bpy_struct.keys`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keys) 
-- [`bpy_struct.path_from_id`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_from_id) 
-- [`bpy_struct.path_from_module`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_from_module) 
-- [`bpy_struct.path_resolve`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_resolve) 
-- [`bpy_struct.pop`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.pop) 
-- [`bpy_struct.property_overridable_library_set`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.property_overridable_library_set) 
-- [`bpy_struct.property_unset`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.property_unset) 
-- [`bpy_struct.rna_ancestors`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.rna_ancestors) 
-- [`bpy_struct.type_recast`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.type_recast) 
-- [`bpy_struct.values`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.values)
+| - `bpy_struct.as_pointer` - `bpy_struct.driver_add` - `bpy_struct.driver_remove` - `bpy_struct.get` - `bpy_struct.id_properties_clear` - `bpy_struct.id_properties_ensure` - `bpy_struct.id_properties_ui` - `bpy_struct.is_property_hidden` - `bpy_struct.is_property_overridable_library` - `bpy_struct.is_property_readonly` - `bpy_struct.is_property_set` - `bpy_struct.items` | - `bpy_struct.keyframe_delete` - `bpy_struct.keyframe_insert` - `bpy_struct.keys` - `bpy_struct.path_from_id` - `bpy_struct.path_from_module` - `bpy_struct.path_resolve` - `bpy_struct.pop` - `bpy_struct.property_overridable_library_set` - `bpy_struct.property_unset` - `bpy_struct.rna_ancestors` - `bpy_struct.type_recast` - `bpy_struct.values` |
+| --- | --- |

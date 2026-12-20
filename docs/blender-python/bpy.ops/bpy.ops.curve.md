@@ -2,795 +2,800 @@
 
 # Curve Operators
 
-   bpy.ops.curve.cyclic_toggle(*, direction='CYCLIC_U') 
+`bpy.ops.curve.cyclic_toggle(*, direction='CYCLIC_U')`
 
 Make active spline closed/open loop
 
-  Parameters: 
+**Parameters:**
 
-direction (Literal['CYCLIC_U', 'CYCLIC_V']) – Direction, Direction to make surface cyclic in (optional)
+**direction** (*Literal**[**'CYCLIC_U'**, **'CYCLIC_V'**]*) – Direction, Direction to make surface cyclic in (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.de_select_first() 
+`bpy.ops.curve.de_select_first()`
 
 (De)select first of visible part of each NURBS
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.de_select_last() 
+`bpy.ops.curve.de_select_last()`
 
 (De)select last of visible part of each NURBS
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.decimate(*, ratio=1.0) 
+`bpy.ops.curve.decimate(*, ratio=1.0)`
 
 Simplify selected curves
 
-  Parameters: 
+**Parameters:**
 
-ratio (float) – Ratio, (in [0, 1], optional)
+**ratio** (*float*) – Ratio, (in [0, 1], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.delete(*, type='VERT') 
+`bpy.ops.curve.delete(*, type='VERT')`
 
 Delete selected control points or segments
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['VERT', 'SEGMENT']) – Type, Which elements to delete (optional)
+**type** (*Literal**[**'VERT'**, **'SEGMENT'**]*) – Type, Which elements to delete (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.dissolve_verts() 
+`bpy.ops.curve.dissolve_verts()`
 
 Delete selected control points, correcting surrounding handles
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.draw(*, error_threshold=0.0, fit_method='REFIT', corner_angle=1.22173, use_cyclic=True, stroke=None, wait_for_input=True) 
+`bpy.ops.curve.draw(*, error_threshold=0.0, fit_method='REFIT', corner_angle=1.22173, use_cyclic=True, stroke=(), wait_for_input=True)`
 
 Draw a freehand spline
 
-  Parameters:  
-- error_threshold (float) – Error, Error distance threshold (in object units) (in [0, 10], optional) 
-- fit_method (Literal[[Curve Fit Method Items](bpy_types_enum_items/curve_fit_method_items.html#rna-enum-curve-fit-method-items)]) – Fit Method, (optional) 
-- corner_angle (float) – Corner Angle, (in [0, 3.14159], optional) 
-- use_cyclic (bool) – Cyclic, (optional) 
-- stroke (`bpy_prop_collection`[`OperatorStrokeElement`] | None) – Stroke, (optional) 
-- wait_for_input (bool) – Wait for Input, (optional)   Returns: 
+**Parameters:**
+- **error_threshold** (*float*) – Error, Error distance threshold (in object units) (in [0, 10], optional)
+- **fit_method** (Literal[[Curve Fit Method Items](bpy_types_enum_items/curve_fit_method_items.html#rna-enum-curve-fit-method-items)]) – Fit Method, (optional)
+- **corner_angle** (*float*) – Corner Angle, (in [0, 3.14159], optional)
+- **use_cyclic** (*bool*) – Cyclic, (optional)
+- **stroke** (*Sequence**[**dict**[**str**, **Any**]**]*) – Stroke, (optional, [`bpy.types.OperatorStrokeElement`](bpy.types.OperatorStrokeElement.html#bpy.types.OperatorStrokeElement) properties)
+- **wait_for_input** (*bool*) – Wait for Input, (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.duplicate() 
+`bpy.ops.curve.duplicate()`
 
 Duplicate selected control points
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.duplicate_move(*, CURVE_OT_duplicate={}, TRANSFORM_OT_translate={}) 
+`bpy.ops.curve.duplicate_move(*, CURVE_OT_duplicate={}, TRANSFORM_OT_translate={})`
 
 Duplicate curve and move
 
-  Parameters:  
-- CURVE_OT_duplicate (dict[str, Any]) – Duplicate Curve, Duplicate selected control points (optional, `bpy.ops.curve.duplicate()` keyword arguments) 
-- TRANSFORM_OT_translate (dict[str, Any]) – Move, Move selected items (optional, [`bpy.ops.transform.translate()`](bpy.ops.transform.html#bpy.ops.transform.translate) keyword arguments)   Returns: 
+**Parameters:**
+- **CURVE_OT_duplicate** (*dict**[**str**, **Any**]*) – Duplicate Curve, Duplicate selected control points (optional, [`bpy.ops.curve.duplicate()`](#bpy.ops.curve.duplicate) keyword arguments)
+- **TRANSFORM_OT_translate** (*dict**[**str**, **Any**]*) – Move, Move selected items (optional, [`bpy.ops.transform.translate()`](bpy.ops.transform.html#bpy.ops.transform.translate) keyword arguments)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.extrude(*, mode='TRANSLATION') 
+`bpy.ops.curve.extrude(*, mode='TRANSLATION')`
 
 Extrude selected control point(s)
 
-  Parameters: 
+**Parameters:**
 
-mode (Literal[[Transform Mode Type Items](bpy_types_enum_items/transform_mode_type_items.html#rna-enum-transform-mode-type-items)]) – Mode, (optional)
+**mode** (Literal[[Transform Mode Type Items](bpy_types_enum_items/transform_mode_type_items.html#rna-enum-transform-mode-type-items)]) – Mode, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.extrude_move(*, CURVE_OT_extrude={}, TRANSFORM_OT_translate={}) 
+`bpy.ops.curve.extrude_move(*, CURVE_OT_extrude={}, TRANSFORM_OT_translate={})`
 
 Extrude curve and move result
 
-  Parameters:  
-- CURVE_OT_extrude (dict[str, Any]) – Extrude, Extrude selected control point(s) (optional, `bpy.ops.curve.extrude()` keyword arguments) 
-- TRANSFORM_OT_translate (dict[str, Any]) – Move, Move selected items (optional, [`bpy.ops.transform.translate()`](bpy.ops.transform.html#bpy.ops.transform.translate) keyword arguments)   Returns: 
+**Parameters:**
+- **CURVE_OT_extrude** (*dict**[**str**, **Any**]*) – Extrude, Extrude selected control point(s) (optional, [`bpy.ops.curve.extrude()`](#bpy.ops.curve.extrude) keyword arguments)
+- **TRANSFORM_OT_translate** (*dict**[**str**, **Any**]*) – Move, Move selected items (optional, [`bpy.ops.transform.translate()`](bpy.ops.transform.html#bpy.ops.transform.translate) keyword arguments)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.handle_type_set(*, type='AUTOMATIC') 
+`bpy.ops.curve.handle_type_set(*, type='AUTOMATIC')`
 
 Set type of handles for selected control points
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['AUTOMATIC', 'VECTOR', 'ALIGNED', 'FREE_ALIGN', 'TOGGLE_FREE_ALIGN']) – Type, Spline type (optional)
+**type** (*Literal**[**'AUTOMATIC'**, **'VECTOR'**, **'ALIGNED'**, **'FREE_ALIGN'**, **'TOGGLE_FREE_ALIGN'**]*) – Type, Spline type (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.hide(*, unselected=False) 
+`bpy.ops.curve.hide(*, unselected=False)`
 
 Hide (un)selected control points
 
-  Parameters: 
+**Parameters:**
 
-unselected (bool) – Unselected, Hide unselected rather than selected (optional)
+**unselected** (*bool*) – Unselected, Hide unselected rather than selected (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.make_segment() 
+`bpy.ops.curve.make_segment()`
 
 Join two curves by their selected ends
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.match_texture_space() 
+`bpy.ops.curve.match_texture_space()`
 
 Match texture space to object’s bounding box
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.normals_make_consistent(*, calc_length=False) 
+`bpy.ops.curve.normals_make_consistent(*, calc_length=False)`
 
 Recalculate the direction of selected handles
 
-  Parameters: 
+**Parameters:**
 
-calc_length (bool) – Length, Recalculate handle length (optional)
+**calc_length** (*bool*) – Length, Recalculate handle length (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.pen(*, extend=False, deselect=False, toggle=False, deselect_all=False, select_passthrough=False, extrude_point=False, extrude_handle='VECTOR', delete_point=False, insert_point=False, move_segment=False, select_point=False, move_point=False, close_spline=True, close_spline_method='OFF', toggle_vector=False, cycle_handle_type=False) 
+`bpy.ops.curve.pen(*, extend=False, deselect=False, toggle=False, deselect_all=False, select_passthrough=False, extrude_point=False, extrude_handle='VECTOR', delete_point=False, insert_point=False, move_segment=False, select_point=False, move_point=False, close_spline=True, close_spline_method='OFF', toggle_vector=False, cycle_handle_type=False)`
 
 Construct and edit splines
 
-  Parameters:  
-- extend (bool) – Extend, Extend selection instead of deselecting everything first (optional) 
-- deselect (bool) – Deselect, Remove from selection (optional) 
-- toggle (bool) – Toggle Selection, Toggle the selection (optional) 
-- deselect_all (bool) – Deselect On Nothing, Deselect all when nothing under the cursor (optional) 
-- select_passthrough (bool) – Only Select Unselected, Ignore the select action when the element is already selected (optional) 
-- extrude_point (bool) – Extrude Point, Add a point connected to the last selected point (optional) 
-- extrude_handle (Literal['AUTO', 'VECTOR']) – Extrude Handle Type, Type of the extruded handle (optional) 
-- delete_point (bool) – Delete Point, Delete an existing point (optional) 
-- insert_point (bool) – Insert Point, Insert Point into a curve segment (optional) 
-- move_segment (bool) – Move Segment, Move an existing curve segment (optional) 
-- select_point (bool) – Select Point, Select a point or its handles (optional) 
-- move_point (bool) – Move Point, Move a point or its handles (optional) 
-- close_spline (bool) – Close Spline, Make a spline cyclic by clicking endpoints (optional) 
-- close_spline_method (Literal['OFF', 'ON_PRESS', 'ON_CLICK']) – 
+**Parameters:**
+- **extend** (*bool*) – Extend, Extend selection instead of deselecting everything first (optional)
+- **deselect** (*bool*) – Deselect, Remove from selection (optional)
+- **toggle** (*bool*) – Toggle Selection, Toggle the selection (optional)
+- **deselect_all** (*bool*) – Deselect On Nothing, Deselect all when nothing under the cursor (optional)
+- **select_passthrough** (*bool*) – Only Select Unselected, Ignore the select action when the element is already selected (optional)
+- **extrude_point** (*bool*) – Extrude Point, Add a point connected to the last selected point (optional)
+- **extrude_handle** (*Literal**[**'AUTO'**, **'VECTOR'**]*) – Extrude Handle Type, Type of the extruded handle (optional)
+- **delete_point** (*bool*) – Delete Point, Delete an existing point (optional)
+- **insert_point** (*bool*) – Insert Point, Insert Point into a curve segment (optional)
+- **move_segment** (*bool*) – Move Segment, Move an existing curve segment (optional)
+- **select_point** (*bool*) – Select Point, Select a point or its handles (optional)
+- **move_point** (*bool*) – Move Point, Move a point or its handles (optional)
+- **close_spline** (*bool*) – Close Spline, Make a spline cyclic by clicking endpoints (optional)
+- **close_spline_method** (*Literal**[**'OFF'**, **'ON_PRESS'**, **'ON_CLICK'**]*) – Close Spline Method, The condition for close spline to activate (optional)
+  - `OFF` None.
+  - `ON_PRESS` On Press – Move handles after closing the spline.
+  - `ON_CLICK` On Click – Spline closes on release if not dragged.
 
-Close Spline Method, The condition for close spline to activate (optional)
+- **toggle_vector** (*bool*) – Toggle Vector, Toggle between Vector and Auto handles (optional)
+- **cycle_handle_type** (*bool*) – Cycle Handle Type, Cycle between all four handle types (optional)
 
-  
-- `OFF` None. 
-- `ON_PRESS` On Press – Move handles after closing the spline. 
-- `ON_CLICK` On Click – Spline closes on release if not dragged. 
-- toggle_vector (bool) – Toggle Vector, Toggle between Vector and Auto handles (optional) 
-- cycle_handle_type (bool) – Cycle Handle Type, Cycle between all four handle types (optional)   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.primitive_bezier_circle_add(*, radius=1.0, enter_editmode=False, align='WORLD', location=(0.0, 0.0, 0.0), rotation=(0.0, 0.0, 0.0), scale=(0.0, 0.0, 0.0)) 
+`bpy.ops.curve.primitive_bezier_circle_add(*, radius=1.0, enter_editmode=False, align='WORLD', location=(0.0, 0.0, 0.0), rotation=(0.0, 0.0, 0.0), scale=(0.0, 0.0, 0.0))`
 
 Construct a Bézier Circle
 
-  Parameters:  
-- radius (float) – Radius, (in [0, inf], optional) 
-- enter_editmode (bool) – Enter Edit Mode, Enter edit mode when adding this object (optional) 
-- align (Literal['WORLD', 'VIEW', 'CURSOR']) – 
+**Parameters:**
+- **radius** (*float*) – Radius, (in [0, inf], optional)
+- **enter_editmode** (*bool*) – Enter Edit Mode, Enter edit mode when adding this object (optional)
+- **align** (*Literal**[**'WORLD'**, **'VIEW'**, **'CURSOR'**]*) – Align, The alignment of the new object (optional)
+  - `WORLD` World – Align the new object to the world.
+  - `VIEW` View – Align the new object to the view.
+  - `CURSOR` 3D Cursor – Use the 3D cursor orientation for the new object.
 
-Align, The alignment of the new object (optional)
+- **location** ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Location, Location for the newly added object (array of 3 items, in [-inf, inf], optional)
+- **rotation** ([`mathutils.Euler`](mathutils.html#mathutils.Euler) | Sequence[float]) – Rotation, Rotation for the newly added object (array of 3 items, in [-inf, inf], optional)
+- **scale** ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Scale, Scale for the newly added object (array of 3 items, in [-inf, inf], optional)
 
-  
-- `WORLD` World – Align the new object to the world. 
-- `VIEW` View – Align the new object to the view. 
-- `CURSOR` 3D Cursor – Use the 3D cursor orientation for the new object. 
-- location ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Location, Location for the newly added object (array of 3 items, in [-inf, inf], optional) 
-- rotation ([`mathutils.Euler`](mathutils.html#mathutils.Euler) | Sequence[float]) – Rotation, Rotation for the newly added object (array of 3 items, in [-inf, inf], optional) 
-- scale ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Scale, Scale for the newly added object (array of 3 items, in [-inf, inf], optional)   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.primitive_bezier_curve_add(*, radius=1.0, enter_editmode=False, align='WORLD', location=(0.0, 0.0, 0.0), rotation=(0.0, 0.0, 0.0), scale=(0.0, 0.0, 0.0)) 
+`bpy.ops.curve.primitive_bezier_curve_add(*, radius=1.0, enter_editmode=False, align='WORLD', location=(0.0, 0.0, 0.0), rotation=(0.0, 0.0, 0.0), scale=(0.0, 0.0, 0.0))`
 
 Construct a Bézier Curve
 
-  Parameters:  
-- radius (float) – Radius, (in [0, inf], optional) 
-- enter_editmode (bool) – Enter Edit Mode, Enter edit mode when adding this object (optional) 
-- align (Literal['WORLD', 'VIEW', 'CURSOR']) – 
+**Parameters:**
+- **radius** (*float*) – Radius, (in [0, inf], optional)
+- **enter_editmode** (*bool*) – Enter Edit Mode, Enter edit mode when adding this object (optional)
+- **align** (*Literal**[**'WORLD'**, **'VIEW'**, **'CURSOR'**]*) – Align, The alignment of the new object (optional)
+  - `WORLD` World – Align the new object to the world.
+  - `VIEW` View – Align the new object to the view.
+  - `CURSOR` 3D Cursor – Use the 3D cursor orientation for the new object.
 
-Align, The alignment of the new object (optional)
+- **location** ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Location, Location for the newly added object (array of 3 items, in [-inf, inf], optional)
+- **rotation** ([`mathutils.Euler`](mathutils.html#mathutils.Euler) | Sequence[float]) – Rotation, Rotation for the newly added object (array of 3 items, in [-inf, inf], optional)
+- **scale** ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Scale, Scale for the newly added object (array of 3 items, in [-inf, inf], optional)
 
-  
-- `WORLD` World – Align the new object to the world. 
-- `VIEW` View – Align the new object to the view. 
-- `CURSOR` 3D Cursor – Use the 3D cursor orientation for the new object. 
-- location ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Location, Location for the newly added object (array of 3 items, in [-inf, inf], optional) 
-- rotation ([`mathutils.Euler`](mathutils.html#mathutils.Euler) | Sequence[float]) – Rotation, Rotation for the newly added object (array of 3 items, in [-inf, inf], optional) 
-- scale ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Scale, Scale for the newly added object (array of 3 items, in [-inf, inf], optional)   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.primitive_nurbs_circle_add(*, radius=1.0, enter_editmode=False, align='WORLD', location=(0.0, 0.0, 0.0), rotation=(0.0, 0.0, 0.0), scale=(0.0, 0.0, 0.0)) 
+`bpy.ops.curve.primitive_nurbs_circle_add(*, radius=1.0, enter_editmode=False, align='WORLD', location=(0.0, 0.0, 0.0), rotation=(0.0, 0.0, 0.0), scale=(0.0, 0.0, 0.0))`
 
 Construct a Nurbs Circle
 
-  Parameters:  
-- radius (float) – Radius, (in [0, inf], optional) 
-- enter_editmode (bool) – Enter Edit Mode, Enter edit mode when adding this object (optional) 
-- align (Literal['WORLD', 'VIEW', 'CURSOR']) – 
+**Parameters:**
+- **radius** (*float*) – Radius, (in [0, inf], optional)
+- **enter_editmode** (*bool*) – Enter Edit Mode, Enter edit mode when adding this object (optional)
+- **align** (*Literal**[**'WORLD'**, **'VIEW'**, **'CURSOR'**]*) – Align, The alignment of the new object (optional)
+  - `WORLD` World – Align the new object to the world.
+  - `VIEW` View – Align the new object to the view.
+  - `CURSOR` 3D Cursor – Use the 3D cursor orientation for the new object.
 
-Align, The alignment of the new object (optional)
+- **location** ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Location, Location for the newly added object (array of 3 items, in [-inf, inf], optional)
+- **rotation** ([`mathutils.Euler`](mathutils.html#mathutils.Euler) | Sequence[float]) – Rotation, Rotation for the newly added object (array of 3 items, in [-inf, inf], optional)
+- **scale** ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Scale, Scale for the newly added object (array of 3 items, in [-inf, inf], optional)
 
-  
-- `WORLD` World – Align the new object to the world. 
-- `VIEW` View – Align the new object to the view. 
-- `CURSOR` 3D Cursor – Use the 3D cursor orientation for the new object. 
-- location ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Location, Location for the newly added object (array of 3 items, in [-inf, inf], optional) 
-- rotation ([`mathutils.Euler`](mathutils.html#mathutils.Euler) | Sequence[float]) – Rotation, Rotation for the newly added object (array of 3 items, in [-inf, inf], optional) 
-- scale ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Scale, Scale for the newly added object (array of 3 items, in [-inf, inf], optional)   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.primitive_nurbs_curve_add(*, radius=1.0, enter_editmode=False, align='WORLD', location=(0.0, 0.0, 0.0), rotation=(0.0, 0.0, 0.0), scale=(0.0, 0.0, 0.0)) 
+`bpy.ops.curve.primitive_nurbs_curve_add(*, radius=1.0, enter_editmode=False, align='WORLD', location=(0.0, 0.0, 0.0), rotation=(0.0, 0.0, 0.0), scale=(0.0, 0.0, 0.0))`
 
 Construct a Nurbs Curve
 
-  Parameters:  
-- radius (float) – Radius, (in [0, inf], optional) 
-- enter_editmode (bool) – Enter Edit Mode, Enter edit mode when adding this object (optional) 
-- align (Literal['WORLD', 'VIEW', 'CURSOR']) – 
+**Parameters:**
+- **radius** (*float*) – Radius, (in [0, inf], optional)
+- **enter_editmode** (*bool*) – Enter Edit Mode, Enter edit mode when adding this object (optional)
+- **align** (*Literal**[**'WORLD'**, **'VIEW'**, **'CURSOR'**]*) – Align, The alignment of the new object (optional)
+  - `WORLD` World – Align the new object to the world.
+  - `VIEW` View – Align the new object to the view.
+  - `CURSOR` 3D Cursor – Use the 3D cursor orientation for the new object.
 
-Align, The alignment of the new object (optional)
+- **location** ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Location, Location for the newly added object (array of 3 items, in [-inf, inf], optional)
+- **rotation** ([`mathutils.Euler`](mathutils.html#mathutils.Euler) | Sequence[float]) – Rotation, Rotation for the newly added object (array of 3 items, in [-inf, inf], optional)
+- **scale** ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Scale, Scale for the newly added object (array of 3 items, in [-inf, inf], optional)
 
-  
-- `WORLD` World – Align the new object to the world. 
-- `VIEW` View – Align the new object to the view. 
-- `CURSOR` 3D Cursor – Use the 3D cursor orientation for the new object. 
-- location ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Location, Location for the newly added object (array of 3 items, in [-inf, inf], optional) 
-- rotation ([`mathutils.Euler`](mathutils.html#mathutils.Euler) | Sequence[float]) – Rotation, Rotation for the newly added object (array of 3 items, in [-inf, inf], optional) 
-- scale ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Scale, Scale for the newly added object (array of 3 items, in [-inf, inf], optional)   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.primitive_nurbs_path_add(*, radius=1.0, enter_editmode=False, align='WORLD', location=(0.0, 0.0, 0.0), rotation=(0.0, 0.0, 0.0), scale=(0.0, 0.0, 0.0)) 
+`bpy.ops.curve.primitive_nurbs_path_add(*, radius=1.0, enter_editmode=False, align='WORLD', location=(0.0, 0.0, 0.0), rotation=(0.0, 0.0, 0.0), scale=(0.0, 0.0, 0.0))`
 
 Construct a Path
 
-  Parameters:  
-- radius (float) – Radius, (in [0, inf], optional) 
-- enter_editmode (bool) – Enter Edit Mode, Enter edit mode when adding this object (optional) 
-- align (Literal['WORLD', 'VIEW', 'CURSOR']) – 
+**Parameters:**
+- **radius** (*float*) – Radius, (in [0, inf], optional)
+- **enter_editmode** (*bool*) – Enter Edit Mode, Enter edit mode when adding this object (optional)
+- **align** (*Literal**[**'WORLD'**, **'VIEW'**, **'CURSOR'**]*) – Align, The alignment of the new object (optional)
+  - `WORLD` World – Align the new object to the world.
+  - `VIEW` View – Align the new object to the view.
+  - `CURSOR` 3D Cursor – Use the 3D cursor orientation for the new object.
 
-Align, The alignment of the new object (optional)
+- **location** ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Location, Location for the newly added object (array of 3 items, in [-inf, inf], optional)
+- **rotation** ([`mathutils.Euler`](mathutils.html#mathutils.Euler) | Sequence[float]) – Rotation, Rotation for the newly added object (array of 3 items, in [-inf, inf], optional)
+- **scale** ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Scale, Scale for the newly added object (array of 3 items, in [-inf, inf], optional)
 
-  
-- `WORLD` World – Align the new object to the world. 
-- `VIEW` View – Align the new object to the view. 
-- `CURSOR` 3D Cursor – Use the 3D cursor orientation for the new object. 
-- location ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Location, Location for the newly added object (array of 3 items, in [-inf, inf], optional) 
-- rotation ([`mathutils.Euler`](mathutils.html#mathutils.Euler) | Sequence[float]) – Rotation, Rotation for the newly added object (array of 3 items, in [-inf, inf], optional) 
-- scale ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Scale, Scale for the newly added object (array of 3 items, in [-inf, inf], optional)   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.radius_set(*, radius=1.0) 
+`bpy.ops.curve.radius_set(*, radius=1.0)`
 
 Set per-point radius which is used for bevel tapering
 
-  Parameters: 
+**Parameters:**
 
-radius (float) – Radius, (in [0, inf], optional)
+**radius** (*float*) – Radius, (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.reveal(*, select=True) 
+`bpy.ops.curve.reveal(*, select=True)`
 
 Reveal hidden control points
 
-  Parameters: 
+**Parameters:**
 
-select (bool) – Select, (optional)
+**select** (*bool*) – Select, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.select_all(*, action='TOGGLE') 
+`bpy.ops.curve.select_all(*, action='TOGGLE')`
 
 (De)select all control points
 
-  Parameters: 
+**Parameters:**
 
-action (Literal['TOGGLE', 'SELECT', 'DESELECT', 'INVERT']) – 
+**action** (*Literal**[**'TOGGLE'**, **'SELECT'**, **'DESELECT'**, **'INVERT'**]*) –
 
 Action, Selection action to execute (optional)
 
-  
-- `TOGGLE` Toggle – Toggle selection for all elements. 
-- `SELECT` Select – Select all elements. 
-- `DESELECT` Deselect – Deselect all elements. 
+- `TOGGLE` Toggle – Toggle selection for all elements.
+- `SELECT` Select – Select all elements.
+- `DESELECT` Deselect – Deselect all elements.
 - `INVERT` Invert – Invert selection of all elements.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.select_less() 
+`bpy.ops.curve.select_less()`
 
 Deselect control points at the boundary of each selection region
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.select_linked() 
+`bpy.ops.curve.select_linked()`
 
 Select all control points linked to the current selection
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.select_linked_pick(*, deselect=False) 
+`bpy.ops.curve.select_linked_pick(*, deselect=False)`
 
 Select all control points linked to already selected ones
 
-  Parameters: 
+**Parameters:**
 
-deselect (bool) – Deselect, Deselect linked control points rather than selecting them (optional)
+**deselect** (*bool*) – Deselect, Deselect linked control points rather than selecting them (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.select_more() 
+`bpy.ops.curve.select_more()`
 
 Select control points at the boundary of each selection region
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.select_next() 
+`bpy.ops.curve.select_next()`
 
 Select control points following already selected ones along the curves
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.select_nth(*, skip=1, nth=1, offset=0) 
+`bpy.ops.curve.select_nth(*, skip=1, nth=1, offset=0)`
 
 Deselect every Nth point starting from the active one
 
-  Parameters:  
-- skip (int) – Deselected, Number of deselected elements in the repetitive sequence (in [1, inf], optional) 
-- nth (int) – Selected, Number of selected elements in the repetitive sequence (in [1, inf], optional) 
-- offset (int) – Offset, Offset from the starting point (in [-inf, inf], optional)   Returns: 
+**Parameters:**
+- **skip** (*int*) – Deselected, Number of deselected elements in the repetitive sequence (in [1, inf], optional)
+- **nth** (*int*) – Selected, Number of selected elements in the repetitive sequence (in [1, inf], optional)
+- **offset** (*int*) – Offset, Offset from the starting point (in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.select_previous() 
+`bpy.ops.curve.select_previous()`
 
 Select control points preceding already selected ones along the curves
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.select_random(*, ratio=0.5, seed=0, action='SELECT') 
+`bpy.ops.curve.select_random(*, ratio=0.5, seed=0, action='SELECT')`
 
 Randomly select some control points
 
-  Parameters:  
-- ratio (float) – Ratio, Portion of items to select randomly (in [0, 1], optional) 
-- seed (int) – Random Seed, Seed for the random number generator (in [0, inf], optional) 
-- action (Literal['SELECT', 'DESELECT']) – 
+**Parameters:**
+- **ratio** (*float*) – Ratio, Portion of items to select randomly (in [0, 1], optional)
+- **seed** (*int*) – Random Seed, Seed for the random number generator (in [0, inf], optional)
+- **action** (*Literal**[**'SELECT'**, **'DESELECT'**]*) – Action, Selection action to execute (optional)
+  - `SELECT` Select – Select all elements.
+  - `DESELECT` Deselect – Deselect all elements.
 
-Action, Selection action to execute (optional)
-
-  
-- `SELECT` Select – Select all elements. 
-- `DESELECT` Deselect – Deselect all elements.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.select_row() 
+`bpy.ops.curve.select_row()`
 
 Select a row of control points including active one. Successive use on the same point switches between U/V directions
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.select_similar(*, type='WEIGHT', compare='EQUAL', threshold=0.1) 
+`bpy.ops.curve.select_similar(*, type='WEIGHT', compare='EQUAL', threshold=0.1)`
 
 Select similar curve points by property type
 
-  Parameters:  
-- type (Literal['TYPE', 'RADIUS', 'WEIGHT', 'DIRECTION']) – Type, (optional) 
-- compare (Literal['EQUAL', 'GREATER', 'LESS']) – Compare, (optional) 
-- threshold (float) – Threshold, (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **type** (*Literal**[**'TYPE'**, **'RADIUS'**, **'WEIGHT'**, **'DIRECTION'**]*) – Type, (optional)
+- **compare** (*Literal**[**'EQUAL'**, **'GREATER'**, **'LESS'**]*) – Compare, (optional)
+- **threshold** (*float*) – Threshold, (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.separate() 
+`bpy.ops.curve.separate()`
 
 Separate selected points from connected unselected points into a new object
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.shade_flat() 
+`bpy.ops.curve.shade_flat()`
 
 Set shading to flat
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.shade_smooth() 
+`bpy.ops.curve.shade_smooth()`
 
 Set shading to smooth
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.shortest_path_pick() 
+`bpy.ops.curve.shortest_path_pick()`
 
 Select shortest path between two selections
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.smooth() 
+`bpy.ops.curve.smooth()`
 
 Flatten angles of selected points
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.smooth_radius() 
+`bpy.ops.curve.smooth_radius()`
 
 Interpolate radii of selected points
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.smooth_tilt() 
+`bpy.ops.curve.smooth_tilt()`
 
 Interpolate tilt of selected points
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.smooth_weight() 
+`bpy.ops.curve.smooth_weight()`
 
 Interpolate weight of selected points
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.spin(*, center=(0.0, 0.0, 0.0), axis=(0.0, 0.0, 0.0)) 
+`bpy.ops.curve.spin(*, center=(0.0, 0.0, 0.0), axis=(0.0, 0.0, 0.0))`
 
 Extrude selected boundary row around pivot point and current view axis
 
-  Parameters:  
-- center ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Center, Center in global view space (array of 3 items, in [-inf, inf], optional) 
-- axis ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Axis, Axis in global view space (array of 3 items, in [-1, 1], optional)   Returns: 
+**Parameters:**
+- **center** ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Center, Center in global view space (array of 3 items, in [-inf, inf], optional)
+- **axis** ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Axis, Axis in global view space (array of 3 items, in [-1, 1], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.spline_type_set(*, type='POLY', use_handles=False) 
+`bpy.ops.curve.spline_type_set(*, type='POLY', use_handles=False)`
 
 Set type of active spline
 
-  Parameters:  
-- type (Literal['POLY', 'BEZIER', 'NURBS']) – Type, Spline type (optional) 
-- use_handles (bool) – Handles, Use handles when converting Bézier curves into polygons (optional)   Returns: 
+**Parameters:**
+- **type** (*Literal**[**'POLY'**, **'BEZIER'**, **'NURBS'**]*) – Type, Spline type (optional)
+- **use_handles** (*bool*) – Handles, Use handles when converting Bézier curves into polygons (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.spline_weight_set(*, weight=1.0) 
+`bpy.ops.curve.spline_weight_set(*, weight=1.0)`
 
 Set softbody goal weight for selected points
 
-  Parameters: 
+**Parameters:**
 
-weight (float) – Weight, (in [0, 1], optional)
+**weight** (*float*) – Weight, (in [0, 1], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.split() 
+`bpy.ops.curve.split()`
 
 Split off selected points from connected unselected points
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.subdivide(*, number_cuts=1) 
+`bpy.ops.curve.subdivide(*, number_cuts=1)`
 
 Subdivide selected segments
 
-  Parameters: 
+**Parameters:**
 
-number_cuts (int) – Number of Cuts, (in [1, 1000], optional)
+**number_cuts** (*int*) – Number of Cuts, (in [1, 1000], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.switch_direction() 
+`bpy.ops.curve.switch_direction()`
 
 Switch direction of selected splines
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.tilt_clear() 
+`bpy.ops.curve.tilt_clear()`
 
 Clear the tilt of selected control points
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.curve.vertex_add(*, location=(0.0, 0.0, 0.0)) 
+`bpy.ops.curve.vertex_add(*, location=(0.0, 0.0, 0.0))`
 
 Add a new control point (linked to only selected end-curve one, if any)
 
-  Parameters: 
+**Parameters:**
 
-location ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Location, Location to add new vertex at (array of 3 items, in [-inf, inf], optional)
+**location** ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Location, Location to add new vertex at (array of 3 items, in [-inf, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]

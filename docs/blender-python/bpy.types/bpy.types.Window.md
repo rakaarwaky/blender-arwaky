@@ -2,217 +2,231 @@
 
 # Window(bpy_struct)
 
- 
-
 base class — [`bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)
 
-   class bpy.types.Window(bpy_struct) 
+`class bpy.types.Window(bpy_struct)`
 
 Open window
 
-   height 
+`global_areas`
+
+Areas at the edges of the window that are not part of the flexible screen layout (such as top and status bar) (default None, readonly)
+
+**Type:**
+
+[`bpy_prop_collection`](bpy.types.bpy_prop_collection.html#bpy.types.bpy_prop_collection)[[`Area`](bpy.types.Area.html#bpy.types.Area)]
+
+`height`
 
 Window height (in [0, 32767], default 0, readonly)
 
-  Type: 
+**Type:**
 
 int
 
-      modal_operators 
+`modal_operators`
 
 A list of currently running modal operators (default None, readonly)
 
-  Type: 
+**Type:**
 
 [`bpy_prop_collection`](bpy.types.bpy_prop_collection.html#bpy.types.bpy_prop_collection)[[`Operator`](bpy.types.Operator.html#bpy.types.Operator)]
 
-      parent 
+`parent`
 
 Active workspace and scene follow this window (readonly)
 
-  Type: 
+**Type:**
 
-`Window` | None
+[`Window`](#bpy.types.Window) | None
 
-      scene 
+`scene`
 
 Active scene to be edited in the window (never None)
 
-  Type: 
+**Type:**
 
 [`Scene`](bpy.types.Scene.html#bpy.types.Scene)
 
-      screen 
+`screen`
 
 Active workspace screen showing in the window (never None)
 
-  Type: 
+**Type:**
 
 [`Screen`](bpy.types.Screen.html#bpy.types.Screen)
 
-      stereo_3d_display 
+`stereo_3d_display`
 
 Settings for stereo 3D display (readonly, never None)
 
-  Type: 
+**Type:**
 
 [`Stereo3dDisplay`](bpy.types.Stereo3dDisplay.html#bpy.types.Stereo3dDisplay)
 
-      support_hdr_color 
+`support_hdr_color`
 
 The window has a HDR graphics buffer that wide gamut and high dynamic range colors can be written to, in extended sRGB color space. (default False, readonly)
 
-  Type: 
+**Type:**
 
 bool
 
-      view_layer 
+`view_layer`
 
 The active workspace view layer showing in the window (never None)
 
-  Type: 
+**Type:**
 
 [`ViewLayer`](bpy.types.ViewLayer.html#bpy.types.ViewLayer)
 
-      width 
+`width`
 
 Window width (in [0, 32767], default 0, readonly)
 
-  Type: 
+**Type:**
 
 int
 
-      workspace 
+`workspace`
 
 Active workspace showing in the window (never None)
 
-  Type: 
+**Type:**
 
 [`WorkSpace`](bpy.types.WorkSpace.html#bpy.types.WorkSpace)
 
-      x 
+`x`
 
 Horizontal location of the window (in [-32768, 32767], default 0, readonly)
 
-  Type: 
+**Type:**
 
 int
 
-      y 
+`y`
 
 Vertical location of the window (in [-32768, 32767], default 0, readonly)
 
-  Type: 
+**Type:**
 
 int
 
-      cursor_warp(x, y) 
+`cursor_warp(x, y)`
 
 Set the cursor position
 
-  Parameters:  
-- x (int) – (in [-inf, inf]) 
-- y (int) – (in [-inf, inf])       cursor_set(cursor) 
+**Parameters:**
+- **x** (*int*) – (in [-inf, inf])
+- **y** (*int*) – (in [-inf, inf])
+
+`cursor_set(cursor)`
 
 Set the cursor
 
-  Parameters: 
+**Parameters:**
 
-cursor (Literal[[Window Cursor Items](bpy_types_enum_items/window_cursor_items.html#rna-enum-window-cursor-items)]) – cursor
+**cursor** (Literal[[Window Cursor Items](bpy_types_enum_items/window_cursor_items.html#rna-enum-window-cursor-items)]) – cursor
 
-      cursor_modal_set(cursor) 
+`cursor_modal_set(cursor)`
 
 Set the cursor, so the previous cursor can be restored
 
-  Parameters: 
+**Parameters:**
 
-cursor (Literal[[Window Cursor Items](bpy_types_enum_items/window_cursor_items.html#rna-enum-window-cursor-items)]) – cursor
+**cursor** (Literal[[Window Cursor Items](bpy_types_enum_items/window_cursor_items.html#rna-enum-window-cursor-items)]) – cursor
 
-      cursor_modal_restore() 
+`cursor_modal_restore()`
 
 Restore the previous cursor after calling `cursor_modal_set`
 
-    event_simulate(type, value, *, unicode='', x=0, y=0, shift=False, ctrl=False, alt=False, oskey=False, hyper=False) 
+`event_simulate(type, value, *, unicode='', x=0, y=0, shift=False, ctrl=False, alt=False, oskey=False, hyper=False)`
 
 event_simulate
 
-  Parameters:  
-- type (Literal[[Event Type Items](bpy_types_enum_items/event_type_items.html#rna-enum-event-type-items)]) – Type 
-- value (Literal[[Event Value Items](bpy_types_enum_items/event_value_items.html#rna-enum-event-value-items)]) – Value 
-- unicode (str) – (optional) 
-- x (int) – (in [-inf, inf], optional) 
-- y (int) – (in [-inf, inf], optional) 
-- shift (bool) – Shift, (optional) 
-- ctrl (bool) – Ctrl, (optional) 
-- alt (bool) – Alt, (optional) 
-- oskey (bool) – OS Key, (optional) 
-- hyper (bool) – Hyper, (optional)   Returns: 
+**Parameters:**
+- **type** (Literal[[Event Type Items](bpy_types_enum_items/event_type_items.html#rna-enum-event-type-items)]) – Type
+- **value** (Literal[[Event Value Items](bpy_types_enum_items/event_value_items.html#rna-enum-event-value-items)]) – Value
+- **unicode** (*str*) – (optional)
+- **x** (*int*) – (in [-inf, inf], optional)
+- **y** (*int*) – (in [-inf, inf], optional)
+- **shift** (*bool*) – Shift, (optional)
+- **ctrl** (*bool*) – Ctrl, (optional)
+- **alt** (*bool*) – Alt, (optional)
+- **oskey** (*bool*) – OS Key, (optional)
+- **hyper** (*bool*) – Hyper, (optional)
 
-Item, Added key map item
+**Returns:**
 
-  Return type: 
+Item, Added key map item (never None)
+
+**Return type:**
 
 [`Event`](bpy.types.Event.html#bpy.types.Event)
 
-      find_playing_scene(*, scrub=False) 
+`find_playing_scene(*, scrub=False)`
 
 find_playing_scene
 
-  Parameters: 
+**Parameters:**
 
-scrub (bool) – Scrubbing, Check if time in the scene is being scrubbed (optional)
+**scrub** (*bool*) – Scrubbing, Check if time in the scene is being scrubbed (optional)
 
-  Returns: 
+**Returns:**
 
 Scene, Scene that is currently playing
 
-  Return type: 
+**Return type:**
 
-[`Scene`](bpy.types.Scene.html#bpy.types.Scene)
+[`Scene`](bpy.types.Scene.html#bpy.types.Scene) | None
 
-      classmethod bl_rna_get_subclass(id, default=None, /)  Parameters:  
-- id (str) – The RNA type identifier. 
-- default ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.   Returns: 
+`classmethod bl_rna_get_subclass(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.
+
+**Returns:**
 
 The RNA type or default when not found.
 
-  Return type: 
+**Return type:**
 
 [`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct)
 
-      classmethod bl_rna_get_subclass_py(id, default=None, /)  Parameters:  
-- id (str) – The RNA type identifier. 
-- default (type | None) – The value to return when not found.   Returns: 
+`classmethod bl_rna_get_subclass_py(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** (*type** | **None*) – The value to return when not found.
+
+**Returns:**
 
 The class or default when not found.
 
-  Return type: 
+**Return type:**
 
 type
 
-      screenshot(*, region=None, use_alpha=False) 
+`screenshot(*, region=None, use_alpha=False)`
 
 Capture the windows pixel data.
 
-  Parameters:  
-- region (tuple[tuple[int, int], tuple[int, int]] | None) – The region to capture, or `None` to capture all. Each int pair represents a pixel coordinate (the end value is not inclusive, matching Python slicing): ((min_x, min_y), (max_x, max_y)) 
-- use_alpha (bool) – When false the alpha channel is fully opaque. Otherwise alpha values from the window’s frame-buffer are returned as-is.   Returns: 
+**Parameters:**
+- **region** (*tuple**[**tuple**[**int**, **int**]**, **tuple**[**int**, **int**]**] **| **None*) – The region to capture, or `None` to capture all. Each int pair represents a pixel coordinate (the end value is not inclusive, matching Python slicing): ((min_x, min_y), (max_x, max_y))
+- **use_alpha** (*bool*) – When false the alpha channel is fully opaque. Otherwise alpha values from the window’s frame-buffer are returned as-is.
+
+**Returns:**
 
 A read-only `memoryview` of shape `(height, width, 4)` and format `'B'`, viewing the captured RGBA pixels (rows ordered from bottom to top).
 
-  Return type: 
+**Return type:**
 
 memoryview
 
-   
-
-Save 3D Viewport to a PNG
-
- 
+**Save 3D Viewport to a PNG**
 
 Capture the 3D viewport’s main region from the current window and write it to a PNG file using [`imbuf`](imbuf.html#module-imbuf).
-
- 
 
 ```python
 import bpy
@@ -249,46 +263,17 @@ if region is not None:
     imbuf.write(ibuf, filepath="/tmp/viewport.png")
 ```
 
-     
-
 ## Inherited Properties
 
-  
-- [`bpy_struct.id_data`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_data)       
+| - `bpy_struct.id_data` |  |
+| --- | --- |
 
 ## Inherited Functions
 
-  
-- [`bpy_struct.as_pointer`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.as_pointer) 
-- [`bpy_struct.driver_add`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.driver_add) 
-- [`bpy_struct.driver_remove`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.driver_remove) 
-- [`bpy_struct.get`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.get) 
-- [`bpy_struct.id_properties_clear`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_clear) 
-- [`bpy_struct.id_properties_ensure`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_ensure) 
-- [`bpy_struct.id_properties_ui`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_ui) 
-- [`bpy_struct.is_property_hidden`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_hidden) 
-- [`bpy_struct.is_property_overridable_library`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_overridable_library) 
-- [`bpy_struct.is_property_readonly`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_readonly) 
-- [`bpy_struct.is_property_set`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_set) 
-- [`bpy_struct.items`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.items)   
-- [`bpy_struct.keyframe_delete`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keyframe_delete) 
-- [`bpy_struct.keyframe_insert`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keyframe_insert) 
-- [`bpy_struct.keys`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keys) 
-- [`bpy_struct.path_from_id`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_from_id) 
-- [`bpy_struct.path_from_module`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_from_module) 
-- [`bpy_struct.path_resolve`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_resolve) 
-- [`bpy_struct.pop`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.pop) 
-- [`bpy_struct.property_overridable_library_set`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.property_overridable_library_set) 
-- [`bpy_struct.property_unset`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.property_unset) 
-- [`bpy_struct.rna_ancestors`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.rna_ancestors) 
-- [`bpy_struct.type_recast`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.type_recast) 
-- [`bpy_struct.values`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.values)     
+| - `bpy_struct.as_pointer` - `bpy_struct.driver_add` - `bpy_struct.driver_remove` - `bpy_struct.get` - `bpy_struct.id_properties_clear` - `bpy_struct.id_properties_ensure` - `bpy_struct.id_properties_ui` - `bpy_struct.is_property_hidden` - `bpy_struct.is_property_overridable_library` - `bpy_struct.is_property_readonly` - `bpy_struct.is_property_set` - `bpy_struct.items` | - `bpy_struct.keyframe_delete` - `bpy_struct.keyframe_insert` - `bpy_struct.keys` - `bpy_struct.path_from_id` - `bpy_struct.path_from_module` - `bpy_struct.path_resolve` - `bpy_struct.pop` - `bpy_struct.property_overridable_library_set` - `bpy_struct.property_unset` - `bpy_struct.rna_ancestors` - `bpy_struct.type_recast` - `bpy_struct.values` |
+| --- | --- |
 
 ## References
 
-  
-- [`Context.window`](bpy.types.Context.html#bpy.types.Context.window) 
-- `Window.parent` 
-- [`WindowManager.event_timer_add`](bpy.types.WindowManager.html#bpy.types.WindowManager.event_timer_add)   
-- [`WindowManager.windows`](bpy.types.WindowManager.html#bpy.types.WindowManager.windows) 
-- [`Windows.find_playing`](bpy.types.Windows.html#bpy.types.Windows.find_playing)
+| - `Context.window` - `Window.parent` - `WindowManager.event_timer_add` | - `WindowManager.windows` - `Windows.find_playing` |
+| --- | --- |

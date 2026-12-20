@@ -2,2409 +2,2459 @@
 
 # BMesh Types (bmesh.types)
 
-  
-
 ## Base Mesh Type
 
-   class bmesh.types.BMesh 
+`class bmesh.types.BMesh`
 
 The BMesh data structure
 
-   calc_loop_triangles() 
+`calc_loop_triangles()`
 
 Calculate triangle tessellation from quads/ngons.
 
-  Returns: 
+**Returns:**
 
 The triangulated faces.
 
-  Return type: 
+**Return type:**
 
-list[tuple[`bmesh.types.BMLoop`, `bmesh.types.BMLoop`, `bmesh.types.BMLoop`]]
+list[tuple[[`bmesh.types.BMLoop`](#bmesh.types.BMLoop), [`bmesh.types.BMLoop`](#bmesh.types.BMLoop), [`bmesh.types.BMLoop`](#bmesh.types.BMLoop)]]
 
-      calc_volume(*, signed=False) 
+`calc_volume(*, signed=False)`
 
 Calculate mesh volume based on face normals.
 
-  Parameters: 
+**Parameters:**
 
-signed (bool) – when signed is true, negative values may be returned.
+**signed** (*bool*) – when signed is true, negative values may be returned.
 
-  Returns: 
+**Returns:**
 
 The volume of the mesh.
 
-  Return type: 
+**Return type:**
 
 float
 
-      clear() 
+`clear()`
 
 Clear all mesh data.
 
-    copy()  Returns: 
+`copy()`
+
+**Returns:**
 
 A copy of this BMesh.
 
-  Return type: 
+**Return type:**
 
-`bmesh.types.BMesh`
+[`bmesh.types.BMesh`](#bmesh.types.BMesh)
 
-      free() 
+`free()`
 
 Explicitly free the BMesh data from memory, causing exceptions on further access.
 
-  
+> **Note:**
 
-Note
+> The BMesh is freed automatically, typically when the script finishes executing. However in some cases it’s hard to predict when this will be and it’s useful to explicitly free the data.
 
- 
-
-The BMesh is freed automatically, typically when the script finishes executing. However in some cases it’s hard to predict when this will be and it’s useful to explicitly free the data.
-
-     from_mesh(mesh, *, face_normals=True, vertex_normals=True, use_shape_key=False, shape_key_index=0) 
+`from_mesh(mesh, *, face_normals=True, vertex_normals=True, use_shape_key=False, shape_key_index=0)`
 
 Initialize this bmesh from existing mesh data-block.
 
-  Parameters:  
-- mesh ([`bpy.types.Mesh`](bpy.types.Mesh.html#bpy.types.Mesh)) – The mesh data to load. 
-- face_normals (bool) – Calculate face normals. 
-- vertex_normals (bool) – Calculate vertex normals. 
-- use_shape_key (bool) – Use the locations from a shape key. 
-- shape_key_index (int) – The shape key index to use.     
+**Parameters:**
+- **mesh** ([`bpy.types.Mesh`](bpy.types.Mesh.html#bpy.types.Mesh)) – The mesh data to load.
+- **face_normals** (*bool*) – Calculate face normals.
+- **vertex_normals** (*bool*) – Calculate vertex normals.
+- **use_shape_key** (*bool*) – Use the locations from a shape key.
+- **shape_key_index** (*int*) – The shape key index to use.
 
-Note
+> **Note:**
 
- 
+> Multiple calls can be used to join multiple meshes.
 
-Multiple calls can be used to join multiple meshes.
+> Custom-data layers are only copied from `mesh` on initialization. Further calls will copy custom-data to matching layers, layers missing on the target mesh won’t be added.
 
- 
-
-Custom-data layers are only copied from `mesh` on initialization. Further calls will copy custom-data to matching layers, layers missing on the target mesh won’t be added.
-
-     from_object(object, depsgraph, *, cage=False, face_normals=True, vertex_normals=True) 
+`from_object(object, depsgraph, *, cage=False, face_normals=True, vertex_normals=True)`
 
 Initialize this bmesh from existing object data-block (only meshes are currently supported).
 
-  Parameters:  
-- object ([`bpy.types.Object`](bpy.types.Object.html#bpy.types.Object)) – The object data to load. 
-- depsgraph ([`bpy.types.Depsgraph`](bpy.types.Depsgraph.html#bpy.types.Depsgraph)) – The dependency graph for evaluated data. 
-- cage (bool) – Get the mesh as a deformed cage. 
-- face_normals (bool) – Calculate face normals. 
-- vertex_normals (bool) – Calculate vertex normals.       normal_update() 
+**Parameters:**
+- **object** ([`bpy.types.Object`](bpy.types.Object.html#bpy.types.Object)) – The object data to load.
+- **depsgraph** ([`bpy.types.Depsgraph`](bpy.types.Depsgraph.html#bpy.types.Depsgraph)) – The dependency graph for evaluated data.
+- **cage** (*bool*) – Get the mesh as a deformed cage.
+- **face_normals** (*bool*) – Calculate face normals.
+- **vertex_normals** (*bool*) – Calculate vertex normals.
+
+`normal_update()`
 
 Update normals of mesh faces and verts.
 
-  
+> **Note:**
 
-Note
+> The normal of any vertex where `is_wire` is True will be a zero vector.
 
- 
-
-The normal of any vertex where `is_wire` is True will be a zero vector.
-
-     select_flush(select) 
+`select_flush(select)`
 
 Flush selection from vertices, independent of the current selection mode.
 
-  Parameters: 
+**Parameters:**
 
-select (bool) – flush selection or de-selected elements.
+**select** (*bool*) – flush selection or de-selected elements.
 
-      select_flush_mode(*, flush_down=False) 
+`select_flush_mode(*, flush_down=False)`
 
-Flush selection based on the current mode `bmesh.types.BMesh.select_mode`.
+Flush selection based on the current mode [`bmesh.types.BMesh.select_mode`](#bmesh.types.BMesh.select_mode).
 
-  Parameters: 
+**Parameters:**
 
-flush_down (bool) – Flush selection down from faces to edges & verts or from edges to verts. This option is ignored when vertex selection mode is enabled.
+**flush_down** (*bool*) – Flush selection down from faces to edges & verts or from edges to verts. This option is ignored when vertex selection mode is enabled.
 
-      to_mesh(mesh) 
+`to_mesh(mesh)`
 
 Writes this BMesh data into an existing Mesh data-block.
 
-  Parameters: 
+**Parameters:**
 
-mesh ([`bpy.types.Mesh`](bpy.types.Mesh.html#bpy.types.Mesh)) – The mesh data to write into.
+**mesh** ([`bpy.types.Mesh`](bpy.types.Mesh.html#bpy.types.Mesh)) – The mesh data to write into.
 
-      transform(matrix, *, filter=None) 
+`transform(matrix, *, filter=None)`
 
 Transform the mesh (optionally filtering flagged data only).
 
-  Parameters:  
-- matrix ([`mathutils.Matrix`](mathutils.html#mathutils.Matrix)) – 4x4 transform matrix. 
-- filter (set[Literal['SELECT', 'HIDE', 'SEAM', 'SMOOTH', 'TAG']] | None) – Flag to filter vertices.       uv_select_flush(select) 
+**Parameters:**
+- **matrix** ([`mathutils.Matrix`](mathutils.html#mathutils.Matrix)) – 4x4 transform matrix.
+- **filter** (*set**[**Literal**[**'SELECT'**, **'HIDE'**, **'SEAM'**, **'SMOOTH'**, **'TAG'**]**] **| **None*) – Flag to filter vertices.
+
+`uv_select_flush(select)`
 
 Flush selection from UV vertices to edges & faces independent of the selection mode.
 
-  Parameters: 
+**Parameters:**
 
-select (bool) – Flush selection or de-selected elements.
+**select** (*bool*) – Flush selection or de-selected elements.
 
-    
+> **Note:**
+- > This function doesn’t flush the selection to the mesh, typically [`bmesh.types.BMesh.uv_select_sync_to_mesh()`](#bmesh.types.BMesh.uv_select_sync_to_mesh) should be called afterwards.
 
-Note
+`uv_select_flush_mode(*, flush_down=False)`
 
-  
-- This function doesn’t flush the selection to the mesh, typically `bmesh.types.BMesh.uv_select_sync_to_mesh()` should be called afterwards.      uv_select_flush_mode(*, flush_down=False) 
+Flush UV selection based on the current mode [`bmesh.types.BMesh.select_mode`](#bmesh.types.BMesh.select_mode).
 
-Flush UV selection based on the current mode `bmesh.types.BMesh.select_mode`.
+**Parameters:**
 
-  Parameters: 
+**flush_down** (*bool*) – Flush selection down from faces to edges & verts or from edges to verts. This option is ignored when vertex selection mode is enabled.
 
-flush_down (bool) – Flush selection down from faces to edges & verts or from edges to verts. This option is ignored when vertex selection mode is enabled.
-
-      uv_select_flush_shared(select) 
+`uv_select_flush_shared(select)`
 
 Flush selection from UV vertices to contiguous UV’s independent of the selection mode.
 
-  Parameters: 
+**Parameters:**
 
-select (bool) – Flush selection or de-selected elements.
+**select** (*bool*) – Flush selection or de-selected elements.
 
-    
+> **Note:**
+- > This function doesn’t flush the selection to the mesh, typically [`bmesh.types.BMesh.uv_select_sync_to_mesh()`](#bmesh.types.BMesh.uv_select_sync_to_mesh) should be called afterwards.
 
-Note
-
-  
-- This function doesn’t flush the selection to the mesh, typically `bmesh.types.BMesh.uv_select_sync_to_mesh()` should be called afterwards.      uv_select_foreach_set(select, /, *, loop_verts=(), loop_edges=(), faces=(), sticky_select_mode='SHARED_LOCATION') 
+`uv_select_foreach_set(select, /, *, loop_verts=(), loop_edges=(), faces=(), sticky_select_mode='SHARED_LOCATION')`
 
 Set the UV selection state for loop-vertices, loop-edges & faces.
 
- 
-
 This is a close equivalent to selecting in the UV editor.
 
-  Parameters:  
-- select (bool) – The selection state to set. 
-- loop_verts (Iterable[`bmesh.types.BMLoop`]) – Loop verts to operate on. 
-- loop_edges (Iterable[`bmesh.types.BMLoop`]) – Loop edges to operate on. 
-- faces (Iterable[`bmesh.types.BMFace`]) – Faces to operate on. 
-- sticky_select_mode (Literal[‘SHARED_LOCATION’, ‘DISABLED’, ‘SHARED_VERTEX’]) – See ([`bpy.types.ToolSettings.uv_sticky_select_mode`](bpy.types.ToolSettings.html#bpy.types.ToolSettings.uv_sticky_select_mode) which may be passed in directly)..     
+**Parameters:**
+- **select** (*bool*) – The selection state to set.
+- **loop_verts** (Iterable[[`bmesh.types.BMLoop`](#bmesh.types.BMLoop)]) – Loop verts to operate on.
+- **loop_edges** (Iterable[[`bmesh.types.BMLoop`](#bmesh.types.BMLoop)]) – Loop edges to operate on.
+- **faces** (Iterable[[`bmesh.types.BMFace`](#bmesh.types.BMFace)]) – Faces to operate on.
+- **sticky_select_mode** (Literal[‘SHARED_LOCATION’, ‘DISABLED’, ‘SHARED_VERTEX’]) – See ([`bpy.types.ToolSettings.uv_sticky_select_mode`](bpy.types.ToolSettings.html#bpy.types.ToolSettings.uv_sticky_select_mode) which may be passed in directly)..
 
-Note
+> **Note:**
+- > This function is selection-mode independent, typically [`bmesh.types.BMesh.uv_select_flush_mode()`](#bmesh.types.BMesh.uv_select_flush_mode) should be called afterwards.
 
-  
-- This function is selection-mode independent, typically `bmesh.types.BMesh.uv_select_flush_mode()` should be called afterwards. 
-- This function doesn’t flush the selection to the mesh, typically `bmesh.types.BMesh.uv_select_sync_to_mesh()` should be called afterwards.      uv_select_foreach_set_from_mesh(select, /, *, verts=(), edges=(), faces=(), sticky_select_mode='SHARED_LOCATION') 
+- > This function doesn’t flush the selection to the mesh, typically [`bmesh.types.BMesh.uv_select_sync_to_mesh()`](#bmesh.types.BMesh.uv_select_sync_to_mesh) should be called afterwards.
+
+`uv_select_foreach_set_from_mesh(select, /, *, verts=(), edges=(), faces=(), sticky_select_mode='SHARED_LOCATION')`
 
 Select or de-select mesh elements, updating the UV selection.
 
- 
-
 An equivalent to selecting from the 3D viewport for selection operations that support maintaining a synchronized UV selection.
 
-  Parameters:  
-- select (bool) – The selection state to set. 
-- verts (Iterable[`bmesh.types.BMVert`]) – Verts to operate on. 
-- edges (Iterable[`bmesh.types.BMEdge`]) – Edges to operate on. 
-- faces (Iterable[`bmesh.types.BMFace`]) – Faces to operate on. 
-- sticky_select_mode (Literal[‘SHARED_LOCATION’, ‘DISABLED’, ‘SHARED_VERTEX’]) – See ([`bpy.types.ToolSettings.uv_sticky_select_mode`](bpy.types.ToolSettings.html#bpy.types.ToolSettings.uv_sticky_select_mode) which may be passed in directly)..       uv_select_sync_from_mesh(*, sticky_select_mode='SHARED_LOCATION') 
+**Parameters:**
+- **select** (*bool*) – The selection state to set.
+- **verts** (Iterable[[`bmesh.types.BMVert`](#bmesh.types.BMVert)]) – Verts to operate on.
+- **edges** (Iterable[[`bmesh.types.BMEdge`](#bmesh.types.BMEdge)]) – Edges to operate on.
+- **faces** (Iterable[[`bmesh.types.BMFace`](#bmesh.types.BMFace)]) – Faces to operate on.
+- **sticky_select_mode** (Literal[‘SHARED_LOCATION’, ‘DISABLED’, ‘SHARED_VERTEX’]) – See ([`bpy.types.ToolSettings.uv_sticky_select_mode`](bpy.types.ToolSettings.html#bpy.types.ToolSettings.uv_sticky_select_mode) which may be passed in directly)..
+
+`uv_select_sync_from_mesh(*, sticky_select_mode='SHARED_LOCATION')`
 
 Sync selection from mesh to UVs.
 
-  Parameters: 
+**Parameters:**
 
-sticky_select_mode (Literal[‘SHARED_LOCATION’, ‘DISABLED’, ‘SHARED_VERTEX’]) – Behavior when flushing from the mesh to UV selection ([`bpy.types.ToolSettings.uv_sticky_select_mode`](bpy.types.ToolSettings.html#bpy.types.ToolSettings.uv_sticky_select_mode) which may be passed in directly).. This should only be used when preparing to create a UV selection.
+**sticky_select_mode** (Literal[‘SHARED_LOCATION’, ‘DISABLED’, ‘SHARED_VERTEX’]) – Behavior when flushing from the mesh to UV selection ([`bpy.types.ToolSettings.uv_sticky_select_mode`](bpy.types.ToolSettings.html#bpy.types.ToolSettings.uv_sticky_select_mode) which may be passed in directly).. This should only be used when preparing to create a UV selection.
 
-    
+> **Note:**
+- > This function doesn’t flush the selection to the mesh, typically [`bmesh.types.BMesh.uv_select_sync_to_mesh()`](#bmesh.types.BMesh.uv_select_sync_to_mesh) should be called afterwards.
 
-Note
-
-  
-- This function doesn’t flush the selection to the mesh, typically `bmesh.types.BMesh.uv_select_sync_to_mesh()` should be called afterwards.      uv_select_sync_to_mesh() 
+`uv_select_sync_to_mesh()`
 
 Sync selection from UVs to the mesh.
 
-    edges 
+`edges`
 
 This mesh’s edge sequence (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMEdgeSeq`
+[`bmesh.types.BMEdgeSeq`](#bmesh.types.BMEdgeSeq)
 
-      faces 
+`faces`
 
 This mesh’s face sequence (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMFaceSeq`
+[`bmesh.types.BMFaceSeq`](#bmesh.types.BMFaceSeq)
 
-      is_valid 
+`is_valid`
 
 True when this element is valid (hasn’t been freed or removed).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_wrapped 
+`is_wrapped`
 
 True when this mesh is owned by blender (typically the editmode BMesh).
 
-  Type: 
+**Type:**
 
 bool
 
-      loops 
+`loops`
 
 This mesh’s loops (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLoopSeq`
+[`bmesh.types.BMLoopSeq`](#bmesh.types.BMLoopSeq)
 
-    
+> **Note:**
 
-Note
+> Loops must be accessed via faces, this is only exposed for layer access.
 
- 
-
-Loops must be accessed via faces, this is only exposed for layer access.
-
-     select_history 
+`select_history`
 
 Sequence of selected items (the last is displayed as active).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMEditSelSeq`
+[`bmesh.types.BMEditSelSeq`](#bmesh.types.BMEditSelSeq)
 
-      select_mode 
+`select_mode`
 
 The selection mode, cannot be assigned an empty set.
 
-  Type: 
+**Type:**
 
 set[Literal[‘VERT’, ‘EDGE’, ‘FACE’]]
 
-      uv_select_sync_valid 
+`uv_select_sync_valid`
 
 When true, the UV selection has been synchronized. Setting to False means the UV selection will be ignored. While setting to true is supported it is up to the script author to ensure a correct selection state before doing so.
 
-  Type: 
+**Type:**
 
 bool
 
-      verts 
+`verts`
 
 This mesh’s vert sequence (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMVertSeq`
+[`bmesh.types.BMVertSeq`](#bmesh.types.BMVertSeq)
 
-    Special Methods  __hash__()  Return type: 
+Special Methods
+
+`__hash__()`
+
+**Return type:**
 
 int
 
-      __repr__()  Return type: 
+`__repr__()`
+
+**Return type:**
 
 str
-
-       
 
 ## Mesh Elements
 
-   class bmesh.types.BMVert 
+`class bmesh.types.BMVert`
 
 The BMesh vertex type
 
-   calc_edge_angle(fallback=None) 
+`calc_edge_angle(fallback=None)`
 
 Return the angle between this vert’s two connected edges.
 
-  Parameters: 
+**Parameters:**
 
-fallback (Any) – return this when the vert doesn’t have 2 edges (instead of raising a `ValueError`).
+**fallback** (*Any*) – return this when the vert doesn’t have 2 edges (instead of raising a `ValueError`).
 
-  Returns: 
+**Returns:**
 
 Angle between edges in radians.
 
-  Return type: 
+**Return type:**
 
 float
 
-      calc_shell_factor() 
+`calc_shell_factor()`
 
 Return a multiplier calculated based on the sharpness of the vertex. Where a flat surface gives 1.0, and higher values sharper edges. This is used to maintain shell thickness when offsetting verts along their normals.
 
-  Returns: 
+**Returns:**
 
 offset multiplier
 
-  Return type: 
+**Return type:**
 
 float
 
-      copy_from(other) 
+`copy_from(other)`
 
 Copy values from another element of matching type.
 
-  Parameters: 
+**Parameters:**
 
-other (Self) – Another element of the same type to copy from.
+**other** (*Self*) – Another element of the same type to copy from.
 
-      copy_from_face_interp(face) 
+`copy_from_face_interp(face)`
 
 Interpolate the customdata from a face onto this vert (the vert should overlap the face).
 
-  Parameters: 
+**Parameters:**
 
-face (`bmesh.types.BMFace`) – The face to interpolate data from.
+**face** ([`bmesh.types.BMFace`](#bmesh.types.BMFace)) – The face to interpolate data from.
 
-      copy_from_vert_interp(vert_pair, fac) 
+`copy_from_vert_interp(vert_pair, fac)`
 
 Interpolate the customdata from a vert between 2 other verts.
 
-  Parameters:  
-- vert_pair (Sequence[`bmesh.types.BMVert`]) – The verts between which to interpolate data from. 
-- fac (float) – The interpolation factor.       hide_set(hide) 
+**Parameters:**
+- **vert_pair** (Sequence[[`bmesh.types.BMVert`](#bmesh.types.BMVert)]) – The verts between which to interpolate data from.
+- **fac** (*float*) – The interpolation factor.
 
-Set the hide state. This is different from the hide attribute because it updates the selection and hide state of associated geometry.
+`hide_set(hide)`
 
-  Parameters: 
+Set the hide state. This is different from the *hide* attribute because it updates the selection and hide state of associated geometry.
 
-hide (bool) – Hidden or visible.
+**Parameters:**
 
-      normal_update() 
+**hide** (*bool*) – Hidden or visible.
+
+`normal_update()`
 
 Update vertex normal. This does not update the normals of adjoining faces.
 
-  
+> **Note:**
 
-Note
+> The vertex normal will be a zero vector if vertex [`is_wire`](#bmesh.types.BMVert.is_wire) is True.
 
- 
+`select_set(select)`
 
-The vertex normal will be a zero vector if vertex `is_wire` is True.
+Set the selection. This is different from the *select* attribute because it updates the selection state of associated geometry.
 
-     select_set(select) 
+**Parameters:**
 
-Set the selection. This is different from the select attribute because it updates the selection state of associated geometry.
+**select** (*bool*) – Select or de-select.
 
-  Parameters: 
+> **Note:**
 
-select (bool) – Select or de-select.
+> This flushes selection down (e.g. selecting a face also selects its edges and vertices), but not up (e.g. de-selecting a vertex won’t de-select faces that use it). Before finishing with a mesh, flushing is typically still needed.
 
-    
-
-Note
-
- 
-
-This flushes selection down (e.g. selecting a face also selects its edges and vertices), but not up (e.g. de-selecting a vertex won’t de-select faces that use it). Before finishing with a mesh, flushing is typically still needed.
-
-     co 
+`co`
 
 The coordinates for this vertex as a 3D, wrapped vector.
 
-  Type: 
+**Type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      hide 
+`hide`
 
 Hidden state of this element.
 
-  Type: 
+**Type:**
 
 bool
 
-      index 
+`index`
 
 Index of this element.
 
-  Type: 
+**Type:**
 
 int
 
-    
+> **Note:**
 
-Note
+> This value is not necessarily valid, while editing the mesh it can become *dirty*.
 
- 
+> It’s also possible to assign any number to this attribute for a scripts internal logic.
 
-This value is not necessarily valid, while editing the mesh it can become dirty.
+> To ensure the value is up to date - see [`bmesh.types.BMElemSeq.index_update()`](#bmesh.types.BMElemSeq.index_update).
 
- 
-
-It’s also possible to assign any number to this attribute for a scripts internal logic.
-
- 
-
-To ensure the value is up to date - see `bmesh.types.BMElemSeq.index_update()`.
-
-     is_boundary 
+`is_boundary`
 
 True when this vertex is connected to boundary edges (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_manifold 
+`is_manifold`
 
 True when this vertex is manifold (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_valid 
+`is_valid`
 
 True when this element is valid (hasn’t been freed or removed).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_wire 
+`is_wire`
 
 True when this vertex is not connected to any faces (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      link_edges 
+`link_edges`
 
 Edges connected to this vertex (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMElemSeq`[`bmesh.types.BMEdge`]
+[`bmesh.types.BMElemSeq`](#bmesh.types.BMElemSeq)[[`bmesh.types.BMEdge`](#bmesh.types.BMEdge)]
 
-      link_faces 
+`link_faces`
 
 Faces connected to this vertex (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMElemSeq`[`bmesh.types.BMFace`]
+[`bmesh.types.BMElemSeq`](#bmesh.types.BMElemSeq)[[`bmesh.types.BMFace`](#bmesh.types.BMFace)]
 
-      link_loops 
+`link_loops`
 
 Loops that use this vertex (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMElemSeq`[`bmesh.types.BMLoop`]
+[`bmesh.types.BMElemSeq`](#bmesh.types.BMElemSeq)[[`bmesh.types.BMLoop`](#bmesh.types.BMLoop)]
 
-      normal 
+`normal`
 
 The normal for this vertex as a 3D, wrapped vector.
 
-  Type: 
+**Type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      select 
+`select`
 
 Selected state of this element.
 
-  Type: 
+**Type:**
 
 bool
 
-      tag 
+`tag`
 
 Generic attribute scripts can use for own logic
 
-  Type: 
+**Type:**
 
 bool
 
-    Special Methods  __getitem__(key)  Parameters: 
+Special Methods
 
-key (int) – Index or key.
+`__getitem__(key)`
 
-  Return type: 
+**Parameters:**
+
+**key** (*int*) – Index or key.
+
+**Return type:**
 
 float
 
-      __hash__()  Return type: 
+`__hash__()`
+
+**Return type:**
 
 int
 
-      __repr__()  Return type: 
+`__repr__()`
+
+**Return type:**
 
 str
 
-      __setitem__(key, value)  Parameters:  
-- key (int) – Index or key. 
-- value (object) – Value to assign.        class bmesh.types.BMEdge 
+`__setitem__(key, value)`
+
+**Parameters:**
+- **key** (*int*) – Index or key.
+- **value** (*object*) – Value to assign.
+
+`class bmesh.types.BMEdge`
 
 The BMesh edge connecting 2 verts
 
-   calc_face_angle(fallback=None) 
+`calc_face_angle(fallback=None)`
 
 Return the angle between this edge’s two connected faces.
 
-  Parameters: 
+**Parameters:**
 
-fallback (Any) – return this when the edge doesn’t have 2 faces (instead of raising a `ValueError`).
+**fallback** (*Any*) – return this when the edge doesn’t have 2 faces (instead of raising a `ValueError`).
 
-  Returns: 
+**Returns:**
 
 The angle between 2 connected faces in radians.
 
-  Return type: 
+**Return type:**
 
 float
 
-      calc_face_angle_signed(fallback=None) 
+`calc_face_angle_signed(fallback=None)`
 
 Return the signed angle between this edge’s two connected faces.
 
-  Parameters: 
+**Parameters:**
 
-fallback (Any) – return this when the edge doesn’t have 2 faces (instead of raising a `ValueError`).
+**fallback** (*Any*) – return this when the edge doesn’t have 2 faces (instead of raising a `ValueError`).
 
-  Returns: 
+**Returns:**
 
 The angle between 2 connected faces in radians (negative for concave join).
 
-  Return type: 
+**Return type:**
 
 float
 
-      calc_length() 
+`calc_length()`
 
 Return the length of the edge.
 
-  Returns: 
+**Returns:**
 
 The length between both verts.
 
-  Return type: 
+**Return type:**
 
 float
 
-      calc_tangent(loop) 
+`calc_tangent(loop)`
 
 Return the tangent at this edge relative to a face (pointing inward into the face). This uses the face normal for calculation.
 
-  Parameters: 
+**Parameters:**
 
-loop (`bmesh.types.BMLoop`) – The loop used for tangent calculation.
+**loop** ([`bmesh.types.BMLoop`](#bmesh.types.BMLoop)) – The loop used for tangent calculation.
 
-  Returns: 
+**Returns:**
 
 a normalized vector.
 
-  Return type: 
+**Return type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      copy_from(other) 
+`copy_from(other)`
 
 Copy values from another element of matching type.
 
-  Parameters: 
+**Parameters:**
 
-other (Self) – Another element of the same type to copy from.
+**other** (*Self*) – Another element of the same type to copy from.
 
-      hide_set(hide) 
+`hide_set(hide)`
 
-Set the hide state. This is different from the hide attribute because it updates the selection and hide state of associated geometry.
+Set the hide state. This is different from the *hide* attribute because it updates the selection and hide state of associated geometry.
 
-  Parameters: 
+**Parameters:**
 
-hide (bool) – Hidden or visible.
+**hide** (*bool*) – Hidden or visible.
 
-      normal_update() 
+`normal_update()`
 
 Update normals of all connected faces and the edge verts.
 
-  
+> **Note:**
 
-Note
+> The normal of edge vertex will be a zero vector if vertex [`is_wire`](#bmesh.types.BMEdge.is_wire) is True.
 
- 
-
-The normal of edge vertex will be a zero vector if vertex `is_wire` is True.
-
-     other_vert(vert) 
+`other_vert(vert)`
 
 Return the other vertex on this edge or None if the vertex is not used by this edge.
 
-  Parameters: 
+**Parameters:**
 
-vert (`bmesh.types.BMVert`) – a vert in this edge.
+**vert** ([`bmesh.types.BMVert`](#bmesh.types.BMVert)) – a vert in this edge.
 
-  Returns: 
+**Returns:**
 
 The edge’s other vert.
 
-  Return type: 
+**Return type:**
 
-`bmesh.types.BMVert` | None
+[`bmesh.types.BMVert`](#bmesh.types.BMVert) | None
 
-      select_set(select) 
+`select_set(select)`
 
-Set the selection. This is different from the select attribute because it updates the selection state of associated geometry.
+Set the selection. This is different from the *select* attribute because it updates the selection state of associated geometry.
 
-  Parameters: 
+**Parameters:**
 
-select (bool) – Select or de-select.
+**select** (*bool*) – Select or de-select.
 
-    
+> **Note:**
 
-Note
+> This flushes selection down (e.g. selecting a face also selects its edges and vertices), but not up (e.g. de-selecting a vertex won’t de-select faces that use it). Before finishing with a mesh, flushing is typically still needed.
 
- 
-
-This flushes selection down (e.g. selecting a face also selects its edges and vertices), but not up (e.g. de-selecting a vertex won’t de-select faces that use it). Before finishing with a mesh, flushing is typically still needed.
-
-     hide 
+`hide`
 
 Hidden state of this element.
 
-  Type: 
+**Type:**
 
 bool
 
-      index 
+`index`
 
 Index of this element.
 
-  Type: 
+**Type:**
 
 int
 
-    
+> **Note:**
 
-Note
+> This value is not necessarily valid, while editing the mesh it can become *dirty*.
 
- 
+> It’s also possible to assign any number to this attribute for a scripts internal logic.
 
-This value is not necessarily valid, while editing the mesh it can become dirty.
+> To ensure the value is up to date - see [`bmesh.types.BMElemSeq.index_update()`](#bmesh.types.BMElemSeq.index_update).
 
- 
-
-It’s also possible to assign any number to this attribute for a scripts internal logic.
-
- 
-
-To ensure the value is up to date - see `bmesh.types.BMElemSeq.index_update()`.
-
-     is_boundary 
+`is_boundary`
 
 True when this edge is at the boundary of a face (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_contiguous 
+`is_contiguous`
 
 True when this edge is manifold, between two faces with the same winding (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_convex 
+`is_convex`
 
 True when this edge joins two convex faces, depends on a valid face normal (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_manifold 
+`is_manifold`
 
 True when this edge is manifold (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_valid 
+`is_valid`
 
 True when this element is valid (hasn’t been freed or removed).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_wire 
+`is_wire`
 
 True when this edge is not connected to any faces (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      link_faces 
+`link_faces`
 
 Faces connected to this edge, (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMElemSeq`[`bmesh.types.BMFace`]
+[`bmesh.types.BMElemSeq`](#bmesh.types.BMElemSeq)[[`bmesh.types.BMFace`](#bmesh.types.BMFace)]
 
-      link_loops 
+`link_loops`
 
 Loops connected to this edge, (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMElemSeq`[`bmesh.types.BMLoop`]
+[`bmesh.types.BMElemSeq`](#bmesh.types.BMElemSeq)[[`bmesh.types.BMLoop`](#bmesh.types.BMLoop)]
 
-      seam 
+`seam`
 
 Seam for UV unwrapping.
 
-  Type: 
+**Type:**
 
 bool
 
-      select 
+`select`
 
 Selected state of this element.
 
-  Type: 
+**Type:**
 
 bool
 
-      smooth 
+`smooth`
 
 Smooth state of this element.
 
-  Type: 
+**Type:**
 
 bool
 
-      tag 
+`tag`
 
 Generic attribute scripts can use for own logic
 
-  Type: 
+**Type:**
 
 bool
 
-      verts 
+`verts`
 
 Verts this edge uses (always 2), (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMElemSeq`[`bmesh.types.BMVert`]
+[`bmesh.types.BMElemSeq`](#bmesh.types.BMElemSeq)[[`bmesh.types.BMVert`](#bmesh.types.BMVert)]
 
-    Special Methods  __getitem__(key)  Parameters: 
+Special Methods
 
-key (int) – Index or key.
+`__getitem__(key)`
 
-  Return type: 
+**Parameters:**
+
+**key** (*int*) – Index or key.
+
+**Return type:**
 
 float
 
-      __hash__()  Return type: 
+`__hash__()`
+
+**Return type:**
 
 int
 
-      __repr__()  Return type: 
+`__repr__()`
+
+**Return type:**
 
 str
 
-      __setitem__(key, value)  Parameters:  
-- key (int) – Index or key. 
-- value (object) – Value to assign.        class bmesh.types.BMFace 
+`__setitem__(key, value)`
+
+**Parameters:**
+- **key** (*int*) – Index or key.
+- **value** (*object*) – Value to assign.
+
+`class bmesh.types.BMFace`
 
 The BMesh face with 3 or more sides
 
-   calc_area() 
+`calc_area()`
 
 Return the area of the face.
 
-  Returns: 
+**Returns:**
 
 The area of the face.
 
-  Return type: 
+**Return type:**
 
 float
 
-      calc_center_bounds() 
+`calc_center_bounds()`
 
 Return bounds center of the face.
 
-  Returns: 
+**Returns:**
 
 a 3D vector.
 
-  Return type: 
+**Return type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      calc_center_median() 
+`calc_center_median()`
 
 Return median center of the face.
 
-  Returns: 
+**Returns:**
 
 a 3D vector.
 
-  Return type: 
+**Return type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      calc_center_median_weighted() 
+`calc_center_median_weighted()`
 
 Return median center of the face weighted by edge lengths.
 
-  Returns: 
+**Returns:**
 
 a 3D vector.
 
-  Return type: 
+**Return type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      calc_perimeter() 
+`calc_perimeter()`
 
 Return the perimeter of the face.
 
-  Returns: 
+**Returns:**
 
 The perimeter of the face.
 
-  Return type: 
+**Return type:**
 
 float
 
-      calc_tangent_edge() 
+`calc_tangent_edge()`
 
 Return face tangent based on longest edge.
 
-  Returns: 
+**Returns:**
 
 a normalized vector.
 
-  Return type: 
+**Return type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      calc_tangent_edge_diagonal() 
+`calc_tangent_edge_diagonal()`
 
 Return face tangent based on the edge farthest from any vertex.
 
-  Returns: 
+**Returns:**
 
 a normalized vector.
 
-  Return type: 
+**Return type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      calc_tangent_edge_pair() 
+`calc_tangent_edge_pair()`
 
 Return face tangent based on the two longest disconnected edges.
 
-  
-- Tris: Use the edge pair with the most similar lengths. 
-- Quads: Use the longest edge pair. 
-- NGons: Use the two longest disconnected edges.   Returns: 
+- Tris: Use the edge pair with the most similar lengths.
+- Quads: Use the longest edge pair.
+- NGons: Use the two longest disconnected edges.
+
+**Returns:**
 
 a normalized vector.
 
-  Return type: 
+**Return type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      calc_tangent_vert_diagonal() 
+`calc_tangent_vert_diagonal()`
 
 Return face tangent based on the two most distant vertices.
 
-  Returns: 
+**Returns:**
 
 a normalized vector.
 
-  Return type: 
+**Return type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      copy(*, verts=True, edges=True) 
+`copy(*, verts=True, edges=True)`
 
 Make a copy of this face.
 
-  Parameters:  
-- verts (bool) – When set, the faces verts will be duplicated too. 
-- edges (bool) – When set, the faces edges will be duplicated too.   Returns: 
+**Parameters:**
+- **verts** (*bool*) – When set, the faces verts will be duplicated too.
+- **edges** (*bool*) – When set, the faces edges will be duplicated too.
+
+**Returns:**
 
 The newly created face.
 
-  Return type: 
+**Return type:**
 
-`bmesh.types.BMFace`
+[`bmesh.types.BMFace`](#bmesh.types.BMFace)
 
-      copy_from(other) 
+`copy_from(other)`
 
 Copy values from another element of matching type.
 
-  Parameters: 
+**Parameters:**
 
-other (Self) – Another element of the same type to copy from.
+**other** (*Self*) – Another element of the same type to copy from.
 
-      copy_from_face_interp(face, vert=True) 
+`copy_from_face_interp(face, vert=True)`
 
 Interpolate the customdata from another face onto this one (faces should overlap).
 
-  Parameters:  
-- face (`bmesh.types.BMFace`) – The face to interpolate data from. 
-- vert (bool) – When True, also copy vertex data.       hide_set(hide) 
+**Parameters:**
+- **face** ([`bmesh.types.BMFace`](#bmesh.types.BMFace)) – The face to interpolate data from.
+- **vert** (*bool*) – When True, also copy vertex data.
 
-Set the hide state. This is different from the hide attribute because it updates the selection and hide state of associated geometry.
+`hide_set(hide)`
 
-  Parameters: 
+Set the hide state. This is different from the *hide* attribute because it updates the selection and hide state of associated geometry.
 
-hide (bool) – Hidden or visible.
+**Parameters:**
 
-      normal_flip() 
+**hide** (*bool*) – Hidden or visible.
+
+`normal_flip()`
 
 Reverses winding of a face, which flips its normal.
 
-    normal_update() 
+`normal_update()`
 
 Update face normal based on the positions of the face verts. This does not update the normals of face verts.
 
-    select_set(select) 
+`select_set(select)`
 
-Set the selection. This is different from the select attribute because it updates the selection state of associated geometry.
+Set the selection. This is different from the *select* attribute because it updates the selection state of associated geometry.
 
-  Parameters: 
+**Parameters:**
 
-select (bool) – Select or de-select.
+**select** (*bool*) – Select or de-select.
 
-    
+> **Note:**
 
-Note
+> This flushes selection down (e.g. selecting a face also selects its edges and vertices), but not up (e.g. de-selecting a vertex won’t de-select faces that use it). Before finishing with a mesh, flushing is typically still needed.
 
- 
-
-This flushes selection down (e.g. selecting a face also selects its edges and vertices), but not up (e.g. de-selecting a vertex won’t de-select faces that use it). Before finishing with a mesh, flushing is typically still needed.
-
-     uv_select_set(select) 
+`uv_select_set(select)`
 
 Set the UV face selection state.
 
-  Parameters: 
+**Parameters:**
 
-select (bool) – Select or de-select.
+**select** (*bool*) – Select or de-select.
 
-    
+> **Note:**
 
-Note
+> This flushes selection down (selecting a face also selects its edges and vertices), but not up. Before finishing with a mesh, flushing with [`bmesh.types.BMesh.uv_select_flush_mode()`](#bmesh.types.BMesh.uv_select_flush_mode) is still needed.
 
- 
-
-This flushes selection down (selecting a face also selects its edges and vertices), but not up. Before finishing with a mesh, flushing with `bmesh.types.BMesh.uv_select_flush_mode()` is still needed.
-
-     edges 
+`edges`
 
 Edges of this face, (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMElemSeq`[`bmesh.types.BMEdge`]
+[`bmesh.types.BMElemSeq`](#bmesh.types.BMElemSeq)[[`bmesh.types.BMEdge`](#bmesh.types.BMEdge)]
 
-      hide 
+`hide`
 
 Hidden state of this element.
 
-  Type: 
+**Type:**
 
 bool
 
-      index 
+`index`
 
 Index of this element.
 
-  Type: 
+**Type:**
 
 int
 
-    
+> **Note:**
 
-Note
+> This value is not necessarily valid, while editing the mesh it can become *dirty*.
 
- 
+> It’s also possible to assign any number to this attribute for a scripts internal logic.
 
-This value is not necessarily valid, while editing the mesh it can become dirty.
+> To ensure the value is up to date - see [`bmesh.types.BMElemSeq.index_update()`](#bmesh.types.BMElemSeq.index_update).
 
- 
-
-It’s also possible to assign any number to this attribute for a scripts internal logic.
-
- 
-
-To ensure the value is up to date - see `bmesh.types.BMElemSeq.index_update()`.
-
-     is_valid 
+`is_valid`
 
 True when this element is valid (hasn’t been freed or removed).
 
-  Type: 
+**Type:**
 
 bool
 
-      loops 
+`loops`
 
 Loops of this face, (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMElemSeq`[`bmesh.types.BMLoop`]
+[`bmesh.types.BMElemSeq`](#bmesh.types.BMElemSeq)[[`bmesh.types.BMLoop`](#bmesh.types.BMLoop)]
 
-      material_index 
+`material_index`
 
 The face’s material index.
 
-  Type: 
+**Type:**
 
 int
 
-      normal 
+`normal`
 
 The normal for this face as a 3D, wrapped vector.
 
-  Type: 
+**Type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      select 
+`select`
 
 Selected state of this element.
 
-  Type: 
+**Type:**
 
 bool
 
-      smooth 
+`smooth`
 
 Smooth state of this element.
 
-  Type: 
+**Type:**
 
 bool
 
-      tag 
+`tag`
 
 Generic attribute scripts can use for own logic
 
-  Type: 
+**Type:**
 
 bool
 
-      uv_select 
+`uv_select`
 
 UV selected state of this element.
 
-  Type: 
+**Type:**
 
 bool
 
-      verts 
+`verts`
 
 Verts of this face, (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMElemSeq`[`bmesh.types.BMVert`]
+[`bmesh.types.BMElemSeq`](#bmesh.types.BMElemSeq)[[`bmesh.types.BMVert`](#bmesh.types.BMVert)]
 
-    Special Methods  __getitem__(key)  Parameters: 
+Special Methods
 
-key (int) – Index or key.
+`__getitem__(key)`
 
-  Return type: 
+**Parameters:**
+
+**key** (*int*) – Index or key.
+
+**Return type:**
 
 float
 
-      __hash__()  Return type: 
+`__hash__()`
+
+**Return type:**
 
 int
 
-      __repr__()  Return type: 
+`__repr__()`
+
+**Return type:**
 
 str
 
-      __setitem__(key, value)  Parameters:  
-- key (int) – Index or key. 
-- value (object) – Value to assign.        class bmesh.types.BMLoop 
+`__setitem__(key, value)`
 
-This is normally accessed from `bmesh.types.BMFace.loops` where each face loop represents a corner of the face.
+**Parameters:**
+- **key** (*int*) – Index or key.
+- **value** (*object*) – Value to assign.
 
-   calc_angle() 
+`class bmesh.types.BMLoop`
+
+This is normally accessed from [`bmesh.types.BMFace.loops`](#bmesh.types.BMFace.loops) where each face loop represents a corner of the face.
+
+`calc_angle()`
 
 Return the angle at this loops corner of the face. This is calculated so sharper corners give lower angles.
 
-  Returns: 
+**Returns:**
 
 The angle in radians.
 
-  Return type: 
+**Return type:**
 
 float
 
-      calc_normal() 
+`calc_normal()`
 
 Return normal at this loops corner of the face. Falls back to the face normal for straight lines.
 
-  Returns: 
+**Returns:**
 
 a normalized vector.
 
-  Return type: 
+**Return type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      calc_tangent() 
+`calc_tangent()`
 
 Return the tangent at this loops corner of the face (pointing inward into the face). Falls back to the face normal for straight lines.
 
-  Returns: 
+**Returns:**
 
 a normalized vector.
 
-  Return type: 
+**Return type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      copy_from(other) 
+`copy_from(other)`
 
 Copy values from another element of matching type.
 
-  Parameters: 
+**Parameters:**
 
-other (Self) – Another element of the same type to copy from.
+**other** (*Self*) – Another element of the same type to copy from.
 
-      copy_from_face_interp(face, vert=True, multires=True) 
+`copy_from_face_interp(face, vert=True, multires=True)`
 
 Interpolate the customdata from a face onto this loop (the loop’s vert should overlap the face).
 
-  Parameters:  
-- face (`bmesh.types.BMFace`) – The face to interpolate data from. 
-- vert (bool) – When enabled, interpolate the loop’s vertex data (optional). 
-- multires (bool) – When enabled, interpolate the loop’s multires data (optional).       uv_select_edge_set(select) 
+**Parameters:**
+- **face** ([`bmesh.types.BMFace`](#bmesh.types.BMFace)) – The face to interpolate data from.
+- **vert** (*bool*) – When enabled, interpolate the loop’s vertex data (optional).
+- **multires** (*bool*) – When enabled, interpolate the loop’s multires data (optional).
+
+`uv_select_edge_set(select)`
 
 Set the UV edge selection state.
 
-  Parameters: 
+**Parameters:**
 
-select (bool) – Select or de-select.
+**select** (*bool*) – Select or de-select.
 
-    
+> **Note:**
 
-Note
+> This flushes selection down (selecting an edge also selects its vertices), but not up (de-selecting a vertex won’t de-select the edges & faces that use it). Before finishing with a mesh, flushing with [`bmesh.types.BMesh.uv_select_flush_mode()`](#bmesh.types.BMesh.uv_select_flush_mode) is still needed.
 
- 
-
-This flushes selection down (selecting an edge also selects its vertices), but not up (de-selecting a vertex won’t de-select the edges & faces that use it). Before finishing with a mesh, flushing with `bmesh.types.BMesh.uv_select_flush_mode()` is still needed.
-
-     uv_select_vert_set(select) 
+`uv_select_vert_set(select)`
 
 Set the UV vertex selection state.
 
-  Parameters: 
+**Parameters:**
 
-select (bool) – Select or de-select.
+**select** (*bool*) – Select or de-select.
 
-    
+> **Note:**
 
-Note
+> This does not flush selection, so selecting a vertex won’t select the edges & faces that use it. Before finishing with a mesh, flushing with [`bmesh.types.BMesh.uv_select_flush_mode()`](#bmesh.types.BMesh.uv_select_flush_mode) is still needed.
 
- 
-
-This does not flush selection, so selecting a vertex won’t select the edges & faces that use it. Before finishing with a mesh, flushing with `bmesh.types.BMesh.uv_select_flush_mode()` is still needed.
-
-     edge 
+`edge`
 
 The loop’s edge (between this loop and the next), (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMEdge`
+[`bmesh.types.BMEdge`](#bmesh.types.BMEdge)
 
-      face 
+`face`
 
 The face this loop belongs to (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMFace`
+[`bmesh.types.BMFace`](#bmesh.types.BMFace)
 
-      index 
+`index`
 
 Index of this element.
 
-  Type: 
+**Type:**
 
 int
 
-    
+> **Note:**
 
-Note
+> This value is not necessarily valid, while editing the mesh it can become *dirty*.
 
- 
+> It’s also possible to assign any number to this attribute for a scripts internal logic.
 
-This value is not necessarily valid, while editing the mesh it can become dirty.
+> To ensure the value is up to date - see [`bmesh.types.BMElemSeq.index_update()`](#bmesh.types.BMElemSeq.index_update).
 
- 
-
-It’s also possible to assign any number to this attribute for a scripts internal logic.
-
- 
-
-To ensure the value is up to date - see `bmesh.types.BMElemSeq.index_update()`.
-
-     is_convex 
+`is_convex`
 
 True when this loop is at the convex corner of a face, depends on a valid face normal (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_valid 
+`is_valid`
 
 True when this element is valid (hasn’t been freed or removed).
 
-  Type: 
+**Type:**
 
 bool
 
-      link_loop_next 
+`link_loop_next`
 
 The next face corner (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLoop`
+[`bmesh.types.BMLoop`](#bmesh.types.BMLoop)
 
-      link_loop_prev 
+`link_loop_prev`
 
 The previous face corner (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLoop`
+[`bmesh.types.BMLoop`](#bmesh.types.BMLoop)
 
-      link_loop_radial_next 
+`link_loop_radial_next`
 
 The next loop around the edge (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLoop`
+[`bmesh.types.BMLoop`](#bmesh.types.BMLoop)
 
-      link_loop_radial_prev 
+`link_loop_radial_prev`
 
 The previous loop around the edge (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLoop`
+[`bmesh.types.BMLoop`](#bmesh.types.BMLoop)
 
-      link_loops 
+`link_loops`
 
 Loops connected to this loop, (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMElemSeq`[`bmesh.types.BMLoop`]
+[`bmesh.types.BMElemSeq`](#bmesh.types.BMElemSeq)[[`bmesh.types.BMLoop`](#bmesh.types.BMLoop)]
 
-      tag 
+`tag`
 
 Generic attribute scripts can use for own logic
 
-  Type: 
+**Type:**
 
 bool
 
-      uv_select_edge 
+`uv_select_edge`
 
 UV edge selected state of this loop.
 
-  Type: 
+**Type:**
 
 bool
 
-      uv_select_vert 
+`uv_select_vert`
 
 UV vertex selected state of this loop.
 
-  Type: 
+**Type:**
 
 bool
 
-      vert 
+`vert`
 
 The loop’s vertex (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMVert`
+[`bmesh.types.BMVert`](#bmesh.types.BMVert)
 
-    Special Methods  __getitem__(key)  Parameters: 
+Special Methods
 
-key (int) – Index or key.
+`__getitem__(key)`
 
-  Return type: 
+**Parameters:**
+
+**key** (*int*) – Index or key.
+
+**Return type:**
 
 float
 
-      __hash__()  Return type: 
+`__hash__()`
+
+**Return type:**
 
 int
 
-      __repr__()  Return type: 
+`__repr__()`
+
+**Return type:**
 
 str
 
-      __setitem__(key, value)  Parameters:  
-- key (int) – Index or key. 
-- value (object) – Value to assign.        
+`__setitem__(key, value)`
+
+**Parameters:**
+- **key** (*int*) – Index or key.
+- **value** (*object*) – Value to assign.
 
 ## Sequence Accessors
 
-   class bmesh.types.BMElemSeq 
+`class bmesh.types.BMElemSeq`
 
-General sequence type used for accessing any sequence of `bmesh.types.BMVert`, `bmesh.types.BMEdge`, `bmesh.types.BMFace`, `bmesh.types.BMLoop`.
+General sequence type used for accessing any sequence of [`bmesh.types.BMVert`](#bmesh.types.BMVert), [`bmesh.types.BMEdge`](#bmesh.types.BMEdge), [`bmesh.types.BMFace`](#bmesh.types.BMFace), [`bmesh.types.BMLoop`](#bmesh.types.BMLoop).
 
- 
+When accessed via [`bmesh.types.BMesh.verts`](#bmesh.types.BMesh.verts), [`bmesh.types.BMesh.edges`](#bmesh.types.BMesh.edges), [`bmesh.types.BMesh.faces`](#bmesh.types.BMesh.faces) there are also functions to create/remove items.
 
-When accessed via `bmesh.types.BMesh.verts`, `bmesh.types.BMesh.edges`, `bmesh.types.BMesh.faces` there are also functions to create/remove items.
-
-   index_update() 
+`index_update()`
 
 Initialize the index values of this sequence.
 
- 
-
 This is the equivalent of looping over all elements and assigning the index values.
-
- 
 
 ```python
 for index, ele in enumerate(sequence):
     ele.index = index
 ```
 
-   
+> **Note:**
 
-Note
+> Running this on sequences besides [`bmesh.types.BMesh.verts`](#bmesh.types.BMesh.verts), [`bmesh.types.BMesh.edges`](#bmesh.types.BMesh.edges), [`bmesh.types.BMesh.faces`](#bmesh.types.BMesh.faces) works but won’t result in each element having a valid index, instead its order in the sequence will be set.
 
- 
+Special Methods
 
-Running this on sequences besides `bmesh.types.BMesh.verts`, `bmesh.types.BMesh.edges`, `bmesh.types.BMesh.faces` works but won’t result in each element having a valid index, instead its order in the sequence will be set.
+`__contains__(item)`
 
-   Special Methods  __contains__(item)  Parameters: 
+**Parameters:**
 
-item (object) – Item to test for membership.
+**item** (*object*) – Item to test for membership.
 
-  Return type: 
+**Return type:**
 
 bool
 
-      __getitem__(key)  Parameters: 
+`__getitem__(key)`
 
-key (int) – Index or key.
+**Parameters:**
 
-  Return type: 
+**key** (*int*) – Index or key.
 
-`BMVert` | `BMEdge` | `BMFace`
+**Return type:**
 
-      __iter__()  Return type: 
+[`BMVert`](#bmesh.types.BMVert) | [`BMEdge`](#bmesh.types.BMEdge) | [`BMFace`](#bmesh.types.BMFace)
 
-`BMElemSeq`
+`__iter__()`
 
-      __len__()  Return type: 
+**Return type:**
+
+[`BMElemSeq`](#bmesh.types.BMElemSeq)
+
+`__len__()`
+
+**Return type:**
 
 int
 
-       class bmesh.types.BMVertSeq   ensure_lookup_table() 
+`class bmesh.types.BMVertSeq`
+
+`ensure_lookup_table()`
 
 Ensure internal data needed for int subscript access is initialized with verts/edges/faces, eg `bm.verts[index]`.
 
- 
-
 This needs to be called again after adding/removing data in this sequence.
 
-    index_update() 
+`index_update()`
 
 Initialize the index values of this sequence.
 
- 
-
 This is the equivalent of looping over all elements and assigning the index values.
-
- 
 
 ```python
 for index, ele in enumerate(sequence):
     ele.index = index
 ```
 
-   
+> **Note:**
 
-Note
+> Running this on sequences besides [`bmesh.types.BMesh.verts`](#bmesh.types.BMesh.verts), [`bmesh.types.BMesh.edges`](#bmesh.types.BMesh.edges), [`bmesh.types.BMesh.faces`](#bmesh.types.BMesh.faces) works but won’t result in each element having a valid index, instead its order in the sequence will be set.
 
- 
-
-Running this on sequences besides `bmesh.types.BMesh.verts`, `bmesh.types.BMesh.edges`, `bmesh.types.BMesh.faces` works but won’t result in each element having a valid index, instead its order in the sequence will be set.
-
-     new(co=(0.0, 0.0, 0.0), source=None) 
+`new(co=(0.0, 0.0, 0.0), source=None)`
 
 Create a new vertex.
 
-  Parameters:  
-- co (tuple[float, float, float] | Sequence[float]) – The initial location of the vertex (optional argument). 
-- source (`bmesh.types.BMVert` | None) – Existing vert to initialize settings.   Returns: 
+**Parameters:**
+- **co** (*tuple**[**float**, **float**, **float**] **| **Sequence**[**float**]*) – The initial location of the vertex (optional argument).
+- **source** ([`bmesh.types.BMVert`](#bmesh.types.BMVert) | None) – Existing vert to initialize settings.
+
+**Returns:**
 
 The newly created vertex.
 
-  Return type: 
+**Return type:**
 
-`bmesh.types.BMVert`
+[`bmesh.types.BMVert`](#bmesh.types.BMVert)
 
-      remove(vert) 
+`remove(vert)`
 
 Remove a vert.
 
-  Parameters: 
+**Parameters:**
 
-vert (`bmesh.types.BMVert`) – The vert to remove.
+**vert** ([`bmesh.types.BMVert`](#bmesh.types.BMVert)) – The vert to remove.
 
-      sort(*, key=None, reverse=False) 
+`sort(*, key=None, reverse=False)`
 
-Sort the elements of this sequence, using an optional custom sort key. Indices of elements are not changed, `bmesh.types.BMElemSeq.index_update()` can be used for that.
+Sort the elements of this sequence, using an optional custom sort key. Indices of elements are not changed, [`bmesh.types.BMElemSeq.index_update()`](#bmesh.types.BMElemSeq.index_update) can be used for that.
 
-  Parameters:  
-- key (Callable[[`bmesh.types.BMVert` | `bmesh.types.BMEdge` | `bmesh.types.BMFace`], int] | None) – The key that sets the ordering of the elements. 
-- reverse (bool) – Reverse the order of the elements     
+**Parameters:**
+- **key** (Callable[[[`bmesh.types.BMVert`](#bmesh.types.BMVert) | [`bmesh.types.BMEdge`](#bmesh.types.BMEdge) | [`bmesh.types.BMFace`](#bmesh.types.BMFace)], int] | None) – The key that sets the ordering of the elements.
+- **reverse** (*bool*) – Reverse the order of the elements
 
-Note
+> **Note:**
 
- 
+> When the ‘key’ argument is not provided, the elements are reordered following their current index value. In particular this can be used by setting indices manually before calling this method.
 
-When the ‘key’ argument is not provided, the elements are reordered following their current index value. In particular this can be used by setting indices manually before calling this method.
+> **Warning:**
 
-   
+> Existing references to the N’th element, will continue to point the data at that index.
 
-Warning
-
- 
-
-Existing references to the N’th element, will continue to point the data at that index.
-
-     layers 
+`layers`
 
 custom-data layers (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerAccessVert`
+[`bmesh.types.BMLayerAccessVert`](#bmesh.types.BMLayerAccessVert)
 
-    Special Methods  __contains__(item)  Parameters: 
+Special Methods
 
-item (object) – Item to test for membership.
+`__contains__(item)`
 
-  Return type: 
+**Parameters:**
+
+**item** (*object*) – Item to test for membership.
+
+**Return type:**
 
 bool
 
-      __getitem__(key)  Parameters: 
+`__getitem__(key)`
 
-key (int) – Index or key.
+**Parameters:**
 
-  Return type: 
+**key** (*int*) – Index or key.
 
-`BMVert`
+**Return type:**
 
-      __iter__()  Return type: 
+[`BMVert`](#bmesh.types.BMVert)
 
-`BMVertSeq`
+`__iter__()`
 
-      __len__()  Return type: 
+**Return type:**
+
+[`BMVertSeq`](#bmesh.types.BMVertSeq)
+
+`__len__()`
+
+**Return type:**
 
 int
 
-       class bmesh.types.BMEdgeSeq   ensure_lookup_table() 
+`class bmesh.types.BMEdgeSeq`
+
+`ensure_lookup_table()`
 
 Ensure internal data needed for int subscript access is initialized with verts/edges/faces, eg `bm.verts[index]`.
 
- 
-
 This needs to be called again after adding/removing data in this sequence.
 
-    get(verts, fallback=None) 
+`get(verts, fallback=None)`
 
-Return an edge which uses the verts passed.
+Return an edge which uses the **verts** passed.
 
-  Parameters:  
-- verts (Sequence[`bmesh.types.BMVert`]) – Pair of verts (exactly 2). 
-- fallback (Any) – Return this value if nothing is found.   Returns: 
+**Parameters:**
+- **verts** (Sequence[[`bmesh.types.BMVert`](#bmesh.types.BMVert)]) – Pair of verts (exactly 2).
+- **fallback** (*Any*) – Return this value if nothing is found.
+
+**Returns:**
 
 The edge found or the fallback value.
 
-  Return type: 
+**Return type:**
 
-`bmesh.types.BMEdge` | None
+[`bmesh.types.BMEdge`](#bmesh.types.BMEdge) | None
 
-      index_update() 
+`index_update()`
 
 Initialize the index values of this sequence.
 
- 
-
 This is the equivalent of looping over all elements and assigning the index values.
-
- 
 
 ```python
 for index, ele in enumerate(sequence):
     ele.index = index
 ```
 
-   
+> **Note:**
 
-Note
+> Running this on sequences besides [`bmesh.types.BMesh.verts`](#bmesh.types.BMesh.verts), [`bmesh.types.BMesh.edges`](#bmesh.types.BMesh.edges), [`bmesh.types.BMesh.faces`](#bmesh.types.BMesh.faces) works but won’t result in each element having a valid index, instead its order in the sequence will be set.
 
- 
-
-Running this on sequences besides `bmesh.types.BMesh.verts`, `bmesh.types.BMesh.edges`, `bmesh.types.BMesh.faces` works but won’t result in each element having a valid index, instead its order in the sequence will be set.
-
-     new(verts, source=None) 
+`new(verts, source=None)`
 
 Create a new edge from a given pair of verts.
 
-  Parameters:  
-- verts (Sequence[`bmesh.types.BMVert`]) – Vertex pair. 
-- source (`bmesh.types.BMEdge` | None) – Existing edge to initialize settings (optional argument).   Returns: 
+**Parameters:**
+- **verts** (Sequence[[`bmesh.types.BMVert`](#bmesh.types.BMVert)]) – Vertex pair.
+- **source** ([`bmesh.types.BMEdge`](#bmesh.types.BMEdge) | None) – Existing edge to initialize settings (optional argument).
+
+**Returns:**
 
 The newly created edge.
 
-  Return type: 
+**Return type:**
 
-`bmesh.types.BMEdge`
+[`bmesh.types.BMEdge`](#bmesh.types.BMEdge)
 
-      remove(edge) 
+`remove(edge)`
 
 Remove an edge.
 
-  Parameters: 
+**Parameters:**
 
-edge (`bmesh.types.BMEdge`) – The edge to remove.
+**edge** ([`bmesh.types.BMEdge`](#bmesh.types.BMEdge)) – The edge to remove.
 
-      sort(*, key=None, reverse=False) 
+`sort(*, key=None, reverse=False)`
 
-Sort the elements of this sequence, using an optional custom sort key. Indices of elements are not changed, `bmesh.types.BMElemSeq.index_update()` can be used for that.
+Sort the elements of this sequence, using an optional custom sort key. Indices of elements are not changed, [`bmesh.types.BMElemSeq.index_update()`](#bmesh.types.BMElemSeq.index_update) can be used for that.
 
-  Parameters:  
-- key (Callable[[`bmesh.types.BMVert` | `bmesh.types.BMEdge` | `bmesh.types.BMFace`], int] | None) – The key that sets the ordering of the elements. 
-- reverse (bool) – Reverse the order of the elements     
+**Parameters:**
+- **key** (Callable[[[`bmesh.types.BMVert`](#bmesh.types.BMVert) | [`bmesh.types.BMEdge`](#bmesh.types.BMEdge) | [`bmesh.types.BMFace`](#bmesh.types.BMFace)], int] | None) – The key that sets the ordering of the elements.
+- **reverse** (*bool*) – Reverse the order of the elements
 
-Note
+> **Note:**
 
- 
+> When the ‘key’ argument is not provided, the elements are reordered following their current index value. In particular this can be used by setting indices manually before calling this method.
 
-When the ‘key’ argument is not provided, the elements are reordered following their current index value. In particular this can be used by setting indices manually before calling this method.
+> **Warning:**
 
-   
+> Existing references to the N’th element, will continue to point the data at that index.
 
-Warning
-
- 
-
-Existing references to the N’th element, will continue to point the data at that index.
-
-     layers 
+`layers`
 
 custom-data layers (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerAccessEdge`
+[`bmesh.types.BMLayerAccessEdge`](#bmesh.types.BMLayerAccessEdge)
 
-    Special Methods  __contains__(item)  Parameters: 
+Special Methods
 
-item (object) – Item to test for membership.
+`__contains__(item)`
 
-  Return type: 
+**Parameters:**
+
+**item** (*object*) – Item to test for membership.
+
+**Return type:**
 
 bool
 
-      __getitem__(key)  Parameters: 
+`__getitem__(key)`
 
-key (int) – Index or key.
+**Parameters:**
 
-  Return type: 
+**key** (*int*) – Index or key.
 
-`BMEdge`
+**Return type:**
 
-      __iter__()  Return type: 
+[`BMEdge`](#bmesh.types.BMEdge)
 
-`BMEdgeSeq`
+`__iter__()`
 
-      __len__()  Return type: 
+**Return type:**
+
+[`BMEdgeSeq`](#bmesh.types.BMEdgeSeq)
+
+`__len__()`
+
+**Return type:**
 
 int
 
-       class bmesh.types.BMFaceSeq   ensure_lookup_table() 
+`class bmesh.types.BMFaceSeq`
+
+`ensure_lookup_table()`
 
 Ensure internal data needed for int subscript access is initialized with verts/edges/faces, eg `bm.verts[index]`.
 
- 
-
 This needs to be called again after adding/removing data in this sequence.
 
-    get(verts, fallback=None) 
+`get(verts, fallback=None)`
 
-Return a face which uses the verts passed.
+Return a face which uses the **verts** passed.
 
-  Parameters:  
-- verts (Sequence[`bmesh.types.BMVert`]) – Sequence of verts. 
-- fallback (Any) – Return this value if nothing is found.   Returns: 
+**Parameters:**
+- **verts** (Sequence[[`bmesh.types.BMVert`](#bmesh.types.BMVert)]) – Sequence of verts.
+- **fallback** (*Any*) – Return this value if nothing is found.
+
+**Returns:**
 
 The face found or the fallback value.
 
-  Return type: 
+**Return type:**
 
-`bmesh.types.BMFace` | None
+[`bmesh.types.BMFace`](#bmesh.types.BMFace) | None
 
-      index_update() 
+`index_update()`
 
 Initialize the index values of this sequence.
 
- 
-
 This is the equivalent of looping over all elements and assigning the index values.
-
- 
 
 ```python
 for index, ele in enumerate(sequence):
     ele.index = index
 ```
 
-   
+> **Note:**
 
-Note
+> Running this on sequences besides [`bmesh.types.BMesh.verts`](#bmesh.types.BMesh.verts), [`bmesh.types.BMesh.edges`](#bmesh.types.BMesh.edges), [`bmesh.types.BMesh.faces`](#bmesh.types.BMesh.faces) works but won’t result in each element having a valid index, instead its order in the sequence will be set.
 
- 
-
-Running this on sequences besides `bmesh.types.BMesh.verts`, `bmesh.types.BMesh.edges`, `bmesh.types.BMesh.faces` works but won’t result in each element having a valid index, instead its order in the sequence will be set.
-
-     new(verts, source=None) 
+`new(verts, source=None)`
 
 Create a new face from a given set of verts.
 
-  Parameters:  
-- verts (Sequence[`bmesh.types.BMVert`]) – Sequence of 3 or more verts. 
-- source (`bmesh.types.BMFace` | None) – Existing face to initialize settings (optional argument).   Returns: 
+**Parameters:**
+- **verts** (Sequence[[`bmesh.types.BMVert`](#bmesh.types.BMVert)]) – Sequence of 3 or more verts.
+- **source** ([`bmesh.types.BMFace`](#bmesh.types.BMFace) | None) – Existing face to initialize settings (optional argument).
+
+**Returns:**
 
 The newly created face.
 
-  Return type: 
+**Return type:**
 
-`bmesh.types.BMFace`
+[`bmesh.types.BMFace`](#bmesh.types.BMFace)
 
-      remove(face) 
+`remove(face)`
 
 Remove a face.
 
-  Parameters: 
+**Parameters:**
 
-face (`bmesh.types.BMFace`) – The face to remove.
+**face** ([`bmesh.types.BMFace`](#bmesh.types.BMFace)) – The face to remove.
 
-      sort(*, key=None, reverse=False) 
+`sort(*, key=None, reverse=False)`
 
-Sort the elements of this sequence, using an optional custom sort key. Indices of elements are not changed, `bmesh.types.BMElemSeq.index_update()` can be used for that.
+Sort the elements of this sequence, using an optional custom sort key. Indices of elements are not changed, [`bmesh.types.BMElemSeq.index_update()`](#bmesh.types.BMElemSeq.index_update) can be used for that.
 
-  Parameters:  
-- key (Callable[[`bmesh.types.BMVert` | `bmesh.types.BMEdge` | `bmesh.types.BMFace`], int] | None) – The key that sets the ordering of the elements. 
-- reverse (bool) – Reverse the order of the elements     
+**Parameters:**
+- **key** (Callable[[[`bmesh.types.BMVert`](#bmesh.types.BMVert) | [`bmesh.types.BMEdge`](#bmesh.types.BMEdge) | [`bmesh.types.BMFace`](#bmesh.types.BMFace)], int] | None) – The key that sets the ordering of the elements.
+- **reverse** (*bool*) – Reverse the order of the elements
 
-Note
+> **Note:**
 
- 
+> When the ‘key’ argument is not provided, the elements are reordered following their current index value. In particular this can be used by setting indices manually before calling this method.
 
-When the ‘key’ argument is not provided, the elements are reordered following their current index value. In particular this can be used by setting indices manually before calling this method.
+> **Warning:**
 
-   
+> Existing references to the N’th element, will continue to point the data at that index.
 
-Warning
-
- 
-
-Existing references to the N’th element, will continue to point the data at that index.
-
-     active 
+`active`
 
 active face.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMFace` | None
+[`bmesh.types.BMFace`](#bmesh.types.BMFace) | None
 
-      layers 
+`layers`
 
 custom-data layers (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerAccessFace`
+[`bmesh.types.BMLayerAccessFace`](#bmesh.types.BMLayerAccessFace)
 
-    Special Methods  __contains__(item)  Parameters: 
+Special Methods
 
-item (object) – Item to test for membership.
+`__contains__(item)`
 
-  Return type: 
+**Parameters:**
+
+**item** (*object*) – Item to test for membership.
+
+**Return type:**
 
 bool
 
-      __getitem__(key)  Parameters: 
+`__getitem__(key)`
 
-key (int) – Index or key.
+**Parameters:**
 
-  Return type: 
+**key** (*int*) – Index or key.
 
-`BMFace`
+**Return type:**
 
-      __iter__()  Return type: 
+[`BMFace`](#bmesh.types.BMFace)
 
-`BMFaceSeq`
+`__iter__()`
 
-      __len__()  Return type: 
+**Return type:**
+
+[`BMFaceSeq`](#bmesh.types.BMFaceSeq)
+
+`__len__()`
+
+**Return type:**
 
 int
 
-       class bmesh.types.BMLoopSeq   layers 
+`class bmesh.types.BMLoopSeq`
+
+`layers`
 
 custom-data layers (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerAccessLoop`
+[`bmesh.types.BMLayerAccessLoop`](#bmesh.types.BMLayerAccessLoop)
 
-       class bmesh.types.BMIter 
+`class bmesh.types.BMIter`
 
-Internal BMesh type for looping over verts/faces/edges, used for iterating over `bmesh.types.BMElemSeq` types.
+Internal BMesh type for looping over verts/faces/edges, used for iterating over [`bmesh.types.BMElemSeq`](#bmesh.types.BMElemSeq) types.
 
- Special Methods  __iter__()  Return type: 
+Special Methods
 
-`BMIter`
+`__iter__()`
 
-      __next__()  Return type: 
+**Return type:**
+
+[`BMIter`](#bmesh.types.BMIter)
+
+`__next__()`
+
+**Return type:**
 
 Any
-
-       
 
 ## Selection History
 
-   class bmesh.types.BMEditSelSeq   add(element) 
+`class bmesh.types.BMEditSelSeq`
+
+`add(element)`
 
 Add an element to the selection history (no action taken if its already added).
 
-  Parameters: 
+**Parameters:**
 
-element (`BMVert` | `BMEdge` | `BMFace`) – The element to add.
+**element** ([`BMVert`](#bmesh.types.BMVert) | [`BMEdge`](#bmesh.types.BMEdge) | [`BMFace`](#bmesh.types.BMFace)) – The element to add.
 
-      clear() 
+`clear()`
 
 Empties the selection history.
 
-    discard(element) 
+`discard(element)`
 
 Discard an element from the selection history.
 
- 
-
 Like remove but doesn’t raise an error when the element is not in the selection list.
 
-  Parameters: 
+**Parameters:**
 
-element (`BMVert` | `BMEdge` | `BMFace`) – The element to discard.
+**element** ([`BMVert`](#bmesh.types.BMVert) | [`BMEdge`](#bmesh.types.BMEdge) | [`BMFace`](#bmesh.types.BMFace)) – The element to discard.
 
-      remove(element) 
+`remove(element)`
 
 Remove an element from the selection history.
 
-  Parameters: 
+**Parameters:**
 
-element (`BMVert` | `BMEdge` | `BMFace`) – The element to remove.
+**element** ([`BMVert`](#bmesh.types.BMVert) | [`BMEdge`](#bmesh.types.BMEdge) | [`BMFace`](#bmesh.types.BMFace)) – The element to remove.
 
-      validate() 
+`validate()`
 
 Ensures all elements in the selection history are selected.
 
-    active 
+`active`
 
 The last selected element or None (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMVert` | `bmesh.types.BMEdge` | `bmesh.types.BMFace` | None
+[`bmesh.types.BMVert`](#bmesh.types.BMVert) | [`bmesh.types.BMEdge`](#bmesh.types.BMEdge) | [`bmesh.types.BMFace`](#bmesh.types.BMFace) | None
 
-    Special Methods  __contains__(item)  Parameters: 
+Special Methods
 
-item (object) – Item to test for membership.
+`__contains__(item)`
 
-  Return type: 
+**Parameters:**
+
+**item** (*object*) – Item to test for membership.
+
+**Return type:**
 
 bool
 
-      __getitem__(key)  Parameters: 
+`__getitem__(key)`
 
-key (int) – Index or key.
+**Parameters:**
 
-  Return type: 
+**key** (*int*) – Index or key.
 
-`BMVert` | `BMEdge` | `BMFace`
+**Return type:**
 
-      __iter__()  Return type: 
+[`BMVert`](#bmesh.types.BMVert) | [`BMEdge`](#bmesh.types.BMEdge) | [`BMFace`](#bmesh.types.BMFace)
 
-`BMEditSelSeq`
+`__iter__()`
 
-      __len__()  Return type: 
+**Return type:**
+
+[`BMEditSelSeq`](#bmesh.types.BMEditSelSeq)
+
+`__len__()`
+
+**Return type:**
 
 int
 
-       class bmesh.types.BMEditSelIter Special Methods  __iter__()  Return type: 
+`class bmesh.types.BMEditSelIter`
 
-`BMEditSelIter`
+Special Methods
 
-      __next__()  Return type: 
+`__iter__()`
+
+**Return type:**
+
+[`BMEditSelIter`](#bmesh.types.BMEditSelIter)
+
+`__next__()`
+
+**Return type:**
 
 Any
 
-       
-
 ## Custom-Data Layer Access
 
-   class bmesh.types.BMLayerAccessVert 
+`class bmesh.types.BMLayerAccessVert`
 
 Exposes custom-data layer attributes.
 
-   bool 
+`bool`
 
 Generic boolean custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[bool]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[bool]
 
-      color 
+`color`
 
 Generic RGBA color with 8-bit precision custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
 
-      deform 
+`deform`
 
-Vertex deform weight `bmesh.types.BMDeformVert` (TODO).
+Vertex deform weight [`bmesh.types.BMDeformVert`](#bmesh.types.BMDeformVert) (TODO).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[`bmesh.types.BMDeformVert`]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[[`bmesh.types.BMDeformVert`](#bmesh.types.BMDeformVert)]
 
-      float 
+`float`
 
 Generic float custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[float]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[float]
 
-      float_color 
+`float_color`
 
 Generic RGBA color with float precision custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
 
-      float_vector 
+`float_vector`
 
 Generic 3D vector with float precision custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
 
-      int 
+`int`
 
 Generic int custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[int]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[int]
 
-      shape 
+`shape`
 
 Vertex shape-key absolute location (as a 3D Vector).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
 
-      skin 
+`skin`
 
 Accessor for skin layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[`bmesh.types.BMVertSkin`]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[[`bmesh.types.BMVertSkin`](#bmesh.types.BMVertSkin)]
 
-      string 
+`string`
 
 Generic string custom-data layer (exposed as bytes, 255 max length).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[bytes]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[bytes]
 
-       class bmesh.types.BMLayerAccessEdge 
+`class bmesh.types.BMLayerAccessEdge`
 
 Exposes custom-data layer attributes.
 
-   bool 
+`bool`
 
 Generic boolean custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[bool]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[bool]
 
-      color 
+`color`
 
 Generic RGBA color with 8-bit precision custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
 
-      float 
+`float`
 
 Generic float custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[float]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[float]
 
-      float_color 
+`float_color`
 
 Generic RGBA color with float precision custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
 
-      float_vector 
+`float_vector`
 
 Generic 3D vector with float precision custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
 
-      int 
+`int`
 
 Generic int custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[int]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[int]
 
-      string 
+`string`
 
 Generic string custom-data layer (exposed as bytes, 255 max length).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[bytes]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[bytes]
 
-       class bmesh.types.BMLayerAccessFace 
+`class bmesh.types.BMLayerAccessFace`
 
 Exposes custom-data layer attributes.
 
-   bool 
+`bool`
 
 Generic boolean custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[bool]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[bool]
 
-      color 
+`color`
 
 Generic RGBA color with 8-bit precision custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
 
-      float 
+`float`
 
 Generic float custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[float]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[float]
 
-      float_color 
+`float_color`
 
 Generic RGBA color with float precision custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
 
-      float_vector 
+`float_vector`
 
 Generic 3D vector with float precision custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
 
-      int 
+`int`
 
 Generic int custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[int]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[int]
 
-      string 
+`string`
 
 Generic string custom-data layer (exposed as bytes, 255 max length).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[bytes]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[bytes]
 
-       class bmesh.types.BMLayerAccessLoop 
+`class bmesh.types.BMLayerAccessLoop`
 
 Exposes custom-data layer attributes.
 
-   bool 
+`bool`
 
 Generic boolean custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[bool]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[bool]
 
-      color 
+`color`
 
 Generic RGBA color with 8-bit precision custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
 
-      float 
+`float`
 
 Generic float custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[float]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[float]
 
-      float_color 
+`float_color`
 
 Generic RGBA color with float precision custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
 
-      float_vector 
+`float_vector`
 
 Generic 3D vector with float precision custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[[`mathutils.Vector`](mathutils.html#mathutils.Vector)]
 
-      int 
+`int`
 
 Generic int custom-data layer.
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[int]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[int]
 
-      string 
+`string`
 
 Generic string custom-data layer (exposed as bytes, 255 max length).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[bytes]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[bytes]
 
-      uv 
+`uv`
 
-Accessor for `bmesh.types.BMLoopUV` UV (as a 2D Vector).
+Accessor for [`bmesh.types.BMLoopUV`](#bmesh.types.BMLoopUV) UV (as a 2D Vector).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerCollection`[`bmesh.types.BMLoopUV`]
+[`bmesh.types.BMLayerCollection`](#bmesh.types.BMLayerCollection)[[`bmesh.types.BMLoopUV`](#bmesh.types.BMLoopUV)]
 
-       class bmesh.types.BMLayerCollection 
+`class bmesh.types.BMLayerCollection`
 
 Gives access to a collection of custom-data layers of the same type and behaves like Python dictionaries, except for the ability to do list like index access.
 
-   get(key, default=None) 
+`get(key, default=None)`
 
 Returns the value of the layer matching the key or default when not found (matches Python’s dictionary function of the same name).
 
-  Parameters:  
-- key (str) – The key associated with the layer. 
-- default (Any) – Optional argument for the value to return if key is not found.   Returns: 
+**Parameters:**
+- **key** (*str*) – The key associated with the layer.
+- **default** (*Any*) – Optional argument for the value to return if *key* is not found.
+
+**Returns:**
 
 The layer matching the key or the default value.
 
-  Return type: 
+**Return type:**
 
-`bmesh.types.BMLayerItem` | Any
+[`bmesh.types.BMLayerItem`](#bmesh.types.BMLayerItem) | Any
 
-      items() 
+`items()`
 
 Return the (key, value) pairs of collection members (matching Python’s dict.items() functionality).
 
-  Returns: 
+**Returns:**
 
 (key, value) pairs for each member of this collection.
 
-  Return type: 
+**Return type:**
 
-list[tuple[str, `bmesh.types.BMLayerItem`]]
+list[tuple[str, [`bmesh.types.BMLayerItem`](#bmesh.types.BMLayerItem)]]
 
-      keys() 
+`keys()`
 
 Return the identifiers of collection members (matching Python’s dict.keys() functionality).
 
-  Returns: 
+**Returns:**
 
 the identifiers for each member of this collection.
 
-  Return type: 
+**Return type:**
 
 list[str]
 
-      new(name='') 
+`new(name='')`
 
 Create a new layer
 
-  Parameters: 
+**Parameters:**
 
-name (str) – Optional name argument (will be made unique).
+**name** (*str*) – Optional name argument (will be made unique).
 
-  Returns: 
+**Returns:**
 
 The newly created layer.
 
-  Return type: 
+**Return type:**
 
-`bmesh.types.BMLayerItem`
+[`bmesh.types.BMLayerItem`](#bmesh.types.BMLayerItem)
 
-      remove(layer) 
+`remove(layer)`
 
 Remove a layer
 
-  Parameters: 
+**Parameters:**
 
-layer (`bmesh.types.BMLayerItem`) – The layer to remove.
+**layer** ([`bmesh.types.BMLayerItem`](#bmesh.types.BMLayerItem)) – The layer to remove.
 
-      values() 
+`values()`
 
 Return the values of collection (matching Python’s dict.values() functionality).
 
-  Returns: 
+**Returns:**
 
 the members of this collection.
 
-  Return type: 
+**Return type:**
 
-list[`bmesh.types.BMLayerItem`]
+list[[`bmesh.types.BMLayerItem`](#bmesh.types.BMLayerItem)]
 
-      verify() 
+`verify()`
 
 Create a new layer or return an existing active layer
 
-  Returns: 
+**Returns:**
 
 The newly created layer, or the existing active layer.
 
-  Return type: 
+**Return type:**
 
-`bmesh.types.BMLayerItem`
+[`bmesh.types.BMLayerItem`](#bmesh.types.BMLayerItem)
 
-      active 
+`active`
 
 The active layer of this type (read-only).
 
-  Type: 
+**Type:**
 
-`bmesh.types.BMLayerItem` | None
+[`bmesh.types.BMLayerItem`](#bmesh.types.BMLayerItem) | None
 
-      is_singleton 
+`is_singleton`
 
 True if there can exist only one layer of this type (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-    Special Methods  __contains__(item)  Parameters: 
+Special Methods
 
-item (object) – Item to test for membership.
+`__contains__(item)`
 
-  Return type: 
+**Parameters:**
+
+**item** (*object*) – Item to test for membership.
+
+**Return type:**
 
 bool
 
-      __getitem__(key)  Parameters: 
+`__getitem__(key)`
 
-key (int) – Index or key.
+**Parameters:**
 
-  Return type: 
+**key** (*int*) – Index or key.
 
-`BMLayerItem`
+**Return type:**
 
-      __iter__()  Return type: 
+[`BMLayerItem`](#bmesh.types.BMLayerItem)
 
-`BMLayerCollection`
+`__iter__()`
 
-      __len__()  Return type: 
+**Return type:**
+
+[`BMLayerCollection`](#bmesh.types.BMLayerCollection)
+
+`__len__()`
+
+**Return type:**
 
 int
 
-       class bmesh.types.BMLayerItem 
+`class bmesh.types.BMLayerItem`
 
 Exposes a single custom data layer, its main purpose is for use as an item accessor to custom-data when used with vert/edge/face/loop data.
 
-   copy_from(other) 
+`copy_from(other)`
 
 Copy data from another layer.
 
-  Parameters: 
+**Parameters:**
 
-other (`bmesh.types.BMLayerItem`) – Another layer to copy from.
+**other** ([`bmesh.types.BMLayerItem`](#bmesh.types.BMLayerItem)) – Another layer to copy from.
 
-      name 
+`name`
 
 The layer’s unique name (read-only).
 
-  Type: 
+**Type:**
 
 str
 
-       
-
 ## Custom-Data Layer Types
 
-   class bmesh.types.BMLoopUV   pin_uv 
+`class bmesh.types.BMLoopUV`
+
+`pin_uv`
 
 UV pin state.
 
-  Type: 
+**Type:**
 
 bool
 
-      uv 
+`uv`
 
 Loop UV (as a 2D Vector).
 
-  Type: 
+**Type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-       class bmesh.types.BMDeformVert   clear() 
+`class bmesh.types.BMVertSkin`
 
-Clears all weights.
+Skin vertex data for the skin modifier.
 
-    get(key, default=None) 
+`radius`
 
-Returns the deform weight matching the key or default when not found (matches Python’s dictionary function of the same name).
+Vert skin radii (as a 2D Vector).
 
-  Parameters:  
-- key (int) – The vertex group index. 
-- default (Any) – Optional argument for the value to return if key is not found.   Returns: 
+**Type:**
 
-The deform weight or the default when not found.
+[`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-  Return type: 
+`use_loose`
 
-float | Any
+Use loose vertex.
 
-      items() 
-
-Return (group, weight) pairs for this vertex (matching Python’s dict.items() functionality).
-
-  Returns: 
-
-(key, value) pairs for each deform weight of this vertex.
-
-  Return type: 
-
-list[tuple[int, float]]
-
-      keys() 
-
-Return the group indices used by this vertex (matching Python’s dict.keys() functionality).
-
-  Returns: 
-
-The deform group indices this vertex uses.
-
-  Return type: 
-
-list[int]
-
-      values() 
-
-Return the weights of the deform vertex (matching Python’s dict.values() functionality).
-
-  Returns: 
-
-The weights that influence this vertex
-
-  Return type: 
-
-list[float]
-
-    Special Methods  __contains__(item)  Parameters: 
-
-item (object) – Item to test for membership.
-
-  Return type: 
+**Type:**
 
 bool
 
-      __getitem__(key)  Parameters: 
+`use_root`
 
-key (int) – Index or key.
+Use as root vertex. Setting this flag does not clear other roots in the same mesh island.
 
-  Return type: 
+**Type:**
+
+bool
+
+`class bmesh.types.BMDeformVert`
+
+`clear()`
+
+Clears all weights.
+
+`get(key, default=None)`
+
+Returns the deform weight matching the key or default when not found (matches Python’s dictionary function of the same name).
+
+**Parameters:**
+- **key** (*int*) – The vertex group index.
+- **default** (*Any*) – Optional argument for the value to return if *key* is not found.
+
+**Returns:**
+
+The deform weight or the default when not found.
+
+**Return type:**
+
+float | Any
+
+`items()`
+
+Return (group, weight) pairs for this vertex (matching Python’s dict.items() functionality).
+
+**Returns:**
+
+(key, value) pairs for each deform weight of this vertex.
+
+**Return type:**
+
+list[tuple[int, float]]
+
+`keys()`
+
+Return the group indices used by this vertex (matching Python’s dict.keys() functionality).
+
+**Returns:**
+
+The deform group indices this vertex uses.
+
+**Return type:**
+
+list[int]
+
+`values()`
+
+Return the weights of the deform vertex (matching Python’s dict.values() functionality).
+
+**Returns:**
+
+The weights that influence this vertex
+
+**Return type:**
+
+list[float]
+
+Special Methods
+
+`__contains__(item)`
+
+**Parameters:**
+
+**item** (*object*) – Item to test for membership.
+
+**Return type:**
+
+bool
+
+`__getitem__(key)`
+
+**Parameters:**
+
+**key** (*int*) – Index or key.
+
+**Return type:**
 
 float
 
-      __len__()  Return type: 
+`__len__()`
+
+**Return type:**
 
 int
 
-      __setitem__(key, value)  Parameters:  
-- key (int) – Index or key. 
-- value (object) – Value to assign.
+`__setitem__(key, value)`
+
+**Parameters:**
+- **key** (*int*) – Index or key.
+- **value** (*object*) – Value to assign.

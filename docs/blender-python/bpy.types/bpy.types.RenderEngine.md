@@ -2,11 +2,7 @@
 
 # RenderEngine(bpy_struct)
 
-  
-
 ## Simple Render Engine
-
- 
 
 ```python
 import bpy
@@ -186,11 +182,7 @@ if __name__ == "__main__":
     register()
 ```
 
-    
-
 ## GPU Render Engine
-
- 
 
 ```python
 import bpy
@@ -222,569 +214,609 @@ if __name__ == "__main__":
     register()
 ```
 
-  
-
 base class — [`bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)
-
-  
 
 Subclasses
 
-  
-- [HydraRenderEngine(RenderEngine)](bpy.types.HydraRenderEngine.html)     class bpy.types.RenderEngine(bpy_struct) 
+- [HydraRenderEngine(RenderEngine)](bpy.types.HydraRenderEngine.html)
+
+`class bpy.types.RenderEngine(bpy_struct)`
 
 Render engine
 
-   bl_idname 
+`bl_idname`
 
 (default “”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      bl_label 
+`bl_label`
 
 (default “”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      bl_use_custom_freestyle 
+`bl_use_custom_freestyle`
 
 Handles freestyle rendering on its own, instead of delegating it to EEVEE (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      bl_use_eevee_viewport 
+`bl_use_eevee_viewport`
 
 Uses EEVEE for viewport shading in Material Preview shading mode (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      bl_use_gpu_context 
+`bl_use_gpu_context`
 
 Enable OpenGL context for the render method, for engines that render using OpenGL (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      bl_use_image_save 
+`bl_use_image_save`
 
 Save images/movie to disk while rendering an animation. Disabling image saving is only supported when bl_use_postprocess is also disabled. (default True)
 
-  Type: 
+**Type:**
 
 bool
 
-      bl_use_materialx 
+`bl_use_materialx`
 
 Use MaterialX for exporting materials to Hydra (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      bl_use_postprocess 
+`bl_use_postprocess`
 
 Apply compositing on render results (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      bl_use_preview 
+`bl_use_preview`
 
 Render engine supports being used for rendering previews of materials, lights and worlds (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      bl_use_shading_nodes_custom 
+`bl_use_shading_nodes_custom`
 
 Don’t expose Cycles and EEVEE shading nodes in the node editor user interface, so separate nodes can be used instead (default True)
 
-  Type: 
+**Type:**
 
 bool
 
-      bl_use_spherical_stereo 
+`bl_use_spherical_stereo`
 
 Support spherical stereo camera models (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      bl_use_stereo_viewport 
+`bl_use_stereo_viewport`
 
 Support rendering stereo 3D viewport (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      camera_override 
+`bl_write_viewport_depth`
+
+The render engine writes depth to the viewport framebuffer which should be used as is instead of doing an internal depth pass (default False)
+
+**Type:**
+
+bool
+
+`camera_override`
 
 (readonly)
 
-  Type: 
+**Type:**
 
 [`Object`](bpy.types.Object.html#bpy.types.Object) | None
 
-      is_animation 
+`is_animation`
 
 (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      is_preview 
+`is_preview`
 
 (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      layer_override 
+`layer_override`
 
 (array of 20 items, default (False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False))
 
-  Type: 
+**Type:**
 
 [`bpy_prop_array`](bpy.types.bpy_prop_array.html#bpy.types.bpy_prop_array)[bool]
 
-      render 
+`render`
 
 (readonly)
 
-  Type: 
+**Type:**
 
 [`RenderSettings`](bpy.types.RenderSettings.html#bpy.types.RenderSettings) | None
 
-      resolution_x 
+`resolution_x`
 
 (in [-inf, inf], default 0, readonly)
 
-  Type: 
+**Type:**
 
 int
 
-      resolution_y 
+`resolution_y`
 
 (in [-inf, inf], default 0, readonly)
 
-  Type: 
+**Type:**
 
 int
 
-      temporary_directory 
+`temporary_directory`
 
 (default “”, readonly, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      use_highlight_tiles 
+`use_highlight_tiles`
 
 (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      update(*, data=None, depsgraph=None) 
+`update(*, data=None, depsgraph=None)`
 
 Export scene data for render
 
-  Parameters:  
-- data ([`BlendData`](bpy.types.BlendData.html#bpy.types.BlendData) | None) – (optional) 
-- depsgraph ([`Depsgraph`](bpy.types.Depsgraph.html#bpy.types.Depsgraph) | None) – (optional)       render(depsgraph) 
+**Parameters:**
+- **data** ([`BlendData`](bpy.types.BlendData.html#bpy.types.BlendData) | None) – (optional)
+- **depsgraph** ([`Depsgraph`](bpy.types.Depsgraph.html#bpy.types.Depsgraph) | None) – (optional)
+
+`render(depsgraph)`
 
 Render scene into an image
 
-  Parameters: 
+**Parameters:**
 
-depsgraph ([`Depsgraph`](bpy.types.Depsgraph.html#bpy.types.Depsgraph) | None) – Evaluated dependency graph
+**depsgraph** ([`Depsgraph`](bpy.types.Depsgraph.html#bpy.types.Depsgraph) | None) – Evaluated dependency graph
 
-      render_frame_finish() 
+`render_frame_finish()`
 
 Perform finishing operations after all view layers in a frame were rendered
 
-    draw(context, depsgraph) 
+`draw(context, depsgraph)`
 
 Draw render image
 
-  Parameters:  
-- context ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context 
-- depsgraph ([`Depsgraph`](bpy.types.Depsgraph.html#bpy.types.Depsgraph) | None) – Evaluated dependency graph       bake(depsgraph, object, pass_type, pass_filter, width, height) 
+**Parameters:**
+- **context** ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context
+- **depsgraph** ([`Depsgraph`](bpy.types.Depsgraph.html#bpy.types.Depsgraph) | None) – Evaluated dependency graph
+
+`bake(depsgraph, object, pass_type, pass_filter, width, height)`
 
 Bake passes
 
-  Parameters:  
-- depsgraph ([`Depsgraph`](bpy.types.Depsgraph.html#bpy.types.Depsgraph) | None) – Evaluated dependency graph 
-- object ([`Object`](bpy.types.Object.html#bpy.types.Object) | None) – Object to bake 
-- pass_type (Literal[[Bake Pass Type Items](bpy_types_enum_items/bake_pass_type_items.html#rna-enum-bake-pass-type-items)]) – Pass, Pass to bake 
-- pass_filter (int) – Pass Filter, Filter to combined, diffuse, glossy and transmission passes (in [0, inf]) 
-- width (int) – Width, Image width (in [0, inf]) 
-- height (int) – Height, Image height (in [0, inf])       view_update(context, depsgraph) 
+**Parameters:**
+- **depsgraph** ([`Depsgraph`](bpy.types.Depsgraph.html#bpy.types.Depsgraph) | None) – Evaluated dependency graph
+- **object** ([`Object`](bpy.types.Object.html#bpy.types.Object) | None) – Object to bake
+- **pass_type** (Literal[[Bake Pass Type Items](bpy_types_enum_items/bake_pass_type_items.html#rna-enum-bake-pass-type-items)]) – Pass, Pass to bake
+- **pass_filter** (*int*) – Pass Filter, Filter to combined, diffuse, glossy and transmission passes (in [0, inf])
+- **width** (*int*) – Width, Image width (in [0, inf])
+- **height** (*int*) – Height, Image height (in [0, inf])
+
+`view_update(context, depsgraph)`
 
 Update on data changes for viewport render
 
-  Parameters:  
-- context ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context 
-- depsgraph ([`Depsgraph`](bpy.types.Depsgraph.html#bpy.types.Depsgraph) | None) – Evaluated dependency graph       view_draw(context, depsgraph) 
+**Parameters:**
+- **context** ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context
+- **depsgraph** ([`Depsgraph`](bpy.types.Depsgraph.html#bpy.types.Depsgraph) | None) – Evaluated dependency graph
+
+`view_draw(context, depsgraph)`
 
 Draw viewport render
 
-  Parameters:  
-- context ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context 
-- depsgraph ([`Depsgraph`](bpy.types.Depsgraph.html#bpy.types.Depsgraph) | None) – Evaluated dependency graph       update_script_node(*, node=None) 
+**Parameters:**
+- **context** ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context
+- **depsgraph** ([`Depsgraph`](bpy.types.Depsgraph.html#bpy.types.Depsgraph) | None) – Evaluated dependency graph
+
+`view_pause(context)`
+
+Pause viewport render
+
+**Parameters:**
+
+**context** ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context
+
+`view_resume(context)`
+
+Resume viewport render
+
+**Parameters:**
+
+**context** ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context
+
+`update_script_node(*, node=None)`
 
 Compile shader script node
 
-  Parameters: 
+**Parameters:**
 
-node ([`Node`](bpy.types.Node.html#bpy.types.Node) | None) – (optional)
+**node** ([`Node`](bpy.types.Node.html#bpy.types.Node) | None) – (optional)
 
-      update_render_passes(*, scene=None, renderlayer=None) 
+`update_render_passes(*, scene=None, renderlayer=None)`
 
 Update the render passes that will be generated
 
-  Parameters:  
-- scene ([`Scene`](bpy.types.Scene.html#bpy.types.Scene) | None) – (optional) 
-- renderlayer ([`ViewLayer`](bpy.types.ViewLayer.html#bpy.types.ViewLayer) | None) – (optional)       update_custom_camera(*, cam=None) 
+**Parameters:**
+- **scene** ([`Scene`](bpy.types.Scene.html#bpy.types.Scene) | None) – (optional)
+- **renderlayer** ([`ViewLayer`](bpy.types.ViewLayer.html#bpy.types.ViewLayer) | None) – (optional)
+
+`update_custom_camera(*, cam=None)`
 
 Compile custom camera
 
-  Parameters: 
+**Parameters:**
 
-cam ([`Camera`](bpy.types.Camera.html#bpy.types.Camera) | None) – (optional)
+**cam** ([`Camera`](bpy.types.Camera.html#bpy.types.Camera) | None) – (optional)
 
-      tag_redraw() 
+`tag_redraw()`
 
 Request redraw for viewport rendering
 
-    tag_update() 
+`tag_update()`
 
 Request update call for viewport rendering
 
-    begin_result(x, y, w, h, *, layer='', view='') 
+`begin_result(x, y, w, h, *, layer='', view='')`
 
 Create render result to write linear floating-point render layers and passes
 
-  Parameters:  
-- x (int) – X, (in [0, inf]) 
-- y (int) – Y, (in [0, inf]) 
-- w (int) – Width, (in [0, inf]) 
-- h (int) – Height, (in [0, inf]) 
-- layer (str) – Layer, Single layer to get render result for (optional, never None) 
-- view (str) – View, Single view to get render result for (optional, never None)   Returns: 
+**Parameters:**
+- **x** (*int*) – X, (in [0, inf])
+- **y** (*int*) – Y, (in [0, inf])
+- **w** (*int*) – Width, (in [0, inf])
+- **h** (*int*) – Height, (in [0, inf])
+- **layer** (*str*) – Layer, Single layer to get render result for (optional, never None)
+- **view** (*str*) – View, Single view to get render result for (optional, never None)
+
+**Returns:**
 
 Result
 
-  Return type: 
+**Return type:**
 
-[`RenderResult`](bpy.types.RenderResult.html#bpy.types.RenderResult)
+[`RenderResult`](bpy.types.RenderResult.html#bpy.types.RenderResult) | None
 
-      update_result(result) 
+`update_result(result)`
 
 Signal that pixels have been updated and can be redrawn in the user interface
 
-  Parameters: 
+**Parameters:**
 
-result ([`RenderResult`](bpy.types.RenderResult.html#bpy.types.RenderResult) | None) – Result
+**result** ([`RenderResult`](bpy.types.RenderResult.html#bpy.types.RenderResult) | None) – Result
 
-      end_result(result, *, cancel=False, highlight=False, do_merge_results=False) 
+`end_result(result, *, cancel=False, highlight=False, do_merge_results=False)`
 
 All pixels in the render result have been set and are final
 
-  Parameters:  
-- result ([`RenderResult`](bpy.types.RenderResult.html#bpy.types.RenderResult) | None) – Result 
-- cancel (bool) – Cancel, Don’t mark tile as done, don’t merge results unless forced (optional) 
-- highlight (bool) – Highlight, Don’t mark tile as done yet (optional) 
-- do_merge_results (bool) – Merge Results, Merge results even if cancel=true (optional)       add_pass(name, channels, chan_id, *, layer='') 
+**Parameters:**
+- **result** ([`RenderResult`](bpy.types.RenderResult.html#bpy.types.RenderResult) | None) – Result
+- **cancel** (*bool*) – Cancel, Don’t mark tile as done, don’t merge results unless forced (optional)
+- **highlight** (*bool*) – Highlight, Don’t mark tile as done yet (optional)
+- **do_merge_results** (*bool*) – Merge Results, Merge results even if cancel=true (optional)
+
+`add_pass(name, channels, chan_id, *, layer='')`
 
 Add a pass to the render layer
 
-  Parameters:  
-- name (str) – Name, Name of the Pass, without view or channel tag (never None) 
-- channels (int) – Channels, (in [0, inf]) 
-- chan_id (str) – Channel IDs, Channel names, one character per channel (never None) 
-- layer (str) – Layer, Single layer to add render pass to (optional, never None)       get_result() 
+**Parameters:**
+- **name** (*str*) – Name, Name of the Pass, without view or channel tag (never None)
+- **channels** (*int*) – Channels, (in [0, inf])
+- **chan_id** (*str*) – Channel IDs, Channel names, one character per channel (never None)
+- **layer** (*str*) – Layer, Single layer to add render pass to (optional, never None)
+
+`get_result()`
 
 Get final result for non-pixel operations
 
-  Returns: 
+**Returns:**
 
 Result
 
-  Return type: 
+**Return type:**
 
-[`RenderResult`](bpy.types.RenderResult.html#bpy.types.RenderResult)
+[`RenderResult`](bpy.types.RenderResult.html#bpy.types.RenderResult) | None
 
-      test_break() 
+`test_break()`
 
 Test if the render operation should been canceled, this is a fast call that should be used regularly for responsiveness
 
-  Returns: 
+**Returns:**
 
 Break
 
-  Return type: 
+**Return type:**
 
 bool
 
-      pass_by_index_get(layer, index) 
+`pass_by_index_get(layer, index)`
 
 pass_by_index_get
 
-  Parameters:  
-- layer (str) – Layer, Name of render layer to get pass for (never None) 
-- index (int) – Index, Index of pass to get (in [0, inf])   Returns: 
+**Parameters:**
+- **layer** (*str*) – Layer, Name of render layer to get pass for (never None)
+- **index** (*int*) – Index, Index of pass to get (in [0, inf])
+
+**Returns:**
 
 Index, Index of pass to get
 
-  Return type: 
+**Return type:**
 
-[`RenderPass`](bpy.types.RenderPass.html#bpy.types.RenderPass)
+[`RenderPass`](bpy.types.RenderPass.html#bpy.types.RenderPass) | None
 
-      active_view_get() 
+`active_view_get()`
 
 active_view_get
 
-  Returns: 
+**Returns:**
 
 View, Single view active (never None)
 
-  Return type: 
+**Return type:**
 
 str
 
-      active_view_set(view) 
+`active_view_set(view)`
 
 active_view_set
 
-  Parameters: 
+**Parameters:**
 
-view (str) – View, Single view to set as active (never None)
+**view** (*str*) – View, Single view to set as active (never None)
 
-      camera_shift_x(camera, *, use_spherical_stereo=False) 
+`camera_shift_x(camera, *, use_spherical_stereo=False)`
 
 camera_shift_x
 
-  Parameters:  
-- camera ([`Object`](bpy.types.Object.html#bpy.types.Object) | None) – Camera object 
-- use_spherical_stereo (bool) – Spherical Stereo, (optional)   Returns: 
+**Parameters:**
+- **camera** ([`Object`](bpy.types.Object.html#bpy.types.Object) | None) – Camera object
+- **use_spherical_stereo** (*bool*) – Spherical Stereo, (optional)
+
+**Returns:**
 
 Shift X, (in [0, inf])
 
-  Return type: 
+**Return type:**
 
 float
 
-      camera_model_matrix(camera, *, use_spherical_stereo=False) 
+`camera_model_matrix(camera, *, use_spherical_stereo=False)`
 
 camera_model_matrix
 
-  Parameters:  
-- camera ([`Object`](bpy.types.Object.html#bpy.types.Object) | None) – Camera object 
-- use_spherical_stereo (bool) – Spherical Stereo, (optional)   Returns: 
+**Parameters:**
+- **camera** ([`Object`](bpy.types.Object.html#bpy.types.Object) | None) – Camera object
+- **use_spherical_stereo** (*bool*) – Spherical Stereo, (optional)
+
+**Returns:**
 
 Model Matrix, Normalized camera model matrix (multi-dimensional array of 4 * 4 items, in [-inf, inf])
 
-  Return type: 
+**Return type:**
 
 [`mathutils.Matrix`](mathutils.html#mathutils.Matrix)
 
-      use_spherical_stereo(camera) 
+`use_spherical_stereo(camera)`
 
 use_spherical_stereo
 
-  Parameters: 
+**Parameters:**
 
-camera ([`Object`](bpy.types.Object.html#bpy.types.Object) | None) – Camera object
+**camera** ([`Object`](bpy.types.Object.html#bpy.types.Object) | None) – Camera object
 
-  Returns: 
+**Returns:**
 
 Spherical Stereo
 
-  Return type: 
+**Return type:**
 
 bool
 
-      update_stats(stats, info) 
+`update_stats(stats, info)`
 
 Update and signal to redraw render status text
 
-  Parameters:  
-- stats (str) – Stats, (never None) 
-- info (str) – Info, (never None)       frame_set(frame, subframe) 
+**Parameters:**
+- **stats** (*str*) – Stats, (never None)
+- **info** (*str*) – Info, (never None)
+
+`frame_set(frame, subframe)`
 
 Evaluate scene at a different frame (for motion blur)
 
-  Parameters:  
-- frame (int) – Frame, (in [-inf, inf]) 
-- subframe (float) – Subframe, (in [0, 1])       update_progress(progress) 
+**Parameters:**
+- **frame** (*int*) – Frame, (in [-inf, inf])
+- **subframe** (*float*) – Subframe, (in [0, 1])
+
+`update_progress(progress)`
 
 Update progress percentage of render
 
-  Parameters: 
+**Parameters:**
 
-progress (float) – Percentage of render that’s done (in [0, 1])
+**progress** (*float*) – Percentage of render that’s done (in [0, 1])
 
-      update_memory_stats(*, memory_used=0.0, memory_peak=0.0) 
+`update_memory_stats(*, memory_used=0.0, memory_peak=0.0)`
 
 Update memory usage statistics
 
-  Parameters:  
-- memory_used (float) – Current memory usage in megabytes (in [0, inf], optional) 
-- memory_peak (float) – Peak memory usage in megabytes (in [0, inf], optional)       report(type, message) 
+**Parameters:**
+- **memory_used** (*float*) – Current memory usage in megabytes (in [0, inf], optional)
+- **memory_peak** (*float*) – Peak memory usage in megabytes (in [0, inf], optional)
+
+`report(type, message)`
 
 Report info, warning or error messages
 
-  Parameters:  
-- type (set[Literal[[Wm Report Items](bpy_types_enum_items/wm_report_items.html#rna-enum-wm-report-items)]]) – Type 
-- message (str) – Report Message, (never None)       error_set(message) 
+**Parameters:**
+- **type** (set[Literal[[Wm Report Items](bpy_types_enum_items/wm_report_items.html#rna-enum-wm-report-items)]]) – Type
+- **message** (*str*) – Report Message, (never None)
+
+`error_set(message)`
 
 Set error message displaying after the render is finished
 
-  Parameters: 
+**Parameters:**
 
-message (str) – Report Message, (never None)
+**message** (*str*) – Report Message, (never None)
 
-      bind_display_space_shader(scene) 
+`bind_display_space_shader(scene)`
 
 Bind GLSL fragment shader that converts linear colors to display space colors using scene color management settings
 
-  Parameters: 
+**Parameters:**
 
-scene ([`Scene`](bpy.types.Scene.html#bpy.types.Scene) | None) – Scene whose color management is used
+**scene** ([`Scene`](bpy.types.Scene.html#bpy.types.Scene) | None) – Scene whose color management is used
 
-      unbind_display_space_shader() 
+`unbind_display_space_shader()`
 
 Unbind GLSL display space shader, must always be called after binding the shader
 
-    support_display_space_shader(scene) 
+`support_display_space_shader(scene)`
 
 Test if GLSL display space shader is supported for the combination of graphics card and scene settings
 
-  Parameters: 
+**Parameters:**
 
-scene ([`Scene`](bpy.types.Scene.html#bpy.types.Scene) | None) – Scene whose color management is used
+**scene** ([`Scene`](bpy.types.Scene.html#bpy.types.Scene) | None) – Scene whose color management is used
 
-  Returns: 
+**Returns:**
 
 Supported
 
-  Return type: 
+**Return type:**
 
 bool
 
-      get_preview_pixel_size(scene) 
+`get_preview_pixel_size(scene)`
 
 Get the pixel size that should be used for preview rendering
 
-  Parameters: 
+**Parameters:**
 
-scene ([`Scene`](bpy.types.Scene.html#bpy.types.Scene) | None) – Scene whose preview settings are used
+**scene** ([`Scene`](bpy.types.Scene.html#bpy.types.Scene) | None) – Scene whose preview settings are used
 
-  Returns: 
+**Returns:**
 
 Pixel Size, (in [1, 8])
 
-  Return type: 
+**Return type:**
 
 int
 
-      free_blender_memory() 
+`free_blender_memory()`
 
 Free Blender side memory of render engine
 
-    tile_highlight_set(x, y, width, height, highlight) 
+`tile_highlight_set(x, y, width, height, highlight)`
 
 Set highlighted state of the given tile
 
-  Parameters:  
-- x (int) – X, (in [0, inf]) 
-- y (int) – Y, (in [0, inf]) 
-- width (int) – Width, (in [0, inf]) 
-- height (int) – Height, (in [0, inf]) 
-- highlight (bool) – Highlight       tile_highlight_clear_all() 
+**Parameters:**
+- **x** (*int*) – X, (in [0, inf])
+- **y** (*int*) – Y, (in [0, inf])
+- **width** (*int*) – Width, (in [0, inf])
+- **height** (*int*) – Height, (in [0, inf])
+- **highlight** (*bool*) – Highlight
+
+`tile_highlight_clear_all()`
 
 The temp directory used by Blender
 
-    register_pass(scene, view_layer, name, channels, chanid, type) 
+`register_pass(scene, view_layer, name, channels, chanid, type)`
 
 Register a render pass that will be part of the render with the current settings
 
-  Parameters:  
-- scene ([`Scene`](bpy.types.Scene.html#bpy.types.Scene) | None) – Scene the pass is registered for 
-- view_layer ([`ViewLayer`](bpy.types.ViewLayer.html#bpy.types.ViewLayer) | None) – View layer the pass belongs to 
-- name (str) – Name, (never None) 
-- channels (int) – Channels, (in [1, 8]) 
-- chanid (str) – Channel IDs, (never None) 
-- type (Literal['VALUE', 'VECTOR', 'COLOR']) – Type       classmethod bl_rna_get_subclass(id, default=None, /)  Parameters:  
-- id (str) – The RNA type identifier. 
-- default ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.   Returns: 
+**Parameters:**
+- **scene** ([`Scene`](bpy.types.Scene.html#bpy.types.Scene) | None) – Scene the pass is registered for
+- **view_layer** ([`ViewLayer`](bpy.types.ViewLayer.html#bpy.types.ViewLayer) | None) – View layer the pass belongs to
+- **name** (*str*) – Name, (never None)
+- **channels** (*int*) – Channels, (in [1, 8])
+- **chanid** (*str*) – Channel IDs, (never None)
+- **type** (*Literal**[**'VALUE'**, **'VECTOR'**, **'COLOR'**]*) – Type
+
+`classmethod bl_rna_get_subclass(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.
+
+**Returns:**
 
 The RNA type or default when not found.
 
-  Return type: 
+**Return type:**
 
 [`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct)
 
-      classmethod bl_rna_get_subclass_py(id, default=None, /)  Parameters:  
-- id (str) – The RNA type identifier. 
-- default (type | None) – The value to return when not found.   Returns: 
+`classmethod bl_rna_get_subclass_py(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** (*type** | **None*) – The value to return when not found.
+
+**Returns:**
 
 The class or default when not found.
 
-  Return type: 
+**Return type:**
 
 type
 
-      
-
 ### Inherited Properties
 
-  
-- [`bpy_struct.id_data`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_data)       
+| - `bpy_struct.id_data` |  |
+| --- | --- |
 
 ### Inherited Functions
 
-  
-- [`bpy_struct.as_pointer`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.as_pointer) 
-- [`bpy_struct.driver_add`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.driver_add) 
-- [`bpy_struct.driver_remove`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.driver_remove) 
-- [`bpy_struct.get`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.get) 
-- [`bpy_struct.id_properties_clear`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_clear) 
-- [`bpy_struct.id_properties_ensure`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_ensure) 
-- [`bpy_struct.id_properties_ui`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_ui) 
-- [`bpy_struct.is_property_hidden`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_hidden) 
-- [`bpy_struct.is_property_overridable_library`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_overridable_library) 
-- [`bpy_struct.is_property_readonly`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_readonly) 
-- [`bpy_struct.is_property_set`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_set) 
-- [`bpy_struct.items`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.items)   
-- [`bpy_struct.keyframe_delete`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keyframe_delete) 
-- [`bpy_struct.keyframe_insert`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keyframe_insert) 
-- [`bpy_struct.keys`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keys) 
-- [`bpy_struct.path_from_id`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_from_id) 
-- [`bpy_struct.path_from_module`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_from_module) 
-- [`bpy_struct.path_resolve`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_resolve) 
-- [`bpy_struct.pop`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.pop) 
-- [`bpy_struct.property_overridable_library_set`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.property_overridable_library_set) 
-- [`bpy_struct.property_unset`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.property_unset) 
-- [`bpy_struct.rna_ancestors`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.rna_ancestors) 
-- [`bpy_struct.type_recast`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.type_recast) 
-- [`bpy_struct.values`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.values)
+| - `bpy_struct.as_pointer` - `bpy_struct.driver_add` - `bpy_struct.driver_remove` - `bpy_struct.get` - `bpy_struct.id_properties_clear` - `bpy_struct.id_properties_ensure` - `bpy_struct.id_properties_ui` - `bpy_struct.is_property_hidden` - `bpy_struct.is_property_overridable_library` - `bpy_struct.is_property_readonly` - `bpy_struct.is_property_set` - `bpy_struct.items` | - `bpy_struct.keyframe_delete` - `bpy_struct.keyframe_insert` - `bpy_struct.keys` - `bpy_struct.path_from_id` - `bpy_struct.path_from_module` - `bpy_struct.path_resolve` - `bpy_struct.pop` - `bpy_struct.property_overridable_library_set` - `bpy_struct.property_unset` - `bpy_struct.rna_ancestors` - `bpy_struct.type_recast` - `bpy_struct.values` |
+| --- | --- |

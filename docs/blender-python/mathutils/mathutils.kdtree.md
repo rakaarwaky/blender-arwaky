@@ -2,11 +2,7 @@
 
 # KDTree Utilities (mathutils.kdtree)
 
- 
-
-Generic 3-dimensional kd-tree to perform spatial searches.
-
- 
+Generic 2D/3D KD-tree to perform spatial searches.
 
 ```python
 import mathutils
@@ -43,80 +39,86 @@ for (co, index, dist) in kd.find_range(co_find, 0.5):
     print("    ", co, index, dist)
 ```
 
-    class mathutils.kdtree.KDTree(size) 
+`class mathutils.kdtree.KDTree(size, *, dimensions=3)`
 
-KDTree(size) -> new kd-tree initialized to hold up to `size` items.
+A KD-tree initialized to hold up to `size` items.
 
-  Parameters: 
+**Parameters:**
+- **size** (*int*) – Maximum number of items.
+- **dimensions** (*int*) – The dimensions of the tree (2 or 3).
 
-size (int) – Maximum number of items.
+> **Note:**
 
-    
+> [`KDTree.balance()`](#mathutils.kdtree.KDTree.balance) must have been called before using any of the `find` methods.
 
-Note
-
- 
-
-`KDTree.balance()` must have been called before using any of the `find` methods.
-
-    balance() 
+`balance()`
 
 Balance the tree.
 
-  
+> **Note:**
 
-Note
+> This builds the entire tree, avoid calling after each insertion.
 
- 
-
-This builds the entire tree, avoid calling after each insertion.
-
-     find(co, *, filter=None) 
+`find(co, *, filter=None)`
 
 Find nearest point to `co`.
 
-  Parameters:  
-- co (Sequence[float]) – 3D coordinate. 
-- filter (Callable[[int], bool] | None) – function which takes an index and returns True for indices to include in the search.   Returns: 
+**Parameters:**
+- **co** (*Sequence**[**float**]*) – Point position. Can be 2D or 3D, based on the KDTree dimensions.
+- **filter** (*Callable**[**[**int**]**, **bool**] **| **None*) – function which takes an index and returns True for indices to include in the search.
+
+**Returns:**
 
 Returns (position, index, distance), or (None, None, None) when no match is found.
 
-  Return type: 
+**Return type:**
 
 tuple[`Vector`, int, float] | tuple[None, None, None]
 
-      find_n(co, n) 
+`find_n(co, n)`
 
 Find nearest `n` points to `co`.
 
-  Parameters:  
-- co (Sequence[float]) – 3D coordinate. 
-- n (int) – Number of points to find.   Returns: 
+**Parameters:**
+- **co** (*Sequence**[**float**]*) – Point position. Can be 2D or 3D, based on the KDTree dimensions.
+- **n** (*int*) – Number of points to find.
+
+**Returns:**
 
 Returns a list of tuples (position, index, distance).
 
-  Return type: 
+**Return type:**
 
 list[tuple[`Vector`, int, float]]
 
-      find_range(co, radius) 
+`find_range(co, radius)`
 
 Find all points within `radius` of `co`.
 
-  Parameters:  
-- co (Sequence[float]) – 3D coordinate. 
-- radius (float) – Maximum distance to search for points.   Returns: 
+**Parameters:**
+- **co** (*Sequence**[**float**]*) – Point position. Can be 2D or 3D, based on the KDTree dimensions.
+- **radius** (*float*) – Maximum distance to search for points.
+
+**Returns:**
 
 Returns a list of tuples (position, index, distance).
 
-  Return type: 
+**Return type:**
 
 list[tuple[`Vector`, int, float]]
 
-      insert(co, index) 
+`insert(co, index)`
 
 Insert a point into the KDTree.
 
-  Parameters:  
-- co (Sequence[float]) – Point 3d position. 
-- index (int) – The index of the point (must be non-negative).
+**Parameters:**
+- **co** (*Sequence**[**float**]*) – Point position. Can be 2D or 3D, based on the KDTree dimensions.
+- **index** (*int*) – The index of the point (must be non-negative).
+
+`dimensions`
+
+KDTree dimensions.
+
+**Type:**
+
+int

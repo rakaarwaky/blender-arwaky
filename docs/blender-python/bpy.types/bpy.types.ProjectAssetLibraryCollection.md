@@ -1,0 +1,78 @@
+# bpy.types.ProjectAssetLibraryCollection
+
+# ProjectAssetLibraryCollection(bpy_prop_collection)
+
+base class — [`bpy_prop_collection`](bpy.types.bpy_prop_collection.html#bpy.types.bpy_prop_collection)
+
+`class bpy.types.ProjectAssetLibraryCollection(bpy_prop_collection)`
+
+Collection of project asset libraries
+
+`classmethod new(*, name='', directory='', uuid='', remote_url='')`
+
+Add a new Project Asset Library
+
+**Parameters:**
+- **name** (*str*) – Name, (optional, never None)
+- **directory** (*str*) – Directory, (optional, never None)
+- **uuid** (*str*) – UUID, (optional, never None)
+- **remote_url** (*str*) – Remote URL, When set, add a remote asset library instead of a local directory (optional, never None)
+
+**Returns:**
+
+Newly added asset library
+
+**Return type:**
+
+[`ProjectAssetLibrary`](bpy.types.ProjectAssetLibrary.html#bpy.types.ProjectAssetLibrary) | None
+
+`classmethod remove(library)`
+
+Remove a Project Asset Library
+
+**Parameters:**
+
+**library** ([`ProjectAssetLibrary`](bpy.types.ProjectAssetLibrary.html#bpy.types.ProjectAssetLibrary)) – (never None)
+
+`classmethod bl_rna_get_subclass(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.
+
+**Returns:**
+
+The RNA type or default when not found.
+
+**Return type:**
+
+[`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct)
+
+`classmethod bl_rna_get_subclass_py(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** (*type** | **None*) – The value to return when not found.
+
+**Returns:**
+
+The class or default when not found.
+
+**Return type:**
+
+type
+
+## Inherited Properties
+
+| - `bpy_struct.id_data` |  |
+| --- | --- |
+
+## Inherited Functions
+
+| - `bpy_struct.as_pointer` - `bpy_struct.driver_add` - `bpy_struct.driver_remove` - `bpy_struct.get` - `bpy_struct.id_properties_clear` - `bpy_struct.id_properties_ensure` - `bpy_struct.id_properties_ui` - `bpy_struct.is_property_hidden` - `bpy_struct.is_property_overridable_library` - `bpy_struct.is_property_readonly` - `bpy_struct.is_property_set` - `bpy_struct.items` | - `bpy_struct.keyframe_delete` - `bpy_struct.keyframe_insert` - `bpy_struct.keys` - `bpy_struct.path_from_id` - `bpy_struct.path_from_module` - `bpy_struct.path_resolve` - `bpy_struct.pop` - `bpy_struct.property_overridable_library_set` - `bpy_struct.property_unset` - `bpy_struct.rna_ancestors` - `bpy_struct.type_recast` - `bpy_struct.values` |
+| --- | --- |
+
+## References
+
+| - `BlenderProject.asset_libraries` |  |
+| --- | --- |

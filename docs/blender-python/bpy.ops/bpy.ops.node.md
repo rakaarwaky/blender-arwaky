@@ -2,2822 +2,3293 @@
 
 # Node Operators
 
-   bpy.ops.node.activate_viewer() 
+`bpy.ops.node.activate_viewer()`
 
 Activate selected viewer node in compositor and geometry nodes
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.add_closure_zone(*, settings=None, use_transform=False, offset=(150.0, 0.0)) 
+`bpy.ops.node.add_closure_zone(*, settings=(), use_transform=False, offset=(150.0, 0.0))`
 
 Add a Closure zone
 
-  Parameters:  
-- settings (`bpy_prop_collection`[`NodeSetting`] | None) – Settings, Settings to be applied on the newly created node (optional) 
-- use_transform (bool) – Use Transform, Start transform operator after inserting the node (optional) 
-- offset (Sequence[float]) – Offset, Offset of nodes from the cursor when added (array of 2 items, in [-inf, inf], optional)   Returns: 
+**Parameters:**
+- **settings** (*Sequence**[**dict**[**str**, **Any**]**]*) – Settings, Settings to be applied on the newly created node (optional) **Keys**
+
+`name`
+
+Unique name used in the code and scripting (default “”, never None)
+
+**type:**
+str
+
+`value`
+
+Python expression to be evaluated as the initial node setting (default “”, never None)
+
+**type:**
+str
+
+- **use_transform** (*bool*) – Use Transform, Start transform operator after inserting the node (optional)
+- **offset** (*Sequence**[**float**]*) – Offset, Offset of nodes from the cursor when added (array of 2 items, in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:839](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L839)
+[startup/bl_operators/node.py:859](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L859)
 
-      bpy.ops.node.add_collection(*, name='', session_uid=0) 
+`bpy.ops.node.add_collection(*, name='', session_uid=0)`
 
 Add a collection info node to the current node editor
 
-  Parameters:  
-- name (str) – Name, Name of the data-block to use by the operator (optional, never None) 
-- session_uid (int) – Session UID, Session UID of the data-block to use by the operator (in [-inf, inf], optional)   Returns: 
+**Parameters:**
+- **name** (*str*) – Name, Name of the data-block to use by the operator (optional, never None)
+- **session_uid** (*int*) – Session UID, Session UID of the data-block to use by the operator (in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.add_color(*, color=(0.0, 0.0, 0.0, 0.0), gamma=False, has_alpha=False) 
+`bpy.ops.node.add_color(*, color=(0.0, 0.0, 0.0, 0.0), gamma=False, has_alpha=False)`
 
 Add a color node to the current node editor
 
-  Parameters:  
-- color (Sequence[float]) – Color, Source color (array of 4 items, in [0, inf], optional) 
-- gamma (bool) – Gamma Corrected, The source color is gamma corrected (optional) 
-- has_alpha (bool) – Has Alpha, The source color contains an Alpha component (optional)   Returns: 
+**Parameters:**
+- **color** (*Sequence**[**float**]*) – Color, Source color (array of 4 items, in [0, inf], optional)
+- **gamma** (*bool*) – Gamma Corrected, The source color is gamma corrected (optional)
+- **has_alpha** (*bool*) – Has Alpha, The source color contains an Alpha component (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.add_empty_group(*, settings=None, use_transform=False) 
+`bpy.ops.node.add_empty_group(*, settings=(), use_transform=False)`
 
 Add a group node with an empty group
 
-  Parameters:  
-- settings (`bpy_prop_collection`[`NodeSetting`] | None) – Settings, Settings to be applied on the newly created node (optional) 
-- use_transform (bool) – Use Transform, Start transform operator after inserting the node (optional)   Returns: 
+**Parameters:**
+- **settings** (*Sequence**[**dict**[**str**, **Any**]**]*) – Settings, Settings to be applied on the newly created node (optional) **Keys**
+
+`name`
+
+Unique name used in the code and scripting (default “”, never None)
+
+**type:**
+str
+
+`value`
+
+Python expression to be evaluated as the initial node setting (default “”, never None)
+
+**type:**
+str
+
+- **use_transform** (*bool*) – Use Transform, Start transform operator after inserting the node (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:712](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L712)
+[startup/bl_operators/node.py:732](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L732)
 
-      bpy.ops.node.add_foreach_geometry_element_zone(*, settings=None, use_transform=False, offset=(150.0, 0.0)) 
+`bpy.ops.node.add_foreach_geometry_element_zone(*, settings=(), use_transform=False, offset=(150.0, 0.0))`
 
 Add a For Each Geometry Element zone that allows executing nodes e.g. for each vertex separately
 
-  Parameters:  
-- settings (`bpy_prop_collection`[`NodeSetting`] | None) – Settings, Settings to be applied on the newly created node (optional) 
-- use_transform (bool) – Use Transform, Start transform operator after inserting the node (optional) 
-- offset (Sequence[float]) – Offset, Offset of nodes from the cursor when added (array of 2 items, in [-inf, inf], optional)   Returns: 
+**Parameters:**
+- **settings** (*Sequence**[**dict**[**str**, **Any**]**]*) – Settings, Settings to be applied on the newly created node (optional) **Keys**
+
+`name`
+
+Unique name used in the code and scripting (default “”, never None)
+
+**type:**
+str
+
+`value`
+
+Python expression to be evaluated as the initial node setting (default “”, never None)
+
+**type:**
+str
+
+- **use_transform** (*bool*) – Use Transform, Start transform operator after inserting the node (optional)
+- **offset** (*Sequence**[**float**]*) – Offset, Offset of nodes from the cursor when added (array of 2 items, in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:839](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L839)
+[startup/bl_operators/node.py:859](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L859)
 
-      bpy.ops.node.add_group(*, name='', session_uid=0, show_datablock_in_node=True) 
+`bpy.ops.node.add_group(*, name='', session_uid=0, show_datablock_in_node=True)`
 
 Add an existing node group to the current node editor
 
-  Parameters:  
-- name (str) – Name, Name of the data-block to use by the operator (optional, never None) 
-- session_uid (int) – Session UID, Session UID of the data-block to use by the operator (in [-inf, inf], optional) 
-- show_datablock_in_node (bool) – Show the data-block selector in the node, (optional)   Returns: 
+**Parameters:**
+- **name** (*str*) – Name, Name of the data-block to use by the operator (optional, never None)
+- **session_uid** (*int*) – Session UID, Session UID of the data-block to use by the operator (in [-inf, inf], optional)
+- **show_datablock_in_node** (*bool*) – Show the data-block selector in the node, (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.add_group_asset(*, asset_library_type='LOCAL', asset_library_identifier='', relative_asset_identifier='') 
+`bpy.ops.node.add_group_asset(*, asset_library_type='LOCAL', asset_library_identifier='', relative_asset_identifier='')`
 
 Add a node group asset to the active node tree
 
-  Parameters:  
-- asset_library_type (Literal[[Asset Library Type Items](bpy_types_enum_items/asset_library_type_items.html#rna-enum-asset-library-type-items)]) – Asset Library Type, (optional) 
-- asset_library_identifier (str) – Asset Library Identifier, (optional, never None) 
-- relative_asset_identifier (str) – Relative Asset Identifier, (optional, never None)   Returns: 
+**Parameters:**
+- **asset_library_type** (Literal[[Asset Library Type Items](bpy_types_enum_items/asset_library_type_items.html#rna-enum-asset-library-type-items)]) – Asset Library Type, (optional)
+- **asset_library_identifier** (*str*) – Asset Library Identifier, (optional, never None)
+- **relative_asset_identifier** (*str*) – Relative Asset Identifier, (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.add_group_input_node(*, only_selected_sockets=True, all_panel_contents=False) 
+`bpy.ops.node.add_group_input_node(*, only_selected_sockets=True, all_panel_contents=False)`
 
 Add a Group Input node with selected sockets to the current node editor
 
-  Parameters:  
-- only_selected_sockets (bool) – Only Selected Sockets, Include only selected sockets/panels in the added group input node (optional) 
-- all_panel_contents (bool) – All Panel Contents, Include sockets in all selected panels, even if they have a panel toggle (optional)   Returns: 
+**Parameters:**
+- **only_selected_sockets** (*bool*) – Only Selected Sockets, Include only selected sockets/panels in the added group input node (optional)
+- **all_panel_contents** (*bool*) – All Panel Contents, Include sockets in all selected panels, even if they have a panel toggle (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.add_image(*, filepath='', directory='', files=None, hide_props_region=True, check_existing=False, filter_blender=False, filter_backup=False, filter_image=True, filter_movie=True, filter_python=False, filter_font=False, filter_sound=False, filter_text=False, filter_archive=False, filter_btx=False, filter_alembic=False, filter_usd=False, filter_obj=False, filter_volume=False, filter_folder=True, filter_blenlib=False, filemode=9, relative_path=True, show_multiview=False, use_multiview=False, display_type='DEFAULT', sort_method='', name='', session_uid=0) 
+`bpy.ops.node.add_image(*, filepath='', directory='', files=(), hide_props_region=True, check_existing=False, filter_blender=False, filter_backup=False, filter_image=True, filter_movie=True, filter_python=False, filter_font=False, filter_sound=False, filter_text=False, filter_archive=False, filter_btx=False, filter_alembic=False, filter_usd=False, filter_obj=False, filter_volume=False, filter_folder=True, filter_blenlib=False, filemode=9, relative_path=True, show_multiview=False, use_multiview=False, display_type='DEFAULT', sort_method='', name='', session_uid=0)`
 
 Add a image/movie file as node to the current node editor
 
-  Parameters:  
-- filepath (str) – File Path, Path to file (optional, never None) 
-- directory (str) – Directory, Directory of the file (optional, never None) 
-- files (`bpy_prop_collection`[`OperatorFileListElement`] | None) – Files, (optional) 
-- hide_props_region (bool) – Hide Operator Properties, Collapse the region displaying the operator settings (optional) 
-- check_existing (bool) – Check Existing, Check and warn on overwriting existing files (optional) 
-- filter_blender (bool) – Filter .blend files, (optional) 
-- filter_backup (bool) – Filter backup .blend files, (optional) 
-- filter_image (bool) – Filter image files, (optional) 
-- filter_movie (bool) – Filter movie files, (optional) 
-- filter_python (bool) – Filter Python files, (optional) 
-- filter_font (bool) – Filter font files, (optional) 
-- filter_sound (bool) – Filter sound files, (optional) 
-- filter_text (bool) – Filter text files, (optional) 
-- filter_archive (bool) – Filter archive files, (optional) 
-- filter_btx (bool) – Filter btx files, (optional) 
-- filter_alembic (bool) – Filter Alembic files, (optional) 
-- filter_usd (bool) – Filter USD files, (optional) 
-- filter_obj (bool) – Filter OBJ files, (optional) 
-- filter_volume (bool) – Filter OpenVDB volume files, (optional) 
-- filter_folder (bool) – Filter folders, (optional) 
-- filter_blenlib (bool) – Filter Blender IDs, (optional) 
-- filemode (int) – File Browser Mode, The setting for the file browser mode to load a .blend file, a library or a special file (in [1, 9], optional) 
-- relative_path (bool) – Relative Path, Select the file relative to the blend file (optional) 
-- show_multiview (bool) – Enable Multi-View, (optional) 
-- use_multiview (bool) – Use Multi-View, (optional) 
-- display_type (Literal['DEFAULT', 'LIST_VERTICAL', 'LIST_HORIZONTAL', 'THUMBNAIL']) – 
+**Parameters:**
+- **filepath** (*str*) – File Path, Path to file (optional, never None)
+- **directory** (*str*) – Directory, Directory of the file (optional, never None)
+- **files** (*Sequence**[**dict**[**str**, **Any**]**]*) – Files, (optional, [`bpy.types.OperatorFileListElement`](bpy.types.OperatorFileListElement.html#bpy.types.OperatorFileListElement) properties)
+- **hide_props_region** (*bool*) – Hide Operator Properties, Collapse the region displaying the operator settings (optional)
+- **check_existing** (*bool*) – Check Existing, Check and warn on overwriting existing files (optional)
+- **filter_blender** (*bool*) – Filter .blend files, (optional)
+- **filter_backup** (*bool*) – Filter backup .blend files, (optional)
+- **filter_image** (*bool*) – Filter image files, (optional)
+- **filter_movie** (*bool*) – Filter movie files, (optional)
+- **filter_python** (*bool*) – Filter Python files, (optional)
+- **filter_font** (*bool*) – Filter font files, (optional)
+- **filter_sound** (*bool*) – Filter sound files, (optional)
+- **filter_text** (*bool*) – Filter text files, (optional)
+- **filter_archive** (*bool*) – Filter archive files, (optional)
+- **filter_btx** (*bool*) – Filter btx files, (optional)
+- **filter_alembic** (*bool*) – Filter Alembic files, (optional)
+- **filter_usd** (*bool*) – Filter USD files, (optional)
+- **filter_obj** (*bool*) – Filter OBJ files, (optional)
+- **filter_volume** (*bool*) – Filter OpenVDB volume files, (optional)
+- **filter_folder** (*bool*) – Filter folders, (optional)
+- **filter_blenlib** (*bool*) – Filter Blender IDs, (optional)
+- **filemode** (*int*) – File Browser Mode, The setting for the file browser mode to load a .blend file, a library or a special file (in [1, 9], optional)
+- **relative_path** (*bool*) – Relative Path, Select the file relative to the blend file (optional)
+- **show_multiview** (*bool*) – Enable Multi-View, (optional)
+- **use_multiview** (*bool*) – Use Multi-View, (optional)
+- **display_type** (*Literal**[**'DEFAULT'**, **'LIST_VERTICAL'**, **'LIST_HORIZONTAL'**, **'THUMBNAIL'**]*) – Display Type, (optional)
+  - `DEFAULT` Default – Automatically determine display type for files.
+  - `LIST_VERTICAL` Short List – Display files as short list.
+  - `LIST_HORIZONTAL` Long List – Display files as a detailed list.
+  - `THUMBNAIL` Thumbnails – Display files as thumbnails.
 
-Display Type, (optional)
+- **sort_method** (*Literal**[**''**, **'DEFAULT'**, **'FILE_SORT_ALPHA'**, **'FILE_SORT_EXTENSION'**, **'FILE_SORT_TIME'**, **'FILE_SORT_SIZE'**, **'ASSET_CATALOG'**]*) – File sorting mode, (optional)
+  - `DEFAULT` Default – Automatically determine sort method for files.
+  - `FILE_SORT_ALPHA` Name – Sort the file list alphabetically.
+  - `FILE_SORT_EXTENSION` Extension – Sort the file list by extension/type.
+  - `FILE_SORT_TIME` Modified Date – Sort files by modification time.
+  - `FILE_SORT_SIZE` Size – Sort files by size.
+  - `ASSET_CATALOG` Asset Catalog – Sort the asset list so that assets in the same catalog are kept together. Within a single catalog, assets are ordered by name. The catalogs are in order of the flattened catalog hierarchy..
 
-  
-- `DEFAULT` Default – Automatically determine display type for files. 
-- `LIST_VERTICAL` Short List – Display files as short list. 
-- `LIST_HORIZONTAL` Long List – Display files as a detailed list. 
-- `THUMBNAIL` Thumbnails – Display files as thumbnails. 
-- sort_method (Literal['', 'DEFAULT', 'FILE_SORT_ALPHA', 'FILE_SORT_EXTENSION', 'FILE_SORT_TIME', 'FILE_SORT_SIZE', 'ASSET_CATALOG']) – 
+- **name** (*str*) – Name, Name of the data-block to use by the operator (optional, never None)
+- **session_uid** (*int*) – Session UID, Session UID of the data-block to use by the operator (in [-inf, inf], optional)
 
-File sorting mode, (optional)
-
-  
-- `DEFAULT` Default – Automatically determine sort method for files. 
-- `FILE_SORT_ALPHA` Name – Sort the file list alphabetically. 
-- `FILE_SORT_EXTENSION` Extension – Sort the file list by extension/type. 
-- `FILE_SORT_TIME` Modified Date – Sort files by modification time. 
-- `FILE_SORT_SIZE` Size – Sort files by size. 
-- `ASSET_CATALOG` Asset Catalog – Sort the asset list so that assets in the same catalog are kept together. Within a single catalog, assets are ordered by name. The catalogs are in order of the flattened catalog hierarchy.. 
-- name (str) – Name, Name of the data-block to use by the operator (optional, never None) 
-- session_uid (int) – Session UID, Session UID of the data-block to use by the operator (in [-inf, inf], optional)   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.add_import_node(*, directory='', files=None) 
+`bpy.ops.node.add_import_node(*, directory='', files=())`
 
 Add an import node to the node tree
 
-  Parameters:  
-- directory (str) – Directory, Directory of the file (optional, never None) 
-- files (`bpy_prop_collection`[`OperatorFileListElement`] | None) – Files, (optional)   Returns: 
+**Parameters:**
+- **directory** (*str*) – Directory, Directory of the file (optional, never None)
+- **files** (*Sequence**[**dict**[**str**, **Any**]**]*) – Files, (optional, [`bpy.types.OperatorFileListElement`](bpy.types.OperatorFileListElement.html#bpy.types.OperatorFileListElement) properties)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.add_mask(*, name='', session_uid=0) 
+`bpy.ops.node.add_mask(*, name='', session_uid=0)`
 
 Add a mask node to the current node editor
 
-  Parameters:  
-- name (str) – Name, Name of the data-block to use by the operator (optional, never None) 
-- session_uid (int) – Session UID, Session UID of the data-block to use by the operator (in [-inf, inf], optional)   Returns: 
+**Parameters:**
+- **name** (*str*) – Name, Name of the data-block to use by the operator (optional, never None)
+- **session_uid** (*int*) – Session UID, Session UID of the data-block to use by the operator (in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.add_material(*, name='', session_uid=0) 
+`bpy.ops.node.add_material(*, name='', session_uid=0)`
 
 Add a material node to the current node editor
 
-  Parameters:  
-- name (str) – Name, Name of the data-block to use by the operator (optional, never None) 
-- session_uid (int) – Session UID, Session UID of the data-block to use by the operator (in [-inf, inf], optional)   Returns: 
+**Parameters:**
+- **name** (*str*) – Name, Name of the data-block to use by the operator (optional, never None)
+- **session_uid** (*int*) – Session UID, Session UID of the data-block to use by the operator (in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.add_node(*, settings=None, use_transform=False, type='', visible_output='') 
+`bpy.ops.node.add_node(*, settings=(), use_transform=False, type='', visible_output='')`
 
 Add a node to the active tree
 
-  Parameters:  
-- settings (`bpy_prop_collection`[`NodeSetting`] | None) – Settings, Settings to be applied on the newly created node (optional) 
-- use_transform (bool) – Use Transform, Start transform operator after inserting the node (optional) 
-- type (str) – Node Type, Node type (optional, never None) 
-- visible_output (str) – Output Name, If provided, all outputs that are named differently will be hidden (optional, never None)   Returns: 
+**Parameters:**
+- **settings** (*Sequence**[**dict**[**str**, **Any**]**]*) – Settings, Settings to be applied on the newly created node (optional) **Keys**
+
+`name`
+
+Unique name used in the code and scripting (default “”, never None)
+
+**type:**
+str
+
+`value`
+
+Python expression to be evaluated as the initial node setting (default “”, never None)
+
+**type:**
+str
+
+- **use_transform** (*bool*) – Use Transform, Start transform operator after inserting the node (optional)
+- **type** (*str*) – Node Type, Node type (optional, never None)
+- **visible_output** (*str*) – Output Name, If provided, all outputs that are named differently will be hidden (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:566](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L566)
+[startup/bl_operators/node.py:568](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L568)
 
-      bpy.ops.node.add_object(*, name='', session_uid=0) 
+`bpy.ops.node.add_object(*, name='', session_uid=0)`
 
 Add an object info node to the current node editor
 
-  Parameters:  
-- name (str) – Name, Name of the data-block to use by the operator (optional, never None) 
-- session_uid (int) – Session UID, Session UID of the data-block to use by the operator (in [-inf, inf], optional)   Returns: 
+**Parameters:**
+- **name** (*str*) – Name, Name of the data-block to use by the operator (optional, never None)
+- **session_uid** (*int*) – Session UID, Session UID of the data-block to use by the operator (in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.add_repeat_zone(*, settings=None, use_transform=False, offset=(150.0, 0.0)) 
+`bpy.ops.node.add_repeat_zone(*, settings=(), use_transform=False, offset=(150.0, 0.0))`
 
 Add a repeat zone that allows executing nodes a dynamic number of times
 
-  Parameters:  
-- settings (`bpy_prop_collection`[`NodeSetting`] | None) – Settings, Settings to be applied on the newly created node (optional) 
-- use_transform (bool) – Use Transform, Start transform operator after inserting the node (optional) 
-- offset (Sequence[float]) – Offset, Offset of nodes from the cursor when added (array of 2 items, in [-inf, inf], optional)   Returns: 
+**Parameters:**
+- **settings** (*Sequence**[**dict**[**str**, **Any**]**]*) – Settings, Settings to be applied on the newly created node (optional) **Keys**
+
+`name`
+
+Unique name used in the code and scripting (default “”, never None)
+
+**type:**
+str
+
+`value`
+
+Python expression to be evaluated as the initial node setting (default “”, never None)
+
+**type:**
+str
+
+- **use_transform** (*bool*) – Use Transform, Start transform operator after inserting the node (optional)
+- **offset** (*Sequence**[**float**]*) – Offset, Offset of nodes from the cursor when added (array of 2 items, in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:839](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L839)
+[startup/bl_operators/node.py:859](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L859)
 
-      bpy.ops.node.add_reroute(*, path=None, cursor=11) 
+`bpy.ops.node.add_reroute(*, path=(), cursor=11)`
 
 Add a reroute node
 
-  Parameters:  
-- path (`bpy_prop_collection`[`OperatorMousePath`] | None) – Path, (optional) 
-- cursor (int) – Cursor, (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **path** (*Sequence**[**dict**[**str**, **Any**]**]*) – Path, (optional, [`bpy.types.OperatorMousePath`](bpy.types.OperatorMousePath.html#bpy.types.OperatorMousePath) properties)
+- **cursor** (*int*) – Cursor, (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.add_simulation_zone(*, settings=None, use_transform=False, offset=(150.0, 0.0)) 
+`bpy.ops.node.add_simulation_zone(*, settings=(), use_transform=False, offset=(150.0, 0.0))`
 
 Add simulation zone input and output nodes to the active tree
 
-  Parameters:  
-- settings (`bpy_prop_collection`[`NodeSetting`] | None) – Settings, Settings to be applied on the newly created node (optional) 
-- use_transform (bool) – Use Transform, Start transform operator after inserting the node (optional) 
-- offset (Sequence[float]) – Offset, Offset of nodes from the cursor when added (array of 2 items, in [-inf, inf], optional)   Returns: 
+**Parameters:**
+- **settings** (*Sequence**[**dict**[**str**, **Any**]**]*) – Settings, Settings to be applied on the newly created node (optional) **Keys**
+
+`name`
+
+Unique name used in the code and scripting (default “”, never None)
+
+**type:**
+str
+
+`value`
+
+Python expression to be evaluated as the initial node setting (default “”, never None)
+
+**type:**
+str
+
+- **use_transform** (*bool*) – Use Transform, Start transform operator after inserting the node (optional)
+- **offset** (*Sequence**[**float**]*) – Offset, Offset of nodes from the cursor when added (array of 2 items, in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:839](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L839)
+[startup/bl_operators/node.py:859](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L859)
 
-      bpy.ops.node.add_typed_bundle(*, settings=None, use_transform=False) 
+`bpy.ops.node.add_typed_bundle(*, settings=(), use_transform=False)`
 
 Add a Combine Bundle node with a type input
 
-  Parameters:  
-- settings (`bpy_prop_collection`[`NodeSetting`] | None) – Settings, Settings to be applied on the newly created node (optional) 
-- use_transform (bool) – Use Transform, Start transform operator after inserting the node (optional)   Returns: 
+**Parameters:**
+- **settings** (*Sequence**[**dict**[**str**, **Any**]**]*) – Settings, Settings to be applied on the newly created node (optional) **Keys**
+
+`name`
+
+Unique name used in the code and scripting (default “”, never None)
+
+**type:**
+str
+
+`value`
+
+Python expression to be evaluated as the initial node setting (default “”, never None)
+
+**type:**
+str
+
+- **use_transform** (*bool*) – Use Transform, Start transform operator after inserting the node (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:780](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L780)
+[startup/bl_operators/node.py:800](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L800)
 
-      bpy.ops.node.add_zone(*, settings=None, use_transform=False, offset=(150.0, 0.0), input_node_type='', output_node_type='', add_default_geometry_link=False) 
+`bpy.ops.node.add_zone(*, settings=(), use_transform=False, offset=(150.0, 0.0), input_node_type='', output_node_type='', add_default_geometry_link=False)`
 
 Undocumented, consider [contributing](https://developer.blender.org/).
 
-  Parameters:  
-- settings (`bpy_prop_collection`[`NodeSetting`] | None) – Settings, Settings to be applied on the newly created node (optional) 
-- use_transform (bool) – Use Transform, Start transform operator after inserting the node (optional) 
-- offset (Sequence[float]) – Offset, Offset of nodes from the cursor when added (array of 2 items, in [-inf, inf], optional) 
-- input_node_type (str) – Input Node, Specifies the input node used by the created zone (optional, never None) 
-- output_node_type (str) – Output Node, Specifies the output node used by the created zone (optional, never None) 
-- add_default_geometry_link (bool) – Add Geometry Link, When enabled, create a link between geometry sockets in this zone (optional)   Returns: 
+**Parameters:**
+- **settings** (*Sequence**[**dict**[**str**, **Any**]**]*) – Settings, Settings to be applied on the newly created node (optional) **Keys**
+
+`name`
+
+Unique name used in the code and scripting (default “”, never None)
+
+**type:**
+str
+
+`value`
+
+Python expression to be evaluated as the initial node setting (default “”, never None)
+
+**type:**
+str
+
+- **use_transform** (*bool*) – Use Transform, Start transform operator after inserting the node (optional)
+- **offset** (*Sequence**[**float**]*) – Offset, Offset of nodes from the cursor when added (array of 2 items, in [-inf, inf], optional)
+- **input_node_type** (*str*) – Input Node, Specifies the input node used by the created zone (optional, never None)
+- **output_node_type** (*str*) – Output Node, Specifies the output node used by the created zone (optional, never None)
+- **add_default_geometry_link** (*bool*) – Add Geometry Link, When enabled, create a link between geometry sockets in this zone (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:839](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L839)
+[startup/bl_operators/node.py:859](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L859)
 
-      bpy.ops.node.attach() 
+`bpy.ops.node.attach()`
 
 Attach active node to a frame
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.backimage_fit() 
+`bpy.ops.node.backimage_fit()`
 
 Fit the background image to the view
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.backimage_move() 
+`bpy.ops.node.backimage_move()`
 
 Move node backdrop
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.backimage_sample() 
+`bpy.ops.node.backimage_sample()`
 
 Use mouse to sample background image
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.backimage_zoom(*, factor=1.2, use_mouse_pos=True) 
+`bpy.ops.node.backimage_zoom(*, factor=1.2, use_mouse_pos=True)`
 
 Zoom in/out the background image
 
-  Parameters:  
-- factor (float) – Factor, (in [0, 10], optional) 
-- use_mouse_pos (bool) – Use Mouse Position, Zoom to mouse position (optional)   Returns: 
+**Parameters:**
+- **factor** (*float*) – Factor, (in [0, 10], optional)
+- **use_mouse_pos** (*bool*) – Use Mouse Position, Zoom to mouse position (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.bake_node_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.bake_node_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.bake_node_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.bake_node_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.bake_node_item_remove(*, node_identifier=0) 
+`bpy.ops.node.bake_node_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.capture_attribute_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.capture_attribute_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.capture_attribute_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.capture_attribute_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.capture_attribute_item_remove(*, node_identifier=0) 
+`bpy.ops.node.capture_attribute_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.clear_viewer_border() 
+`bpy.ops.node.clear_viewer_border()`
 
 Clear the boundaries for viewer operations
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.clipboard_copy() 
+`bpy.ops.node.clipboard_copy()`
 
 Copy the selected nodes to the internal clipboard
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.clipboard_paste(*, offset=(0.0, 0.0)) 
+`bpy.ops.node.clipboard_paste(*, offset=(0.0, 0.0))`
 
 Paste nodes from the internal clipboard to the active node tree
 
-  Parameters: 
+**Parameters:**
 
-offset (Sequence[float]) – Location, The 2D view location for the center of the new nodes, or unchanged if not set (array of 2 items, in [-inf, inf], optional)
+**offset** (*Sequence**[**float**]*) – Location, The 2D view location for the center of the new nodes, or unchanged if not set (array of 2 items, in [-inf, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.closure_input_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.closure_input_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.closure_input_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.closure_input_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.closure_input_item_remove(*, node_identifier=0) 
+`bpy.ops.node.closure_input_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.closure_output_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.closure_output_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.closure_output_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.closure_output_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.closure_output_item_remove(*, node_identifier=0) 
+`bpy.ops.node.closure_output_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.closure_to_list_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.closure_to_list_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.closure_to_list_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.closure_to_list_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.closure_to_list_item_remove(*, node_identifier=0) 
+`bpy.ops.node.closure_to_list_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.collapse_hide_unused_toggle() 
+`bpy.ops.node.collapse_hide_unused_toggle()`
 
 Toggle collapsed nodes and hide unused sockets
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:1105](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1105)
+[startup/bl_operators/node.py:1125](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1125)
 
-      bpy.ops.node.combine_bundle_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.combine_bundle_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.combine_bundle_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.combine_bundle_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.combine_bundle_item_remove(*, node_identifier=0) 
+`bpy.ops.node.combine_bundle_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.connect_to_output(*, run_in_geometry_nodes=True) 
+`bpy.ops.node.combine_list_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True)`
+
+Add item below active item
+
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+
+**Returns:**
+
+Result of the operator call.
+
+**Return type:**
+
+set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
+
+`bpy.ops.node.combine_list_item_move(*, direction='UP', node_identifier=0)`
+
+Move active item
+
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
+
+Result of the operator call.
+
+**Return type:**
+
+set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
+
+`bpy.ops.node.combine_list_item_remove(*, index=0)`
+
+Remove active item
+
+**Parameters:**
+
+**index** (*int*) – Index, Index to remove (in [0, inf], optional)
+
+**Returns:**
+
+Result of the operator call.
+
+**Return type:**
+
+set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
+
+`bpy.ops.node.comment_edit(*, use_active=False)`
+
+Enter edit mode for the comment node under the cursor
+
+**Parameters:**
+
+**use_active** (*bool*) – Use Active, Edit the active comment node, rather than the one under the cursor (optional)
+
+**Returns:**
+
+Result of the operator call.
+
+**Return type:**
+
+set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
+
+`bpy.ops.node.connect_to_output(*, run_in_geometry_nodes=True)`
 
 Connect active node to the active output node of the node tree
 
-  Parameters: 
+**Parameters:**
 
-run_in_geometry_nodes (bool) – Run in Geometry Nodes Editor, (optional)
+**run_in_geometry_nodes** (*bool*) – Run in Geometry Nodes Editor, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/connect_to_output.py:251](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/connect_to_output.py#L251)
+[startup/bl_operators/connect_to_output.py:259](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/connect_to_output.py#L259)
 
-      bpy.ops.node.cryptomatte_layer_add() 
+`bpy.ops.node.cryptomatte_layer_add()`
 
 Add a new input layer to a Cryptomatte node
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.cryptomatte_layer_remove() 
+`bpy.ops.node.cryptomatte_layer_remove()`
 
 Remove layer from a Cryptomatte node
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.deactivate_viewer() 
+`bpy.ops.node.deactivate_viewer()`
 
 Deactivate selected viewer node in geometry nodes
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.default_group_width_set() 
+`bpy.ops.node.default_group_width_set()`
 
 Set the width based on the parent group node in the current context
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.delete() 
+`bpy.ops.node.delete()`
 
 Remove selected nodes
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.delete_copy_reconnect(*, NODE_OT_clipboard_copy={}, NODE_OT_delete_reconnect={}) 
+`bpy.ops.node.delete_copy_reconnect(*, NODE_OT_clipboard_copy={}, NODE_OT_delete_reconnect={})`
 
 Copy nodes to clipboard, remove and reconnect them.
 
-  Parameters:  
-- NODE_OT_clipboard_copy (dict[str, Any]) – Copy to Clipboard, Copy the selected nodes to the internal clipboard (optional, `bpy.ops.node.clipboard_copy()` keyword arguments) 
-- NODE_OT_delete_reconnect (dict[str, Any]) – Delete with Reconnect, Remove nodes and reconnect nodes as if deletion was muted (optional, `bpy.ops.node.delete_reconnect()` keyword arguments)   Returns: 
+**Parameters:**
+- **NODE_OT_clipboard_copy** (*dict**[**str**, **Any**]*) – Copy to Clipboard, Copy the selected nodes to the internal clipboard (optional, [`bpy.ops.node.clipboard_copy()`](#bpy.ops.node.clipboard_copy) keyword arguments)
+- **NODE_OT_delete_reconnect** (*dict**[**str**, **Any**]*) – Delete with Reconnect, Remove nodes and reconnect nodes as if deletion was muted (optional, [`bpy.ops.node.delete_reconnect()`](#bpy.ops.node.delete_reconnect) keyword arguments)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.delete_reconnect() 
+`bpy.ops.node.delete_reconnect()`
 
 Remove nodes and reconnect nodes as if deletion was muted
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.detach() 
+`bpy.ops.node.detach()`
 
 Detach selected nodes from parents
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.detach_translate_attach(*, NODE_OT_detach={}, TRANSFORM_OT_translate={}, NODE_OT_attach={}) 
+`bpy.ops.node.detach_translate_attach(*, NODE_OT_detach={}, TRANSFORM_OT_translate={}, NODE_OT_attach={})`
 
 Detach nodes, move and attach to frame
 
-  Parameters:  
-- NODE_OT_detach (dict[str, Any]) – Detach Nodes, Detach selected nodes from parents (optional, `bpy.ops.node.detach()` keyword arguments) 
-- TRANSFORM_OT_translate (dict[str, Any]) – Move, Move selected items (optional, [`bpy.ops.transform.translate()`](bpy.ops.transform.html#bpy.ops.transform.translate) keyword arguments) 
-- NODE_OT_attach (dict[str, Any]) – Attach Nodes, Attach active node to a frame (optional, `bpy.ops.node.attach()` keyword arguments)   Returns: 
+**Parameters:**
+- **NODE_OT_detach** (*dict**[**str**, **Any**]*) – Detach Nodes, Detach selected nodes from parents (optional, [`bpy.ops.node.detach()`](#bpy.ops.node.detach) keyword arguments)
+- **TRANSFORM_OT_translate** (*dict**[**str**, **Any**]*) – Move, Move selected items (optional, [`bpy.ops.transform.translate()`](bpy.ops.transform.html#bpy.ops.transform.translate) keyword arguments)
+- **NODE_OT_attach** (*dict**[**str**, **Any**]*) – Attach Nodes, Attach active node to a frame (optional, [`bpy.ops.node.attach()`](#bpy.ops.node.attach) keyword arguments)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.duplicate(*, keep_inputs=False, linked=True) 
+`bpy.ops.node.duplicate(*, keep_inputs=False, linked=True)`
 
 Duplicate selected nodes
 
-  Parameters:  
-- keep_inputs (bool) – Keep Inputs, Keep the input links to duplicated nodes (optional) 
-- linked (bool) – Linked, Duplicate node but not node trees, linking to the original data (optional)   Returns: 
+**Parameters:**
+- **keep_inputs** (*bool*) – Keep Inputs, Keep the input links to duplicated nodes (optional)
+- **linked** (*bool*) – Linked, Duplicate node but not node trees, linking to the original data (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.duplicate_compositing_modifier_node_group() 
+`bpy.ops.node.duplicate_compositing_modifier_node_group()`
 
 Duplicate the currently assigned compositing node group.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.duplicate_compositing_node_group() 
+`bpy.ops.node.duplicate_compositing_node_group(*, SCENE_OT_duplicate_compositor_effect_node_group={})`
 
 Duplicate the currently assigned compositing node group.
 
-  Returns: 
+**Parameters:**
+
+**SCENE_OT_duplicate_compositor_effect_node_group** (*dict**[**str**, **Any**]*) – Duplicate Scene Effect Node Group, Duplicate the scene effect node group and assign the new node group to the effect (optional, [`bpy.ops.scene.duplicate_compositor_effect_node_group()`](bpy.ops.scene.html#bpy.ops.scene.duplicate_compositor_effect_node_group) keyword arguments)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.duplicate_move(*, NODE_OT_duplicate={}, NODE_OT_translate_attach={}) 
+`bpy.ops.node.duplicate_move(*, NODE_OT_duplicate={}, NODE_OT_translate_attach={})`
 
 Duplicate selected nodes and move them
 
-  Parameters:  
-- NODE_OT_duplicate (dict[str, Any]) – Duplicate Nodes, Duplicate selected nodes (optional, `bpy.ops.node.duplicate()` keyword arguments) 
-- NODE_OT_translate_attach (dict[str, Any]) – Move and Attach, Move nodes and attach to frame (optional, `bpy.ops.node.translate_attach()` keyword arguments)   Returns: 
+**Parameters:**
+- **NODE_OT_duplicate** (*dict**[**str**, **Any**]*) – Duplicate Nodes, Duplicate selected nodes (optional, [`bpy.ops.node.duplicate()`](#bpy.ops.node.duplicate) keyword arguments)
+- **NODE_OT_translate_attach** (*dict**[**str**, **Any**]*) – Move and Attach, Move nodes and attach to frame (optional, [`bpy.ops.node.translate_attach()`](#bpy.ops.node.translate_attach) keyword arguments)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.duplicate_move_keep_inputs(*, NODE_OT_duplicate={}, NODE_OT_translate_attach={}) 
+`bpy.ops.node.duplicate_move_keep_inputs(*, NODE_OT_duplicate={}, NODE_OT_translate_attach={})`
 
 Duplicate selected nodes keeping input links and move them
 
-  Parameters:  
-- NODE_OT_duplicate (dict[str, Any]) – Duplicate Nodes, Duplicate selected nodes (optional, `bpy.ops.node.duplicate()` keyword arguments) 
-- NODE_OT_translate_attach (dict[str, Any]) – Move and Attach, Move nodes and attach to frame (optional, `bpy.ops.node.translate_attach()` keyword arguments)   Returns: 
+**Parameters:**
+- **NODE_OT_duplicate** (*dict**[**str**, **Any**]*) – Duplicate Nodes, Duplicate selected nodes (optional, [`bpy.ops.node.duplicate()`](#bpy.ops.node.duplicate) keyword arguments)
+- **NODE_OT_translate_attach** (*dict**[**str**, **Any**]*) – Move and Attach, Move nodes and attach to frame (optional, [`bpy.ops.node.translate_attach()`](#bpy.ops.node.translate_attach) keyword arguments)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.duplicate_move_linked(*, NODE_OT_duplicate={}, NODE_OT_translate_attach={}) 
+`bpy.ops.node.duplicate_move_linked(*, NODE_OT_duplicate={}, NODE_OT_translate_attach={})`
 
 Duplicate selected nodes, but not their node trees, and move them
 
-  Parameters:  
-- NODE_OT_duplicate (dict[str, Any]) – Duplicate Nodes, Duplicate selected nodes (optional, `bpy.ops.node.duplicate()` keyword arguments) 
-- NODE_OT_translate_attach (dict[str, Any]) – Move and Attach, Move nodes and attach to frame (optional, `bpy.ops.node.translate_attach()` keyword arguments)   Returns: 
+**Parameters:**
+- **NODE_OT_duplicate** (*dict**[**str**, **Any**]*) – Duplicate Nodes, Duplicate selected nodes (optional, [`bpy.ops.node.duplicate()`](#bpy.ops.node.duplicate) keyword arguments)
+- **NODE_OT_translate_attach** (*dict**[**str**, **Any**]*) – Move and Attach, Move nodes and attach to frame (optional, [`bpy.ops.node.translate_attach()`](#bpy.ops.node.translate_attach) keyword arguments)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.enum_definition_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, item_name='') 
+`bpy.ops.node.enum_definition_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.enum_definition_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.enum_definition_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.enum_definition_item_remove(*, node_identifier=0) 
+`bpy.ops.node.enum_definition_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.evaluate_closure_input_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.evaluate_closure_input_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.evaluate_closure_input_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.evaluate_closure_input_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.evaluate_closure_input_item_remove(*, node_identifier=0) 
+`bpy.ops.node.evaluate_closure_input_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.evaluate_closure_output_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.evaluate_closure_output_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.evaluate_closure_output_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.evaluate_closure_output_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.evaluate_closure_output_item_remove(*, node_identifier=0) 
+`bpy.ops.node.evaluate_closure_output_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.field_to_grid_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.field_to_grid_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.field_to_grid_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.field_to_grid_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.field_to_grid_item_remove(*, node_identifier=0) 
+`bpy.ops.node.field_to_grid_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.field_to_list_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.field_to_list_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.field_to_list_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.field_to_list_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.field_to_list_item_remove(*, node_identifier=0) 
+`bpy.ops.node.field_to_list_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.file_output_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.file_output_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.file_output_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.file_output_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.file_output_item_remove(*, node_identifier=0) 
+`bpy.ops.node.file_output_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.find_node() 
+`bpy.ops.node.find_node()`
 
 Search for a node by name and focus and select it
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.foreach_geometry_element_zone_generation_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.foreach_geometry_element_zone_generation_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.foreach_geometry_element_zone_generation_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.foreach_geometry_element_zone_generation_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.foreach_geometry_element_zone_generation_item_remove(*, node_identifier=0) 
+`bpy.ops.node.foreach_geometry_element_zone_generation_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.foreach_geometry_element_zone_input_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.foreach_geometry_element_zone_input_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.foreach_geometry_element_zone_input_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.foreach_geometry_element_zone_input_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.foreach_geometry_element_zone_input_item_remove(*, node_identifier=0) 
+`bpy.ops.node.foreach_geometry_element_zone_input_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.foreach_geometry_element_zone_main_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.foreach_geometry_element_zone_main_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.foreach_geometry_element_zone_main_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.foreach_geometry_element_zone_main_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.foreach_geometry_element_zone_main_item_remove(*, node_identifier=0) 
+`bpy.ops.node.foreach_geometry_element_zone_main_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.format_string_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.format_string_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.format_string_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.format_string_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.format_string_item_remove(*, node_identifier=0) 
+`bpy.ops.node.format_string_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.geometry_nodes_viewer_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.geometry_nodes_viewer_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.geometry_nodes_viewer_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.geometry_nodes_viewer_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.geometry_nodes_viewer_item_remove(*, node_identifier=0) 
+`bpy.ops.node.geometry_nodes_viewer_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.gltf_settings_node_operator() 
+`bpy.ops.node.gltf_settings_node_operator()`
 
 Add a node to the active tree for glTF export
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [addons_core/io_scene_gltf2/blender/com/gltf2_blender_ui.py:34](https://projects.blender.org/blender/blender/src/branch/main/scripts/addons_core/io_scene_gltf2/blender/com/gltf2_blender_ui.py#L34)
 
-      bpy.ops.node.group_edit(*, exit=False) 
+`bpy.ops.node.group_edit(*, exit=False)`
 
 Edit node group
 
-  Parameters: 
+**Parameters:**
 
-exit (bool) – Exit, (optional)
+**exit** (*bool*) – Exit, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.group_enter_exit() 
+`bpy.ops.node.group_enter_exit()`
 
 Enter or exit node group based on cursor location
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.group_insert() 
+`bpy.ops.node.group_insert()`
 
 Insert selected nodes into a node group
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.group_make() 
+`bpy.ops.node.group_make()`
 
 Make group from selected nodes
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.group_separate(*, type='COPY') 
+`bpy.ops.node.group_separate(*, type='COPY')`
 
 Separate selected nodes from the node group
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['COPY', 'MOVE']) – 
+**type** (*Literal**[**'COPY'**, **'MOVE'**]*) –
 
 Type, (optional)
 
-  
-- `COPY` Copy – Copy to parent node tree, keep group intact. 
+- `COPY` Copy – Copy to parent node tree, keep group intact.
 - `MOVE` Move – Move to parent node tree, remove from group.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.group_ungroup() 
+`bpy.ops.node.group_ungroup()`
 
 Ungroup selected nodes
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.hide_socket_toggle() 
+`bpy.ops.node.hide_socket_toggle()`
 
 Toggle unused node socket display
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.hide_toggle() 
+`bpy.ops.node.hide_toggle()`
 
 Toggle collapsing of selected nodes
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.index_switch_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True) 
+`bpy.ops.node.index_switch_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True)`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.index_switch_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.index_switch_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.index_switch_item_remove(*, index=0) 
+`bpy.ops.node.index_switch_item_remove(*, index=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-index (int) – Index, Index to remove (in [0, inf], optional)
+**index** (*int*) – Index, Index to remove (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.insert_offset() 
+`bpy.ops.node.insert_offset()`
 
 Automatically offset nodes on insertion
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.interface_item_duplicate() 
+`bpy.ops.node.interface_item_duplicate()`
 
 Add a copy of the active item to the interface
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:1294](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1294)
+[startup/bl_operators/node.py:1329](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1329)
 
-      bpy.ops.node.interface_item_make_panel_toggle() 
+`bpy.ops.node.interface_item_make_panel_toggle()`
 
 Make the active boolean socket a toggle for its parent panel
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:1373](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1373)
+[startup/bl_operators/node.py:1409](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1409)
 
-      bpy.ops.node.interface_item_new(*, item_type='INPUT') 
+`bpy.ops.node.interface_item_new(*, item_type='INPUT')`
 
 Add a new item to the interface
 
-  Parameters: 
+**Parameters:**
 
-item_type (Literal['INPUT', 'OUTPUT', 'PANEL']) – Item Type, Type of the item to create (optional)
+**item_type** (*Literal**[**'INPUT'**, **'OUTPUT'**, **'PANEL'**]*) – Item Type, Type of the item to create (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:1197](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1197)
+[startup/bl_operators/node.py:1229](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1229)
 
-      bpy.ops.node.interface_item_new_panel_toggle() 
+`bpy.ops.node.interface_item_new_panel_toggle()`
 
 Add a checkbox to the currently selected panel
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:1262](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1262)
+[startup/bl_operators/node.py:1296](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1296)
 
-      bpy.ops.node.interface_item_remove() 
+`bpy.ops.node.interface_item_remove()`
 
 Remove selected items from the interface
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:1313](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1313)
+[startup/bl_operators/node.py:1349](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1349)
 
-      bpy.ops.node.interface_item_unlink_panel_toggle() 
+`bpy.ops.node.interface_item_unlink_panel_toggle()`
 
 Make the panel toggle a stand-alone socket
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:1419](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1419)
+[startup/bl_operators/node.py:1456](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1456)
 
-      bpy.ops.node.join() 
+`bpy.ops.node.join()`
 
 Attach selected nodes to a new common frame
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.join_named(*, NODE_OT_join={}, WM_OT_call_panel={}) 
+`bpy.ops.node.join_named(*, NODE_OT_join={}, WM_OT_call_panel={})`
 
 Create a new frame node around the selected nodes and name it immediately
 
-  Parameters:  
-- NODE_OT_join (dict[str, Any]) – Join Nodes in Frame, Attach selected nodes to a new common frame (optional, `bpy.ops.node.join()` keyword arguments) 
-- WM_OT_call_panel (dict[str, Any]) – Call Panel, Open a predefined panel (optional, [`bpy.ops.wm.call_panel()`](bpy.ops.wm.html#bpy.ops.wm.call_panel) keyword arguments)   Returns: 
+**Parameters:**
+- **NODE_OT_join** (*dict**[**str**, **Any**]*) – Join Nodes in Frame, Attach selected nodes to a new common frame (optional, [`bpy.ops.node.join()`](#bpy.ops.node.join) keyword arguments)
+- **WM_OT_call_panel** (*dict**[**str**, **Any**]*) – Call Panel, Open a predefined panel (optional, [`bpy.ops.wm.call_panel()`](bpy.ops.wm.html#bpy.ops.wm.call_panel) keyword arguments)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.join_nodes() 
+`bpy.ops.node.join_nodes()`
 
 Merge selected group input nodes into one if possible
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.link(*, detach=False, drag_start=(0.0, 0.0), inside_padding=2.0, outside_padding=0.0, speed_ramp=1.0, max_speed=26.0, delay=0.5, zoom_influence=0.5) 
+`bpy.ops.node.link(*, detach=False, drag_start=(0.0, 0.0), inside_padding=2.0, outside_padding=0.0, speed_ramp=1.0, max_speed=26.0, delay=0.5, zoom_influence=0.5)`
 
 Use the mouse to create a link between two nodes
 
-  Parameters:  
-- detach (bool) – Detach, Detach and redirect existing links (optional) 
-- drag_start (Sequence[float]) – Drag Start, The position of the mouse cursor at the start of the operation (array of 2 items, in [-6, 6], optional) 
-- inside_padding (float) – Inside Padding, Inside distance in UI units from the edge of the region within which to start panning (in [0, 100], optional) 
-- outside_padding (float) – Outside Padding, Outside distance in UI units from the edge of the region at which to stop panning (in [0, 100], optional) 
-- speed_ramp (float) – Speed Ramp, Width of the zone in UI units where speed increases with distance from the edge (in [0, 100], optional) 
-- max_speed (float) – Max Speed, Maximum speed in UI units per second (in [0, 10000], optional) 
-- delay (float) – Delay, Delay in seconds before maximum speed is reached (in [0, 10], optional) 
-- zoom_influence (float) – Zoom Influence, Influence of the zoom factor on scroll speed (in [0, 1], optional)   Returns: 
+**Parameters:**
+- **detach** (*bool*) – Detach, Detach and redirect existing links (optional)
+- **drag_start** (*Sequence**[**float**]*) – Drag Start, The position of the mouse cursor at the start of the operation (array of 2 items, in [-6, 6], optional)
+- **inside_padding** (*float*) – Inside Padding, Inside distance in UI units from the edge of the region within which to start panning (in [0, 100], optional)
+- **outside_padding** (*float*) – Outside Padding, Outside distance in UI units from the edge of the region at which to stop panning (in [0, 100], optional)
+- **speed_ramp** (*float*) – Speed Ramp, Width of the zone in UI units where speed increases with distance from the edge (in [0, 100], optional)
+- **max_speed** (*float*) – Max Speed, Maximum speed in UI units per second (in [0, 10000], optional)
+- **delay** (*float*) – Delay, Delay in seconds before maximum speed is reached (in [0, 10], optional)
+- **zoom_influence** (*float*) – Zoom Influence, Influence of the zoom factor on scroll speed (in [0, 1], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.link_drag_operation_test(*, find_link_operations=False, link_operation_index=-1) 
+`bpy.ops.node.link_drag_operation_test(*, find_link_operations=False, link_operation_index=-1)`
 
 Run a node link-drag operation for testing
 
-  Parameters:  
-- find_link_operations (bool) – Find Link Operations, Write link operation names for the context socket the “link_operation_names” property of the node tree (optional) 
-- link_operation_index (int) – Link Operation Index, Link operation to execute on the context socket (in [-1, inf], optional)   Returns: 
+**Parameters:**
+- **find_link_operations** (*bool*) – Find Link Operations, Write link operation names for the context socket the “link_operation_names” property of the node tree (optional)
+- **link_operation_index** (*int*) – Link Operation Index, Link operation to execute on the context socket (in [-1, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.link_make(*, replace=False) 
+`bpy.ops.node.link_make(*, replace=False)`
 
 Make a link between selected output and input sockets
 
-  Parameters: 
+**Parameters:**
 
-replace (bool) – Replace, Replace socket connections with the new links (optional)
+**replace** (*bool*) – Replace, Replace socket connections with the new links (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.link_viewer() 
+`bpy.ops.node.link_viewer()`
 
 Link to viewer node
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.links_cut(*, path=None, cursor=15) 
+`bpy.ops.node.links_cut(*, path=(), cursor=15)`
 
 Use the mouse to cut (remove) some links
 
-  Parameters:  
-- path (`bpy_prop_collection`[`OperatorMousePath`] | None) – Path, (optional) 
-- cursor (int) – Cursor, (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **path** (*Sequence**[**dict**[**str**, **Any**]**]*) – Path, (optional, [`bpy.types.OperatorMousePath`](bpy.types.OperatorMousePath.html#bpy.types.OperatorMousePath) properties)
+- **cursor** (*int*) – Cursor, (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.links_detach() 
+`bpy.ops.node.links_detach()`
 
 Remove all links to selected nodes, and try to connect neighbor nodes together
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.links_mute(*, path=None, cursor=39) 
+`bpy.ops.node.links_mute(*, path=(), cursor=39)`
 
 Use the mouse to mute links
 
-  Parameters:  
-- path (`bpy_prop_collection`[`OperatorMousePath`] | None) – Path, (optional) 
-- cursor (int) – Cursor, (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **path** (*Sequence**[**dict**[**str**, **Any**]**]*) – Path, (optional, [`bpy.types.OperatorMousePath`](bpy.types.OperatorMousePath.html#bpy.types.OperatorMousePath) properties)
+- **cursor** (*int*) – Cursor, (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.move_detach_links(*, NODE_OT_links_detach={}, TRANSFORM_OT_translate={}) 
+`bpy.ops.node.move_detach_links(*, NODE_OT_links_detach={}, TRANSFORM_OT_translate={})`
 
 Move a node to detach links
 
-  Parameters:  
-- NODE_OT_links_detach (dict[str, Any]) – Detach Links, Remove all links to selected nodes, and try to connect neighbor nodes together (optional, `bpy.ops.node.links_detach()` keyword arguments) 
-- TRANSFORM_OT_translate (dict[str, Any]) – Move, Move selected items (optional, [`bpy.ops.transform.translate()`](bpy.ops.transform.html#bpy.ops.transform.translate) keyword arguments)   Returns: 
+**Parameters:**
+- **NODE_OT_links_detach** (*dict**[**str**, **Any**]*) – Detach Links, Remove all links to selected nodes, and try to connect neighbor nodes together (optional, [`bpy.ops.node.links_detach()`](#bpy.ops.node.links_detach) keyword arguments)
+- **TRANSFORM_OT_translate** (*dict**[**str**, **Any**]*) – Move, Move selected items (optional, [`bpy.ops.transform.translate()`](bpy.ops.transform.html#bpy.ops.transform.translate) keyword arguments)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.move_detach_links_release(*, NODE_OT_links_detach={}, NODE_OT_translate_attach={}) 
+`bpy.ops.node.move_detach_links_release(*, NODE_OT_links_detach={}, NODE_OT_translate_attach={})`
 
 Move a node to detach links
 
-  Parameters:  
-- NODE_OT_links_detach (dict[str, Any]) – Detach Links, Remove all links to selected nodes, and try to connect neighbor nodes together (optional, `bpy.ops.node.links_detach()` keyword arguments) 
-- NODE_OT_translate_attach (dict[str, Any]) – Move and Attach, Move nodes and attach to frame (optional, `bpy.ops.node.translate_attach()` keyword arguments)   Returns: 
+**Parameters:**
+- **NODE_OT_links_detach** (*dict**[**str**, **Any**]*) – Detach Links, Remove all links to selected nodes, and try to connect neighbor nodes together (optional, [`bpy.ops.node.links_detach()`](#bpy.ops.node.links_detach) keyword arguments)
+- **NODE_OT_translate_attach** (*dict**[**str**, **Any**]*) – Move and Attach, Move nodes and attach to frame (optional, [`bpy.ops.node.translate_attach()`](#bpy.ops.node.translate_attach) keyword arguments)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.mute_toggle() 
+`bpy.ops.node.mute_toggle()`
 
 Toggle muting of selected nodes
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.new_compositing_node_group(*, name='') 
+`bpy.ops.node.new_compositing_node_group(*, name='')`
 
-Create a new compositing node group and initialize it with default nodes
+Create a new compositing node group and initialize it with default nodes. Deprecated and will be removed in 6.0
 
-  Parameters: 
+**Parameters:**
 
-name (str) – Name, (optional, never None)
+**name** (*str*) – Name, (optional, never None)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.new_compositor_sequencer_node_group(*, name='Sequencer Compositor Nodes') 
+`bpy.ops.node.new_compositor_sequencer_node_group(*, name='Sequencer Compositor Nodes')`
 
 Create a new compositor node group for sequencer
 
-  Parameters: 
+**Parameters:**
 
-name (str) – Name, (optional, never None)
+**name** (*str*) – Name, (optional, never None)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.new_geometry_node_group_assign() 
+`bpy.ops.node.new_geometry_node_group_assign()`
 
 Create a new geometry node group and assign it to the active modifier
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/geometry_nodes.py:325](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/geometry_nodes.py#L325)
 
-      bpy.ops.node.new_geometry_node_group_tool() 
+`bpy.ops.node.new_geometry_node_group_tool()`
 
 Create a new geometry node group for a tool
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/geometry_nodes.py:351](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/geometry_nodes.py#L351)
 
-      bpy.ops.node.new_geometry_nodes_modifier() 
+`bpy.ops.node.new_geometry_nodes_modifier()`
 
 Create a new modifier with a new geometry node group
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/geometry_nodes.py:299](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/geometry_nodes.py#L299)
 
-      bpy.ops.node.new_node_tree(*, type='', name='NodeTree') 
+`bpy.ops.node.new_node_tree(*, type='', name='NodeTree')`
 
 Create a new node tree
 
-  Parameters:  
-- type (str) – Tree Type, (optional) 
-- name (str) – Name, (optional, never None)   Returns: 
+**Parameters:**
+- **type** (*str*) – Tree Type, (optional)
+- **name** (*str*) – Name, (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.node_color_preset_add(*, name='', remove_name=False, remove_active=False) 
+`bpy.ops.node.node_color_preset_add(*, name='', remove_name=False, remove_active=False)`
 
 Add or remove a Node Color Preset
 
-  Parameters:  
-- name (str) – Name, Name of the preset, used to make the path name (optional, never None) 
-- remove_name (bool) – remove_name, (optional) 
-- remove_active (bool) – remove_active, (optional)   Returns: 
+**Parameters:**
+- **name** (*str*) – Name, Name of the preset, used to make the path name (optional, never None)
+- **remove_name** (*bool*) – remove_name, (optional)
+- **remove_active** (*bool*) – remove_active, (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/presets.py:119](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/presets.py#L119)
 
-      bpy.ops.node.node_copy_color() 
+`bpy.ops.node.node_copy_color()`
 
 Copy color to all selected nodes
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.options_toggle() 
+`bpy.ops.node.options_toggle()`
 
 Toggle option buttons display for selected nodes
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.parent_set() 
+`bpy.ops.node.parent_set()`
 
 Attach selected nodes
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.preview_toggle() 
+`bpy.ops.node.preview_toggle()`
 
 Toggle preview display for selected nodes
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.read_viewlayers() 
+`bpy.ops.node.rasterize_points_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, item_name='')`
+
+Add item below active item
+
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
+
+Result of the operator call.
+
+**Return type:**
+
+set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
+
+`bpy.ops.node.rasterize_points_item_move(*, direction='UP', node_identifier=0)`
+
+Move active item
+
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
+
+Result of the operator call.
+
+**Return type:**
+
+set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
+
+`bpy.ops.node.rasterize_points_item_remove(*, node_identifier=0)`
+
+Remove active item
+
+**Parameters:**
+
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
+
+Result of the operator call.
+
+**Return type:**
+
+set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
+
+`bpy.ops.node.read_viewlayers()`
 
 Read all render layers of all used scenes
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.render_changed() 
+`bpy.ops.node.render_changed()`
 
 Render current scene, when input node’s layer has been changed
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.repeat_zone_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.repeat_zone_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.repeat_zone_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.repeat_zone_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.repeat_zone_item_remove(*, node_identifier=0) 
+`bpy.ops.node.repeat_zone_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.resize() 
+`bpy.ops.node.resize()`
 
 Resize a node
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.sample_attribute_items_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.sample_attribute_items_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.sample_attribute_items_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.sample_attribute_items_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.sample_attribute_items_item_remove(*, node_identifier=0) 
+`bpy.ops.node.sample_attribute_items_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.select(*, extend=False, deselect=False, toggle=False, deselect_all=False, select_passthrough=False, location=(0, 0), socket_select=False, clear_viewer=False) 
+`bpy.ops.node.select(*, extend=False, deselect=False, toggle=False, deselect_all=False, select_passthrough=False, location=(0, 0), socket_select=False, clear_viewer=False)`
 
 Select the node under the cursor
 
-  Parameters:  
-- extend (bool) – Extend, Extend selection instead of deselecting everything first (optional) 
-- deselect (bool) – Deselect, Remove from selection (optional) 
-- toggle (bool) – Toggle Selection, Toggle the selection (optional) 
-- deselect_all (bool) – Deselect On Nothing, Deselect all when nothing under the cursor (optional) 
-- select_passthrough (bool) – Only Select Unselected, Ignore the select action when the element is already selected (optional) 
-- location (Sequence[int]) – Location, Mouse location (array of 2 items, in [-inf, inf], optional) 
-- socket_select (bool) – Socket Select, (optional) 
-- clear_viewer (bool) – Clear Viewer, Deactivate geometry nodes viewer when clicking in empty space (optional)   Returns: 
+**Parameters:**
+- **extend** (*bool*) – Extend, Extend selection instead of deselecting everything first (optional)
+- **deselect** (*bool*) – Deselect, Remove from selection (optional)
+- **toggle** (*bool*) – Toggle Selection, Toggle the selection (optional)
+- **deselect_all** (*bool*) – Deselect On Nothing, Deselect all when nothing under the cursor (optional)
+- **select_passthrough** (*bool*) – Only Select Unselected, Ignore the select action when the element is already selected (optional)
+- **location** (*Sequence**[**int**]*) – Location, Mouse location (array of 2 items, in [-inf, inf], optional)
+- **socket_select** (*bool*) – Socket Select, (optional)
+- **clear_viewer** (*bool*) – Clear Viewer, Deactivate geometry nodes viewer when clicking in empty space (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.select_all(*, action='TOGGLE') 
+`bpy.ops.node.select_all(*, action='TOGGLE')`
 
 (De)select all nodes
 
-  Parameters: 
+**Parameters:**
 
-action (Literal['TOGGLE', 'SELECT', 'DESELECT', 'INVERT']) – 
+**action** (*Literal**[**'TOGGLE'**, **'SELECT'**, **'DESELECT'**, **'INVERT'**]*) –
 
 Action, Selection action to execute (optional)
 
-  
-- `TOGGLE` Toggle – Toggle selection for all elements. 
-- `SELECT` Select – Select all elements. 
-- `DESELECT` Deselect – Deselect all elements. 
+- `TOGGLE` Toggle – Toggle selection for all elements.
+- `SELECT` Select – Select all elements.
+- `DESELECT` Deselect – Deselect all elements.
 - `INVERT` Invert – Invert selection of all elements.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.select_box(*, tweak=False, xmin=0, xmax=0, ymin=0, ymax=0, wait_for_input=True, mode='SET') 
+`bpy.ops.node.select_box(*, tweak=False, xmin=0, xmax=0, ymin=0, ymax=0, wait_for_input=True, mode='SET')`
 
 Use box selection to select nodes
 
-  Parameters:  
-- tweak (bool) – Tweak, Only activate when mouse is not over a node (useful for tweak gesture) (optional) 
-- xmin (int) – X Min, (in [-inf, inf], optional) 
-- xmax (int) – X Max, (in [-inf, inf], optional) 
-- ymin (int) – Y Min, (in [-inf, inf], optional) 
-- ymax (int) – Y Max, (in [-inf, inf], optional) 
-- wait_for_input (bool) – Wait for Input, (optional) 
-- mode (Literal['SET', 'ADD', 'SUB']) – 
+**Parameters:**
+- **tweak** (*bool*) – Tweak, Only activate when mouse is not over a node (useful for tweak gesture) (optional)
+- **xmin** (*int*) – X Min, (in [-inf, inf], optional)
+- **xmax** (*int*) – X Max, (in [-inf, inf], optional)
+- **ymin** (*int*) – Y Min, (in [-inf, inf], optional)
+- **ymax** (*int*) – Y Max, (in [-inf, inf], optional)
+- **wait_for_input** (*bool*) – Wait for Input, (optional)
+- **mode** (*Literal**[**'SET'**, **'ADD'**, **'SUB'**]*) – Mode, (optional)
+  - `SET` Set – Set a new selection.
+  - `ADD` Extend – Extend existing selection.
+  - `SUB` Subtract – Subtract existing selection.
 
-Mode, (optional)
-
-  
-- `SET` Set – Set a new selection. 
-- `ADD` Extend – Extend existing selection. 
-- `SUB` Subtract – Subtract existing selection.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.select_circle(*, x=0, y=0, radius=25, wait_for_input=True, mode='SET') 
+`bpy.ops.node.select_circle(*, x=0, y=0, radius=25, wait_for_input=True, mode='SET')`
 
 Use circle selection to select nodes
 
-  Parameters:  
-- x (int) – X, (in [-inf, inf], optional) 
-- y (int) – Y, (in [-inf, inf], optional) 
-- radius (int) – Radius, (in [1, inf], optional) 
-- wait_for_input (bool) – Wait for Input, (optional) 
-- mode (Literal['SET', 'ADD', 'SUB']) – 
+**Parameters:**
+- **x** (*int*) – X, (in [-inf, inf], optional)
+- **y** (*int*) – Y, (in [-inf, inf], optional)
+- **radius** (*int*) – Radius, (in [1, inf], optional)
+- **wait_for_input** (*bool*) – Wait for Input, (optional)
+- **mode** (*Literal**[**'SET'**, **'ADD'**, **'SUB'**]*) – Mode, (optional)
+  - `SET` Set – Set a new selection.
+  - `ADD` Extend – Extend existing selection.
+  - `SUB` Subtract – Subtract existing selection.
 
-Mode, (optional)
-
-  
-- `SET` Set – Set a new selection. 
-- `ADD` Extend – Extend existing selection. 
-- `SUB` Subtract – Subtract existing selection.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.select_grouped(*, extend=False, type='TYPE') 
+`bpy.ops.node.select_grouped(*, extend=False, type='TYPE')`
 
 Select nodes with similar properties
 
-  Parameters:  
-- extend (bool) – Extend, Extend selection instead of deselecting everything first (optional) 
-- type (Literal['TYPE', 'COLOR', 'PREFIX', 'SUFFIX']) – Type, (optional)   Returns: 
+**Parameters:**
+- **extend** (*bool*) – Extend, Extend selection instead of deselecting everything first (optional)
+- **type** (*Literal**[**'TYPE'**, **'COLOR'**, **'PREFIX'**, **'SUFFIX'**]*) – Type, (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.select_lasso(*, tweak=False, path=None, use_smooth_stroke=False, smooth_stroke_factor=0.75, smooth_stroke_radius=35, mode='SET') 
+`bpy.ops.node.select_lasso(*, tweak=False, path=(), use_smooth_stroke=False, smooth_stroke_factor=0.75, smooth_stroke_radius=35, mode='SET')`
 
 Select nodes using lasso selection
 
-  Parameters:  
-- tweak (bool) – Tweak, Only activate when mouse is not over a node (useful for tweak gesture) (optional) 
-- path (`bpy_prop_collection`[`OperatorMousePath`] | None) – Path, (optional) 
-- use_smooth_stroke (bool) – Stabilize Stroke, Selection lags behind mouse and follows a smoother path (optional) 
-- smooth_stroke_factor (float) – Smooth Stroke Factor, Higher values give a smoother stroke (in [0.5, 0.99], optional) 
-- smooth_stroke_radius (int) – Smooth Stroke Radius, Minimum distance from last point before selection continues (in [10, 200], optional) 
-- mode (Literal['SET', 'ADD', 'SUB']) – 
+**Parameters:**
+- **tweak** (*bool*) – Tweak, Only activate when mouse is not over a node (useful for tweak gesture) (optional)
+- **path** (*Sequence**[**dict**[**str**, **Any**]**]*) – Path, (optional, [`bpy.types.OperatorMousePath`](bpy.types.OperatorMousePath.html#bpy.types.OperatorMousePath) properties)
+- **use_smooth_stroke** (*bool*) – Stabilize Stroke, Selection lags behind mouse and follows a smoother path (optional)
+- **smooth_stroke_factor** (*float*) – Smooth Stroke Factor, Higher values give a smoother stroke (in [0.5, 0.99], optional)
+- **smooth_stroke_radius** (*int*) – Smooth Stroke Radius, Minimum distance from last point before selection continues (in [10, 200], optional)
+- **mode** (*Literal**[**'SET'**, **'ADD'**, **'SUB'**]*) – Mode, (optional)
+  - `SET` Set – Set a new selection.
+  - `ADD` Extend – Extend existing selection.
+  - `SUB` Subtract – Subtract existing selection.
 
-Mode, (optional)
-
-  
-- `SET` Set – Set a new selection. 
-- `ADD` Extend – Extend existing selection. 
-- `SUB` Subtract – Subtract existing selection.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.select_link_viewer(*, NODE_OT_select={}, NODE_OT_link_viewer={}) 
+`bpy.ops.node.select_link_viewer(*, NODE_OT_select={}, NODE_OT_link_viewer={})`
 
 Select node and link it to a viewer node
 
-  Parameters:  
-- NODE_OT_select (dict[str, Any]) – Select, Select the node under the cursor (optional, `bpy.ops.node.select()` keyword arguments) 
-- NODE_OT_link_viewer (dict[str, Any]) – Link to Viewer Node, Link to viewer node (optional, `bpy.ops.node.link_viewer()` keyword arguments)   Returns: 
+**Parameters:**
+- **NODE_OT_select** (*dict**[**str**, **Any**]*) – Select, Select the node under the cursor (optional, [`bpy.ops.node.select()`](#bpy.ops.node.select) keyword arguments)
+- **NODE_OT_link_viewer** (*dict**[**str**, **Any**]*) – Link to Viewer Node, Link to viewer node (optional, [`bpy.ops.node.link_viewer()`](#bpy.ops.node.link_viewer) keyword arguments)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.select_linked_from() 
+`bpy.ops.node.select_linked_from()`
 
 Select nodes linked from the selected ones
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.select_linked_to() 
+`bpy.ops.node.select_linked_to()`
 
 Select nodes linked to the selected ones
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.select_same_type_step(*, prev=False) 
+`bpy.ops.node.select_same_type_step(*, prev=False)`
 
 Activate and view same node type, step by step
 
-  Parameters: 
+**Parameters:**
 
-prev (bool) – Previous, (optional)
+**prev** (*bool*) – Previous, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.separate_bundle_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.separate_bundle_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.separate_bundle_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.separate_bundle_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.separate_bundle_item_remove(*, node_identifier=0) 
+`bpy.ops.node.separate_bundle_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.shader_script_update() 
+`bpy.ops.node.shader_script_update()`
 
 Update shader script node with new sockets and options from the script
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.simulation_zone_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='') 
+`bpy.ops.node.simulation_zone_item_add(*, node_identifier=0, show_dialog=False, init_from_active=True, socket_type='FLOAT', item_name='')`
 
 Add item below active item
 
-  Parameters:  
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional) 
-- show_dialog (bool) – Show Dialog, Show a dialog to edit the initial properties (optional) 
-- init_from_active (bool) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional) 
-- socket_type (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional) 
-- item_name (str) – Item Name, Name of the new socket item (optional, never None)   Returns: 
+**Parameters:**
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+- **show_dialog** (*bool*) – Show Dialog, Show a dialog to edit the initial properties (optional)
+- **init_from_active** (*bool*) – Init from Active, Instead of using the provided name or type, copy the state of the active item (optional)
+- **socket_type** (Literal[[Node Socket Data Type Items](bpy_types_enum_items/node_socket_data_type_items.html#rna-enum-node-socket-data-type-items)]) – Socket Type, Type of the new socket item (optional)
+- **item_name** (*str*) – Item Name, Name of the new socket item (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.simulation_zone_item_move(*, direction='UP', node_identifier=0) 
+`bpy.ops.node.simulation_zone_item_move(*, direction='UP', node_identifier=0)`
 
 Move active item
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN']) – Direction, Move direction (optional) 
-- node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Direction, Move direction (optional)
+- **node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.simulation_zone_item_remove(*, node_identifier=0) 
+`bpy.ops.node.simulation_zone_item_remove(*, node_identifier=0)`
 
 Remove active item
 
-  Parameters: 
+**Parameters:**
 
-node_identifier (int) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
+**node_identifier** (*int*) – Node Identifier, Optional identifier of the node to operate on (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.sockets_sync(*, node_name='') 
+`bpy.ops.node.sockets_sync(*, node_name='')`
 
 Update sockets to match what is actually used
 
-  Parameters: 
+**Parameters:**
 
-node_name (str) – Node Name, (optional, never None)
+**node_name** (*str*) – Node Name, (optional, never None)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.swap_empty_group(*, settings=None) 
+`bpy.ops.node.swap_empty_group(*, settings=())`
 
 Replace active node with an empty group
 
-  Parameters: 
+**Parameters:**
 
-settings (`bpy_prop_collection`[`NodeSetting`] | None) – Settings, Settings to be applied on the newly created node (optional)
+**settings** (*Sequence**[**dict**[**str**, **Any**]**]*) –
 
-  Returns: 
+Settings, Settings to be applied on the newly created node (optional)
+
+**Keys**
+
+`name`
+
+Unique name used in the code and scripting (default “”, never None)
+
+**type:**
+
+str
+
+`value`
+
+Python expression to be evaluated as the initial node setting (default “”, never None)
+
+**type:**
+
+str
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:748](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L748)
+[startup/bl_operators/node.py:768](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L768)
 
-      bpy.ops.node.swap_group_asset(*, asset_library_type='LOCAL', asset_library_identifier='', relative_asset_identifier='') 
+`bpy.ops.node.swap_group_asset(*, asset_library_type='LOCAL', asset_library_identifier='', relative_asset_identifier='')`
 
 Swap selected nodes with the specified node group asset
 
-  Parameters:  
-- asset_library_type (Literal[[Asset Library Type Items](bpy_types_enum_items/asset_library_type_items.html#rna-enum-asset-library-type-items)]) – Asset Library Type, (optional) 
-- asset_library_identifier (str) – Asset Library Identifier, (optional, never None) 
-- relative_asset_identifier (str) – Relative Asset Identifier, (optional, never None)   Returns: 
+**Parameters:**
+- **asset_library_type** (Literal[[Asset Library Type Items](bpy_types_enum_items/asset_library_type_items.html#rna-enum-asset-library-type-items)]) – Asset Library Type, (optional)
+- **asset_library_identifier** (*str*) – Asset Library Identifier, (optional, never None)
+- **relative_asset_identifier** (*str*) – Relative Asset Identifier, (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.swap_node(*, settings=None, type='', visible_output='') 
+`bpy.ops.node.swap_node(*, settings=(), type='', visible_output='')`
 
 Replace the selected nodes with the specified type
 
-  Parameters:  
-- settings (`bpy_prop_collection`[`NodeSetting`] | None) – Settings, Settings to be applied on the newly created node (optional) 
-- type (str) – Node Type, Node type (optional, never None) 
-- visible_output (str) – Output Name, If provided, all outputs that are named differently will be hidden (optional, never None)   Returns: 
+**Parameters:**
+- **settings** (*Sequence**[**dict**[**str**, **Any**]**]*) – Settings, Settings to be applied on the newly created node (optional) **Keys**
+
+`name`
+
+Unique name used in the code and scripting (default “”, never None)
+
+**type:**
+str
+
+`value`
+
+Python expression to be evaluated as the initial node setting (default “”, never None)
+
+**type:**
+str
+
+- **type** (*str*) – Node Type, Node type (optional, never None)
+- **visible_output** (*str*) – Output Name, If provided, all outputs that are named differently will be hidden (optional, never None)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:631](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L631)
+[startup/bl_operators/node.py:647](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L647)
 
-      bpy.ops.node.swap_typed_bundle(*, settings=None) 
+`bpy.ops.node.swap_typed_bundle(*, settings=())`
 
 Swap existing node with a Combine Bundle node with a type input
 
-  Parameters: 
+**Parameters:**
 
-settings (`bpy_prop_collection`[`NodeSetting`] | None) – Settings, Settings to be applied on the newly created node (optional)
+**settings** (*Sequence**[**dict**[**str**, **Any**]**]*) –
 
-  Returns: 
+Settings, Settings to be applied on the newly created node (optional)
+
+**Keys**
+
+`name`
+
+Unique name used in the code and scripting (default “”, never None)
+
+**type:**
+
+str
+
+`value`
+
+Python expression to be evaluated as the initial node setting (default “”, never None)
+
+**type:**
+
+str
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:793](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L793)
+[startup/bl_operators/node.py:813](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L813)
 
-      bpy.ops.node.swap_zone(*, settings=None, offset=(150.0, 0.0), input_node_type='', output_node_type='', add_default_geometry_link=False) 
+`bpy.ops.node.swap_zone(*, settings=(), offset=(150.0, 0.0), input_node_type='', output_node_type='', add_default_geometry_link=False)`
 
 Undocumented, consider [contributing](https://developer.blender.org/).
 
-  Parameters:  
-- settings (`bpy_prop_collection`[`NodeSetting`] | None) – Settings, Settings to be applied on the newly created node (optional) 
-- offset (Sequence[float]) – Offset, Offset of nodes from the cursor when added (array of 2 items, in [-inf, inf], optional) 
-- input_node_type (str) – Input Node, Specifies the input node used by the created zone (optional, never None) 
-- output_node_type (str) – Output Node, Specifies the output node used by the created zone (optional, never None) 
-- add_default_geometry_link (bool) – Add Geometry Link, When enabled, create a link between geometry sockets in this zone (optional)   Returns: 
+**Parameters:**
+- **settings** (*Sequence**[**dict**[**str**, **Any**]**]*) – Settings, Settings to be applied on the newly created node (optional) **Keys**
+
+`name`
+
+Unique name used in the code and scripting (default “”, never None)
+
+**type:**
+str
+
+`value`
+
+Python expression to be evaluated as the initial node setting (default “”, never None)
+
+**type:**
+str
+
+- **offset** (*Sequence**[**float**]*) – Offset, Offset of nodes from the cursor when added (array of 2 items, in [-inf, inf], optional)
+- **input_node_type** (*str*) – Input Node, Specifies the input node used by the created zone (optional, never None)
+- **output_node_type** (*str*) – Output Node, Specifies the output node used by the created zone (optional, never None)
+- **add_default_geometry_link** (*bool*) – Add Geometry Link, When enabled, create a link between geometry sockets in this zone (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:957](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L957)
+[startup/bl_operators/node.py:977](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L977)
 
-      bpy.ops.node.test_inlining_shader_nodes() 
+`bpy.ops.node.test_inlining_shader_nodes()`
 
 Create a new inlined shader node tree as is consumed by renderers
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.toggle_viewer() 
+`bpy.ops.node.toggle_viewer()`
 
 Toggle selected viewer node in compositor and geometry nodes
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.translate_attach(*, TRANSFORM_OT_translate={}, NODE_OT_attach={}) 
+`bpy.ops.node.translate_attach(*, TRANSFORM_OT_translate={}, NODE_OT_attach={})`
 
 Move nodes and attach to frame
 
-  Parameters:  
-- TRANSFORM_OT_translate (dict[str, Any]) – Move, Move selected items (optional, [`bpy.ops.transform.translate()`](bpy.ops.transform.html#bpy.ops.transform.translate) keyword arguments) 
-- NODE_OT_attach (dict[str, Any]) – Attach Nodes, Attach active node to a frame (optional, `bpy.ops.node.attach()` keyword arguments)   Returns: 
+**Parameters:**
+- **TRANSFORM_OT_translate** (*dict**[**str**, **Any**]*) – Move, Move selected items (optional, [`bpy.ops.transform.translate()`](bpy.ops.transform.html#bpy.ops.transform.translate) keyword arguments)
+- **NODE_OT_attach** (*dict**[**str**, **Any**]*) – Attach Nodes, Attach active node to a frame (optional, [`bpy.ops.node.attach()`](#bpy.ops.node.attach) keyword arguments)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.translate_attach_remove_on_cancel(*, TRANSFORM_OT_translate={}, NODE_OT_attach={}) 
+`bpy.ops.node.translate_attach_remove_on_cancel(*, TRANSFORM_OT_translate={}, NODE_OT_attach={})`
 
 Move nodes and attach to frame
 
-  Parameters:  
-- TRANSFORM_OT_translate (dict[str, Any]) – Move, Move selected items (optional, [`bpy.ops.transform.translate()`](bpy.ops.transform.html#bpy.ops.transform.translate) keyword arguments) 
-- NODE_OT_attach (dict[str, Any]) – Attach Nodes, Attach active node to a frame (optional, `bpy.ops.node.attach()` keyword arguments)   Returns: 
+**Parameters:**
+- **TRANSFORM_OT_translate** (*dict**[**str**, **Any**]*) – Move, Move selected items (optional, [`bpy.ops.transform.translate()`](bpy.ops.transform.html#bpy.ops.transform.translate) keyword arguments)
+- **NODE_OT_attach** (*dict**[**str**, **Any**]*) – Attach Nodes, Attach active node to a frame (optional, [`bpy.ops.node.attach()`](#bpy.ops.node.attach) keyword arguments)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.tree_path_parent(*, parent_tree_index=0) 
+`bpy.ops.node.tree_path_parent(*, parent_tree_index=0)`
 
 Go to parent node tree
 
-  Parameters: 
+**Parameters:**
 
-parent_tree_index (int) – Parent Index, Parent index in context path (in [-inf, inf], optional)
+**parent_tree_index** (*int*) – Parent Index, Parent index in context path (in [-inf, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:1141](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1141)
+[startup/bl_operators/node.py:1161](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1161)
 
-      bpy.ops.node.view_all() 
+`bpy.ops.node.view_all()`
 
 Resize view so you can see all nodes
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.view_selected() 
+`bpy.ops.node.view_selected()`
 
 Resize view so you can see selected nodes
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.viewer_border(*, xmin=0, xmax=0, ymin=0, ymax=0, wait_for_input=True) 
+`bpy.ops.node.viewer_border(*, xmin=0, xmax=0, ymin=0, ymax=0, wait_for_input=True)`
 
 Set the boundaries for viewer operations (Not implemented)
 
-  Parameters:  
-- xmin (int) – X Min, (in [-inf, inf], optional) 
-- xmax (int) – X Max, (in [-inf, inf], optional) 
-- ymin (int) – Y Min, (in [-inf, inf], optional) 
-- ymax (int) – Y Max, (in [-inf, inf], optional) 
-- wait_for_input (bool) – Wait for Input, (optional)   Returns: 
+**Parameters:**
+- **xmin** (*int*) – X Min, (in [-inf, inf], optional)
+- **xmax** (*int*) – X Max, (in [-inf, inf], optional)
+- **ymin** (*int*) – Y Min, (in [-inf, inf], optional)
+- **ymax** (*int*) – Y Max, (in [-inf, inf], optional)
+- **wait_for_input** (*bool*) – Wait for Input, (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.node.viewer_shortcut_get(*, viewer_index=0) 
+`bpy.ops.node.viewer_shortcut_get(*, viewer_index=0)`
 
 Toggle a specific viewer node using 1,2,..,9 keys
 
-  Parameters: 
+**Parameters:**
 
-viewer_index (int) – Viewer Index, Index corresponding to the shortcut, e.g. number key 1 corresponds to index 1 etc.. (in [-inf, inf], optional)
+**viewer_index** (*int*) – Viewer Index, Index corresponding to the shortcut, e.g. number key 1 corresponds to index 1 etc.. (in [-inf, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:1533](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1533)
+[startup/bl_operators/node.py:1571](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1571)
 
-      bpy.ops.node.viewer_shortcut_set(*, viewer_index=0) 
+`bpy.ops.node.viewer_shortcut_set(*, viewer_index=0)`
 
 Create a viewer shortcut for the selected node by pressing ctrl+1,2,..9
 
-  Parameters: 
+**Parameters:**
 
-viewer_index (int) – Viewer Index, Index corresponding to the shortcut, e.g. number key 1 corresponds to index 1 etc.. (in [-inf, inf], optional)
+**viewer_index** (*int*) – Viewer Index, Index corresponding to the shortcut, e.g. number key 1 corresponds to index 1 etc.. (in [-inf, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
-[startup/bl_operators/node.py:1473](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1473)
+[startup/bl_operators/node.py:1511](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/node.py#L1511)

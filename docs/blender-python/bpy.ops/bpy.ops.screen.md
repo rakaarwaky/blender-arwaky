@@ -2,661 +2,683 @@
 
 # Screen Operators
 
-   bpy.ops.screen.actionzone(*, modifier=0) 
+`bpy.ops.screen.actionzone(*, modifier=0)`
 
 Handle area action zones for mouse actions/gestures
 
-  Parameters: 
+**Parameters:**
 
-modifier (int) – Modifier, Modifier state (in [0, 2], optional)
+**modifier** (*int*) – Modifier, Modifier state (in [0, 2], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.animation_cancel(*, restore_frame=True) 
+`bpy.ops.screen.animation_cancel(*, restore_frame=True)`
 
 Cancel animation, returning to the original frame
 
-  Parameters: 
+**Parameters:**
 
-restore_frame (bool) – Restore Frame, Restore the frame when animation was initialized (optional)
+**restore_frame** (*bool*) – Restore Frame, Restore the frame when animation was initialized (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.animation_pause() 
+`bpy.ops.screen.animation_pause()`
 
 Pause animation, stopping at the current frame
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.animation_play(*, reverse=False, sync=False) 
+`bpy.ops.screen.animation_play(*, reverse=False, sync=False)`
 
 Play animation
 
-  Parameters:  
-- reverse (bool) – Play in Reverse, Animation is played backwards (optional) 
-- sync (bool) – Sync, Drop frames to maintain framerate (optional)   Returns: 
+**Parameters:**
+- **reverse** (*bool*) – Play in Reverse, Animation is played backwards (optional)
+- **sync** (*bool*) – Sync, Drop frames to maintain framerate (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.animation_step() 
+`bpy.ops.screen.animation_step()`
 
 Step through animation by position
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.area_close() 
+`bpy.ops.screen.area_close()`
 
 Close selected area
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.area_dupli() 
+`bpy.ops.screen.area_dupli()`
 
 Duplicate selected area into new window
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.area_join(*, source_xy=(0, 0), target_xy=(0, 0)) 
+`bpy.ops.screen.area_join(*, source_xy=(0, 0), target_xy=(0, 0))`
 
 Join selected areas into new window
 
-  Parameters:  
-- source_xy (Sequence[int]) – Source location, (array of 2 items, in [-inf, inf], optional) 
-- target_xy (Sequence[int]) – Target location, (array of 2 items, in [-inf, inf], optional)   Returns: 
+**Parameters:**
+- **source_xy** (*Sequence**[**int**]*) – Source location, (array of 2 items, in [-inf, inf], optional)
+- **target_xy** (*Sequence**[**int**]*) – Target location, (array of 2 items, in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.area_move(*, x=0, y=0, delta=0, snap=False) 
+`bpy.ops.screen.area_move(*, x=0, y=0, delta=0, snap=False)`
 
 Move selected area edges
 
-  Parameters:  
-- x (int) – X, (in [-inf, inf], optional) 
-- y (int) – Y, (in [-inf, inf], optional) 
-- delta (int) – Delta, (in [-inf, inf], optional) 
-- snap (bool) – Snapping, Enable snapping (optional)   Returns: 
+**Parameters:**
+- **x** (*int*) – X, (in [-inf, inf], optional)
+- **y** (*int*) – Y, (in [-inf, inf], optional)
+- **delta** (*int*) – Delta, (in [-inf, inf], optional)
+- **snap** (*bool*) – Snapping, Enable snapping (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.area_options() 
+`bpy.ops.screen.area_options()`
 
 Operations for splitting and merging
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.area_split(*, direction='HORIZONTAL', factor=0.5, cursor=(0, 0)) 
+`bpy.ops.screen.area_split(*, direction='HORIZONTAL', factor=0.5, cursor=(0, 0))`
 
 Split selected area into new windows
 
-  Parameters:  
-- direction (Literal['HORIZONTAL', 'VERTICAL']) – Direction, (optional) 
-- factor (float) – Factor, (in [0, 1], optional) 
-- cursor (Sequence[int]) – Cursor, (array of 2 items, in [-inf, inf], optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'HORIZONTAL'**, **'VERTICAL'**]*) – Direction, (optional)
+- **factor** (*float*) – Factor, (in [0, 1], optional)
+- **cursor** (*Sequence**[**int**]*) – Cursor, (array of 2 items, in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.area_swap(*, cursor=(0, 0)) 
+`bpy.ops.screen.area_swap(*, cursor=(0, 0))`
 
 Swap selected areas screen positions
 
-  Parameters: 
+**Parameters:**
 
-cursor (Sequence[int]) – Cursor, (array of 2 items, in [-inf, inf], optional)
+**cursor** (*Sequence**[**int**]*) – Cursor, (array of 2 items, in [-inf, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.back_to_previous() 
+`bpy.ops.screen.back_to_previous()`
 
 Revert back to the original screen layout, before fullscreen area overlay
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.delete() 
+`bpy.ops.screen.delete()`
 
 Delete active screen
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.drivers_editor_show() 
+`bpy.ops.screen.drivers_editor_show()`
 
 Show drivers editor in a separate window
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.edge_merge(*, cursor=(0, 0)) 
+`bpy.ops.screen.edge_merge(*, cursor=(0, 0))`
 
 Merge aligned area edges
 
-  Parameters: 
+**Parameters:**
 
-cursor (Sequence[int]) – Cursor, (array of 2 items, in [-inf, inf], optional)
+**cursor** (*Sequence**[**int**]*) – Cursor, (array of 2 items, in [-inf, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.frame_jump(*, end=False) 
+`bpy.ops.screen.frame_jump(*, end=False)`
 
 Jump to first/last frame in frame range
 
-  Parameters: 
+**Parameters:**
 
-end (bool) – Last Frame, Jump to the last frame of the frame range (optional)
+**end** (*bool*) – Last Frame, Jump to the last frame of the frame range (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.frame_offset(*, delta=0) 
+`bpy.ops.screen.frame_offset(*, delta=0)`
 
 Move current frame forward/backward by a given number
 
-  Parameters: 
+**Parameters:**
 
-delta (int) – Delta, (in [-inf, inf], optional)
+**delta** (*int*) – Delta, (in [-inf, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.header_toggle_menus() 
+`bpy.ops.screen.header_toggle_menus()`
 
 Expand or collapse the header pull-down menus
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.info_log_show() 
+`bpy.ops.screen.info_log_show()`
 
 Show info log in a separate window
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.keyframe_jump(*, next=True) 
+`bpy.ops.screen.keyframe_jump(*, next=True)`
 
 Jump to previous/next keyframe
 
-  Parameters: 
+**Parameters:**
 
-next (bool) – Next Keyframe, (optional)
+**next** (*bool*) – Next Keyframe, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.marker_jump(*, next=True) 
+`bpy.ops.screen.marker_jump(*, next=True)`
 
 Jump to previous/next marker
 
-  Parameters: 
+**Parameters:**
 
-next (bool) – Next Marker, (optional)
+**next** (*bool*) – Next Marker, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.new() 
+`bpy.ops.screen.new()`
 
 Add a new screen
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.quadview_size() 
+`bpy.ops.screen.project_settings_show(*, section='General')`
+
+Create and manage projects
+
+**Parameters:**
+
+**section** (*str*) – Active Section, Section to activate in Project Settings (optional, never None)
+
+**Returns:**
+
+Result of the operator call.
+
+**Return type:**
+
+set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
+
+`bpy.ops.screen.quadview_size()`
 
 Resize Quad View areas
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.redo_last() 
+`bpy.ops.screen.redo_last()`
 
 Display parameters for last action performed
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.region_blend() 
+`bpy.ops.screen.region_blend()`
 
 Blend in and out overlapping region
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.region_context_menu() 
+`bpy.ops.screen.region_context_menu()`
 
 Display region context menu
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.region_flip() 
+`bpy.ops.screen.region_flip()`
 
 Toggle the region’s alignment (left/right or top/bottom)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.region_quadview() 
+`bpy.ops.screen.region_quadview()`
 
 Split selected area into camera, front, right, and top views
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.region_scale() 
+`bpy.ops.screen.region_scale()`
 
 Scale selected area
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.region_toggle(*, region_type='WINDOW') 
+`bpy.ops.screen.region_toggle(*, region_type='WINDOW')`
 
 Hide or unhide the region
 
-  Parameters: 
+**Parameters:**
 
-region_type (Literal[[Region Type Items](bpy_types_enum_items/region_type_items.html#rna-enum-region-type-items)]) – Region Type, Type of the region to toggle (optional)
+**region_type** (Literal[[Region Type Items](bpy_types_enum_items/region_type_items.html#rna-enum-region-type-items)]) – Region Type, Type of the region to toggle (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.repeat_history(*, index=0) 
+`bpy.ops.screen.repeat_history(*, index=0)`
 
 Display menu for previous actions performed
 
-  Parameters: 
+**Parameters:**
 
-index (int) – Index, (in [0, inf], optional)
+**index** (*int*) – Index, (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.repeat_last() 
+`bpy.ops.screen.repeat_last()`
 
 Repeat last action
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.screen_full_area(*, use_hide_panels=False) 
+`bpy.ops.screen.screen_full_area(*, use_hide_panels=False)`
 
 Toggle display selected area as fullscreen/maximized
 
-  Parameters: 
+**Parameters:**
 
-use_hide_panels (bool) – Hide Panels, Hide all the panels (Focus Mode) (optional)
+**use_hide_panels** (*bool*) – Hide Panels, Hide all the panels (Focus Mode) (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.screen_set(*, delta=1) 
+`bpy.ops.screen.screen_set(*, delta=1)`
 
 Cycle through available screens
 
-  Parameters: 
+**Parameters:**
 
-delta (int) – Delta, (in [-1, 1], optional)
+**delta** (*int*) – Delta, (in [-1, 1], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.screenshot(*, filepath='', hide_props_region=True, check_existing=True, filter_blender=False, filter_backup=False, filter_image=True, filter_movie=False, filter_python=False, filter_font=False, filter_sound=False, filter_text=False, filter_archive=False, filter_btx=False, filter_alembic=False, filter_usd=False, filter_obj=False, filter_volume=False, filter_folder=True, filter_blenlib=False, filemode=9, show_multiview=False, use_multiview=False, display_type='DEFAULT', sort_method='') 
+`bpy.ops.screen.screenshot(*, filepath='', hide_props_region=True, check_existing=True, filter_blender=False, filter_backup=False, filter_image=True, filter_movie=False, filter_python=False, filter_font=False, filter_sound=False, filter_text=False, filter_archive=False, filter_btx=False, filter_alembic=False, filter_usd=False, filter_obj=False, filter_volume=False, filter_folder=True, filter_blenlib=False, filemode=9, show_multiview=False, use_multiview=False, display_type='DEFAULT', sort_method='')`
 
 Capture a picture of the whole Blender window
 
-  Parameters:  
-- filepath (str) – File Path, Path to file (optional, never None) 
-- hide_props_region (bool) – Hide Operator Properties, Collapse the region displaying the operator settings (optional) 
-- check_existing (bool) – Check Existing, Check and warn on overwriting existing files (optional) 
-- filter_blender (bool) – Filter .blend files, (optional) 
-- filter_backup (bool) – Filter backup .blend files, (optional) 
-- filter_image (bool) – Filter image files, (optional) 
-- filter_movie (bool) – Filter movie files, (optional) 
-- filter_python (bool) – Filter Python files, (optional) 
-- filter_font (bool) – Filter font files, (optional) 
-- filter_sound (bool) – Filter sound files, (optional) 
-- filter_text (bool) – Filter text files, (optional) 
-- filter_archive (bool) – Filter archive files, (optional) 
-- filter_btx (bool) – Filter btx files, (optional) 
-- filter_alembic (bool) – Filter Alembic files, (optional) 
-- filter_usd (bool) – Filter USD files, (optional) 
-- filter_obj (bool) – Filter OBJ files, (optional) 
-- filter_volume (bool) – Filter OpenVDB volume files, (optional) 
-- filter_folder (bool) – Filter folders, (optional) 
-- filter_blenlib (bool) – Filter Blender IDs, (optional) 
-- filemode (int) – File Browser Mode, The setting for the file browser mode to load a .blend file, a library or a special file (in [1, 9], optional) 
-- show_multiview (bool) – Enable Multi-View, (optional) 
-- use_multiview (bool) – Use Multi-View, (optional) 
-- display_type (Literal['DEFAULT', 'LIST_VERTICAL', 'LIST_HORIZONTAL', 'THUMBNAIL']) – 
+**Parameters:**
+- **filepath** (*str*) – File Path, Path to file (optional, never None)
+- **hide_props_region** (*bool*) – Hide Operator Properties, Collapse the region displaying the operator settings (optional)
+- **check_existing** (*bool*) – Check Existing, Check and warn on overwriting existing files (optional)
+- **filter_blender** (*bool*) – Filter .blend files, (optional)
+- **filter_backup** (*bool*) – Filter backup .blend files, (optional)
+- **filter_image** (*bool*) – Filter image files, (optional)
+- **filter_movie** (*bool*) – Filter movie files, (optional)
+- **filter_python** (*bool*) – Filter Python files, (optional)
+- **filter_font** (*bool*) – Filter font files, (optional)
+- **filter_sound** (*bool*) – Filter sound files, (optional)
+- **filter_text** (*bool*) – Filter text files, (optional)
+- **filter_archive** (*bool*) – Filter archive files, (optional)
+- **filter_btx** (*bool*) – Filter btx files, (optional)
+- **filter_alembic** (*bool*) – Filter Alembic files, (optional)
+- **filter_usd** (*bool*) – Filter USD files, (optional)
+- **filter_obj** (*bool*) – Filter OBJ files, (optional)
+- **filter_volume** (*bool*) – Filter OpenVDB volume files, (optional)
+- **filter_folder** (*bool*) – Filter folders, (optional)
+- **filter_blenlib** (*bool*) – Filter Blender IDs, (optional)
+- **filemode** (*int*) – File Browser Mode, The setting for the file browser mode to load a .blend file, a library or a special file (in [1, 9], optional)
+- **show_multiview** (*bool*) – Enable Multi-View, (optional)
+- **use_multiview** (*bool*) – Use Multi-View, (optional)
+- **display_type** (*Literal**[**'DEFAULT'**, **'LIST_VERTICAL'**, **'LIST_HORIZONTAL'**, **'THUMBNAIL'**]*) – Display Type, (optional)
+  - `DEFAULT` Default – Automatically determine display type for files.
+  - `LIST_VERTICAL` Short List – Display files as short list.
+  - `LIST_HORIZONTAL` Long List – Display files as a detailed list.
+  - `THUMBNAIL` Thumbnails – Display files as thumbnails.
 
-Display Type, (optional)
+- **sort_method** (*str*) – File sorting mode, (optional)
 
-  
-- `DEFAULT` Default – Automatically determine display type for files. 
-- `LIST_VERTICAL` Short List – Display files as short list. 
-- `LIST_HORIZONTAL` Long List – Display files as a detailed list. 
-- `THUMBNAIL` Thumbnails – Display files as thumbnails. 
-- sort_method (str) – File sorting mode, (optional)   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.screenshot_area(*, filepath='', hide_props_region=True, check_existing=True, filter_blender=False, filter_backup=False, filter_image=True, filter_movie=False, filter_python=False, filter_font=False, filter_sound=False, filter_text=False, filter_archive=False, filter_btx=False, filter_alembic=False, filter_usd=False, filter_obj=False, filter_volume=False, filter_folder=True, filter_blenlib=False, filemode=9, show_multiview=False, use_multiview=False, display_type='DEFAULT', sort_method='') 
+`bpy.ops.screen.screenshot_area(*, filepath='', hide_props_region=True, check_existing=True, filter_blender=False, filter_backup=False, filter_image=True, filter_movie=False, filter_python=False, filter_font=False, filter_sound=False, filter_text=False, filter_archive=False, filter_btx=False, filter_alembic=False, filter_usd=False, filter_obj=False, filter_volume=False, filter_folder=True, filter_blenlib=False, filemode=9, show_multiview=False, use_multiview=False, display_type='DEFAULT', sort_method='')`
 
 Capture a picture of an editor
 
-  Parameters:  
-- filepath (str) – File Path, Path to file (optional, never None) 
-- hide_props_region (bool) – Hide Operator Properties, Collapse the region displaying the operator settings (optional) 
-- check_existing (bool) – Check Existing, Check and warn on overwriting existing files (optional) 
-- filter_blender (bool) – Filter .blend files, (optional) 
-- filter_backup (bool) – Filter backup .blend files, (optional) 
-- filter_image (bool) – Filter image files, (optional) 
-- filter_movie (bool) – Filter movie files, (optional) 
-- filter_python (bool) – Filter Python files, (optional) 
-- filter_font (bool) – Filter font files, (optional) 
-- filter_sound (bool) – Filter sound files, (optional) 
-- filter_text (bool) – Filter text files, (optional) 
-- filter_archive (bool) – Filter archive files, (optional) 
-- filter_btx (bool) – Filter btx files, (optional) 
-- filter_alembic (bool) – Filter Alembic files, (optional) 
-- filter_usd (bool) – Filter USD files, (optional) 
-- filter_obj (bool) – Filter OBJ files, (optional) 
-- filter_volume (bool) – Filter OpenVDB volume files, (optional) 
-- filter_folder (bool) – Filter folders, (optional) 
-- filter_blenlib (bool) – Filter Blender IDs, (optional) 
-- filemode (int) – File Browser Mode, The setting for the file browser mode to load a .blend file, a library or a special file (in [1, 9], optional) 
-- show_multiview (bool) – Enable Multi-View, (optional) 
-- use_multiview (bool) – Use Multi-View, (optional) 
-- display_type (Literal['DEFAULT', 'LIST_VERTICAL', 'LIST_HORIZONTAL', 'THUMBNAIL']) – 
+**Parameters:**
+- **filepath** (*str*) – File Path, Path to file (optional, never None)
+- **hide_props_region** (*bool*) – Hide Operator Properties, Collapse the region displaying the operator settings (optional)
+- **check_existing** (*bool*) – Check Existing, Check and warn on overwriting existing files (optional)
+- **filter_blender** (*bool*) – Filter .blend files, (optional)
+- **filter_backup** (*bool*) – Filter backup .blend files, (optional)
+- **filter_image** (*bool*) – Filter image files, (optional)
+- **filter_movie** (*bool*) – Filter movie files, (optional)
+- **filter_python** (*bool*) – Filter Python files, (optional)
+- **filter_font** (*bool*) – Filter font files, (optional)
+- **filter_sound** (*bool*) – Filter sound files, (optional)
+- **filter_text** (*bool*) – Filter text files, (optional)
+- **filter_archive** (*bool*) – Filter archive files, (optional)
+- **filter_btx** (*bool*) – Filter btx files, (optional)
+- **filter_alembic** (*bool*) – Filter Alembic files, (optional)
+- **filter_usd** (*bool*) – Filter USD files, (optional)
+- **filter_obj** (*bool*) – Filter OBJ files, (optional)
+- **filter_volume** (*bool*) – Filter OpenVDB volume files, (optional)
+- **filter_folder** (*bool*) – Filter folders, (optional)
+- **filter_blenlib** (*bool*) – Filter Blender IDs, (optional)
+- **filemode** (*int*) – File Browser Mode, The setting for the file browser mode to load a .blend file, a library or a special file (in [1, 9], optional)
+- **show_multiview** (*bool*) – Enable Multi-View, (optional)
+- **use_multiview** (*bool*) – Use Multi-View, (optional)
+- **display_type** (*Literal**[**'DEFAULT'**, **'LIST_VERTICAL'**, **'LIST_HORIZONTAL'**, **'THUMBNAIL'**]*) – Display Type, (optional)
+  - `DEFAULT` Default – Automatically determine display type for files.
+  - `LIST_VERTICAL` Short List – Display files as short list.
+  - `LIST_HORIZONTAL` Long List – Display files as a detailed list.
+  - `THUMBNAIL` Thumbnails – Display files as thumbnails.
 
-Display Type, (optional)
+- **sort_method** (*str*) – File sorting mode, (optional)
 
-  
-- `DEFAULT` Default – Automatically determine display type for files. 
-- `LIST_VERTICAL` Short List – Display files as short list. 
-- `LIST_HORIZONTAL` Long List – Display files as a detailed list. 
-- `THUMBNAIL` Thumbnails – Display files as thumbnails. 
-- sort_method (str) – File sorting mode, (optional)   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.space_context_cycle(*, direction='NEXT') 
+`bpy.ops.screen.space_context_cycle(*, direction='NEXT')`
 
 Cycle through the editor context by activating the next/previous one
 
-  Parameters: 
+**Parameters:**
 
-direction (Literal['PREV', 'NEXT']) – Direction, Direction to cycle through (optional)
+**direction** (*Literal**[**'PREV'**, **'NEXT'**]*) – Direction, Direction to cycle through (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.space_type_set_or_cycle(*, space_type='EMPTY') 
+`bpy.ops.screen.space_type_set_or_cycle(*, space_type='EMPTY')`
 
 Set the space type or cycle subtype
 
-  Parameters: 
+**Parameters:**
 
-space_type (Literal[[Space Type Items](bpy_types_enum_items/space_type_items.html#rna-enum-space-type-items)]) – Type, (optional)
+**space_type** (Literal[[Space Type Items](bpy_types_enum_items/space_type_items.html#rna-enum-space-type-items)]) – Type, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.spacedata_cleanup() 
+`bpy.ops.screen.spacedata_cleanup()`
 
 Remove unused settings for invisible editors
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.time_jump(*, backward=False) 
+`bpy.ops.screen.time_jump(*, backward=False)`
 
 Jump forward/backward by a given number of frames or seconds
 
-  Parameters: 
+**Parameters:**
 
-backward (bool) – Backwards, Jump backwards in time (optional)
+**backward** (*bool*) – Backwards, Jump backwards in time (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.userpref_show(*, section='INTERFACE') 
+`bpy.ops.screen.userpref_show(*, section='INTERFACE')`
 
 Edit user preferences and system settings
 
-  Parameters: 
+**Parameters:**
 
-section (Literal[[Preference Section Items](bpy_types_enum_items/preference_section_items.html#rna-enum-preference-section-items)]) – Section to activate in the Preferences (optional)
+**section** (Literal[[Preference Section Items](bpy_types_enum_items/preference_section_items.html#rna-enum-preference-section-items)]) – Section to activate in the Preferences (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.screen.workspace_cycle(*, direction='NEXT') 
+`bpy.ops.screen.workspace_cycle(*, direction='NEXT')`
 
 Cycle through workspaces
 
-  Parameters: 
+**Parameters:**
 
-direction (Literal['PREV', 'NEXT']) – Direction, Direction to cycle through (optional)
+**direction** (*Literal**[**'PREV'**, **'NEXT'**]*) – Direction, Direction to cycle through (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]

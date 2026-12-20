@@ -2,14 +2,12 @@
 
 # GPU Select Utilities (gpu.select)
 
- 
-
 This module provides access to selection.
 
-   gpu.select.load_id(id) 
+`gpu.select.load_id(id)`
 
 Set the selection ID.
 
-  Parameters: 
+**Parameters:**
 
-id (int) – Number (32-bit uint).
+**id** (*int*) – Number (32-bit uint).
