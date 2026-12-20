@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from modules.geometry_nodes.src.capabilities_geometry_nodes_executor import GeometryNodesExecutor
-from modules.geometry_nodes.src.root_geometry_nodes_container import create_geometry_nodes_feature
+from modules.geometry.src.capabilities_geometry_nodes_executor import GeometryNodesExecutor
+from modules.geometry.src.root_geometry_nodes_container import create_geometry_nodes_feature
 
 
 class FakeGateway:

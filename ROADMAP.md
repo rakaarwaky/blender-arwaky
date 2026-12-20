@@ -76,7 +76,7 @@ Roadmap for the BlenderArwaky workspace. Each module folder carries one PR segme
 | --- | --- |
 | Priority | P2 |
 | State | Ready |
-| Backlog | [BACKLOG.md](modules/geometry_nodes/BACKLOG.md) |
+| Backlog | [BACKLOG.md](modules/geometry/BACKLOG.md) |
 
 ### PR-JOB-001: job
 

@@ -29,7 +29,7 @@ The upstream commit dates in this refresh were 2026-08-03 for Ahuja, 2026-06-21 
 | Undo/redo | Djeada history tools | `modules/scene` | Small selective port/reference; preserve confirmation and event policy. |
 | Material authoring | Ahuja and Djeada material/color/texture workflows | `modules/object` | Extend existing object/material contract; do not create a new MCP tool per property. |
 | Async jobs and cancellation | Djeada async Python/job operations; Arwaky already owns job lifecycle | `modules/job` plus domain executors | Reconcile state machines; do not copy private job stores. |
-| Geometry Nodes | Blender Lab analysis/documentation examples; Sandraschi Geometry Nodes operations | `modules/geometry_nodes` | New FRD and graph contract; Blender Lab source is GPL reference-only. |
+| Geometry Nodes | Blender Lab analysis/documentation examples; Sandraschi Geometry Nodes operations | `modules/geometry` | New FRD and graph contract; Blender Lab source is GPL reference-only. |
 | Animation/keyframes | Djeada script library and Sandraschi animation examples | `modules/animation` | Reimplement against Arwaky action schemas and gateway protocols. |
 | Mesh/edit/sculpt | Sandraschi mesh/sculpt capabilities | `modules/mesh` | Extract only internal Blender semantics; provider/dashboard code is out of scope. |
 | Compositor | Sandraschi compositor operations | `modules/compositor` | New node graph contract and render integration. |

@@ -1,8 +1,8 @@
-# BACKLOG — geometry_nodes
+# BACKLOG — geometry
 
 ## Progress Overview
 
-Progress tracking for the geometry_nodes module. Entries mirror the functional requirements in [FRD.md](FRD.md); status vocabulary is defined in the root [ROADMAP.md](../../ROADMAP.md).
+Progress tracking for the geometry module. Entries mirror the functional requirements in [FRD.md](FRD.md); status vocabulary is defined in the root [ROADMAP.md](../../ROADMAP.md).
 
 ## Backlog Status
 

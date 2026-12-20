@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from modules.geometry_nodes.src.agent_geometry_nodes_orchestrator import GeometryNodesOrchestrator
-from modules.geometry_nodes.src.capabilities_geometry_nodes_executor import GeometryNodesExecutor
+from modules.geometry.src.agent_geometry_nodes_orchestrator import GeometryNodesOrchestrator
+from modules.geometry.src.capabilities_geometry_nodes_executor import GeometryNodesExecutor
 
 
 class GeometryNodesContainer:

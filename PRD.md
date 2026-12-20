@@ -281,7 +281,7 @@ The gateway capability set is implemented in `modules/gateway/` behind contract 
 | Blender artist | geometry_nodes operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
 #### Proposed Solution
 
-The geometry_nodes capability set is implemented in `modules/geometry_nodes/` behind contract protocols and dispatched through the validated action catalog.
+The geometry_nodes capability set is implemented in `modules/geometry/` behind contract protocols and dispatched through the validated action catalog.
 #### Main User Flow
 
 1. The client calls the canonical action for geometry_nodes through `execute_command` or the CLI.

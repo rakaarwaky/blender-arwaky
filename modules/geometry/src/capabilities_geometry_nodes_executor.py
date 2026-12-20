@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from modules.geometry_nodes.src.taxonomy_geometry_nodes_vo import (
+from modules.geometry.src.taxonomy_geometry_nodes_vo import (
     GeometryNodeGroupVO,
     GeometryNodeLinkVO,
     GeometryNodeMutationVO,
