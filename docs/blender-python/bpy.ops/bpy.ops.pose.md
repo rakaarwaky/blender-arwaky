@@ -2,886 +2,865 @@
 
 # Pose Operators
 
-   bpy.ops.pose.armature_apply(*, selected=False) 
+`bpy.ops.pose.armature_apply(*, selected=False)`
 
 Apply the current pose as the new rest pose
 
-  Parameters: 
+**Parameters:**
 
-selected (bool) – Selected Only, Only apply the selected bones (with propagation to children) (optional)
+**selected** (*bool*) – Selected Only, Only apply the selected bones (with propagation to children) (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.autoside_names(*, axis='XAXIS') 
+`bpy.ops.pose.autoside_names(*, axis='XAXIS')`
 
 Automatically renames the selected bones according to which side of the target axis they fall on
 
-  Parameters: 
+**Parameters:**
 
-axis (Literal['XAXIS', 'YAXIS', 'ZAXIS']) – 
+**axis** (*Literal**[**'XAXIS'**, **'YAXIS'**, **'ZAXIS'**]*) –
 
 Axis, Axis to tag names with (optional)
 
-  
-- `XAXIS` X-Axis – Left/Right. 
-- `YAXIS` Y-Axis – Front/Back. 
+- `XAXIS` X-Axis – Left/Right.
+- `YAXIS` Y-Axis – Front/Back.
 - `ZAXIS` Z-Axis – Top/Bottom.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.blend_to_neighbor(*, factor=0.5, prev_frame=0, next_frame=0, channels='ALL', axis_lock='FREE') 
+`bpy.ops.pose.blend_to_neighbor(*, factor=0.5, prev_frame=0, next_frame=0, channels='ALL', axis_lock='FREE')`
 
 Blend from current position to previous or next keyframe
 
-  Parameters:  
-- factor (float) – Factor, Weighting factor for which keyframe is favored more (in [0, 1], optional) 
-- prev_frame (int) – Previous Keyframe, Frame number of keyframe immediately before the current frame (in [-1048574, 1048574], optional) 
-- next_frame (int) – Next Keyframe, Frame number of keyframe immediately after the current frame (in [-1048574, 1048574], optional) 
-- channels (Literal['ALL', 'LOC', 'ROT', 'SIZE', 'BBONE', 'CUSTOM']) – 
+**Parameters:**
+- **factor** (*float*) – Factor, Weighting factor for which keyframe is favored more (in [0, 1], optional)
+- **prev_frame** (*int*) – Previous Keyframe, Frame number of keyframe immediately before the current frame (in [-1048574, 1048574], optional)
+- **next_frame** (*int*) – Next Keyframe, Frame number of keyframe immediately after the current frame (in [-1048574, 1048574], optional)
+- **channels** (*Literal**[**'ALL'**, **'LOC'**, **'ROT'**, **'SIZE'**, **'BBONE'**, **'CUSTOM'**]*) – Channels, Set of properties that are affected (optional)
+  - `ALL` All Properties – All properties, including transforms, bendy bone shape, and custom properties.
+  - `LOC` Location – Location only.
+  - `ROT` Rotation – Rotation only.
+  - `SIZE` Scale – Scale only.
+  - `BBONE` Bendy Bone – Bendy Bone shape properties.
+  - `CUSTOM` Custom Properties – Custom properties.
 
-Channels, Set of properties that are affected (optional)
+- **axis_lock** (*Literal**[**'FREE'**, **'X'**, **'Y'**, **'Z'**]*) – Axis Lock, Transform axis to restrict effects to (optional)
+  - `FREE` Free – All axes are affected.
+  - `X` X – Only X-axis transforms are affected.
+  - `Y` Y – Only Y-axis transforms are affected.
+  - `Z` Z – Only Z-axis transforms are affected.
 
-  
-- `ALL` All Properties – All properties, including transforms, bendy bone shape, and custom properties. 
-- `LOC` Location – Location only. 
-- `ROT` Rotation – Rotation only. 
-- `SIZE` Scale – Scale only. 
-- `BBONE` Bendy Bone – Bendy Bone shape properties. 
-- `CUSTOM` Custom Properties – Custom properties. 
-- axis_lock (Literal['FREE', 'X', 'Y', 'Z']) – 
-
-Axis Lock, Transform axis to restrict effects to (optional)
-
-  
-- `FREE` Free – All axes are affected. 
-- `X` X – Only X-axis transforms are affected. 
-- `Y` Y – Only Y-axis transforms are affected. 
-- `Z` Z – Only Z-axis transforms are affected.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.blend_with_rest(*, factor=0.5, prev_frame=0, next_frame=0, channels='ALL', axis_lock='FREE') 
+`bpy.ops.pose.blend_with_rest(*, factor=0.5, prev_frame=0, next_frame=0, channels='ALL', axis_lock='FREE')`
 
 Make the current pose more similar to, or further away from, the rest pose
 
-  Parameters:  
-- factor (float) – Factor, Weighting factor for which keyframe is favored more (in [0, 1], optional) 
-- prev_frame (int) – Previous Keyframe, Frame number of keyframe immediately before the current frame (in [-1048574, 1048574], optional) 
-- next_frame (int) – Next Keyframe, Frame number of keyframe immediately after the current frame (in [-1048574, 1048574], optional) 
-- channels (Literal['ALL', 'LOC', 'ROT', 'SIZE', 'BBONE', 'CUSTOM']) – 
+**Parameters:**
+- **factor** (*float*) – Factor, Weighting factor for which keyframe is favored more (in [0, 1], optional)
+- **prev_frame** (*int*) – Previous Keyframe, Frame number of keyframe immediately before the current frame (in [-1048574, 1048574], optional)
+- **next_frame** (*int*) – Next Keyframe, Frame number of keyframe immediately after the current frame (in [-1048574, 1048574], optional)
+- **channels** (*Literal**[**'ALL'**, **'LOC'**, **'ROT'**, **'SIZE'**, **'BBONE'**, **'CUSTOM'**]*) – Channels, Set of properties that are affected (optional)
+  - `ALL` All Properties – All properties, including transforms, bendy bone shape, and custom properties.
+  - `LOC` Location – Location only.
+  - `ROT` Rotation – Rotation only.
+  - `SIZE` Scale – Scale only.
+  - `BBONE` Bendy Bone – Bendy Bone shape properties.
+  - `CUSTOM` Custom Properties – Custom properties.
 
-Channels, Set of properties that are affected (optional)
+- **axis_lock** (*Literal**[**'FREE'**, **'X'**, **'Y'**, **'Z'**]*) – Axis Lock, Transform axis to restrict effects to (optional)
+  - `FREE` Free – All axes are affected.
+  - `X` X – Only X-axis transforms are affected.
+  - `Y` Y – Only Y-axis transforms are affected.
+  - `Z` Z – Only Z-axis transforms are affected.
 
-  
-- `ALL` All Properties – All properties, including transforms, bendy bone shape, and custom properties. 
-- `LOC` Location – Location only. 
-- `ROT` Rotation – Rotation only. 
-- `SIZE` Scale – Scale only. 
-- `BBONE` Bendy Bone – Bendy Bone shape properties. 
-- `CUSTOM` Custom Properties – Custom properties. 
-- axis_lock (Literal['FREE', 'X', 'Y', 'Z']) – 
-
-Axis Lock, Transform axis to restrict effects to (optional)
-
-  
-- `FREE` Free – All axes are affected. 
-- `X` X – Only X-axis transforms are affected. 
-- `Y` Y – Only Y-axis transforms are affected. 
-- `Z` Z – Only Z-axis transforms are affected.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.breakdown(*, factor=0.5, prev_frame=0, next_frame=0, channels='ALL', axis_lock='FREE') 
+`bpy.ops.pose.breakdown(*, factor=0.5, prev_frame=0, next_frame=0, channels='ALL', axis_lock='FREE')`
 
 Create a suitable breakdown pose on the current frame
 
-  Parameters:  
-- factor (float) – Factor, Weighting factor for which keyframe is favored more (in [0, 1], optional) 
-- prev_frame (int) – Previous Keyframe, Frame number of keyframe immediately before the current frame (in [-1048574, 1048574], optional) 
-- next_frame (int) – Next Keyframe, Frame number of keyframe immediately after the current frame (in [-1048574, 1048574], optional) 
-- channels (Literal['ALL', 'LOC', 'ROT', 'SIZE', 'BBONE', 'CUSTOM']) – 
+**Parameters:**
+- **factor** (*float*) – Factor, Weighting factor for which keyframe is favored more (in [0, 1], optional)
+- **prev_frame** (*int*) – Previous Keyframe, Frame number of keyframe immediately before the current frame (in [-1048574, 1048574], optional)
+- **next_frame** (*int*) – Next Keyframe, Frame number of keyframe immediately after the current frame (in [-1048574, 1048574], optional)
+- **channels** (*Literal**[**'ALL'**, **'LOC'**, **'ROT'**, **'SIZE'**, **'BBONE'**, **'CUSTOM'**]*) – Channels, Set of properties that are affected (optional)
+  - `ALL` All Properties – All properties, including transforms, bendy bone shape, and custom properties.
+  - `LOC` Location – Location only.
+  - `ROT` Rotation – Rotation only.
+  - `SIZE` Scale – Scale only.
+  - `BBONE` Bendy Bone – Bendy Bone shape properties.
+  - `CUSTOM` Custom Properties – Custom properties.
 
-Channels, Set of properties that are affected (optional)
+- **axis_lock** (*Literal**[**'FREE'**, **'X'**, **'Y'**, **'Z'**]*) – Axis Lock, Transform axis to restrict effects to (optional)
+  - `FREE` Free – All axes are affected.
+  - `X` X – Only X-axis transforms are affected.
+  - `Y` Y – Only Y-axis transforms are affected.
+  - `Z` Z – Only Z-axis transforms are affected.
 
-  
-- `ALL` All Properties – All properties, including transforms, bendy bone shape, and custom properties. 
-- `LOC` Location – Location only. 
-- `ROT` Rotation – Rotation only. 
-- `SIZE` Scale – Scale only. 
-- `BBONE` Bendy Bone – Bendy Bone shape properties. 
-- `CUSTOM` Custom Properties – Custom properties. 
-- axis_lock (Literal['FREE', 'X', 'Y', 'Z']) – 
-
-Axis Lock, Transform axis to restrict effects to (optional)
-
-  
-- `FREE` Free – All axes are affected. 
-- `X` X – Only X-axis transforms are affected. 
-- `Y` Y – Only Y-axis transforms are affected. 
-- `Z` Z – Only Z-axis transforms are affected.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.constraint_add(*, type='CHILD_OF') 
+`bpy.ops.pose.constraint_add(*, type='CHILD_OF')`
 
 Add a constraint to the active bone
 
-  Parameters: 
+**Parameters:**
 
-type (Literal[[Constraint Type Items](bpy_types_enum_items/constraint_type_items.html#rna-enum-constraint-type-items)]) – Type, (optional)
+**type** (Literal[[Constraint Type Items](bpy_types_enum_items/constraint_type_items.html#rna-enum-constraint-type-items)]) – Type, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.constraint_add_with_targets(*, type='CHILD_OF') 
+`bpy.ops.pose.constraint_add_with_targets(*, type='CHILD_OF')`
 
 Add a constraint to the active bone, with target (where applicable) set to the selected Objects/Bones
 
-  Parameters: 
+**Parameters:**
 
-type (Literal[[Constraint Type Items](bpy_types_enum_items/constraint_type_items.html#rna-enum-constraint-type-items)]) – Type, (optional)
+**type** (Literal[[Constraint Type Items](bpy_types_enum_items/constraint_type_items.html#rna-enum-constraint-type-items)]) – Type, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.constraints_clear() 
+`bpy.ops.pose.constraints_clear()`
 
 Clear all constraints from the selected bones
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.constraints_copy() 
+`bpy.ops.pose.constraints_copy()`
 
 Copy constraints to other selected bones
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.copy() 
+`bpy.ops.pose.copy()`
 
 Copy the current pose of the selected bones to the internal clipboard
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.flip_names(*, do_strip_numbers=False) 
+`bpy.ops.pose.flip_names(*, do_strip_numbers=False)`
 
 Flips (and corrects) the axis suffixes of the names of selected bones
 
-  Parameters: 
+**Parameters:**
 
-do_strip_numbers (bool) – Strip Numbers, Try to remove right-most dot-number from flipped names.Warning: May result in incoherent naming in some cases(optional)
+**do_strip_numbers** (*bool*) – Strip Numbers, Try to remove right-most dot-number from flipped names.Warning: May result in incoherent naming in some cases(optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.hide(*, unselected=False) 
+`bpy.ops.pose.hide(*, unselected=False)`
 
 Tag selected bones to not be visible in Pose Mode
 
-  Parameters: 
+**Parameters:**
 
-unselected (bool) – Unselected, (optional)
+**unselected** (*bool*) – Unselected, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.ik_add(*, with_targets=True) 
+`bpy.ops.pose.ik_add(*, with_targets=True)`
 
 Add an IK Constraint to the active Bone. The target can be a selected bone or object
 
-  Parameters: 
+**Parameters:**
 
-with_targets (bool) – With Targets, Assign IK Constraint with targets derived from the select bones/objects (optional)
+**with_targets** (*bool*) – With Targets, Assign IK Constraint with targets derived from the select bones/objects (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.ik_clear() 
+`bpy.ops.pose.ik_clear()`
 
 Remove all IK Constraints from selected bones
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.loc_clear() 
+`bpy.ops.pose.loc_clear()`
 
 Reset locations of selected bones to their default values
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.paste(*, flipped=False, selected_mask=False) 
+`bpy.ops.pose.paste(*, flipped=False, selected_mask=False, factor=1.0)`
 
 Paste the stored pose on to the current pose
 
-  Parameters:  
-- flipped (bool) – Flipped on X-Axis, Paste the stored pose flipped on to current pose (optional) 
-- selected_mask (bool) – On Selected Only, Only paste the stored pose on to selected bones in the current pose (optional)   Returns: 
+**Parameters:**
+- **flipped** (*bool*) – Flipped on X-Axis, Paste the stored pose flipped on to current pose (optional)
+- **selected_mask** (*bool*) – On Selected Only, Only paste the stored pose on to selected bones in the current pose (optional)
+- **factor** (*float*) – Factor, Blends the current pose to the pose to paste. At 1, the pasted pose completely overwrites the current pose (in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.paths_calculate(*, display_type='RANGE', range='SCENE', bake_location='HEADS') 
+`bpy.ops.pose.paths_calculate(*, display_type='RANGE', range='SCENE', bake_location='HEADS')`
 
 Calculate paths for the selected bones
 
-  Parameters:  
-- display_type (Literal[[Motionpath Display Type Items](bpy_types_enum_items/motionpath_display_type_items.html#rna-enum-motionpath-display-type-items)]) – Display Type, (optional) 
-- range (Literal[[Motionpath Range Items](bpy_types_enum_items/motionpath_range_items.html#rna-enum-motionpath-range-items)]) – Computation Range, (optional) 
-- bake_location (Literal[[Motionpath Bake Location Items](bpy_types_enum_items/motionpath_bake_location_items.html#rna-enum-motionpath-bake-location-items)]) – Bake Location, Which point on the bones is used when calculating paths (optional)   Returns: 
+**Parameters:**
+- **display_type** (Literal[[Motionpath Display Type Items](bpy_types_enum_items/motionpath_display_type_items.html#rna-enum-motionpath-display-type-items)]) – Display Type, (optional)
+- **range** (Literal[[Motionpath Range Items](bpy_types_enum_items/motionpath_range_items.html#rna-enum-motionpath-range-items)]) – Computation Range, (optional)
+- **bake_location** (Literal[[Motionpath Bake Location Items](bpy_types_enum_items/motionpath_bake_location_items.html#rna-enum-motionpath-bake-location-items)]) – Bake Location, Which point on the bones is used when calculating paths (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.paths_clear(*, only_selected=False) 
+`bpy.ops.pose.paths_clear(*, only_selected=False)`
 
 Undocumented, consider [contributing](https://developer.blender.org/).
 
-  Parameters: 
+**Parameters:**
 
-only_selected (bool) – Only Selected, Only clear motion paths of selected bones (optional)
+**only_selected** (*bool*) – Only Selected, Only clear motion paths of selected bones (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.paths_range_update() 
+`bpy.ops.pose.paths_range_update()`
 
 Update frame range for motion paths from the Scene’s current frame range
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.paths_update() 
+`bpy.ops.pose.paths_update()`
 
 Recalculate paths for bones that already have them
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.propagate(*, mode='NEXT_KEY', end_frame=250.0) 
+`bpy.ops.pose.propagate(*, mode='NEXT_KEY', end_frame=250.0)`
 
 Copy selected aspects of the current pose to subsequent poses already keyframed
 
-  Parameters:  
-- mode (Literal['NEXT_KEY', 'LAST_KEY', 'BEFORE_FRAME', 'BEFORE_END', 'SELECTED_KEYS', 'SELECTED_MARKERS']) – 
+**Parameters:**
+- **mode** (*Literal**[**'NEXT_KEY'**, **'LAST_KEY'**, **'BEFORE_FRAME'**, **'BEFORE_END'**, **'SELECTED_KEYS'**, **'SELECTED_MARKERS'**]*) – Terminate Mode, Method used to determine when to stop propagating pose to keyframes (optional)
+  - `NEXT_KEY` To Next Keyframe – Propagate pose to first keyframe following the current frame only.
+  - `LAST_KEY` To Last Keyframe – Propagate pose to the last keyframe only (i.e. making action cyclic).
+  - `BEFORE_FRAME` Before Frame – Propagate pose to all keyframes between current frame and ‘Frame’ property.
+  - `BEFORE_END` Before Last Keyframe – Propagate pose to all keyframes from current frame until no more are found.
+  - `SELECTED_KEYS` On Selected Keyframes – Propagate pose to all selected keyframes.
+  - `SELECTED_MARKERS` On Selected Markers – Propagate pose to all keyframes occurring on frames with Scene Markers after the current frame.
 
-Terminate Mode, Method used to determine when to stop propagating pose to keyframes (optional)
+- **end_frame** (*float*) – End Frame, Frame to stop propagating frames to (for ‘Before Frame’ mode) (in [1.17549e-38, inf], optional)
 
-  
-- `NEXT_KEY` To Next Keyframe – Propagate pose to first keyframe following the current frame only. 
-- `LAST_KEY` To Last Keyframe – Propagate pose to the last keyframe only (i.e. making action cyclic). 
-- `BEFORE_FRAME` Before Frame – Propagate pose to all keyframes between current frame and ‘Frame’ property. 
-- `BEFORE_END` Before Last Keyframe – Propagate pose to all keyframes from current frame until no more are found. 
-- `SELECTED_KEYS` On Selected Keyframes – Propagate pose to all selected keyframes. 
-- `SELECTED_MARKERS` On Selected Markers – Propagate pose to all keyframes occurring on frames with Scene Markers after the current frame. 
-- end_frame (float) – End Frame, Frame to stop propagating frames to (for ‘Before Frame’ mode) (in [1.17549e-38, inf], optional)   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.push(*, factor=0.5, prev_frame=0, next_frame=0, channels='ALL', axis_lock='FREE') 
+`bpy.ops.pose.push(*, factor=0.5, prev_frame=0, next_frame=0, channels='ALL', axis_lock='FREE')`
 
 Exaggerate the current pose in regards to the breakdown pose
 
-  Parameters:  
-- factor (float) – Factor, Weighting factor for which keyframe is favored more (in [0, 1], optional) 
-- prev_frame (int) – Previous Keyframe, Frame number of keyframe immediately before the current frame (in [-1048574, 1048574], optional) 
-- next_frame (int) – Next Keyframe, Frame number of keyframe immediately after the current frame (in [-1048574, 1048574], optional) 
-- channels (Literal['ALL', 'LOC', 'ROT', 'SIZE', 'BBONE', 'CUSTOM']) – 
+**Parameters:**
+- **factor** (*float*) – Factor, Weighting factor for which keyframe is favored more (in [0, 1], optional)
+- **prev_frame** (*int*) – Previous Keyframe, Frame number of keyframe immediately before the current frame (in [-1048574, 1048574], optional)
+- **next_frame** (*int*) – Next Keyframe, Frame number of keyframe immediately after the current frame (in [-1048574, 1048574], optional)
+- **channels** (*Literal**[**'ALL'**, **'LOC'**, **'ROT'**, **'SIZE'**, **'BBONE'**, **'CUSTOM'**]*) – Channels, Set of properties that are affected (optional)
+  - `ALL` All Properties – All properties, including transforms, bendy bone shape, and custom properties.
+  - `LOC` Location – Location only.
+  - `ROT` Rotation – Rotation only.
+  - `SIZE` Scale – Scale only.
+  - `BBONE` Bendy Bone – Bendy Bone shape properties.
+  - `CUSTOM` Custom Properties – Custom properties.
 
-Channels, Set of properties that are affected (optional)
+- **axis_lock** (*Literal**[**'FREE'**, **'X'**, **'Y'**, **'Z'**]*) – Axis Lock, Transform axis to restrict effects to (optional)
+  - `FREE` Free – All axes are affected.
+  - `X` X – Only X-axis transforms are affected.
+  - `Y` Y – Only Y-axis transforms are affected.
+  - `Z` Z – Only Z-axis transforms are affected.
 
-  
-- `ALL` All Properties – All properties, including transforms, bendy bone shape, and custom properties. 
-- `LOC` Location – Location only. 
-- `ROT` Rotation – Rotation only. 
-- `SIZE` Scale – Scale only. 
-- `BBONE` Bendy Bone – Bendy Bone shape properties. 
-- `CUSTOM` Custom Properties – Custom properties. 
-- axis_lock (Literal['FREE', 'X', 'Y', 'Z']) – 
-
-Axis Lock, Transform axis to restrict effects to (optional)
-
-  
-- `FREE` Free – All axes are affected. 
-- `X` X – Only X-axis transforms are affected. 
-- `Y` Y – Only Y-axis transforms are affected. 
-- `Z` Z – Only Z-axis transforms are affected.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.quaternions_flip() 
+`bpy.ops.pose.quaternions_flip()`
 
 Flip quaternion values to achieve desired rotations, while maintaining the same orientations
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.relax(*, factor=0.5, prev_frame=0, next_frame=0, channels='ALL', axis_lock='FREE') 
+`bpy.ops.pose.relax(*, factor=0.5, prev_frame=0, next_frame=0, channels='ALL', axis_lock='FREE')`
 
 Make the current pose more similar to its breakdown pose
 
-  Parameters:  
-- factor (float) – Factor, Weighting factor for which keyframe is favored more (in [0, 1], optional) 
-- prev_frame (int) – Previous Keyframe, Frame number of keyframe immediately before the current frame (in [-1048574, 1048574], optional) 
-- next_frame (int) – Next Keyframe, Frame number of keyframe immediately after the current frame (in [-1048574, 1048574], optional) 
-- channels (Literal['ALL', 'LOC', 'ROT', 'SIZE', 'BBONE', 'CUSTOM']) – 
+**Parameters:**
+- **factor** (*float*) – Factor, Weighting factor for which keyframe is favored more (in [0, 1], optional)
+- **prev_frame** (*int*) – Previous Keyframe, Frame number of keyframe immediately before the current frame (in [-1048574, 1048574], optional)
+- **next_frame** (*int*) – Next Keyframe, Frame number of keyframe immediately after the current frame (in [-1048574, 1048574], optional)
+- **channels** (*Literal**[**'ALL'**, **'LOC'**, **'ROT'**, **'SIZE'**, **'BBONE'**, **'CUSTOM'**]*) – Channels, Set of properties that are affected (optional)
+  - `ALL` All Properties – All properties, including transforms, bendy bone shape, and custom properties.
+  - `LOC` Location – Location only.
+  - `ROT` Rotation – Rotation only.
+  - `SIZE` Scale – Scale only.
+  - `BBONE` Bendy Bone – Bendy Bone shape properties.
+  - `CUSTOM` Custom Properties – Custom properties.
 
-Channels, Set of properties that are affected (optional)
+- **axis_lock** (*Literal**[**'FREE'**, **'X'**, **'Y'**, **'Z'**]*) – Axis Lock, Transform axis to restrict effects to (optional)
+  - `FREE` Free – All axes are affected.
+  - `X` X – Only X-axis transforms are affected.
+  - `Y` Y – Only Y-axis transforms are affected.
+  - `Z` Z – Only Z-axis transforms are affected.
 
-  
-- `ALL` All Properties – All properties, including transforms, bendy bone shape, and custom properties. 
-- `LOC` Location – Location only. 
-- `ROT` Rotation – Rotation only. 
-- `SIZE` Scale – Scale only. 
-- `BBONE` Bendy Bone – Bendy Bone shape properties. 
-- `CUSTOM` Custom Properties – Custom properties. 
-- axis_lock (Literal['FREE', 'X', 'Y', 'Z']) – 
-
-Axis Lock, Transform axis to restrict effects to (optional)
-
-  
-- `FREE` Free – All axes are affected. 
-- `X` X – Only X-axis transforms are affected. 
-- `Y` Y – Only Y-axis transforms are affected. 
-- `Z` Z – Only Z-axis transforms are affected.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.reveal(*, select=True) 
+`bpy.ops.pose.reveal(*, select=True)`
 
 Reveal all bones hidden in Pose Mode
 
-  Parameters: 
+**Parameters:**
 
-select (bool) – Select, (optional)
+**select** (*bool*) – Select, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.rot_clear() 
+`bpy.ops.pose.rot_clear()`
 
 Reset rotations of selected bones to their default values
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.rotation_mode_set(*, type='QUATERNION') 
+`bpy.ops.pose.rotation_mode_set(*, type='QUATERNION')`
 
 Set the rotation representation used by selected bones
 
-  Parameters: 
+**Parameters:**
 
-type (Literal[[Object Rotation Mode Items](bpy_types_enum_items/object_rotation_mode_items.html#rna-enum-object-rotation-mode-items)]) – Rotation Mode, (optional)
+**type** (Literal[[Object Rotation Mode Items](bpy_types_enum_items/object_rotation_mode_items.html#rna-enum-object-rotation-mode-items)]) – Rotation Mode, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.scale_clear() 
+`bpy.ops.pose.scale_clear()`
 
 Reset scaling of selected bones to their default values
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.select_all(*, action='TOGGLE') 
+`bpy.ops.pose.select_all(*, action='TOGGLE')`
 
 Toggle selection status of all bones
 
-  Parameters: 
+**Parameters:**
 
-action (Literal['TOGGLE', 'SELECT', 'DESELECT', 'INVERT']) – 
+**action** (*Literal**[**'TOGGLE'**, **'SELECT'**, **'DESELECT'**, **'INVERT'**]*) –
 
 Action, Selection action to execute (optional)
 
-  
-- `TOGGLE` Toggle – Toggle selection for all elements. 
-- `SELECT` Select – Select all elements. 
-- `DESELECT` Deselect – Deselect all elements. 
+- `TOGGLE` Toggle – Toggle selection for all elements.
+- `SELECT` Select – Select all elements.
+- `DESELECT` Deselect – Deselect all elements.
 - `INVERT` Invert – Invert selection of all elements.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.select_constraint_target() 
+`bpy.ops.pose.select_constraint_target()`
 
 Select bones used as targets for the currently selected bones
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.select_grouped(*, extend=False, type='COLLECTION') 
+`bpy.ops.pose.select_grouped(*, extend=False, type='COLLECTION')`
 
 Select all visible bones grouped by similar properties
 
-  Parameters:  
-- extend (bool) – Extend, Extend selection instead of deselecting everything first (optional) 
-- type (Literal['COLLECTION', 'COLOR', 'KEYINGSET', 'CHILDREN', 'CHILDREN_IMMEDIATE', 'PARENT', 'SIBLINGS']) – 
+**Parameters:**
+- **extend** (*bool*) – Extend, Extend selection instead of deselecting everything first (optional)
+- **type** (*Literal**[**'COLLECTION'**, **'COLOR'**, **'KEYINGSET'**, **'CHILDREN'**, **'CHILDREN_IMMEDIATE'**, **'PARENT'**, **'SIBLINGS'**]*) – Type, (optional)
+  - `COLLECTION` Collection – Same collections as the active bone.
+  - `COLOR` Color – Same color as the active bone.
+  - `KEYINGSET` Keying Set – All bones affected by active Keying Set.
+  - `CHILDREN` Children – Select all children of currently selected bones.
+  - `CHILDREN_IMMEDIATE` Immediate Children – Select direct children of currently selected bones.
+  - `PARENT` Parents – Select the parents of currently selected bones.
+  - `SIBLINGS` Siblings – Select all bones that have the same parent as currently selected bones.
 
-Type, (optional)
-
-  
-- `COLLECTION` Collection – Same collections as the active bone. 
-- `COLOR` Color – Same color as the active bone. 
-- `KEYINGSET` Keying Set – All bones affected by active Keying Set. 
-- `CHILDREN` Children – Select all children of currently selected bones. 
-- `CHILDREN_IMMEDIATE` Immediate Children – Select direct children of currently selected bones. 
-- `PARENT` Parents – Select the parents of currently selected bones. 
-- `SIBLINGS` Siblings – Select all bones that have the same parent as currently selected bones.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.select_hierarchy(*, direction='PARENT', extend=False) 
+`bpy.ops.pose.select_hierarchy(*, direction='PARENT', extend=False)`
 
 Select immediate parent/children of selected bones
 
-  Parameters:  
-- direction (Literal['PARENT', 'CHILD']) – Direction, (optional) 
-- extend (bool) – Extend, Extend the selection (optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'PARENT'**, **'CHILD'**]*) – Direction, (optional)
+- **extend** (*bool*) – Extend, Extend the selection (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.select_linked() 
+`bpy.ops.pose.select_linked()`
 
 Select all bones linked by connected parent/child relationships from the current selection
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.select_linked_pick(*, extend=False) 
+`bpy.ops.pose.select_linked_pick(*, extend=False)`
 
 Select bones linked by connected parent/child relationships under the mouse cursor
 
-  Parameters: 
+**Parameters:**
 
-extend (bool) – Extend, Extend selection instead of deselecting everything first (optional)
+**extend** (*bool*) – Extend, Extend selection instead of deselecting everything first (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.select_mirror(*, only_active=False, extend=False) 
+`bpy.ops.pose.select_mirror(*, only_active=False, extend=False)`
 
 Mirror the bone selection
 
-  Parameters:  
-- only_active (bool) – Active Only, Only operate on the active bone (optional) 
-- extend (bool) – Extend, Extend the selection (optional)   Returns: 
+**Parameters:**
+- **only_active** (*bool*) – Active Only, Only operate on the active bone (optional)
+- **extend** (*bool*) – Extend, Extend the selection (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.select_parent() 
+`bpy.ops.pose.select_parent()`
 
 Select bones that are parents of the currently selected bones
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.selection_set_add() 
+`bpy.ops.pose.selection_set_add()`
 
 Create a new empty Selection Set
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/bone_selection_sets.py:147](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/bone_selection_sets.py#L147)
 
-      bpy.ops.pose.selection_set_add_and_assign() 
+`bpy.ops.pose.selection_set_add_and_assign()`
 
 Create a new Selection Set with the currently selected bones
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/bone_selection_sets.py:278](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/bone_selection_sets.py#L278)
 
-      bpy.ops.pose.selection_set_assign() 
+`bpy.ops.pose.selection_set_assign()`
 
 Add selected bones to Selection Set
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/bone_selection_sets.py:194](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/bone_selection_sets.py#L194)
 
-      bpy.ops.pose.selection_set_copy() 
+`bpy.ops.pose.selection_set_copy()`
 
 Copy the selected Selection Set(s) to the clipboard
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/bone_selection_sets.py:290](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/bone_selection_sets.py#L290)
 
-      bpy.ops.pose.selection_set_delete_all() 
+`bpy.ops.pose.selection_set_delete_all()`
 
 Remove all Selection Sets from this Armature
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/bone_selection_sets.py:77](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/bone_selection_sets.py#L77)
 
-      bpy.ops.pose.selection_set_deselect() 
+`bpy.ops.pose.selection_set_deselect()`
 
 Remove Selection Set bones from current selection
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/bone_selection_sets.py:261](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/bone_selection_sets.py#L261)
 
-      bpy.ops.pose.selection_set_move(*, direction='UP') 
+`bpy.ops.pose.selection_set_move(*, direction='UP')`
 
 Move the active Selection Set up/down the list of sets
 
-  Parameters: 
+**Parameters:**
 
-direction (Literal['UP', 'DOWN']) – Move Direction, Direction to move the active Selection Set: UP (default) or DOWN (optional)
+**direction** (*Literal**[**'UP'**, **'DOWN'**]*) – Move Direction, Direction to move the active Selection Set: UP (default) or DOWN (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/bone_selection_sets.py:126](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/bone_selection_sets.py#L126)
 
-      bpy.ops.pose.selection_set_paste() 
+`bpy.ops.pose.selection_set_paste()`
 
 Add new Selection Set(s) from the clipboard
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/bone_selection_sets.py:302](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/bone_selection_sets.py#L302)
 
-      bpy.ops.pose.selection_set_remove() 
+`bpy.ops.pose.selection_set_remove()`
 
 Remove a Selection Set from this Armature
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/bone_selection_sets.py:165](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/bone_selection_sets.py#L165)
 
-      bpy.ops.pose.selection_set_remove_bones() 
+`bpy.ops.pose.selection_set_remove_bones()`
 
 Remove the selected bones from all Selection Sets
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/bone_selection_sets.py:89](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/bone_selection_sets.py#L89)
 
-      bpy.ops.pose.selection_set_select(*, selection_set_index=-1) 
+`bpy.ops.pose.selection_set_select(*, selection_set_index=-1)`
 
 Select the bones from this Selection Set
 
-  Parameters: 
+**Parameters:**
 
-selection_set_index (int) – Selection Set Index, Which Selection Set to select; -1 uses the active Selection Set (in [-inf, inf], optional)
+**selection_set_index** (*int*) – Selection Set Index, Which Selection Set to select; -1 uses the active Selection Set (in [-inf, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/bone_selection_sets.py:239](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/bone_selection_sets.py#L239)
 
-      bpy.ops.pose.selection_set_unassign() 
+`bpy.ops.pose.selection_set_unassign()`
 
 Remove selected bones from Selection Set
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/bone_selection_sets.py:213](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/bone_selection_sets.py#L213)
 
-      bpy.ops.pose.transforms_clear() 
+`bpy.ops.pose.transforms_clear()`
 
 Reset location, rotation, and scaling of selected bones to their default values
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.user_transforms_clear(*, only_selected=True) 
+`bpy.ops.pose.user_transforms_clear(*, only_selected=True)`
 
 Reset pose bone transforms to keyframed state
 
-  Parameters: 
+**Parameters:**
 
-only_selected (bool) – Only Selected, Only visible/selected bones (optional)
+**only_selected** (*bool*) – Only Selected, Only visible/selected bones (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.pose.visual_transform_apply() 
+`bpy.ops.pose.visual_transform_apply()`
 
 Apply final constrained position of pose bones to their transform
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]

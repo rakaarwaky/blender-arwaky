@@ -2,211 +2,212 @@
 
 # Application Data (bpy.app)
 
- 
-
 This module contains application values that remain unchanged during runtime.
-
-  
 
 Submodules
 
-  
-- [Application Handlers (bpy.app.handlers)](bpy.app.handlers.html) 
-- [Application Translations (bpy.app.translations)](bpy.app.translations.html) 
-- [Application Icons (bpy.app.icons)](bpy.app.icons.html) 
-- [Application Timers (bpy.app.timers)](bpy.app.timers.html)     bpy.app.autoexec_fail 
+- [Application Handlers (bpy.app.handlers)](bpy.app.handlers.html)
+- [Application Translations (bpy.app.translations)](bpy.app.translations.html)
+- [Application Icons (bpy.app.icons)](bpy.app.icons.html)
+- [Application Timers (bpy.app.timers)](bpy.app.timers.html)
+
+`bpy.app.autoexec`
+
+Boolean, True when auto-execution is allowed (read-only).
+
+**Type:**
+
+bool
+
+`bpy.app.autoexec_fail`
 
 Boolean, True when auto-execution of scripts failed (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.autoexec_fail_message 
+`bpy.app.autoexec_fail_message`
 
 String, message describing the auto-execution failure (read-only).
 
-  Type: 
+**Type:**
 
 str
 
-      bpy.app.autoexec_fail_quiet 
+`bpy.app.autoexec_fail_quiet`
 
 Boolean, True when auto-execution failure should be quiet, set after the warning is shown once for the current blend file (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.binary_path 
+`bpy.app.autoexec_override`
+
+The auto-execution set by the command line, None when the preference isn’t overridden (read-only).
+
+**Type:**
+
+bool | None
+
+`bpy.app.binary_path`
 
 The location of Blender’s executable, useful for utilities that open new instances. Read-only unless Blender is built as a Python module - in this case the value is an empty string which script authors may point to a Blender binary.
 
-  Type: 
+**Type:**
 
 str
 
-      bpy.app.cachedir 
+`bpy.app.cachedir`
 
 String, the cache directory used by blender (read-only).
 
- 
-
 In rare cases the default cache directory may not be available; in this case a temporary directory is used.
 
-  Type: 
+**Type:**
 
 str
 
-      bpy.app.debug 
+`bpy.app.debug`
 
 Boolean, for debug info (started with `--debug` / `--debug-*` matching this attribute name).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.debug_depsgraph 
+`bpy.app.debug_depsgraph`
 
 Boolean, for debug info (started with `--debug` / `--debug-*` matching this attribute name).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.debug_depsgraph_build 
+`bpy.app.debug_depsgraph_build`
 
 Boolean, for debug info (started with `--debug` / `--debug-*` matching this attribute name).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.debug_depsgraph_eval 
+`bpy.app.debug_depsgraph_eval`
 
 Boolean, for debug info (started with `--debug` / `--debug-*` matching this attribute name).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.debug_depsgraph_pretty 
+`bpy.app.debug_depsgraph_pretty`
 
 Boolean, for debug info (started with `--debug` / `--debug-*` matching this attribute name).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.debug_depsgraph_tag 
+`bpy.app.debug_depsgraph_tag`
 
 Boolean, for debug info (started with `--debug` / `--debug-*` matching this attribute name).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.debug_depsgraph_time 
+`bpy.app.debug_depsgraph_time`
 
 Boolean, for debug info (started with `--debug` / `--debug-*` matching this attribute name).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.debug_events 
+`bpy.app.debug_events`
 
 Boolean, for debug info (started with `--debug` / `--debug-*` matching this attribute name).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.debug_freestyle 
+`bpy.app.debug_freestyle`
 
 Boolean, for debug info (started with `--debug` / `--debug-*` matching this attribute name).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.debug_handlers 
+`bpy.app.debug_handlers`
 
 Boolean, for debug info (started with `--debug` / `--debug-*` matching this attribute name).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.debug_io 
+`bpy.app.debug_io`
 
 Boolean, for debug info (started with `--debug` / `--debug-*` matching this attribute name).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.debug_python 
+`bpy.app.debug_python`
 
 Boolean, for debug info (started with `--debug` / `--debug-*` matching this attribute name).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.debug_simdata 
+`bpy.app.debug_simdata`
 
 Boolean, for debug info (started with `--debug` / `--debug-*` matching this attribute name).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.debug_value 
+`bpy.app.debug_value`
 
 Integer value which can be set to non-zero values for testing purposes.
 
-  Type: 
+**Type:**
 
 int
 
-      bpy.app.debug_wm 
+`bpy.app.debug_wm`
 
 Boolean, for debug info (started with `--debug` / `--debug-*` matching this attribute name).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.driver_namespace 
+`bpy.app.driver_namespace`
 
 Dictionary for drivers namespace, editable in-place, reset on file load (read-only).
 
-  Type: 
+**Type:**
 
 dict[str, Any]
 
-    File Loading & Order of Initialization
+File Loading & Order of Initialization
 
 Since drivers may be evaluated immediately after loading a blend-file it is necessary to ensure the driver name-space is initialized beforehand.
 
- 
+This can be done by registering text data-blocks to execute on startup, which executes the scripts before drivers are evaluated. See *Text -> Register* from Blender’s text editor.
 
-This can be done by registering text data-blocks to execute on startup, which executes the scripts before drivers are evaluated. See Text -> Register from Blender’s text editor.
+> **Hint:**
 
-  
+> You may prefer to use external files instead of Blender’s text-blocks. This can be done using a text-block which executes an external file.
 
-Hint
-
- 
-
-You may prefer to use external files instead of Blender’s text-blocks. This can be done using a text-block which executes an external file.
-
- 
-
-This example runs `driver_namespace.py` located in the same directory as the text-blocks blend-file:
-
- 
+> This example runs `driver_namespace.py` located in the same directory as the text-blocks blend-file:
 
 ```python
 import os
@@ -215,370 +216,360 @@ blend_dir = os.path.normpath(os.path.join(__file__, "..", ".."))
 bpy.utils.execfile(os.path.join(blend_dir, "driver_namespace.py"))
 ```
 
-  
-
 Using `__file__` ensures the text resolves to the expected path even when library-linked from another file.
-
-  
 
 Other methods of populating the drivers name-space can be made to work but tend to be error prone:
 
- 
-
 Using The `--python` command line argument to populate name-space often fails to achieve the desired goal because the initial evaluation will lookup a function that doesn’t exist yet, marking the driver as invalid - preventing further evaluation.
-
- 
 
 Populating the driver name-space before the blend-file loads also doesn’t work since opening a file clears the name-space.
 
- 
-
 It is possible to run a script via the `--python` command line argument, before the blend file. This can register a load-post handler ([`bpy.app.handlers.load_post`](bpy.app.handlers.html#bpy.app.handlers.load_post)) that initializes the name-space. While this works for background tasks it has the downside that opening the file from the file selector won’t setup the name-space.
 
-      bpy.app.online_access 
+`bpy.app.online_access`
 
 Boolean, true when internet access is allowed by Blender & 3rd party scripts (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.online_access_override 
+`bpy.app.online_access_override`
 
 Boolean, true when internet access preference is overridden by the command line (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.python_args 
+`bpy.app.python_args`
 
 Leading arguments to use when calling Python directly (via `sys.executable`). These arguments match settings Blender uses to ensure Python runs with a compatible environment (read-only).
 
-  Type: 
+**Type:**
 
 tuple[str, …]
 
-      bpy.app.render_icon_size 
+`bpy.app.render_icon_size`
 
 Reference size for icon renders (read-only).
 
-  Type: 
+**Type:**
 
 int
 
-      bpy.app.render_preview_size 
+`bpy.app.render_preview_size`
 
 Reference size for preview renders (read-only).
 
-  Type: 
+**Type:**
 
 int
 
-      bpy.app.tempdir 
+`bpy.app.tempdir`
 
 String, the temp directory used by blender (read-only).
 
-  Type: 
+**Type:**
 
 str
 
-      bpy.app.use_event_simulate 
+`bpy.app.use_event_simulate`
 
 Boolean, for application behavior (started with `--enable-*` matching this attribute name)
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.use_userpref_skip_save_on_exit 
+`bpy.app.use_userpref_skip_save_on_exit`
 
 Boolean, for application behavior (started with `--enable-*` matching this attribute name)
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.background 
+`bpy.app.background`
 
 Boolean, True when blender is running without a user interface (started with -b)
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.factory_startup 
+`bpy.app.factory_startup`
 
 Boolean, True when blender is running with –factory-startup
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.module 
+`bpy.app.module`
 
 Boolean, True when running Blender as a python module
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.portable 
+`bpy.app.portable`
 
 Boolean, True unless blender was built to reference absolute paths (on UNIX).
 
-  Type: 
+**Type:**
 
 bool
 
-      bpy.app.build_branch 
+`bpy.app.build_branch`
 
 The branch this blender instance was built from
 
-  Type: 
+**Type:**
 
 bytes
 
-      bpy.app.build_cflags 
+`bpy.app.build_cflags`
 
 C compiler flags
 
-  Type: 
+**Type:**
 
 bytes
 
-      bpy.app.build_commit_date 
+`bpy.app.build_commit_date`
 
 The date of the commit this Blender instance was built from
 
-  Type: 
+**Type:**
 
 bytes
 
-      bpy.app.build_commit_time 
+`bpy.app.build_commit_time`
 
 The time of the commit this Blender instance was built from
 
-  Type: 
+**Type:**
 
 bytes
 
-      bpy.app.build_cxxflags 
+`bpy.app.build_cxxflags`
 
 C++ compiler flags
 
-  Type: 
+**Type:**
 
 bytes
 
-      bpy.app.build_date 
+`bpy.app.build_date`
 
 The date this Blender instance was built
 
-  Type: 
+**Type:**
 
 bytes
 
-      bpy.app.build_hash 
+`bpy.app.build_hash`
 
 The commit hash this Blender instance was built with
 
-  Type: 
+**Type:**
 
 bytes
 
-      bpy.app.build_linkflags 
+`bpy.app.build_linkflags`
 
 Binary linking flags
 
-  Type: 
+**Type:**
 
 bytes
 
-      bpy.app.build_platform 
+`bpy.app.build_platform`
 
 The platform this blender instance was built for
 
-  Type: 
+**Type:**
 
 bytes
 
-      bpy.app.build_system 
+`bpy.app.build_system`
 
 Build system used
 
-  Type: 
+**Type:**
 
 bytes
 
-      bpy.app.build_time 
+`bpy.app.build_time`
 
 The time this Blender instance was built
 
-  Type: 
+**Type:**
 
 bytes
 
-      bpy.app.build_type 
+`bpy.app.build_type`
 
 The type of build (Release, Debug)
 
-  Type: 
+**Type:**
 
 bytes
 
-      bpy.app.build_commit_timestamp 
+`bpy.app.build_commit_timestamp`
 
 The unix timestamp of the commit this Blender instance was built from
 
-  Type: 
+**Type:**
 
 int
 
-      bpy.app.version_cycle 
+`bpy.app.version_cycle`
 
 The release status of this build alpha/beta/rc/release
 
-  Type: 
+**Type:**
 
 str
 
-      bpy.app.version_string 
+`bpy.app.version_string`
 
 The Blender version formatted as a string
 
-  Type: 
+**Type:**
 
 str
 
-      bpy.app.version 
+`bpy.app.version`
 
 The Blender version as a tuple of 3 numbers (major, minor, micro). eg. (4, 3, 1)
 
-  Type: 
+**Type:**
 
 tuple[int, int, int]
 
-      bpy.app.version_file 
+`bpy.app.version_file`
 
 The Blender File version, as a tuple of 3 numbers (major, minor, file sub-version), that will be used to save a .blend file. The last item in this tuple indicates the file sub-version, which is different from the release micro version (the last item of the `bpy.app.version` tuple). The file sub-version can be incremented multiple times while a Blender version is under development. This value is, and should be, used for handling compatibility changes between Blender versions
 
-  Type: 
+**Type:**
 
 tuple[int, int, int]
 
-      bpy.app.alembic 
+`bpy.app.alembic`
 
 Constant value bpy.app.alembic(supported=True, version=(1, 8, 3), version_string=’ 1, 8, 3’)
 
-  Type: 
+**Type:**
 
-alembic
+[alembic](#bpy.app.alembic)
 
-      bpy.app.build_options 
+`bpy.app.build_options`
 
-Constant value bpy.app.build_options(bullet=True, codec_avi=False, codec_ffmpeg=True, codec_sndfile=True, compositor_cpu=True, cycles=True, cycles_osl=True, freestyle=True, image_cineon=True, image_dds=True, image_hdr=True, image_openexr=True, image_openjpeg=True, image_tiff=True, image_webp=True, input_ndof=True, audaspace=True, international=True, openal=True, opensubdiv=True, sdl=False, coreaudio=False, jack=True, pulseaudio=True, wasapi=False, libmv=True, mod_oceansim=True, mod_remesh=True, io_wavefront_obj=True, io_ply=True, io_stl=True, io_fbx=True, io_gpencil=True, opencolorio=True, openmp=False, openvdb=True, alembic=True, usd=True, fluid=True, xr_openxr=True, potrace=True, pugixml=True, haru=True, experimental_features=False)
+Constant value bpy.app.build_options(bullet=True, codec_avi=False, codec_ffmpeg=True, codec_sndfile=True, compositor_cpu=True, cycles=True, cycles_osl=True, freestyle=True, image_cineon=True, image_dds=True, image_hdr=True, image_openexr=True, image_openjpeg=True, image_tiff=True, image_webp=True, input_ndof=True, audaspace=True, international=True, openal=True, opensubdiv=True, sdl=False, coreaudio=False, jack=True, pulseaudio=True, wasapi=False, libmv=True, mod_oceansim=True, mod_remesh=True, io_wavefront_obj=True, io_ply=True, io_spz=True, io_stl=True, io_fbx=True, io_gpencil=True, opencolorio=True, openmp=False, openvdb=True, alembic=True, usd=True, fluid=True, xr_openxr=True, opentimelineio=True, potrace=True, pugixml=True, haru=True, experimental_features=False)
 
-  Type: 
+**Type:**
 
-build_options
+[build_options](#bpy.app.build_options)
 
-      bpy.app.ffmpeg 
+`bpy.app.ffmpeg`
 
 Constant value bpy.app.ffmpeg(supported=True, avcodec_version=(62, 28, 100), avcodec_version_string=’62, 28, 100’, avdevice_version=(62, 3, 100), avdevice_version_string=’62, 3, 100’, avformat_version=(62, 12, 100), avformat_version_string=’62, 12, 100’, avutil_version=(60, 26, 100), avutil_version_string=’60, 26, 100’, swscale_version=(9, 5, 100), swscale_version_string=’ 9, 5, 100’)
 
-  Type: 
+**Type:**
 
-ffmpeg
+[ffmpeg](#bpy.app.ffmpeg)
 
-      bpy.app.ocio 
+`bpy.app.ocio`
 
 Constant value bpy.app.ocio(supported=True, version=(2, 5, 0), version_string=’ 2, 5, 0’)
 
-  Type: 
+**Type:**
 
-ocio
+[ocio](#bpy.app.ocio)
 
-      bpy.app.oiio 
+`bpy.app.oiio`
 
-Constant value bpy.app.oiio(supported=True, version=(3, 1, 13), version_string=’ 3, 1, 13’)
+Constant value bpy.app.oiio(supported=True, version=(3, 1, 16), version_string=’ 3, 1, 16’)
 
-  Type: 
+**Type:**
 
-oiio
+[oiio](#bpy.app.oiio)
 
-      bpy.app.opensubdiv 
+`bpy.app.opensubdiv`
 
 Constant value bpy.app.opensubdiv(supported=True, version=(3, 7, 0), version_string=’ 3, 7, 0’)
 
-  Type: 
+**Type:**
 
-opensubdiv
+[opensubdiv](#bpy.app.opensubdiv)
 
-      bpy.app.openvdb 
+`bpy.app.openvdb`
 
 Constant value bpy.app.openvdb(supported=True, version=(13, 0, 0), version_string=’13, 0, 0’)
 
-  Type: 
+**Type:**
 
-openvdb
+[openvdb](#bpy.app.openvdb)
 
-      bpy.app.sdl 
+`bpy.app.sdl`
 
 Constant value bpy.app.sdl(supported=False, version=(0, 0, 0), version_string=’Unknown’)
 
-  Type: 
+**Type:**
 
-sdl
+[sdl](#bpy.app.sdl)
 
-      bpy.app.usd 
+`bpy.app.usd`
 
-Constant value bpy.app.usd(supported=True, version=(0, 26, 3), version_string=’ 0, 26, 3’)
+Constant value bpy.app.usd(supported=True, version=(0, 26, 8), version_string=’ 0, 26, 8’)
 
-  Type: 
+**Type:**
 
-usd
+[usd](#bpy.app.usd)
 
-      bpy.app.help_text(*, all=False) 
+`bpy.app.help_text(*, all=False)`
 
 Return the help text as a string.
 
-  Parameters: 
+**Parameters:**
 
-all (bool) – Return all arguments, even those which aren’t available for the current platform.
+**all** (*bool*) – Return all arguments, even those which aren’t available for the current platform.
 
-  Returns: 
+**Returns:**
 
 Help text.
 
-  Return type: 
+**Return type:**
 
 str
 
-      bpy.app.is_job_running(job_type) 
+`bpy.app.is_job_running(job_type)`
 
 Check whether a job of the given type is running.
 
-  Parameters: 
+**Parameters:**
 
-job_type (str) – job type in [Wm Job Type Items](bpy_types_enum_items/wm_job_type_items.html#rna-enum-wm-job-type-items).
+**job_type** (*str*) – job type in [Wm Job Type Items](bpy_types_enum_items/wm_job_type_items.html#rna-enum-wm-job-type-items).
 
-  Returns: 
+**Returns:**
 
 Whether a job of the given type is currently running.
 
-  Return type: 
+**Return type:**
 
 bool
 
-      bpy.app.memory_usage_undo() 
+`bpy.app.memory_usage_undo()`
 
 Get undo memory usage information.
 
-  Returns: 
+**Returns:**
 
 Memory usage of the undo stack in bytes.
 
-  Return type: 
+**Return type:**
 
 int

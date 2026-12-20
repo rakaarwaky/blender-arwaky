@@ -2,24 +2,15 @@
 
 # Font Drawing (blf)
 
- 
-
 This module provides access to Blender’s text drawing functions.
-
-  
 
 Submodules
 
-  
-- [Font Drawing Types (blf.types)](blf.types.html)    
+- [Font Drawing Types (blf.types)](blf.types.html)
 
 ## Hello World Text Example
 
- 
-
 Example of using the blf module. For this module to work we need to use the GPU module [`gpu`](gpu.html#module-gpu) as well.
-
- 
 
 ```python
 # Import stand alone modules.
@@ -59,15 +50,9 @@ if __name__ == '__main__':
     init()
 ```
 
-    
-
 ## Drawing Text to an Image
 
- 
-
 Example showing how text can be drawn into an image. This can be done by binding an image buffer ([`imbuf`](imbuf.html#module-imbuf)) to the font’s ID.
-
- 
 
 ```python
 import blf
@@ -93,194 +78,224 @@ with blf.bind_imbuf(font_id, ibuf, display_name="sRGB"):
 imbuf.write(ibuf, filepath="/path/to/image.png")
 ```
 
-    blf.aspect(fontid, aspect) 
+`blf.aspect(fontid, aspect)`
 
 Set the aspect for drawing text.
 
-  Parameters:  
-- fontid (int) – The id of the typeface as returned by `blf.load()`, for default font use 0. 
-- aspect (float) – The aspect ratio for non-uniform scaling of text.       blf.bind_imbuf(fontid, imbuf, *, display_name=None) 
+**Parameters:**
+- **fontid** (*int*) – The id of the typeface as returned by [`blf.load()`](#blf.load), for default font use 0.
+- **aspect** (*float*) – The aspect ratio for non-uniform scaling of text.
+
+`blf.bind_imbuf(fontid, imbuf, *, display_name=None)`
 
 Context manager to draw text into an image buffer instead of the GPU’s context.
 
-  Parameters:  
-- fontid (int) – The id of the typeface as returned by `blf.load()`, for default font use 0. 
-- imbuf ([`imbuf.types.ImBuf`](imbuf.types.html#imbuf.types.ImBuf)) – The image to draw into. 
-- display_name (str | None) – Ignored (formerly a color-space transform name), kept for backwards compatibility.   Returns: 
+**Parameters:**
+- **fontid** (*int*) – The id of the typeface as returned by [`blf.load()`](#blf.load), for default font use 0.
+- **imbuf** ([`imbuf.types.ImBuf`](imbuf.types.html#imbuf.types.ImBuf)) – The image to draw into.
+- **display_name** (*str** | **None*) – Ignored (formerly a color-space transform name), kept for backwards compatibility.
+
+**Returns:**
 
 The BLF ImBuf context manager.
 
-  Return type: 
+**Return type:**
 
 [`blf.types.BLFImBufContext`](blf.types.html#blf.types.BLFImBufContext)
 
-      blf.clipping(fontid, xmin, ymin, xmax, ymax) 
+`blf.clipping(fontid, xmin, ymin, xmax, ymax)`
 
-Set the clipping, enable/disable using `CLIPPING`.
+Set the clipping, enable/disable using [`CLIPPING`](#blf.CLIPPING).
 
-  Parameters:  
-- fontid (int) – The id of the typeface as returned by `blf.load()`, for default font use 0. 
-- xmin (float) – Left edge of the clipping rectangle. 
-- ymin (float) – Bottom edge of the clipping rectangle. 
-- xmax (float) – Right edge of the clipping rectangle. 
-- ymax (float) – Top edge of the clipping rectangle.       blf.color(fontid, r, g, b, a) 
+**Parameters:**
+- **fontid** (*int*) – The id of the typeface as returned by [`blf.load()`](#blf.load), for default font use 0.
+- **xmin** (*float*) – Left edge of the clipping rectangle.
+- **ymin** (*float*) – Bottom edge of the clipping rectangle.
+- **xmax** (*float*) – Right edge of the clipping rectangle.
+- **ymax** (*float*) – Top edge of the clipping rectangle.
+
+`blf.color(fontid, r, g, b, a)`
 
 Set the color for drawing text.
 
-  Parameters:  
-- fontid (int) – The id of the typeface as returned by `blf.load()`, for default font use 0. 
-- r (float) – Red channel 0.0 - 1.0. 
-- g (float) – Green channel 0.0 - 1.0. 
-- b (float) – Blue channel 0.0 - 1.0. 
-- a (float) – Alpha channel 0.0 - 1.0.       blf.dimensions(fontid, text) 
+**Parameters:**
+- **fontid** (*int*) – The id of the typeface as returned by [`blf.load()`](#blf.load), for default font use 0.
+- **r** (*float*) – Red channel 0.0 - 1.0.
+- **g** (*float*) – Green channel 0.0 - 1.0.
+- **b** (*float*) – Blue channel 0.0 - 1.0.
+- **a** (*float*) – Alpha channel 0.0 - 1.0.
+
+`blf.dimensions(fontid, text)`
 
 Return the width and height of the text.
 
-  Parameters:  
-- fontid (int) – The id of the typeface as returned by `blf.load()`, for default font use 0. 
-- text (str) – The text to measure.   Returns: 
+**Parameters:**
+- **fontid** (*int*) – The id of the typeface as returned by [`blf.load()`](#blf.load), for default font use 0.
+- **text** (*str*) – The text to measure.
+
+**Returns:**
 
 The width and height of the text.
 
-  Return type: 
+**Return type:**
 
 tuple[float, float]
 
-      blf.disable(fontid, option) 
+`blf.disable(fontid, option)`
 
 Disable a font drawing option.
 
-  Parameters:  
-- fontid (int) – The id of the typeface as returned by `blf.load()`, for default font use 0. 
-- option (int) – One of `ROTATION`, `CLIPPING`, `SHADOW`, `MONOCHROME` or `WORD_WRAP`.       blf.draw(fontid, text) 
+**Parameters:**
+- **fontid** (*int*) – The id of the typeface as returned by [`blf.load()`](#blf.load), for default font use 0.
+- **option** (*int*) – One of [`ROTATION`](#blf.ROTATION), [`CLIPPING`](#blf.CLIPPING), [`SHADOW`](#blf.SHADOW), [`MONOCHROME`](#blf.MONOCHROME) or [`WORD_WRAP`](#blf.WORD_WRAP).
+
+`blf.draw(fontid, text)`
 
 Draw text in the current context.
 
-  Parameters:  
-- fontid (int) – The id of the typeface as returned by `blf.load()`, for default font use 0. 
-- text (str) – The text to draw.       blf.draw_buffer(fontid, text) 
+**Parameters:**
+- **fontid** (*int*) – The id of the typeface as returned by [`blf.load()`](#blf.load), for default font use 0.
+- **text** (*str*) – The text to draw.
 
-Draw text into the image buffer bound via `blf.bind_imbuf()`.
+`blf.draw_buffer(fontid, text)`
 
-  Parameters:  
-- fontid (int) – The id of the typeface as returned by `blf.load()`, for default font use 0. 
-- text (str) – The text to draw into the bound image buffer.       blf.enable(fontid, option) 
+Draw text into the image buffer bound via [`blf.bind_imbuf()`](#blf.bind_imbuf).
+
+**Parameters:**
+- **fontid** (*int*) – The id of the typeface as returned by [`blf.load()`](#blf.load), for default font use 0.
+- **text** (*str*) – The text to draw into the bound image buffer.
+
+`blf.enable(fontid, option)`
 
 Enable a font drawing option.
 
-  Parameters:  
-- fontid (int) – The id of the typeface as returned by `blf.load()`, for default font use 0. 
-- option (int) – One of `ROTATION`, `CLIPPING`, `SHADOW`, `MONOCHROME` or `WORD_WRAP`.       blf.load(filepath) 
+**Parameters:**
+- **fontid** (*int*) – The id of the typeface as returned by [`blf.load()`](#blf.load), for default font use 0.
+- **option** (*int*) – One of [`ROTATION`](#blf.ROTATION), [`CLIPPING`](#blf.CLIPPING), [`SHADOW`](#blf.SHADOW), [`MONOCHROME`](#blf.MONOCHROME) or [`WORD_WRAP`](#blf.WORD_WRAP).
+
+`blf.load(filepath)`
 
 Load a new font.
 
-  Parameters: 
+**Parameters:**
 
-filepath (str | bytes) – The filepath of the font.
+**filepath** (*str** | **bytes*) – The filepath of the font.
 
-  Returns: 
+**Returns:**
 
 The new font’s fontid or -1 if there was an error.
 
-  Return type: 
+**Return type:**
 
 int
 
-      blf.position(fontid, x, y, z) 
+`blf.position(fontid, x, y, z)`
 
 Set the position for drawing text.
 
-  Parameters:  
-- fontid (int) – The id of the typeface as returned by `blf.load()`, for default font use 0. 
-- x (float) – X axis position to draw the text. 
-- y (float) – Y axis position to draw the text. 
-- z (float) – Z axis position to draw the text (typically 0).       blf.rotation(fontid, angle) 
+**Parameters:**
+- **fontid** (*int*) – The id of the typeface as returned by [`blf.load()`](#blf.load), for default font use 0.
+- **x** (*float*) – X axis position to draw the text.
+- **y** (*float*) – Y axis position to draw the text.
+- **z** (*float*) – Z axis position to draw the text (typically 0).
 
-Set the text rotation angle, enable/disable using `ROTATION`.
+`blf.rotation(fontid, angle)`
 
-  Parameters:  
-- fontid (int) – The id of the typeface as returned by `blf.load()`, for default font use 0. 
-- angle (float) – The angle for text drawing to use (in radians).       blf.shadow(fontid, level, r, g, b, a) 
+Set the text rotation angle, enable/disable using [`ROTATION`](#blf.ROTATION).
 
-Shadow options, enable/disable using `SHADOW`.
+**Parameters:**
+- **fontid** (*int*) – The id of the typeface as returned by [`blf.load()`](#blf.load), for default font use 0.
+- **angle** (*float*) – The angle for text drawing to use (in radians).
 
-  Parameters:  
-- fontid (int) – The id of the typeface as returned by `blf.load()`, for default font use 0. 
-- level (int) – The shadow type: 0 for none, 3 for 3x3 blur, 5 for 5x5 blur or 6 for outline. Other values raise a `TypeError`. 
-- r (float) – Shadow color (red channel 0.0 - 1.0). 
-- g (float) – Shadow color (green channel 0.0 - 1.0). 
-- b (float) – Shadow color (blue channel 0.0 - 1.0). 
-- a (float) – Shadow color (alpha channel 0.0 - 1.0).       blf.shadow_offset(fontid, x, y) 
+`blf.shadow(fontid, level, r, g, b, a)`
 
-Set the offset for shadow text, enable/disable using `SHADOW`.
+Shadow options, enable/disable using [`SHADOW`](#blf.SHADOW).
 
-  Parameters:  
-- fontid (int) – The id of the typeface as returned by `blf.load()`, for default font use 0. 
-- x (int) – Horizontal shadow offset value in pixels. 
-- y (int) – Vertical shadow offset value in pixels.       blf.size(fontid, size) 
+**Parameters:**
+- **fontid** (*int*) – The id of the typeface as returned by [`blf.load()`](#blf.load), for default font use 0.
+- **level** (*int*) – The shadow type: 0 for none, 3 for 3x3 blur, 5 for 5x5 blur or 6 for outline. Other values raise a `TypeError`.
+- **r** (*float*) – Shadow color (red channel 0.0 - 1.0).
+- **g** (*float*) – Shadow color (green channel 0.0 - 1.0).
+- **b** (*float*) – Shadow color (blue channel 0.0 - 1.0).
+- **a** (*float*) – Shadow color (alpha channel 0.0 - 1.0).
+
+`blf.shadow_offset(fontid, x, y)`
+
+Set the offset for shadow text, enable/disable using [`SHADOW`](#blf.SHADOW).
+
+**Parameters:**
+- **fontid** (*int*) – The id of the typeface as returned by [`blf.load()`](#blf.load), for default font use 0.
+- **x** (*int*) – Horizontal shadow offset value in pixels.
+- **y** (*int*) – Vertical shadow offset value in pixels.
+
+`blf.size(fontid, size)`
 
 Set the size for drawing text.
 
-  Parameters:  
-- fontid (int) – The id of the typeface as returned by `blf.load()`, for default font use 0. 
-- size (float) – Point size of the font.       blf.unload(filepath) 
+**Parameters:**
+- **fontid** (*int*) – The id of the typeface as returned by [`blf.load()`](#blf.load), for default font use 0.
+- **size** (*float*) – Point size of the font.
+
+`blf.unload(filepath)`
 
 Unload an existing font.
 
-  Parameters: 
+**Parameters:**
 
-filepath (str | bytes) – The filepath of the font.
+**filepath** (*str** | **bytes*) – The filepath of the font.
 
-      blf.word_wrap(fontid, wrap_width) 
+`blf.word_wrap(fontid, wrap_width)`
 
-Set the wrap width, enable/disable using `WORD_WRAP`.
+Set the wrap width, enable/disable using [`WORD_WRAP`](#blf.WORD_WRAP).
 
-  Parameters:  
-- fontid (int) – The id of the typeface as returned by `blf.load()`, for default font use 0. 
-- wrap_width (int) – The width (in pixels) to wrap words at.       blf.CLIPPING 
+**Parameters:**
+- **fontid** (*int*) – The id of the typeface as returned by [`blf.load()`](#blf.load), for default font use 0.
+- **wrap_width** (*int*) – The width (in pixels) to wrap words at.
+
+`blf.CLIPPING`
 
 Constant value 2
 
-  Type: 
+**Type:**
 
 int
 
-      blf.MONOCHROME 
+`blf.MONOCHROME`
 
 Constant value 128
 
-  Type: 
+**Type:**
 
 int
 
-      blf.NO_FALLBACK 
+`blf.NO_FALLBACK`
 
 Constant value 524288
 
-  Type: 
+**Type:**
 
 int
 
-      blf.ROTATION 
+`blf.ROTATION`
 
 Constant value 1
 
-  Type: 
+**Type:**
 
 int
 
-      blf.SHADOW 
+`blf.SHADOW`
 
 Constant value 4
 
-  Type: 
+**Type:**
 
 int
 
-      blf.WORD_WRAP 
+`blf.WORD_WRAP`
 
 Constant value 64
 
-  Type: 
+**Type:**
 
 int

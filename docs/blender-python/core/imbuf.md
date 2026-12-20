@@ -2,92 +2,91 @@
 
 # Image Buffer (imbuf)
 
- 
-
 This module provides access to Blender’s image manipulation API.
-
- 
 
 It provides access to image buffers outside of Blender’s [`bpy.types.Image`](bpy.types.Image.html#bpy.types.Image) data-block context.
 
-  
-
 Submodules
 
-  
-- [Image Buffer Types (imbuf.types)](imbuf.types.html)     imbuf.file_type_from_buffer(buffer) 
+- [Image Buffer Types (imbuf.types)](imbuf.types.html)
+
+`imbuf.file_type_from_buffer(buffer)`
 
 Detect the image file type from a buffer.
 
-  Parameters: 
+**Parameters:**
 
-buffer (collections.abc.Buffer) – A buffer containing image data.
+**buffer** (*collections.abc.Buffer*) – A buffer containing image data.
 
-  Returns: 
+**Returns:**
 
 The detected file type, or None if unrecognized.
 
-  Return type: 
+**Return type:**
 
-`ImBufFileType` or None
+`ImBufFileType` | None
 
-      imbuf.load(filepath) 
+`imbuf.load(filepath)`
 
 Load an image from a file.
 
-  Parameters: 
+**Parameters:**
 
-filepath (str | bytes) – The filepath of the image.
+**filepath** (*str** | **bytes*) – The filepath of the image.
 
-  Returns: 
+**Returns:**
 
 The newly loaded image.
 
-  Return type: 
+**Return type:**
 
 `ImBuf`
 
-      imbuf.load_from_buffer(buffer) 
+`imbuf.load_from_buffer(buffer)`
 
 Load an image from a buffer.
 
-  Parameters: 
+**Parameters:**
 
-buffer (collections.abc.Buffer) – A buffer containing the image data.
+**buffer** (*collections.abc.Buffer*) – A buffer containing the image data.
 
-  Returns: 
+**Returns:**
 
 The newly loaded image.
 
-  Return type: 
+**Return type:**
 
 `ImBuf`
 
-      imbuf.new(size, *, planes=32, buffer_type='BYTE') 
+`imbuf.new(size, *, planes=32, buffer_type='BYTE')`
 
 Create a new image.
 
-  Parameters:  
-- size (tuple[int, int]) – The size of the image in pixels. 
-- planes (Literal[8, 16, 24, 32]) – Number of bits per pixel. 
-- buffer_type (Literal['BYTE', 'FLOAT']) – The buffer type.   Returns: 
+**Parameters:**
+- **size** (*tuple**[**int**, **int**]*) – The size of the image in pixels.
+- **planes** (*Literal**[**8**, **16**, **24**, **32**]*) – Number of bits per pixel.
+- **buffer_type** (*Literal**[**'BYTE'**, **'FLOAT'**]*) – The buffer type.
+
+**Returns:**
 
 The newly created image.
 
-  Return type: 
+**Return type:**
 
 `ImBuf`
 
-      imbuf.write(image, *, filepath=None) 
+`imbuf.write(image, *, filepath=None)`
 
 Write an image.
 
-  Parameters:  
-- image (`ImBuf`) – The image to write. 
-- filepath (str | bytes | None) – Optional filepath of the image (fallback to the image’s file path).       imbuf.write_to_buffer(image, file) 
+**Parameters:**
+- **image** (`ImBuf`) – The image to write.
+- **filepath** (*str** | **bytes** | **None*) – Optional filepath of the image (fallback to the image’s file path).
+
+`imbuf.write_to_buffer(image, file)`
 
 Write an image to a file-like object.
 
-  Parameters:  
-- image (`ImBuf`) – The image to write. 
-- file (`BinaryIO`) – A writable file-like object (e.g. `io.BytesIO`).
+**Parameters:**
+- **image** (`ImBuf`) – The image to write.
+- **file** (`BinaryIO`) – A writable file-like object (e.g. `io.BytesIO`).

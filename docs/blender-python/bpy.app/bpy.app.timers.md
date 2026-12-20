@@ -2,11 +2,7 @@
 
 # Application Timers (bpy.app.timers)
 
-  
-
 ## Run a Function in x Seconds
-
- 
 
 ```python
 import bpy
@@ -17,11 +13,7 @@ def in_5_seconds():
 bpy.app.timers.register(in_5_seconds, first_interval=5)
 ```
 
-    
-
 ## Run a Function every x Seconds
-
- 
 
 ```python
 import bpy
@@ -33,11 +25,7 @@ def every_2_seconds():
 bpy.app.timers.register(every_2_seconds)
 ```
 
-    
-
 ## Run a Function n times every x seconds
-
- 
 
 ```python
 import bpy
@@ -55,11 +43,7 @@ def run_10_times():
 bpy.app.timers.register(run_10_times)
 ```
 
-    
-
 ## Assign parameters to functions
-
- 
 
 ```python
 import bpy
@@ -72,33 +56,35 @@ bpy.app.timers.register(functools.partial(print_message, "Hello"), first_interva
 bpy.app.timers.register(functools.partial(print_message, "World"), first_interval=3.0)
 ```
 
-    bpy.app.timers.is_registered(function) 
+`bpy.app.timers.is_registered(function)`
 
 Check if this function is registered as a timer.
 
-  Parameters: 
+**Parameters:**
 
-function (Callable[[], float | None]) – Function to check.
+**function** (*Callable**[**[**]**, **float** | **None**]*) – Function to check.
 
-  Returns: 
+**Returns:**
 
 True when this function is registered, otherwise False.
 
-  Return type: 
+**Return type:**
 
 bool
 
-      bpy.app.timers.register(function, *, first_interval=0, persistent=False) 
+`bpy.app.timers.register(function, *, first_interval=0, persistent=False)`
 
 Add a new function that will be called after the specified amount of seconds. The function gets no arguments and is expected to return either None or a float. If `None` is returned, the timer will be unregistered. A returned number specifies the delay until the function is called again. `functools.partial` can be used to assign some parameters.
 
-  Parameters:  
-- function (Callable[[], float | None]) – The function that should called. 
-- first_interval (float) – Seconds until the callback should be called the first time. 
-- persistent (bool) – Don’t remove timer when a new file is loaded.       bpy.app.timers.unregister(function) 
+**Parameters:**
+- **function** (*Callable**[**[**]**, **float** | **None**]*) – The function that should called.
+- **first_interval** (*float*) – Seconds until the callback should be called the first time.
+- **persistent** (*bool*) – Don’t remove timer when a new file is loaded.
+
+`bpy.app.timers.unregister(function)`
 
 Unregister timer.
 
-  Parameters: 
+**Parameters:**
 
-function (Callable[[], float | None]) – Function to unregister.
+**function** (*Callable**[**[**]**, **float** | **None**]*) – Function to unregister.

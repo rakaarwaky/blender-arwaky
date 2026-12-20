@@ -2,1054 +2,1089 @@
 
 # View3D Operators
 
-   bpy.ops.view3d.bone_select_menu(*, name='', extend=False, deselect=False, toggle=False) 
+`bpy.ops.view3d.bone_select_menu(*, name='', extend=False, deselect=False, toggle=False)`
 
 Menu bone selection
 
-  Parameters:  
-- name (str) – Bone Name, (optional) 
-- extend (bool) – Extend, (optional) 
-- deselect (bool) – Deselect, (optional) 
-- toggle (bool) – Toggle, (optional)   Returns: 
+**Parameters:**
+- **name** (*str*) – Bone Name, (optional)
+- **extend** (*bool*) – Extend, (optional)
+- **deselect** (*bool*) – Deselect, (optional)
+- **toggle** (*bool*) – Toggle, (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.camera_background_image_add(*, filepath='', relative_path=True, name='', session_uid=0) 
+`bpy.ops.view3d.camera_background_image_add(*, filepath='', relative_path=True, name='', session_uid=0)`
 
 Add a new background image to the active camera
 
-  Parameters:  
-- filepath (str) – Filepath, Path to image file (optional, never None, blend relative `//` prefix supported) 
-- relative_path (bool) – Relative Path, Select the file relative to the blend file (optional) 
-- name (str) – Name, Name of the data-block to use by the operator (optional, never None) 
-- session_uid (int) – Session UID, Session UID of the data-block to use by the operator (in [-inf, inf], optional)   Returns: 
+**Parameters:**
+- **filepath** (*str*) – Filepath, Path to image file (optional, never None, blend relative `//` prefix supported)
+- **relative_path** (*bool*) – Relative Path, Select the file relative to the blend file (optional)
+- **name** (*str*) – Name, Name of the data-block to use by the operator (optional, never None)
+- **session_uid** (*int*) – Session UID, Session UID of the data-block to use by the operator (in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.camera_background_image_remove(*, index=0) 
+`bpy.ops.view3d.camera_background_image_remove(*, index=0)`
 
 Remove a background image from the camera
 
-  Parameters: 
+**Parameters:**
 
-index (int) – Index, Background image index to remove (in [0, inf], optional)
+**index** (*int*) – Index, Background image index to remove (in [0, inf], optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.camera_to_view() 
+`bpy.ops.view3d.camera_to_view()`
 
 Set camera view to active view
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.camera_to_view_selected() 
+`bpy.ops.view3d.camera_to_view_selected()`
 
 Move the camera so selected objects are framed
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.clear_render_border() 
+`bpy.ops.view3d.clear_render_border()`
 
 Clear the boundaries of the border render and disable border render
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.clip_border(*, xmin=0, xmax=0, ymin=0, ymax=0, wait_for_input=True) 
+`bpy.ops.view3d.clip_border(*, xmin=0, xmax=0, ymin=0, ymax=0, wait_for_input=True)`
 
 Set the view clipping region
 
-  Parameters:  
-- xmin (int) – X Min, (in [-inf, inf], optional) 
-- xmax (int) – X Max, (in [-inf, inf], optional) 
-- ymin (int) – Y Min, (in [-inf, inf], optional) 
-- ymax (int) – Y Max, (in [-inf, inf], optional) 
-- wait_for_input (bool) – Wait for Input, (optional)   Returns: 
+**Parameters:**
+- **xmin** (*int*) – X Min, (in [-inf, inf], optional)
+- **xmax** (*int*) – X Max, (in [-inf, inf], optional)
+- **ymin** (*int*) – Y Min, (in [-inf, inf], optional)
+- **ymax** (*int*) – Y Max, (in [-inf, inf], optional)
+- **wait_for_input** (*bool*) – Wait for Input, (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.copybuffer() 
+`bpy.ops.view3d.copybuffer()`
 
 Copy the selected objects to the internal clipboard
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.cursor3d(*, use_depth=True, orientation='VIEW') 
+`bpy.ops.view3d.cursor3d(*, use_depth=True, orientation='VIEW')`
 
 Set the location of the 3D cursor
 
-  Parameters:  
-- use_depth (bool) – Surface Project, Project onto the surface (optional) 
-- orientation (Literal['NONE', 'VIEW', 'XFORM', 'GEOM']) – 
+**Parameters:**
+- **use_depth** (*bool*) – Surface Project, Project onto the surface (optional)
+- **orientation** (*Literal**[**'NONE'**, **'VIEW'**, **'XFORM'**, **'GEOM'**]*) – Orientation, Preset viewpoint to use (optional)
+  - `NONE` None – Leave orientation unchanged.
+  - `VIEW` View – Orient to the viewport.
+  - `XFORM` Transform – Orient to the current transform setting.
+  - `GEOM` Geometry – Match the surface normal.
 
-Orientation, Preset viewpoint to use (optional)
-
-  
-- `NONE` None – Leave orientation unchanged. 
-- `VIEW` View – Orient to the viewport. 
-- `XFORM` Transform – Orient to the current transform setting. 
-- `GEOM` Geometry – Match the surface normal.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.dolly(*, mx=0, my=0, delta=0, use_cursor_init=True) 
+`bpy.ops.view3d.dolly(*, mx=0, my=0, delta=0, use_cursor_init=True)`
 
 Dolly in/out in the view
 
-  Parameters:  
-- mx (int) – Region Position X, (in [0, inf], optional) 
-- my (int) – Region Position Y, (in [0, inf], optional) 
-- delta (int) – Delta, (in [-inf, inf], optional) 
-- use_cursor_init (bool) – Use Mouse Position, Allow the initial mouse position to be used (optional)   Returns: 
+**Parameters:**
+- **mx** (*int*) – Region Position X, (in [0, inf], optional)
+- **my** (*int*) – Region Position Y, (in [0, inf], optional)
+- **delta** (*int*) – Delta, (in [-inf, inf], optional)
+- **use_cursor_init** (*bool*) – Use Mouse Position, Allow the initial mouse position to be used (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.drop_world(*, name='', session_uid=0) 
+`bpy.ops.view3d.drop_world(*, name='', session_uid=0)`
 
 Drop a world into the scene
 
-  Parameters:  
-- name (str) – Name, Name of the data-block to use by the operator (optional, never None) 
-- session_uid (int) – Session UID, Session UID of the data-block to use by the operator (in [-inf, inf], optional)   Returns: 
+**Parameters:**
+- **name** (*str*) – Name, Name of the data-block to use by the operator (optional, never None)
+- **session_uid** (*int*) – Session UID, Session UID of the data-block to use by the operator (in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.edit_mesh_extrude_individual_move() 
+`bpy.ops.view3d.edit_mesh_extrude_individual_move()`
 
 Extrude each individual face separately along local normals
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/view3d.py:30](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/view3d.py#L30)
 
-      bpy.ops.view3d.edit_mesh_extrude_manifold_normal() 
+`bpy.ops.view3d.edit_mesh_extrude_manifold_normal()`
 
 Extrude manifold region along normals
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/view3d.py:198](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/view3d.py#L198)
 
-      bpy.ops.view3d.edit_mesh_extrude_move_normal(*, dissolve_and_intersect=False) 
+`bpy.ops.view3d.edit_mesh_extrude_move_normal(*, dissolve_and_intersect=False)`
 
 Extrude region together along the average normal
 
-  Parameters: 
+**Parameters:**
 
-dissolve_and_intersect (bool) – Dissolve and Intersect, Dissolves adjacent faces and intersects new geometry (optional)
+**dissolve_and_intersect** (*bool*) – Dissolve and Intersect, Dissolves adjacent faces and intersects new geometry (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/view3d.py:166](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/view3d.py#L166)
 
-      bpy.ops.view3d.edit_mesh_extrude_move_shrink_fatten() 
+`bpy.ops.view3d.edit_mesh_extrude_move_shrink_fatten()`
 
 Extrude region together along local normals
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/view3d.py:182](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/view3d.py#L182)
 
-      bpy.ops.view3d.fly() 
+`bpy.ops.view3d.fly()`
 
 Interactively fly around the scene
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.interactive_add(*, primitive_type='CUBE', plane_origin_base='EDGE', plane_origin_depth='EDGE', plane_aspect_base='FREE', plane_aspect_depth='FREE', wait_for_input=True) 
+`bpy.ops.view3d.interactive_add(*, primitive_type='CUBE', plane_origin_base='EDGE', plane_origin_depth='EDGE', plane_aspect_base='FREE', plane_aspect_depth='FREE', wait_for_input=True)`
 
 Interactively add an object
 
-  Parameters:  
-- primitive_type (Literal['CUBE', 'CYLINDER', 'CONE', 'SPHERE_UV', 'SPHERE_ICO']) – Primitive, (optional) 
-- plane_origin_base (Literal['EDGE', 'CENTER']) – 
+**Parameters:**
+- **primitive_type** (*Literal**[**'CUBE'**, **'CYLINDER'**, **'CONE'**, **'SPHERE_UV'**, **'SPHERE_ICO'**, **'SPHERE_QUAD'**]*) – Primitive, (optional)
+- **plane_origin_base** (*Literal**[**'EDGE'**, **'CENTER'**]*) – Origin, The initial position for placement (optional)
+  - `EDGE` Edge – Start placing the edge position.
+  - `CENTER` Center – Start placing the center position.
 
-Origin, The initial position for placement (optional)
+- **plane_origin_depth** (*Literal**[**'EDGE'**, **'CENTER'**]*) – Origin, The initial position for placement (optional)
+  - `EDGE` Edge – Start placing the edge position.
+  - `CENTER` Center – Start placing the center position.
 
-  
-- `EDGE` Edge – Start placing the edge position. 
-- `CENTER` Center – Start placing the center position. 
-- plane_origin_depth (Literal['EDGE', 'CENTER']) – 
+- **plane_aspect_base** (*Literal**[**'FREE'**, **'FIXED'**]*) – Aspect, The initial aspect setting (optional)
+  - `FREE` Free – Use an unconstrained aspect.
+  - `FIXED` Fixed – Use a fixed 1:1 aspect.
 
-Origin, The initial position for placement (optional)
+- **plane_aspect_depth** (*Literal**[**'FREE'**, **'FIXED'**]*) – Aspect, The initial aspect setting (optional)
+  - `FREE` Free – Use an unconstrained aspect.
+  - `FIXED` Fixed – Use a fixed 1:1 aspect.
 
-  
-- `EDGE` Edge – Start placing the edge position. 
-- `CENTER` Center – Start placing the center position. 
-- plane_aspect_base (Literal['FREE', 'FIXED']) – 
+- **wait_for_input** (*bool*) – Wait for Input, (optional)
 
-Aspect, The initial aspect setting (optional)
-
-  
-- `FREE` Free – Use an unconstrained aspect. 
-- `FIXED` Fixed – Use a fixed 1:1 aspect. 
-- plane_aspect_depth (Literal['FREE', 'FIXED']) – 
-
-Aspect, The initial aspect setting (optional)
-
-  
-- `FREE` Free – Use an unconstrained aspect. 
-- `FIXED` Fixed – Use a fixed 1:1 aspect. 
-- wait_for_input (bool) – Wait for Input, (optional)   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.localview(*, frame_selected=True) 
+`bpy.ops.view3d.localview(*, frame_selected=True)`
 
 Toggle display of selected object(s) separately and centered in view
 
-  Parameters: 
+**Parameters:**
 
-frame_selected (bool) – Frame Selected, Move the view to frame the selected objects (optional)
+**frame_selected** (*bool*) – Frame Selected, Move the view to frame the selected objects (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.localview_remove_from() 
+`bpy.ops.view3d.localview_remove_from()`
 
 Move selected objects out of local view
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.move(*, use_cursor_init=True) 
+`bpy.ops.view3d.move(*, use_cursor_init=True)`
 
 Move the view
 
-  Parameters: 
+**Parameters:**
 
-use_cursor_init (bool) – Use Mouse Position, Allow the initial mouse position to be used (optional)
+**use_cursor_init** (*bool*) – Use Mouse Position, Allow the initial mouse position to be used (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.navigate() 
+`bpy.ops.view3d.navigate()`
 
 Interactively navigate around the scene (uses the mode (walk/fly) preference)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.ndof_all() 
+`bpy.ops.view3d.ndof_all()`
 
 Pan and rotate the view with the 3D mouse
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.ndof_orbit() 
+`bpy.ops.view3d.ndof_orbit()`
 
 Orbit the view using the 3D mouse
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.ndof_orbit_zoom() 
+`bpy.ops.view3d.ndof_orbit_zoom()`
 
 Orbit and zoom the view using the 3D mouse
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.ndof_pan() 
+`bpy.ops.view3d.ndof_pan()`
 
 Pan the view with the 3D mouse
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.object_as_camera() 
+`bpy.ops.view3d.object_as_camera()`
 
 Set the active object as the active camera for this view or scene
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.object_mode_pie_or_toggle() 
+`bpy.ops.view3d.object_mode_pie_or_toggle()`
 
 Undocumented, consider [contributing](https://developer.blender.org/).
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.pastebuffer(*, autoselect=True, active_collection=True) 
+`bpy.ops.view3d.pastebuffer(*, autoselect=True, active_collection=True)`
 
 Paste objects from the internal clipboard
 
-  Parameters:  
-- autoselect (bool) – Select, Select pasted objects (optional) 
-- active_collection (bool) – Active Collection, Put pasted objects in the active collection (optional)   Returns: 
+**Parameters:**
+- **autoselect** (*bool*) – Select, Select pasted objects (optional)
+- **active_collection** (*bool*) – Active Collection, Put pasted objects in the active collection (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.render_border(*, xmin=0, xmax=0, ymin=0, ymax=0, wait_for_input=True) 
+`bpy.ops.view3d.render_border(*, xmin=0, xmax=0, ymin=0, ymax=0, wait_for_input=True)`
 
 Set the boundaries of the border render and enable border render
 
-  Parameters:  
-- xmin (int) – X Min, (in [-inf, inf], optional) 
-- xmax (int) – X Max, (in [-inf, inf], optional) 
-- ymin (int) – Y Min, (in [-inf, inf], optional) 
-- ymax (int) – Y Max, (in [-inf, inf], optional) 
-- wait_for_input (bool) – Wait for Input, (optional)   Returns: 
+**Parameters:**
+- **xmin** (*int*) – X Min, (in [-inf, inf], optional)
+- **xmax** (*int*) – X Max, (in [-inf, inf], optional)
+- **ymin** (*int*) – Y Min, (in [-inf, inf], optional)
+- **ymax** (*int*) – Y Max, (in [-inf, inf], optional)
+- **wait_for_input** (*bool*) – Wait for Input, (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.rotate(*, use_cursor_init=True) 
+`bpy.ops.view3d.rotate(*, use_cursor_init=True)`
 
 Rotate the view
 
-  Parameters: 
+**Parameters:**
 
-use_cursor_init (bool) – Use Mouse Position, Allow the initial mouse position to be used (optional)
+**use_cursor_init** (*bool*) – Use Mouse Position, Allow the initial mouse position to be used (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.ruler_add() 
+`bpy.ops.view3d.ruler_add()`
 
 Add ruler
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.ruler_remove() 
+`bpy.ops.view3d.ruler_remove()`
 
 Undocumented, consider [contributing](https://developer.blender.org/).
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.select(*, extend=False, deselect=False, toggle=False, deselect_all=False, select_passthrough=False, center=False, enumerate=False, object=False, location=(0, 0)) 
+`bpy.ops.view3d.select(*, extend=False, deselect=False, toggle=False, deselect_all=False, select_passthrough=False, center=False, enumerate=False, object=False, location=(0, 0))`
 
 Select and activate item(s)
 
-  Parameters:  
-- extend (bool) – Extend, Extend selection instead of deselecting everything first (optional) 
-- deselect (bool) – Deselect, Remove from selection (optional) 
-- toggle (bool) – Toggle Selection, Toggle the selection (optional) 
-- deselect_all (bool) – Deselect On Nothing, Deselect all when nothing under the cursor (optional) 
-- select_passthrough (bool) – Only Select Unselected, Ignore the select action when the element is already selected (optional) 
-- center (bool) – Center, Use the object center when selecting, in edit mode used to extend object selection (optional) 
-- enumerate (bool) – Enumerate, List objects under the mouse (object mode only) (optional) 
-- object (bool) – Object, Use object selection (edit mode only) (optional) 
-- location (Sequence[int]) – Location, Mouse location (array of 2 items, in [-inf, inf], optional)   Returns: 
+**Parameters:**
+- **extend** (*bool*) – Extend, Extend selection instead of deselecting everything first (optional)
+- **deselect** (*bool*) – Deselect, Remove from selection (optional)
+- **toggle** (*bool*) – Toggle Selection, Toggle the selection (optional)
+- **deselect_all** (*bool*) – Deselect On Nothing, Deselect all when nothing under the cursor (optional)
+- **select_passthrough** (*bool*) – Only Select Unselected, Ignore the select action when the element is already selected (optional)
+- **center** (*bool*) – Center, Use the object center when selecting, in edit mode used to extend object selection (optional)
+- **enumerate** (*bool*) – Enumerate, List objects under the mouse (object mode only) (optional)
+- **object** (*bool*) – Object, Use object selection (edit mode only) (optional)
+- **location** (*Sequence**[**int**]*) – Location, Mouse location (array of 2 items, in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.select_box(*, xmin=0, xmax=0, ymin=0, ymax=0, wait_for_input=True, mode='SET') 
+`bpy.ops.view3d.select_box(*, xmin=0, xmax=0, ymin=0, ymax=0, wait_for_input=True, mode='SET')`
 
 Select items using box selection
 
-  Parameters:  
-- xmin (int) – X Min, (in [-inf, inf], optional) 
-- xmax (int) – X Max, (in [-inf, inf], optional) 
-- ymin (int) – Y Min, (in [-inf, inf], optional) 
-- ymax (int) – Y Max, (in [-inf, inf], optional) 
-- wait_for_input (bool) – Wait for Input, (optional) 
-- mode (Literal['SET', 'ADD', 'SUB', 'XOR', 'AND']) – 
+**Parameters:**
+- **xmin** (*int*) – X Min, (in [-inf, inf], optional)
+- **xmax** (*int*) – X Max, (in [-inf, inf], optional)
+- **ymin** (*int*) – Y Min, (in [-inf, inf], optional)
+- **ymax** (*int*) – Y Max, (in [-inf, inf], optional)
+- **wait_for_input** (*bool*) – Wait for Input, (optional)
+- **mode** (*Literal**[**'SET'**, **'ADD'**, **'SUB'**, **'XOR'**, **'AND'**]*) – Mode, (optional)
+  - `SET` Set – Set a new selection.
+  - `ADD` Extend – Extend existing selection.
+  - `SUB` Subtract – Subtract existing selection.
+  - `XOR` Difference – Invert existing selection.
+  - `AND` Intersect – Intersect existing selection.
 
-Mode, (optional)
-
-  
-- `SET` Set – Set a new selection. 
-- `ADD` Extend – Extend existing selection. 
-- `SUB` Subtract – Subtract existing selection. 
-- `XOR` Difference – Invert existing selection. 
-- `AND` Intersect – Intersect existing selection.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.select_circle(*, x=0, y=0, radius=25, wait_for_input=True, mode='SET') 
+`bpy.ops.view3d.select_circle(*, x=0, y=0, radius=25, wait_for_input=True, mode='SET')`
 
 Select items using circle selection
 
-  Parameters:  
-- x (int) – X, (in [-inf, inf], optional) 
-- y (int) – Y, (in [-inf, inf], optional) 
-- radius (int) – Radius, (in [1, inf], optional) 
-- wait_for_input (bool) – Wait for Input, (optional) 
-- mode (Literal['SET', 'ADD', 'SUB']) – 
+**Parameters:**
+- **x** (*int*) – X, (in [-inf, inf], optional)
+- **y** (*int*) – Y, (in [-inf, inf], optional)
+- **radius** (*int*) – Radius, (in [1, inf], optional)
+- **wait_for_input** (*bool*) – Wait for Input, (optional)
+- **mode** (*Literal**[**'SET'**, **'ADD'**, **'SUB'**]*) – Mode, (optional)
+  - `SET` Set – Set a new selection.
+  - `ADD` Extend – Extend existing selection.
+  - `SUB` Subtract – Subtract existing selection.
 
-Mode, (optional)
-
-  
-- `SET` Set – Set a new selection. 
-- `ADD` Extend – Extend existing selection. 
-- `SUB` Subtract – Subtract existing selection.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.select_lasso(*, path=None, use_smooth_stroke=False, smooth_stroke_factor=0.75, smooth_stroke_radius=35, mode='SET') 
+`bpy.ops.view3d.select_lasso(*, path=(), use_smooth_stroke=False, smooth_stroke_factor=0.75, smooth_stroke_radius=35, mode='SET')`
 
 Select items using lasso selection
 
-  Parameters:  
-- path (`bpy_prop_collection`[`OperatorMousePath`] | None) – Path, (optional) 
-- use_smooth_stroke (bool) – Stabilize Stroke, Selection lags behind mouse and follows a smoother path (optional) 
-- smooth_stroke_factor (float) – Smooth Stroke Factor, Higher values give a smoother stroke (in [0.5, 0.99], optional) 
-- smooth_stroke_radius (int) – Smooth Stroke Radius, Minimum distance from last point before selection continues (in [10, 200], optional) 
-- mode (Literal['SET', 'ADD', 'SUB', 'XOR', 'AND']) – 
+**Parameters:**
+- **path** (*Sequence**[**dict**[**str**, **Any**]**]*) – Path, (optional, [`bpy.types.OperatorMousePath`](bpy.types.OperatorMousePath.html#bpy.types.OperatorMousePath) properties)
+- **use_smooth_stroke** (*bool*) – Stabilize Stroke, Selection lags behind mouse and follows a smoother path (optional)
+- **smooth_stroke_factor** (*float*) – Smooth Stroke Factor, Higher values give a smoother stroke (in [0.5, 0.99], optional)
+- **smooth_stroke_radius** (*int*) – Smooth Stroke Radius, Minimum distance from last point before selection continues (in [10, 200], optional)
+- **mode** (*Literal**[**'SET'**, **'ADD'**, **'SUB'**, **'XOR'**, **'AND'**]*) – Mode, (optional)
+  - `SET` Set – Set a new selection.
+  - `ADD` Extend – Extend existing selection.
+  - `SUB` Subtract – Subtract existing selection.
+  - `XOR` Difference – Invert existing selection.
+  - `AND` Intersect – Intersect existing selection.
 
-Mode, (optional)
-
-  
-- `SET` Set – Set a new selection. 
-- `ADD` Extend – Extend existing selection. 
-- `SUB` Subtract – Subtract existing selection. 
-- `XOR` Difference – Invert existing selection. 
-- `AND` Intersect – Intersect existing selection.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.select_menu(*, name='', extend=False, deselect=False, toggle=False) 
+`bpy.ops.view3d.select_menu(*, name='', extend=False, deselect=False, toggle=False)`
 
 Menu object selection
 
-  Parameters:  
-- name (str) – Object Name, (optional) 
-- extend (bool) – Extend, (optional) 
-- deselect (bool) – Deselect, (optional) 
-- toggle (bool) – Toggle, (optional)   Returns: 
+**Parameters:**
+- **name** (*str*) – Object Name, (optional)
+- **extend** (*bool*) – Extend, (optional)
+- **deselect** (*bool*) – Deselect, (optional)
+- **toggle** (*bool*) – Toggle, (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.smoothview() 
+`bpy.ops.view3d.smoothview()`
 
 Undocumented, consider [contributing](https://developer.blender.org/).
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.snap_cursor_to_active() 
+`bpy.ops.view3d.snap_cursor_to_active()`
 
 Snap 3D cursor to the active item
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.snap_cursor_to_center() 
+`bpy.ops.view3d.snap_cursor_to_center()`
 
 Snap 3D cursor to the world origin
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.snap_cursor_to_grid() 
+`bpy.ops.view3d.snap_cursor_to_grid()`
 
 Snap 3D cursor to the nearest grid division
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.snap_cursor_to_selected() 
+`bpy.ops.view3d.snap_cursor_to_selected()`
 
 Snap 3D cursor to the middle of the selected item(s)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.snap_selected_to_active() 
+`bpy.ops.view3d.snap_selected_to_active()`
 
 Snap selected item(s) to the active item
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.snap_selected_to_cursor(*, use_offset=True, use_rotation=False) 
+`bpy.ops.view3d.snap_selected_to_cursor(*, use_offset=True, use_rotation=False)`
 
 Snap selected item(s) to the 3D cursor
 
-  Parameters:  
-- use_offset (bool) – Offset, If the selection should be snapped as a whole or by each object center (optional) 
-- use_rotation (bool) – Rotation, If the selection should be rotated to match the cursor (optional)   Returns: 
+**Parameters:**
+- **use_offset** (*bool*) – Offset, If the selection should be snapped as a whole or by each object center (optional)
+- **use_rotation** (*bool*) – Rotation, If the selection should be rotated to match the cursor (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.snap_selected_to_grid() 
+`bpy.ops.view3d.snap_selected_to_grid()`
 
 Snap selected item(s) to their nearest grid division
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.toggle_matcap_flip() 
+`bpy.ops.view3d.toggle_matcap_flip()`
 
 Flip MatCap
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.toggle_shading(*, type='WIREFRAME') 
+`bpy.ops.view3d.toggle_shading(*, type='WIREFRAME')`
 
 Toggle shading type in 3D viewport
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['WIREFRAME', 'SOLID', 'MATERIAL', 'RENDERED']) – 
+**type** (*Literal**[**'WIREFRAME'**, **'SOLID'**, **'MATERIAL'**, **'RENDERED'**]*) –
 
 Type, Shading type to toggle (optional)
 
-  
-- `WIREFRAME` Wireframe – Toggle wireframe shading. 
-- `SOLID` Solid – Toggle solid shading. 
-- `MATERIAL` Material Preview – Toggle material preview shading. 
+- `WIREFRAME` Wireframe – Toggle wireframe shading.
+- `SOLID` Solid – Toggle solid shading.
+- `MATERIAL` Material Preview – Toggle material preview shading.
 - `RENDERED` Rendered – Toggle rendered shading.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.toggle_xray() 
+`bpy.ops.view3d.toggle_xray()`
 
 Transparent scene display. Allow selecting through items
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.transform_gizmo_set(*, extend=False, type=set()) 
+`bpy.ops.view3d.transform_gizmo_set(*, extend=False, type=set())`
 
 Set the current transform gizmo
 
-  Parameters:  
-- extend (bool) – Extend, (optional) 
-- type (set[Literal['TRANSLATE', 'ROTATE', 'SCALE']]) – Type, (optional)   Returns: 
+**Parameters:**
+- **extend** (*bool*) – Extend, (optional)
+- **type** (*set**[**Literal**[**'TRANSLATE'**, **'ROTATE'**, **'SCALE'**]**]*) – Type, (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-  File: 
+**File:**
 
 [startup/bl_operators/view3d.py:245](https://projects.blender.org/blender/blender/src/branch/main/scripts/startup/bl_operators/view3d.py#L245)
 
-      bpy.ops.view3d.view_all(*, use_all_regions=False, center=False) 
+`bpy.ops.view3d.view_all(*, use_all_regions=False, center=False)`
 
 View all objects in scene
 
-  Parameters:  
-- use_all_regions (bool) – All Regions, View selected for all regions (optional) 
-- center (bool) – Center, (optional)   Returns: 
+**Parameters:**
+- **use_all_regions** (*bool*) – All Regions, View selected for all regions (optional)
+- **center** (*bool*) – Center, (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.view_axis(*, type='LEFT', align_active=False, relative=False) 
+`bpy.ops.view3d.view_axis(*, type='LEFT', align_active=False, relative=False)`
 
 Use a preset viewpoint
 
-  Parameters:  
-- type (Literal['LEFT', 'RIGHT', 'BOTTOM', 'TOP', 'FRONT', 'BACK']) – 
+**Parameters:**
+- **type** (*Literal**[**'LEFT'**, **'RIGHT'**, **'BOTTOM'**, **'TOP'**, **'FRONT'**, **'BACK'**]*) – View, Preset viewpoint to use (optional)
+  - `LEFT` Left – View from the left.
+  - `RIGHT` Right – View from the right.
+  - `BOTTOM` Bottom – View from the bottom.
+  - `TOP` Top – View from the top.
+  - `FRONT` Front – View from the front.
+  - `BACK` Back – View from the back.
 
-View, Preset viewpoint to use (optional)
+- **align_active** (*bool*) – Align Active, Align to the active object’s axis (optional)
+- **relative** (*bool*) – Relative, Rotate relative to the current orientation (optional)
 
-  
-- `LEFT` Left – View from the left. 
-- `RIGHT` Right – View from the right. 
-- `BOTTOM` Bottom – View from the bottom. 
-- `TOP` Top – View from the top. 
-- `FRONT` Front – View from the front. 
-- `BACK` Back – View from the back. 
-- align_active (bool) – Align Active, Align to the active object’s axis (optional) 
-- relative (bool) – Relative, Rotate relative to the current orientation (optional)   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.view_camera() 
+`bpy.ops.view3d.view_camera()`
 
 Toggle the camera view
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.view_center_camera() 
+`bpy.ops.view3d.view_center_camera()`
 
 Center the camera view, resizing the view to fit its bounds
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.view_center_cursor() 
+`bpy.ops.view3d.view_center_cursor()`
 
 Center the view so that the cursor is in the middle of the view
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.view_center_lock() 
+`bpy.ops.view3d.view_center_lock()`
 
 Center the view lock offset
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.view_center_pick() 
+`bpy.ops.view3d.view_center_pick()`
 
 Center the view to the Z-depth position under the mouse cursor
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.view_lock_clear() 
+`bpy.ops.view3d.view_flip(*, direction='HORIZONTAL')`
+
+Flip the camera view along the given direction
+
+**Parameters:**
+
+**direction** (*Literal**[**'HORIZONTAL'**, **'VERTICAL'**]*) – Flip Direction, (optional)
+
+**Returns:**
+
+Result of the operator call.
+
+**Return type:**
+
+set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
+
+`bpy.ops.view3d.view_lock_clear()`
 
 Clear all view locking
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.view_lock_to_active() 
+`bpy.ops.view3d.view_lock_to_active()`
 
 Lock the view to the active object/bone
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.view_orbit(*, angle=0.0, type='ORBITLEFT') 
+`bpy.ops.view3d.view_orbit(*, angle=0.0, type='ORBITLEFT')`
 
 Orbit the view
 
-  Parameters:  
-- angle (float) – Roll, (in [-inf, inf], optional) 
-- type (Literal['ORBITLEFT', 'ORBITRIGHT', 'ORBITUP', 'ORBITDOWN']) – 
+**Parameters:**
+- **angle** (*float*) – Roll, (in [-inf, inf], optional)
+- **type** (*Literal**[**'ORBITLEFT'**, **'ORBITRIGHT'**, **'ORBITUP'**, **'ORBITDOWN'**]*) – Orbit, Direction of View Orbit (optional)
+  - `ORBITLEFT` Orbit Left – Orbit the view around to the left.
+  - `ORBITRIGHT` Orbit Right – Orbit the view around to the right.
+  - `ORBITUP` Orbit Up – Orbit the view up.
+  - `ORBITDOWN` Orbit Down – Orbit the view down.
 
-Orbit, Direction of View Orbit (optional)
-
-  
-- `ORBITLEFT` Orbit Left – Orbit the view around to the left. 
-- `ORBITRIGHT` Orbit Right – Orbit the view around to the right. 
-- `ORBITUP` Orbit Up – Orbit the view up. 
-- `ORBITDOWN` Orbit Down – Orbit the view down.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.view_pan(*, type='PANLEFT') 
+`bpy.ops.view3d.view_pan(*, type='PANLEFT')`
 
 Pan the view in a given direction
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['PANLEFT', 'PANRIGHT', 'PANUP', 'PANDOWN']) – 
+**type** (*Literal**[**'PANLEFT'**, **'PANRIGHT'**, **'PANUP'**, **'PANDOWN'**]*) –
 
 Pan, Direction of View Pan (optional)
 
-  
-- `PANLEFT` Pan Left – Pan the view to the left. 
-- `PANRIGHT` Pan Right – Pan the view to the right. 
-- `PANUP` Pan Up – Pan the view up. 
+- `PANLEFT` Pan Left – Pan the view to the left.
+- `PANRIGHT` Pan Right – Pan the view to the right.
+- `PANUP` Pan Up – Pan the view up.
 - `PANDOWN` Pan Down – Pan the view down.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.view_persportho() 
+`bpy.ops.view3d.view_persportho()`
 
 Switch the current view from perspective/orthographic projection
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.view_roll(*, angle=0.0, type='ANGLE') 
+`bpy.ops.view3d.view_roll(*, angle=0.0, type='ANGLE')`
 
 Roll the view
 
-  Parameters:  
-- angle (float) – Roll, (in [-inf, inf], optional) 
-- type (Literal['ANGLE', 'LEFT', 'RIGHT']) – 
+**Parameters:**
+- **angle** (*float*) – Roll, (in [-inf, inf], optional)
+- **type** (*Literal**[**'ANGLE'**, **'LEFT'**, **'RIGHT'**]*) – Roll Angle Source, How roll angle is calculated (optional)
+  - `ANGLE` Roll Angle – Roll the view using an angle value.
+  - `LEFT` Roll Left – Roll the view around to the left.
+  - `RIGHT` Roll Right – Roll the view around to the right.
 
-Roll Angle Source, How roll angle is calculated (optional)
-
-  
-- `ANGLE` Roll Angle – Roll the view using an angle value. 
-- `LEFT` Roll Left – Roll the view around to the left. 
-- `RIGHT` Roll Right – Roll the view around to the right.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.view_selected(*, use_all_regions=False) 
+`bpy.ops.view3d.view_roll_set(*, angle=0.0)`
+
+Set the view roll angle
+
+**Parameters:**
+
+**angle** (*float*) – Roll, (in [-inf, inf], optional)
+
+**Returns:**
+
+Result of the operator call.
+
+**Return type:**
+
+set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
+
+`bpy.ops.view3d.view_selected(*, use_all_regions=False)`
 
 Move the view to the selection center
 
-  Parameters: 
+**Parameters:**
 
-use_all_regions (bool) – All Regions, View selected for all regions (optional)
+**use_all_regions** (*bool*) – All Regions, View selected for all regions (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.vr_location_scouting_capture_review() 
+`bpy.ops.view3d.vr_location_scouting_capture_review()`
 
 Interactively review Location Scouting VR Captures
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.walk() 
+`bpy.ops.view3d.walk()`
 
 Interactively walk around the scene
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.zoom(*, mx=0, my=0, delta=0, use_cursor_init=True) 
+`bpy.ops.view3d.zoom(*, mx=0, my=0, delta=0, use_cursor_init=True)`
 
 Zoom in/out in the view
 
-  Parameters:  
-- mx (int) – Region Position X, (in [0, inf], optional) 
-- my (int) – Region Position Y, (in [0, inf], optional) 
-- delta (int) – Delta, (in [-inf, inf], optional) 
-- use_cursor_init (bool) – Use Mouse Position, Allow the initial mouse position to be used (optional)   Returns: 
+**Parameters:**
+- **mx** (*int*) – Region Position X, (in [0, inf], optional)
+- **my** (*int*) – Region Position Y, (in [0, inf], optional)
+- **delta** (*int*) – Delta, (in [-inf, inf], optional)
+- **use_cursor_init** (*bool*) – Use Mouse Position, Allow the initial mouse position to be used (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.zoom_border(*, xmin=0, xmax=0, ymin=0, ymax=0, wait_for_input=True, zoom_out=False) 
+`bpy.ops.view3d.zoom_border(*, xmin=0, xmax=0, ymin=0, ymax=0, wait_for_input=True, zoom_out=False)`
 
 Zoom in the view to the nearest object contained in the border
 
-  Parameters:  
-- xmin (int) – X Min, (in [-inf, inf], optional) 
-- xmax (int) – X Max, (in [-inf, inf], optional) 
-- ymin (int) – Y Min, (in [-inf, inf], optional) 
-- ymax (int) – Y Max, (in [-inf, inf], optional) 
-- wait_for_input (bool) – Wait for Input, (optional) 
-- zoom_out (bool) – Zoom Out, (optional)   Returns: 
+**Parameters:**
+- **xmin** (*int*) – X Min, (in [-inf, inf], optional)
+- **xmax** (*int*) – X Max, (in [-inf, inf], optional)
+- **ymin** (*int*) – Y Min, (in [-inf, inf], optional)
+- **ymax** (*int*) – Y Max, (in [-inf, inf], optional)
+- **wait_for_input** (*bool*) – Wait for Input, (optional)
+- **zoom_out** (*bool*) – Zoom Out, (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.view3d.zoom_camera_1_to_1() 
+`bpy.ops.view3d.zoom_camera_1_to_1()`
 
 Match the camera to 1:1 to the render output
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]

@@ -2,242 +2,252 @@
 
 # GPU Capabilities Utilities (gpu.capabilities)
 
- 
-
 This module provides access to the GPU capabilities.
 
-   gpu.capabilities.compute_shader_support_get() 
+`gpu.capabilities.compute_shader_support_get()`
 
 Are compute shaders supported.
 
-  Returns: 
+**Returns:**
 
 True when supported, False when not supported.
 
-  Return type: 
+**Return type:**
 
 bool
 
-      gpu.capabilities.extensions_get() 
+`gpu.capabilities.extensions_get()`
 
 Get supported extensions in the current context.
 
-  Returns: 
+**Returns:**
 
 Extensions.
 
-  Return type: 
+**Return type:**
 
 tuple[str, …]
 
-      gpu.capabilities.hdr_support_get() 
+`gpu.capabilities.hdr_support_get()`
 
 Return whether GPU backend supports High Dynamic range for viewport.
 
-  Returns: 
+**Returns:**
 
 HDR support available.
 
-  Return type: 
+**Return type:**
 
 bool
 
-      gpu.capabilities.max_batch_indices_get() 
+`gpu.capabilities.max_batch_indices_get()`
 
 Get maximum number of vertex array indices.
 
-  Returns: 
+**Returns:**
 
 Number of indices.
 
-  Return type: 
+**Return type:**
 
 int
 
-      gpu.capabilities.max_batch_vertices_get() 
+`gpu.capabilities.max_batch_vertices_get()`
 
 Get maximum number of vertex array vertices.
 
-  Returns: 
+**Returns:**
 
 Number of vertices.
 
-  Return type: 
+**Return type:**
 
 int
 
-      gpu.capabilities.max_images_get() 
+`gpu.capabilities.max_images_get()`
 
 Get maximum supported number of image units.
 
-  Returns: 
+**Returns:**
 
 Number of image units.
 
-  Return type: 
+**Return type:**
 
 int
 
-      gpu.capabilities.max_texture_layers_get() 
+`gpu.capabilities.max_texture_layers_get()`
 
 Get maximum number of layers in texture.
 
-  Returns: 
+**Returns:**
 
 Number of layers.
 
-  Return type: 
+**Return type:**
 
 int
 
-      gpu.capabilities.max_texture_size_get() 
+`gpu.capabilities.max_texture_size_get()`
 
 Get estimated maximum texture size to be able to handle.
 
-  Returns: 
+**Returns:**
 
 Texture size.
 
-  Return type: 
+**Return type:**
 
 int
 
-      gpu.capabilities.max_textures_frag_get() 
+`gpu.capabilities.max_textures_frag_get()`
 
 Get maximum supported texture image units used for accessing texture maps from the fragment shader.
 
-  Returns: 
+**Returns:**
 
 Texture image units.
 
-  Return type: 
+**Return type:**
 
 int
 
-      gpu.capabilities.max_textures_geom_get() 
+`gpu.capabilities.max_textures_geom_get()`
 
 Get maximum supported texture image units used for accessing texture maps from the geometry shader.
 
-  Returns: 
+**Returns:**
 
 Texture image units.
 
-  Return type: 
+**Return type:**
 
 int
 
-      gpu.capabilities.max_textures_get() 
+`gpu.capabilities.max_textures_get()`
 
 Get maximum supported texture image units used for accessing texture maps from the vertex shader and the fragment processor.
 
-  Returns: 
+**Returns:**
 
 Texture image units.
 
-  Return type: 
+**Return type:**
 
 int
 
-      gpu.capabilities.max_textures_vert_get() 
+`gpu.capabilities.max_textures_vert_get()`
 
 Get maximum supported texture image units used for accessing texture maps from the vertex shader.
 
-  Returns: 
+**Returns:**
 
 Texture image units.
 
-  Return type: 
+**Return type:**
 
 int
 
-      gpu.capabilities.max_uniforms_frag_get() 
+`gpu.capabilities.max_uniforms_frag_get()`
 
 Get maximum number of values held in uniform variable storage for a fragment shader.
 
-  Returns: 
+**Returns:**
 
 Number of values.
 
-  Return type: 
+**Return type:**
 
 int
 
-      gpu.capabilities.max_uniforms_vert_get() 
+`gpu.capabilities.max_uniforms_vert_get()`
 
 Get maximum number of values held in uniform variable storage for a vertex shader.
 
-  Returns: 
+**Returns:**
 
 Number of values.
 
-  Return type: 
+**Return type:**
 
 int
 
-      gpu.capabilities.max_varying_floats_get() 
+`gpu.capabilities.max_varying_floats_get()`
 
 Get maximum number of varying variables used by vertex and fragment shaders.
 
-  Returns: 
+**Returns:**
 
 Number of variables.
 
-  Return type: 
+**Return type:**
 
 int
 
-      gpu.capabilities.max_vertex_attribs_get() 
+`gpu.capabilities.max_vertex_attribs_get()`
 
 Get maximum number of vertex attributes accessible to a vertex shader.
 
-  Returns: 
+**Returns:**
 
 Number of attributes.
 
-  Return type: 
+**Return type:**
 
 int
 
-      gpu.capabilities.max_work_group_count_get(index) 
+`gpu.capabilities.max_work_group_count_get(index)`
 
 Get maximum number of work groups that may be dispatched to a compute shader.
 
-  Parameters: 
+**Parameters:**
 
-index (int) – Index of the dimension.
+**index** (*int*) – Index of the dimension.
 
-  Returns: 
+**Returns:**
 
 Maximum number of work groups for the queried dimension.
 
-  Return type: 
+**Return type:**
 
 int
 
-      gpu.capabilities.max_work_group_size_get(index) 
+`gpu.capabilities.max_work_group_size_get(index)`
 
 Get maximum size of a work group that may be dispatched to a compute shader.
 
-  Parameters: 
+**Parameters:**
 
-index (int) – Index of the dimension.
+**index** (*int*) – Index of the dimension.
 
-  Returns: 
+**Returns:**
 
 Maximum size of a work group for the queried dimension.
 
-  Return type: 
+**Return type:**
 
 int
 
-      gpu.capabilities.shader_image_load_store_support_get() 
+`gpu.capabilities.ray_query_support_get()`
+
+Return whether GPU and the current backend supports Ray Queries (Hardware Raytracing).
+
+**Returns:**
+
+ray_query support available.
+
+**Return type:**
+
+bool
+
+`gpu.capabilities.shader_image_load_store_support_get()`
 
 Is image load/store supported.
 
-  Returns: 
+**Returns:**
 
 True when supported, False when not supported.
 
-  Return type: 
+**Return type:**
 
 bool

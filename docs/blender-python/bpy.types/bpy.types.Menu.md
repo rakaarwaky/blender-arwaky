@@ -2,35 +2,19 @@
 
 # Menu(bpy_struct)
 
-  
-
 ## Basic Menu Example
-
- 
 
 Here is an example of a simple menu. Menus differ from panels in that they must reference from a header, panel or another menu.
 
- 
+Notice the ‘CATEGORY_MT_name’ in [`Menu.bl_idname`](#bpy.types.Menu.bl_idname), this is a naming convention for menus.
 
-Notice the ‘CATEGORY_MT_name’ in `Menu.bl_idname`, this is a naming convention for menus.
+> **Note:**
 
-  
+> Menu subclasses must be registered before referencing them from Blender.
 
-Note
+> **Note:**
 
- 
-
-Menu subclasses must be registered before referencing them from Blender.
-
-   
-
-Note
-
- 
-
-Menus have their [`UILayout.operator_context`](bpy.types.UILayout.html#bpy.types.UILayout.operator_context) initialized as ‘EXEC_REGION_WIN’ rather than ‘INVOKE_REGION_WIN’ (see [Execution Context](bpy_types_enum_items/operator_context_items.html#rna-enum-operator-context-items)). If the operator context needs to initialize inputs from the [`Operator.invoke`](bpy.types.Operator.html#bpy.types.Operator.invoke) function, then this needs to be explicitly set. When a menu is added to UI elements such as a panel or header, the operator execution context will be inherited from them.
-
-  
+> Menus have their [`UILayout.operator_context`](bpy.types.UILayout.html#bpy.types.UILayout.operator_context) initialized as ‘EXEC_REGION_WIN’ rather than ‘INVOKE_REGION_WIN’ (see [Execution Context](bpy_types_enum_items/operator_context_items.html#rna-enum-operator-context-items)). If the operator context needs to initialize inputs from the [`Operator.invoke`](bpy.types.Operator.html#bpy.types.Operator.invoke) function, then this needs to be explicitly set. When a menu is added to UI elements such as a panel or header, the operator execution context will be inherited from them.
 
 ```python
 import bpy
@@ -52,15 +36,9 @@ bpy.utils.register_class(BasicMenu)
 bpy.ops.wm.call_menu(name="OBJECT_MT_select_test")
 ```
 
-    
-
 ## Submenus
 
- 
-
 This menu demonstrates some different functions.
-
- 
 
 ```python
 import bpy
@@ -95,19 +73,11 @@ bpy.utils.register_class(SubMenu)
 bpy.ops.wm.call_menu(name="OBJECT_MT_select_submenu")
 ```
 
-    
-
 ## Extending Menus
-
- 
 
 When creating menus for add-ons you can’t reference menus in Blender’s default scripts. Instead, the add-on can add menu items to existing menus.
 
- 
-
-The function menu_draw acts like `Menu.draw`.
-
- 
+The function menu_draw acts like [`Menu.draw`](#bpy.types.Menu.draw).
 
 ```python
 import bpy
@@ -118,23 +88,13 @@ def menu_draw(self, context):
 bpy.types.TOPBAR_MT_file.append(menu_draw)
 ```
 
-    
-
 ## Preset Menus
-
- 
 
 Preset menus are simply a convention that uses a menu sub-class to perform the common task of managing presets.
 
- 
-
 This example shows how you can add a preset menu.
 
- 
-
 This example uses the object display options, however you can use properties defined by your own scripts too.
-
- 
 
 ```python
 import bpy
@@ -199,23 +159,13 @@ if __name__ == "__main__":
     register()
 ```
 
-    
-
 ## Extending the Button Context Menu
-
- 
 
 This example enables you to insert your own menu entry into the common right click menu that you get while hovering over a UI button (e.g. operator, value field, color, string, etc.)
 
- 
-
-To make the example work, you have to first select an object then right click on an user interface element (maybe a color in the material properties) and choose Execute Custom Action.
-
- 
+To make the example work, you have to first select an object then right click on an user interface element (maybe a color in the material properties) and choose *Execute Custom Action*.
 
 Executing the operator will then print all values.
-
- 
 
 ```python
 import bpy
@@ -265,217 +215,199 @@ if __name__ == "__main__":
     register()
 ```
 
-  
-
 base class — [`bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)
 
-   class bpy.types.Menu(bpy_struct) 
+`class bpy.types.Menu(bpy_struct)`
 
 Editor menu containing buttons
 
-   bl_description 
+`bl_description`
 
 (default “”)
 
-  Type: 
+**Type:**
 
 str
 
-      bl_idname 
+`bl_idname`
 
 If this is set, the menu gets a custom ID, otherwise it takes the name of the class used to define the menu (for example, if the class name is “OBJECT_MT_hello”, and bl_idname is not set by the script, then bl_idname = “OBJECT_MT_hello”) (default “”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      bl_label 
+`bl_label`
 
 The menu label (default “”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      bl_options 
+`bl_options`
 
 Options for this menu type (default set())
 
-  
-- `SEARCH_ON_KEY_PRESS` Search on Key Press – Open a menu search when a key pressed while the menu is open.   Type: 
+- `SEARCH_ON_KEY_PRESS` Search on Key Press – Open a menu search when a key pressed while the menu is open.
+
+**Type:**
 
 set[Literal[‘SEARCH_ON_KEY_PRESS’]]
 
-      bl_owner_id 
+`bl_owner_id`
 
 (default “”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      bl_translation_context 
+`bl_translation_context`
 
 (default “*”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      layout 
+`layout`
 
 Defines the structure of the menu in the UI (readonly)
 
-  Type: 
+**Type:**
 
 [`UILayout`](bpy.types.UILayout.html#bpy.types.UILayout) | None
 
-      classmethod poll(context) 
+`classmethod poll(context)`
 
 If this method returns a non-null output, then the menu can be drawn
 
-  Parameters: 
+**Parameters:**
 
-context ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context
+**context** ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context
 
-  Return type: 
+**Return type:**
 
 bool
 
-      draw(context) 
+`draw(context)`
 
 Draw UI elements into the menu UI layout
 
-  Parameters: 
+**Parameters:**
 
-context ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context
+**context** ([`Context`](bpy.types.Context.html#bpy.types.Context) | None) – The context
 
-      classmethod append(draw_func) 
+`classmethod append(draw_func)`
 
-Append a draw function to this menu, takes the same arguments as the menus draw function
+Append a draw function to this UI element.
 
-  Parameters: 
+The function is called after the [`draw()`](#bpy.types.Menu.draw) of the element. It must have two arguments: the element instance and the current context.
 
-draw_func (Callable[[Self, [`Context`](bpy.types.Context.html#bpy.types.Context)], None]) – Draw function to append.
+**Parameters:**
 
-      classmethod draw_collapsible(context, layout) 
+**draw_func** (Callable[[Self, [`Context`](bpy.types.Context.html#bpy.types.Context)], None]) – Draw function to append.
+
+`classmethod draw_collapsible(context, layout)`
 
 Draw the menu inline when the header shows menus, otherwise draw it as a collapsed icon. Intended for use within header draw functions.
 
-  Parameters:  
-- context ([`Context`](bpy.types.Context.html#bpy.types.Context)) – The context. 
-- layout ([`UILayout`](bpy.types.UILayout.html#bpy.types.UILayout)) – The layout to draw into.       draw_preset(context) 
+**Parameters:**
+- **context** ([`Context`](bpy.types.Context.html#bpy.types.Context)) – The context.
+- **layout** ([`UILayout`](bpy.types.UILayout.html#bpy.types.UILayout)) – The layout to draw into.
+
+`draw_preset(context)`
 
 Define these on the subclass: - preset_operator (string) - preset_subdir (string)
 
- 
-
 Optionally: - preset_add_operator (string) - preset_extensions (set of strings) - preset_operator_defaults (dict of keyword args)
 
-  Parameters: 
+**Parameters:**
 
-context ([`Context`](bpy.types.Context.html#bpy.types.Context)) – The context.
+**context** ([`Context`](bpy.types.Context.html#bpy.types.Context)) – The context.
 
-      classmethod is_extended() 
+`classmethod is_extended()`
 
-Test if any draw function has been added via `append()` or `prepend()`.
+Test if any draw function has been added via [`append()`](#bpy.types.Menu.append) or [`prepend()`](#bpy.types.Menu.prepend).
 
-  Returns: 
+**Returns:**
 
 True when at least one draw function has been added.
 
-  Return type: 
+**Return type:**
 
 bool
 
-      path_menu(searchpaths, operator, *, props_default=None, prop_filepath='filepath', filter_ext=None, filter_path=None, display_name=None, add_operator=None, add_operator_props=None, translate=True, recursive_paths=False) 
+`path_menu(searchpaths, operator, *, props_default=None, prop_filepath='filepath', filter_ext=None, filter_path=None, display_name=None, add_operator=None, add_operator_props=None, translate=True, recursive_paths=False)`
 
 Populate a menu from a list of paths.
 
-  Parameters:  
-- searchpaths (Sequence[str]) – Paths to scan. 
-- operator (str) – The operator id to use with each file. 
-- prop_filepath (str) – Optional operator filepath property (defaults to “filepath”). 
-- props_default (dict[str, Any] | None) – Properties to assign to each operator. 
-- filter_ext (Callable[[str], bool] | None) – 
+**Parameters:**
+- **searchpaths** (*Sequence**[**str**]*) – Paths to scan.
+- **operator** (*str*) – The operator id to use with each file.
+- **prop_filepath** (*str*) – Optional operator filepath property (defaults to “filepath”).
+- **props_default** (*dict**[**str**, **Any**] **| **None*) – Properties to assign to each operator.
+- **filter_ext** (*Callable**[**[**str**]**, **bool**] **| **None*) – Optional callback that takes the file extensions. Returning false excludes the file from the list.
+- **filter_path** (*Callable**[**[**str**]**, **bool**] **| **None*) – Optional callback that takes the file name, returns false to exclude it.
+- **display_name** (*Callable**[**[**str**]**, **str**] **| **None*) – Optional callback that takes the full path, returns the name to display.
+- **add_operator** (*str** | **None*) – Optional operator id used to add or remove entries.
+- **add_operator_props** (*dict**[**str**, **Any**] **| **None*) – Properties to assign to the add/remove operator.
+- **translate** (*bool*) – Translate the displayed names.
+- **recursive_paths** (*bool*) – Add submenus for sub-directories instead of listing their contents.
 
-Optional callback that takes the file extensions.
+`classmethod prepend(draw_func)`
 
- 
+Prepend a draw function to this UI element.
 
-Returning false excludes the file from the list. 
-- filter_path (Callable[[str], bool] | None) – Optional callback that takes the file name, returns false to exclude it. 
-- display_name (Callable[[str], str] | None) – Optional callback that takes the full path, returns the name to display. 
-- add_operator (str | None) – Optional operator id used to add or remove entries. 
-- add_operator_props (dict[str, Any] | None) – Properties to assign to the add/remove operator. 
-- translate (bool) – Translate the displayed names. 
-- recursive_paths (bool) – Add submenus for sub-directories instead of listing their contents.       classmethod prepend(draw_func) 
+The function is called before the [`draw()`](#bpy.types.Menu.draw) of the element. It must have two arguments: the element instance and the current context.
 
-Prepend a draw function to this menu, takes the same arguments as the menus draw function
+**Parameters:**
 
-  Parameters: 
+**draw_func** (Callable[[Self, [`Context`](bpy.types.Context.html#bpy.types.Context)], None]) – Draw function to prepend.
 
-draw_func (Callable[[Self, [`Context`](bpy.types.Context.html#bpy.types.Context)], None]) – Draw function to prepend.
+`classmethod remove(draw_func)`
 
-      classmethod remove(draw_func) 
+Remove a draw function that has been added to this UI element.
 
-Remove a draw function that has been added to this menu.
+**Parameters:**
 
-  Parameters: 
+**draw_func** (Callable[[Self, [`Context`](bpy.types.Context.html#bpy.types.Context)], None]) – Draw function previously registered via [`append()`](#bpy.types.Menu.append) or [`prepend()`](#bpy.types.Menu.prepend).
 
-draw_func (Callable[[Self, [`Context`](bpy.types.Context.html#bpy.types.Context)], None]) – Draw function previously registered via `append()` or `prepend()`.
+`classmethod bl_rna_get_subclass(id, default=None, /)`
 
-      classmethod bl_rna_get_subclass(id, default=None, /)  Parameters:  
-- id (str) – The RNA type identifier. 
-- default ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.   Returns: 
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.
+
+**Returns:**
 
 The RNA type or default when not found.
 
-  Return type: 
+**Return type:**
 
 [`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct)
 
-      classmethod bl_rna_get_subclass_py(id, default=None, /)  Parameters:  
-- id (str) – The RNA type identifier. 
-- default (type | None) – The value to return when not found.   Returns: 
+`classmethod bl_rna_get_subclass_py(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** (*type** | **None*) – The value to return when not found.
+
+**Returns:**
 
 The class or default when not found.
 
-  Return type: 
+**Return type:**
 
 type
 
-      
-
 ### Inherited Properties
 
-  
-- [`bpy_struct.id_data`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_data)       
+| - `bpy_struct.id_data` |  |
+| --- | --- |
 
 ### Inherited Functions
 
-  
-- [`bpy_struct.as_pointer`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.as_pointer) 
-- [`bpy_struct.driver_add`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.driver_add) 
-- [`bpy_struct.driver_remove`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.driver_remove) 
-- [`bpy_struct.get`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.get) 
-- [`bpy_struct.id_properties_clear`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_clear) 
-- [`bpy_struct.id_properties_ensure`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_ensure) 
-- [`bpy_struct.id_properties_ui`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_ui) 
-- [`bpy_struct.is_property_hidden`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_hidden) 
-- [`bpy_struct.is_property_overridable_library`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_overridable_library) 
-- [`bpy_struct.is_property_readonly`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_readonly) 
-- [`bpy_struct.is_property_set`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_set) 
-- [`bpy_struct.items`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.items)   
-- [`bpy_struct.keyframe_delete`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keyframe_delete) 
-- [`bpy_struct.keyframe_insert`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keyframe_insert) 
-- [`bpy_struct.keys`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keys) 
-- [`bpy_struct.path_from_id`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_from_id) 
-- [`bpy_struct.path_from_module`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_from_module) 
-- [`bpy_struct.path_resolve`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_resolve) 
-- [`bpy_struct.pop`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.pop) 
-- [`bpy_struct.property_overridable_library_set`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.property_overridable_library_set) 
-- [`bpy_struct.property_unset`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.property_unset) 
-- [`bpy_struct.rna_ancestors`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.rna_ancestors) 
-- [`bpy_struct.type_recast`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.type_recast) 
-- [`bpy_struct.values`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.values)
+| - `bpy_struct.as_pointer` - `bpy_struct.driver_add` - `bpy_struct.driver_remove` - `bpy_struct.get` - `bpy_struct.id_properties_clear` - `bpy_struct.id_properties_ensure` - `bpy_struct.id_properties_ui` - `bpy_struct.is_property_hidden` - `bpy_struct.is_property_overridable_library` - `bpy_struct.is_property_readonly` - `bpy_struct.is_property_set` - `bpy_struct.items` | - `bpy_struct.keyframe_delete` - `bpy_struct.keyframe_insert` - `bpy_struct.keys` - `bpy_struct.path_from_id` - `bpy_struct.path_from_module` - `bpy_struct.path_resolve` - `bpy_struct.pop` - `bpy_struct.property_overridable_library_set` - `bpy_struct.property_unset` - `bpy_struct.rna_ancestors` - `bpy_struct.type_recast` - `bpy_struct.values` |
+| --- | --- |

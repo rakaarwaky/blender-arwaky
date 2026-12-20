@@ -2,42 +2,25 @@
 
 # Application Translations (bpy.app.translations)
 
- 
-
 This object contains some data/methods regarding internationalization in Blender, and allows every py script to feature translations for its own UI messages.
-
-  
 
 ## Introduction
 
-  
+> **Warning:**
 
-Warning
-
- 
-
-Most of this object should only be useful if you actually manipulate i18n stuff from Python. If you are a regular add-on, you should only bother about `contexts` member, and the `register()`/`unregister()` functions! The `pgettext()` family of functions should only be used in rare, specific cases (like e.g. complex “composited” UI strings…).
-
-  
+> Most of this object should only be useful if you actually manipulate i18n stuff from Python. If you are a regular add-on, you should only bother about [`contexts`](#bpy.app.translations.contexts) member, and the [`register()`](#bpy.app.translations.register)/[`unregister()`](#bpy.app.translations.unregister) functions! The [`pgettext()`](#bpy.app.translations.pgettext) family of functions should only be used in rare, specific cases (like e.g. complex “composited” UI strings…).
 
 To add translations to your Python script, you must define a dictionary formatted like that: `{locale: {msg_key: msg_translation, ...}, ...}` where:
 
-  
-- locale is either a lang ISO code (e.g. `fr`), a lang+country code (e.g. `pt_BR`), a lang+variant code (e.g. `sr@latin`), or a full code (e.g. `uz_UZ@cyrilic`). 
-- msg_key is a tuple (context, org message) - use, as much as possible, the predefined `contexts`. 
-- msg_translation is the translated message in given language!  
+- locale is either a lang ISO code (e.g. `fr`), a lang+country code (e.g. `pt_BR`), a lang+variant code (e.g. `sr@latin`), or a full code (e.g. `uz_UZ@cyrilic`).
+- msg_key is a tuple (context, org message) - use, as much as possible, the predefined [`contexts`](#bpy.app.translations.contexts).
+- msg_translation is the translated message in given language!
 
 Then, call `bpy.app.translations.register(__name__, your_dict)` in your `register()` function, and `bpy.app.translations.unregister(__name__)` in your `unregister()` one.
 
- 
-
 The `Manage UI translations` add-on has several functions to help you collect strings to translate, and generate the needed Python code (the translation dictionary), as well as optional intermediary po files if you want some… See [How to Translate Blender](https://developer.blender.org/docs/handbook/translating/translator_guide/) and [Using i18n in Blender Code](https://developer.blender.org/docs/handbook/translating/developer_guide/) for more info.
 
-   
-
 ## Module References
-
- 
 
 ```python
 import bpy
@@ -99,235 +82,205 @@ def unregister():
    # Usual operator/UI/etc. unregistration...
 ```
 
-    bpy.app.translations.locale 
+`bpy.app.translations.locale`
 
 The actual locale currently in use (will always return an empty string when Blender is built without internationalization support).
 
-  Type: 
+**Type:**
 
 str
 
-      bpy.app.translations.locales 
+`bpy.app.translations.locales`
 
 All locales currently known by Blender (i.e. available as translations).
 
-  Type: 
+**Type:**
 
 list[str]
 
-      bpy.app.translations.contexts_C_to_py 
+`bpy.app.translations.contexts_C_to_py`
 
 A readonly dict mapping contexts’ C-identifiers to their py-identifiers.
 
-    bpy.app.translations.contexts 
+`bpy.app.translations.contexts`
 
-Constant value bpy.app.translations.contexts(default_real=None, default=’*’, operator_default=’Operator’, ui_events_keymaps=’UI_Events_KeyMaps’, plural=’Plural’, countable=’Countable’, id_action=’Action’, id_armature=’Armature’, no_translation=’Do not translate’, id_brush=’Brush’, id_cachefile=’CacheFile’, id_camera=’Camera’, id_collection=’Collection’, id_curves=’Curves’, id_curve=’Curve’, id_fs_linestyle=’FreestyleLineStyle’, id_gpencil=’GPencil’, id_id=’ID’, id_image=’Image’, id_lattice=’Lattice’, id_library=’Library’, id_light=’Light’, id_lightprobe=’LightProbe’, id_mask=’Mask’, id_material=’Material’, id_mesh=’Mesh’, id_metaball=’Metaball’, id_movieclip=’MovieClip’, id_nodetree=’NodeTree’, id_object=’Object’, id_paintcurve=’PaintCurve’, id_palette=’Palette’, id_particlesettings=’ParticleSettings’, id_pointcloud=’PointCloud’, id_scene=’Scene’, id_screen=’Screen’, id_sequence=’Sequence’, id_shapekey=’Key’, id_simulation=’Simulation’, id_sound=’Sound’, id_speaker=’Speaker’, id_text=’Text’, id_texture=’Texture’, id_vfont=’VFont’, id_volume=’Volume’, id_windowmanager=’WindowManager’, id_workspace=’WorkSpace’, id_world=’World’, editor_filebrowser=’File browser’, editor_python_console=’Python console’, editor_preferences=’Preferences’, editor_view3d=’View3D’, amount=’Amount’, color=’Color’, constraint=’Constraint’, modifier=’Modifier’, navigation=’Navigation’, render_layer=’Render Layer’, time=’Time’, unit=’Unit’)
+Constant value bpy.app.translations.contexts(default_real=None, default=’*’, operator_default=’Operator’, ui_events_keymaps=’UI_Events_KeyMaps’, plural=’Plural’, countable=’Countable’, id_action=’Action’, id_armature=’Armature’, no_translation=’Do not translate’, id_brush=’Brush’, id_cachefile=’CacheFile’, id_camera=’Camera’, id_collection=’Collection’, id_curves=’Curves’, id_curve=’Curve’, id_fs_linestyle=’FreestyleLineStyle’, id_gpencil=’GPencil’, id_id=’ID’, id_image=’Image’, id_lattice=’Lattice’, id_library=’Library’, id_light=’Light’, id_lightprobe=’LightProbe’, id_mask=’Mask’, id_material=’Material’, id_mesh=’Mesh’, id_metaball=’Metaball’, id_movieclip=’MovieClip’, id_nodetree=’NodeTree’, id_object=’Object’, id_paintcurve=’PaintCurve’, id_palette=’Palette’, id_particlesettings=’ParticleSettings’, id_pointcloud=’PointCloud’, id_scene=’Scene’, id_screen=’Screen’, id_sequence=’Sequence’, id_shapekey=’Key’, id_simulation=’Simulation’, id_sound=’Sound’, id_speaker=’Speaker’, id_text=’Text’, id_texture=’Texture’, id_vfont=’VFont’, id_volume=’Volume’, id_windowmanager=’WindowManager’, id_workspace=’WorkSpace’, id_world=’World’, editor_filebrowser=’File browser’, editor_python_console=’Python console’, editor_preferences=’Preferences’, editor_view3d=’View3D’, amount=’Amount’, color=’Color’, color_management=’Color Management’, constraint=’Constraint’, modifier=’Modifier’, navigation=’Navigation’, render_layer=’Render Layer’, time=’Time’, unit=’Unit’)
 
-  Type: 
+**Type:**
 
-contexts
+[contexts](#bpy.app.translations.contexts)
 
-      bpy.app.translations.locale_explode(locale) 
+`bpy.app.translations.locale_explode(locale)`
 
 Return all components and their combinations of the given ISO locale string.
-
- 
 
 ```python
 >>> bpy.app.translations.locale_explode("sr_RS@latin")
 ("sr", "RS", "latin", "sr_RS", "sr@latin")
 ```
 
-  
-
 For non-complete locales, missing elements will be None.
 
-  Parameters: 
+**Parameters:**
 
-locale (str) – The ISO locale string to explode.
+**locale** (*str*) – The ISO locale string to explode.
 
-  Returns: 
+**Returns:**
 
 A tuple `(language, country, variant, language_country, language@variant)`.
 
-  Return type: 
+**Return type:**
 
 tuple[str | None, str | None, str | None, str | None, str | None]
 
-      bpy.app.translations.pgettext(msgid, msgctxt=None) 
+`bpy.app.translations.pgettext(msgid, msgctxt=None)`
 
 Try to translate the given msgid (with optional msgctxt).
 
-  
+> **Note:**
 
-Note
+> The `(msgid, msgctxt)` parameters order has been switched compared to gettext function, to allow single-parameter calls (context then defaults to BLT_I18NCONTEXT_DEFAULT).
 
- 
+> **Note:**
 
-The `(msgid, msgctxt)` parameters order has been switched compared to gettext function, to allow single-parameter calls (context then defaults to BLT_I18NCONTEXT_DEFAULT).
+> You should really rarely need to use this function in regular addon code, as all translation should be handled by Blender internal code. The only exceptions are strings containing formatting (like “File: %r”), but you should rather use [`pgettext_iface()`](#bpy.app.translations.pgettext_iface)/[`pgettext_tip()`](#bpy.app.translations.pgettext_tip) in those cases!
 
-   
+> **Note:**
 
-Note
+> Does nothing when Blender is built without internationalization support (hence always returns `msgid`).
 
- 
+**Parameters:**
+- **msgid** (*str*) – The string to translate.
+- **msgctxt** (*str** | **None*) – The translation context (defaults to BLT_I18NCONTEXT_DEFAULT).
 
-You should really rarely need to use this function in regular addon code, as all translation should be handled by Blender internal code. The only exceptions are strings containing formatting (like “File: %r”), but you should rather use `pgettext_iface()`/`pgettext_tip()` in those cases!
-
-   
-
-Note
-
- 
-
-Does nothing when Blender is built without internationalization support (hence always returns `msgid`).
-
-   Parameters:  
-- msgid (str) – The string to translate. 
-- msgctxt (str | None) – The translation context (defaults to BLT_I18NCONTEXT_DEFAULT).   Returns: 
+**Returns:**
 
 The translated string (or msgid if no translation was found).
 
-  Return type: 
+**Return type:**
 
 str
 
-      bpy.app.translations.pgettext_data(msgid, msgctxt=None) 
+`bpy.app.translations.pgettext_data(msgid, msgctxt=None)`
 
 Try to translate the given msgid (with optional msgctxt), if new data name’s translation is enabled.
 
-  
+> **Note:**
 
-Note
+> See [`pgettext()`](#bpy.app.translations.pgettext) notes.
 
- 
+**Parameters:**
+- **msgid** (*str*) – The string to translate.
+- **msgctxt** (*str** | **None*) – The translation context (defaults to BLT_I18NCONTEXT_DEFAULT).
 
-See `pgettext()` notes.
-
-   Parameters:  
-- msgid (str) – The string to translate. 
-- msgctxt (str | None) – The translation context (defaults to BLT_I18NCONTEXT_DEFAULT).   Returns: 
+**Returns:**
 
 The translated string (or `msgid` if no translation was found).
 
-  Return type: 
+**Return type:**
 
 str
 
-      bpy.app.translations.pgettext_iface(msgid, msgctxt=None) 
+`bpy.app.translations.pgettext_iface(msgid, msgctxt=None)`
 
 Try to translate the given msgid (with optional msgctxt), if labels’ translation is enabled.
 
-  
+> **Note:**
 
-Note
+> See [`pgettext()`](#bpy.app.translations.pgettext) notes.
 
- 
+**Parameters:**
+- **msgid** (*str*) – The string to translate.
+- **msgctxt** (*str** | **None*) – The translation context (defaults to BLT_I18NCONTEXT_DEFAULT).
 
-See `pgettext()` notes.
-
-   Parameters:  
-- msgid (str) – The string to translate. 
-- msgctxt (str | None) – The translation context (defaults to BLT_I18NCONTEXT_DEFAULT).   Returns: 
+**Returns:**
 
 The translated string (or msgid if no translation was found).
 
-  Return type: 
+**Return type:**
 
 str
 
-      bpy.app.translations.pgettext_n(msgid, msgctxt=None) 
+`bpy.app.translations.pgettext_n(msgid, msgctxt=None)`
 
 Extract the given msgid to translation files. This is a no-op function that will only mark the string to extract, but not perform the actual translation.
 
-  
+> **Note:**
 
-Note
+> See [`pgettext()`](#bpy.app.translations.pgettext) notes.
 
- 
+**Parameters:**
+- **msgid** (*str*) – The string to extract.
+- **msgctxt** (*str** | **None*) – The translation context (defaults to BLT_I18NCONTEXT_DEFAULT).
 
-See `pgettext()` notes.
-
-   Parameters:  
-- msgid (str) – The string to extract. 
-- msgctxt (str | None) – The translation context (defaults to BLT_I18NCONTEXT_DEFAULT).   Returns: 
+**Returns:**
 
 The original string.
 
-  Return type: 
+**Return type:**
 
 str
 
-      bpy.app.translations.pgettext_rpt(msgid, msgctxt=None) 
+`bpy.app.translations.pgettext_rpt(msgid, msgctxt=None)`
 
 Try to translate the given msgid (with optional msgctxt), if reports’ translation is enabled.
 
-  
+> **Note:**
 
-Note
+> See [`pgettext()`](#bpy.app.translations.pgettext) notes.
 
- 
+**Parameters:**
+- **msgid** (*str*) – The string to translate.
+- **msgctxt** (*str** | **None*) – The translation context (defaults to BLT_I18NCONTEXT_DEFAULT).
 
-See `pgettext()` notes.
-
-   Parameters:  
-- msgid (str) – The string to translate. 
-- msgctxt (str | None) – The translation context (defaults to BLT_I18NCONTEXT_DEFAULT).   Returns: 
+**Returns:**
 
 The translated string (or msgid if no translation was found).
 
-  Return type: 
+**Return type:**
 
 str
 
-      bpy.app.translations.pgettext_tip(msgid, msgctxt=None) 
+`bpy.app.translations.pgettext_tip(msgid, msgctxt=None)`
 
 Try to translate the given msgid (with optional msgctxt), if tooltips’ translation is enabled.
 
-  
+> **Note:**
 
-Note
+> See [`pgettext()`](#bpy.app.translations.pgettext) notes.
 
- 
+**Parameters:**
+- **msgid** (*str*) – The string to translate.
+- **msgctxt** (*str** | **None*) – The translation context (defaults to BLT_I18NCONTEXT_DEFAULT).
 
-See `pgettext()` notes.
-
-   Parameters:  
-- msgid (str) – The string to translate. 
-- msgctxt (str | None) – The translation context (defaults to BLT_I18NCONTEXT_DEFAULT).   Returns: 
+**Returns:**
 
 The translated string (or msgid if no translation was found).
 
-  Return type: 
+**Return type:**
 
 str
 
-      bpy.app.translations.register(module_name, translations_dict) 
+`bpy.app.translations.register(module_name, translations_dict)`
 
 Registers an addon’s UI translations.
 
-  
+> **Note:**
 
-Note
+> Does nothing when Blender is built without internationalization support.
 
- 
+**Parameters:**
+- **module_name** (*str*) – The name identifying the addon.
+- **translations_dict** (*dict**[**str**, **dict**[**tuple**[**str**, **str**]**, **str**]**]*) – A dictionary built like that: `{locale: {msg_key: msg_translation, ...}, ...}`
 
-Does nothing when Blender is built without internationalization support.
-
-   Parameters:  
-- module_name (str) – The name identifying the addon. 
-- translations_dict (dict[str, dict[tuple[str, str], str]]) – A dictionary built like that: `{locale: {msg_key: msg_translation, ...}, ...}`       bpy.app.translations.unregister(module_name) 
+`bpy.app.translations.unregister(module_name)`
 
 Unregisters an addon’s UI translations.
 
-  
+> **Note:**
 
-Note
+> Does nothing when Blender is built without internationalization support.
 
- 
+**Parameters:**
 
-Does nothing when Blender is built without internationalization support.
-
-   Parameters: 
-
-module_name (str) – The name identifying the addon.
+**module_name** (*str*) – The name identifying the addon.

@@ -2,721 +2,697 @@
 
 # PoseBone(bpy_struct)
 
- 
-
 base class — [`bpy_struct`](bpy.types.bpy_struct.html#bpy.types.bpy_struct)
 
-   class bpy.types.PoseBone(bpy_struct) 
+`class bpy.types.PoseBone(bpy_struct)`
 
 Channel defining pose data for a bone in a Pose
 
-   bbone_curveinx 
+`bbone_curveinx`
 
 X-axis handle offset for start of the B-Bone’s curve, adjusts curvature (in [-inf, inf], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      bbone_curveinz 
+`bbone_curveinz`
 
 Z-axis handle offset for start of the B-Bone’s curve, adjusts curvature (in [-inf, inf], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      bbone_curveoutx 
+`bbone_curveoutx`
 
 X-axis handle offset for end of the B-Bone’s curve, adjusts curvature (in [-inf, inf], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      bbone_curveoutz 
+`bbone_curveoutz`
 
 Z-axis handle offset for end of the B-Bone’s curve, adjusts curvature (in [-inf, inf], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      bbone_custom_handle_end 
+`bbone_custom_handle_end`
 
 Bone that serves as the end handle for the B-Bone curve (readonly)
 
-  Type: 
+**Type:**
 
-`PoseBone` | None
+[`PoseBone`](#bpy.types.PoseBone) | None
 
-      bbone_custom_handle_start 
+`bbone_custom_handle_start`
 
 Bone that serves as the start handle for the B-Bone curve (readonly)
 
-  Type: 
+**Type:**
 
-`PoseBone` | None
+[`PoseBone`](#bpy.types.PoseBone) | None
 
-      bbone_easein 
+`bbone_easein`
 
 Length of first Bézier Handle (for B-Bones only) (in [-inf, inf], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      bbone_easeout 
+`bbone_easeout`
 
 Length of second Bézier Handle (for B-Bones only) (in [-inf, inf], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      bbone_rollin 
+`bbone_rollin`
 
 Roll offset for the start of the B-Bone, adjusts twist (in [-inf, inf], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      bbone_rollout 
+`bbone_rollout`
 
 Roll offset for the end of the B-Bone, adjusts twist (in [-inf, inf], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      bbone_scalein 
+`bbone_scalein`
 
 Scale factors for the start of the B-Bone, adjusts thickness (for tapering effects) (array of 3 items, in [-inf, inf], default (1.0, 1.0, 1.0))
 
-  Type: 
+**Type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      bbone_scaleout 
+`bbone_scaleout`
 
 Scale factors for the end of the B-Bone, adjusts thickness (for tapering effects) (array of 3 items, in [-inf, inf], default (1.0, 1.0, 1.0))
 
-  Type: 
+**Type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      bone 
+`bone`
 
 Bone associated with this PoseBone (readonly, never None)
 
-  Type: 
+**Type:**
 
 [`Bone`](bpy.types.Bone.html#bpy.types.Bone)
 
-      child 
+`child`
 
 Child of this pose bone (readonly)
 
-  Type: 
+**Type:**
 
-`PoseBone` | None
+[`PoseBone`](#bpy.types.PoseBone) | None
 
-      color 
+`color`
 
 (readonly)
 
-  Type: 
+**Type:**
 
 [`BoneColor`](bpy.types.BoneColor.html#bpy.types.BoneColor) | None
 
-      constraints 
+`constraints`
 
 Constraints that act on this pose channel (default None, readonly)
 
-  Type: 
+**Type:**
 
 [`PoseBoneConstraints`](bpy.types.PoseBoneConstraints.html#bpy.types.PoseBoneConstraints)[[`Constraint`](bpy.types.Constraint.html#bpy.types.Constraint)]
 
-      custom_shape 
+`custom_shape`
 
 Object that defines custom display shape for this bone
 
-  Type: 
+**Type:**
 
 [`Object`](bpy.types.Object.html#bpy.types.Object) | None
 
-      custom_shape_rotation_euler 
+`custom_shape_rotation_euler`
 
 Adjust the rotation of the custom shape (array of 3 items, in [-inf, inf], default (0.0, 0.0, 0.0))
 
-  Type: 
+**Type:**
 
 [`mathutils.Euler`](mathutils.html#mathutils.Euler)
 
-      custom_shape_scale_xyz 
+`custom_shape_scale_xyz`
 
 Adjust the size of the custom shape (array of 3 items, in [-inf, inf], default (1.0, 1.0, 1.0))
 
-  Type: 
+**Type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      custom_shape_transform 
+`custom_shape_transform`
 
 Bone that defines the display transform of this custom shape
 
-  Type: 
+**Type:**
 
-`PoseBone` | None
+[`PoseBone`](#bpy.types.PoseBone) | None
 
-      custom_shape_translation 
+`custom_shape_translation`
 
 Adjust the location of the custom shape (array of 3 items, in [-inf, inf], default (0.0, 0.0, 0.0))
 
-  Type: 
+**Type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      custom_shape_wire_width 
+`custom_shape_wire_width`
 
 Adjust the line thickness of custom shapes (in [1, 16], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      head 
+`head`
 
 Location of head of the channel’s bone (array of 3 items, in [-inf, inf], default (0.0, 0.0, 0.0), readonly)
 
-  Type: 
+**Type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      hide 
+`hide`
 
 Bone is not visible except for Edit Mode (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      ik_linear_weight 
+`ik_linear_weight`
 
 Weight of scale constraint for IK (in [0, 1], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      ik_max_x 
+`ik_max_x`
 
-Maximum angles for IK Limit (in [0, 3.14159], default 0.0)
+Maximum angles for IK Limit (in [0, 3.14159], default 3.14159)
 
-  Type: 
-
-float
-
-      ik_max_y 
-
-Maximum angles for IK Limit (in [0, 3.14159], default 0.0)
-
-  Type: 
+**Type:**
 
 float
 
-      ik_max_z 
+`ik_max_y`
 
-Maximum angles for IK Limit (in [0, 3.14159], default 0.0)
+Maximum angles for IK Limit (in [0, 3.14159], default 3.14159)
 
-  Type: 
-
-float
-
-      ik_min_x 
-
-Minimum angles for IK Limit (in [-3.14159, 0], default 0.0)
-
-  Type: 
+**Type:**
 
 float
 
-      ik_min_y 
+`ik_max_z`
 
-Minimum angles for IK Limit (in [-3.14159, 0], default 0.0)
+Maximum angles for IK Limit (in [0, 3.14159], default 3.14159)
 
-  Type: 
-
-float
-
-      ik_min_z 
-
-Minimum angles for IK Limit (in [-3.14159, 0], default 0.0)
-
-  Type: 
+**Type:**
 
 float
 
-      ik_rotation_weight 
+`ik_min_x`
+
+Minimum angles for IK Limit (in [-3.14159, 0], default -3.14159)
+
+**Type:**
+
+float
+
+`ik_min_y`
+
+Minimum angles for IK Limit (in [-3.14159, 0], default -3.14159)
+
+**Type:**
+
+float
+
+`ik_min_z`
+
+Minimum angles for IK Limit (in [-3.14159, 0], default -3.14159)
+
+**Type:**
+
+float
+
+`ik_rotation_weight`
 
 Weight of rotation constraint for IK (in [0, 1], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      ik_stiffness_x 
+`ik_stiffness_x`
 
 IK stiffness around the X axis (in [0, 0.99], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      ik_stiffness_y 
+`ik_stiffness_y`
 
 IK stiffness around the Y axis (in [0, 0.99], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      ik_stiffness_z 
+`ik_stiffness_z`
 
 IK stiffness around the Z axis (in [0, 0.99], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      ik_stretch 
+`ik_stretch`
 
 Allow scaling of the bone for IK (in [0, 1], default 0.0)
 
-  Type: 
+**Type:**
 
 float
 
-      is_in_ik_chain 
+`is_in_ik_chain`
 
 Is part of an IK chain (default False, readonly)
 
-  Type: 
+**Type:**
 
 bool
 
-      length 
+`length`
 
 Length of the bone (in [-inf, inf], default 0.0, readonly)
 
-  Type: 
+**Type:**
 
 float
 
-      location 
+`location`
 
 (array of 3 items, in [-inf, inf], default (0.0, 0.0, 0.0))
 
-  Type: 
+**Type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      lock_ik_x 
+`lock_ik_x`
 
 Disallow movement around the X axis (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      lock_ik_y 
+`lock_ik_y`
 
 Disallow movement around the Y axis (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      lock_ik_z 
+`lock_ik_z`
 
 Disallow movement around the Z axis (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      lock_location 
+`lock_location`
 
 Lock editing of location when transforming (array of 3 items, default (False, False, False))
 
-  Type: 
+**Type:**
 
 [`bpy_prop_array`](bpy.types.bpy_prop_array.html#bpy.types.bpy_prop_array)[bool]
 
-      lock_rotation 
+`lock_rotation`
 
 Lock editing of rotation when transforming (array of 3 items, default (False, False, False))
 
-  Type: 
+**Type:**
 
 [`bpy_prop_array`](bpy.types.bpy_prop_array.html#bpy.types.bpy_prop_array)[bool]
 
-      lock_rotation_w 
+`lock_rotation_w`
 
 Lock editing of ‘angle’ component of four-component rotations when transforming (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      lock_rotations_4d 
+`lock_rotations_4d`
 
 Lock editing of four component rotations by components (instead of as Eulers) (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      lock_scale 
+`lock_scale`
 
 Lock editing of scale when transforming (array of 3 items, default (False, False, False))
 
-  Type: 
+**Type:**
 
 [`bpy_prop_array`](bpy.types.bpy_prop_array.html#bpy.types.bpy_prop_array)[bool]
 
-      matrix 
+`matrix`
 
 Final 4×4 matrix after constraints and drivers are applied, in the armature object space (multi-dimensional array of 4 * 4 items, in [-inf, inf], default ((0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 0.0)))
 
-  Type: 
+**Type:**
 
 [`mathutils.Matrix`](mathutils.html#mathutils.Matrix)
 
-      matrix_basis 
+`matrix_basis`
 
 Alternative access to location/scale/rotation relative to the parent and own rest bone (multi-dimensional array of 4 * 4 items, in [-inf, inf], default ((0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 0.0)))
 
-  Type: 
+**Type:**
 
 [`mathutils.Matrix`](mathutils.html#mathutils.Matrix)
 
-      matrix_channel 
+`matrix_channel`
 
 4×4 matrix of the bone’s location/rotation/scale channels (including animation and drivers) and the effect of bone constraints (multi-dimensional array of 4 * 4 items, in [-inf, inf], default ((0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 0.0)), readonly)
 
-  Type: 
+**Type:**
 
 [`mathutils.Matrix`](mathutils.html#mathutils.Matrix)
 
-      motion_path 
+`motion_path`
 
 Motion Path for this element (readonly)
 
-  Type: 
+**Type:**
 
 [`MotionPath`](bpy.types.MotionPath.html#bpy.types.MotionPath) | None
 
-      name 
+`name`
 
 (default “”, never None)
 
-  Type: 
+**Type:**
 
 str
 
-      parent 
+`parent`
 
 Parent of this pose bone (readonly)
 
-  Type: 
+**Type:**
 
-`PoseBone` | None
+[`PoseBone`](#bpy.types.PoseBone) | None
 
-      rotation_axis_angle 
+`rotation_axis_angle`
 
 Angle of Rotation for Axis-Angle rotation representation (array of 4 items, in [-inf, inf], default (0.0, 0.0, 1.0, 0.0))
 
-  Type: 
+**Type:**
 
 [`bpy_prop_array`](bpy.types.bpy_prop_array.html#bpy.types.bpy_prop_array)[float]
 
-      rotation_euler 
+`rotation_euler`
 
 Rotation in Eulers (array of 3 items, in [-inf, inf], default (0.0, 0.0, 0.0))
 
-  Type: 
+**Type:**
 
 [`mathutils.Euler`](mathutils.html#mathutils.Euler)
 
-      rotation_mode 
+`rotation_mode`
 
 The kind of rotation to apply, values from other rotation modes are not used (default `'QUATERNION'`)
 
-  Type: 
+**Type:**
 
 Literal[[Object Rotation Mode Items](bpy_types_enum_items/object_rotation_mode_items.html#rna-enum-object-rotation-mode-items)]
 
-      rotation_quaternion 
+`rotation_quaternion`
 
 Rotation in Quaternions (array of 4 items, in [-inf, inf], default (1.0, 0.0, 0.0, 0.0))
 
-  Type: 
+**Type:**
 
 [`mathutils.Quaternion`](mathutils.html#mathutils.Quaternion)
 
-      scale 
+`scale`
 
 (array of 3 items, in [-inf, inf], default (1.0, 1.0, 1.0))
 
-  Type: 
+**Type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      select 
+`select`
 
 Bone is selected in Pose Mode (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      tail 
+`tail`
 
 Location of tail of the channel’s bone (array of 3 items, in [-inf, inf], default (0.0, 0.0, 0.0), readonly)
 
-  Type: 
+**Type:**
 
 [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
-      use_custom_shape_bone_size 
+`use_custom_shape_bone_size`
 
 Scale the custom object by the bone length (default True)
 
-  Type: 
+**Type:**
 
 bool
 
-      use_ik_limit_x 
+`use_ik_limit_x`
 
 Limit movement around the X axis (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      use_ik_limit_y 
+`use_ik_limit_y`
 
 Limit movement around the Y axis (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      use_ik_limit_z 
+`use_ik_limit_z`
 
 Limit movement around the Z axis (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      use_ik_linear_control 
+`use_ik_linear_control`
 
 Apply channel size as IK constraint if stretching is enabled (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      use_ik_rotation_control 
+`use_ik_rotation_control`
 
 Apply channel rotation as IK constraint (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      use_transform_around_custom_shape 
+`use_transform_around_custom_shape`
 
 Transform the bone as if it was a child of the Custom Shape Transform bone. This can be useful when combining shape-key and armature deformations. (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      use_transform_at_custom_shape 
+`use_transform_at_custom_shape`
 
 The location and orientation of the Custom Shape Transform bone will be used for transform gizmos and for other transform operators in the 3D Viewport. When disabled, the 3D Viewport will still use the actual bone transform for these, even when the custom bone shape transform is overridden. (default False)
 
-  Type: 
+**Type:**
 
 bool
 
-      basename 
+`basename`
 
 The name of this bone before any `.` character.
 
- 
-
 (readonly)
 
-    center 
+`center`
 
 The midpoint between the head and the tail.
 
- 
+(readonly)
+
+`children`
 
 (readonly)
 
-    children 
-
-(readonly)
-
-    children_recursive 
+`children_recursive`
 
 A list of all children from this bone.
 
-  
+> **Note:**
 
-Note
-
- 
-
-Takes `O(len(bones)**2)` time.
-
-  
+> Takes `O(len(bones)**2)` time.
 
 (readonly)
 
-    children_recursive_basename 
+`children_recursive_basename`
 
 Returns a chain of children with the same base name as this bone. Only direct chains are supported, forks caused by multiple children with matching base names will terminate the function and not be returned.
 
-  
+> **Note:**
 
-Note
-
- 
-
-Takes `O(len(bones)**2)` time.
-
-  
+> Takes `O(len(bones)**2)` time.
 
 (readonly)
 
-    parent_recursive 
+`parent_recursive`
 
 A list of parents, starting with the immediate parent.
 
- 
-
 (readonly)
 
-    vector 
+`vector`
 
 The direction this bone is pointing. Utility function for (tail - head)
 
- 
-
 (readonly)
 
-    x_axis 
+`x_axis`
 
 Vector pointing down the x-axis of the bone.
 
- 
-
 (readonly)
 
-    y_axis 
+`y_axis`
 
 Vector pointing down the y-axis of the bone.
 
- 
-
 (readonly)
 
-    z_axis 
+`z_axis`
 
 Vector pointing down the z-axis of the bone.
 
- 
-
 (readonly)
 
-    bl_system_properties_get(*, do_create=False) 
+`bl_system_properties_get(*, do_create=False)`
 
 DEBUG ONLY. Internal access to runtime-defined RNA data storage, intended solely for testing and debugging purposes. Do not access it in regular scripting work, and in particular, do not assume that it contains writable data
 
-  Parameters: 
+**Parameters:**
 
-do_create (bool) – Ensure that system properties are created if they do not exist yet (optional)
+**do_create** (*bool*) – Ensure that system properties are created if they do not exist yet (optional)
 
-  Returns: 
+**Returns:**
 
 The system properties root container, or None if there are no system properties stored in this data yet, and its creation was not requested
 
-  Return type: 
+**Return type:**
 
-[`PropertyGroup`](bpy.types.PropertyGroup.html#bpy.types.PropertyGroup)
+[`PropertyGroup`](bpy.types.PropertyGroup.html#bpy.types.PropertyGroup) | None
 
-      evaluate_envelope(point) 
+`convert_rotation_mode(rotation_mode, *, bake=False)`
+
+Changes the rotation mode and converts all actions used by that bone to match that new mode
+
+**Parameters:**
+- **rotation_mode** (Literal[[Object Rotation Mode Items](bpy_types_enum_items/object_rotation_mode_items.html#rna-enum-object-rotation-mode-items)]) – Rotation Mode, The rotation mode to change to
+- **bake** (*bool*) – Bake, Insert a key on every frame to ensure interpolation is preserved (optional)
+
+`evaluate_envelope(point)`
 
 Calculate bone envelope at given point
 
-  Parameters: 
+**Parameters:**
 
-point ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Point, Position in 3d space to evaluate (array of 3 items, in [-inf, inf])
+**point** ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Point, Position in 3d space to evaluate (array of 3 items, in [-inf, inf])
 
-  Returns: 
+**Returns:**
 
 Factor, Envelope factor (in [-inf, inf])
 
-  Return type: 
+**Return type:**
 
 float
 
-      bbone_segment_index(point) 
+`bbone_segment_index(point)`
 
 Retrieve the index and blend factor of the B-Bone segments based on vertex position
 
-  Parameters: 
+**Parameters:**
 
-point ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Point, Vertex position in armature pose space (array of 3 items, in [-inf, inf])
+**point** ([`mathutils.Vector`](mathutils.html#mathutils.Vector) | Sequence[float]) – Point, Vertex position in armature pose space (array of 3 items, in [-inf, inf])
 
-  Returns: 
+**Returns:**
 
 `index`, The index of the first segment joint affecting the point, int
 
- 
-
 `blend_next`, The blend factor between the given and the following joint, float
 
-  Return type: 
+**Return type:**
 
 tuple[int, float]
 
-      bbone_segment_matrix(index, *, rest=False) 
+`bbone_segment_matrix(index, *, rest=False)`
 
 Retrieve the matrix of the joint between B-Bone segments if available
 
-  Parameters:  
-- index (int) – Index of the segment endpoint (in [0, inf]) 
-- rest (bool) – Return the rest pose matrix (optional)   Returns: 
+**Parameters:**
+- **index** (*int*) – Index of the segment endpoint (in [0, inf])
+- **rest** (*bool*) – Return the rest pose matrix (optional)
+
+**Returns:**
 
 The resulting matrix in bone local space (multi-dimensional array of 4 * 4 items, in [-inf, inf])
 
-  Return type: 
+**Return type:**
 
 [`mathutils.Matrix`](mathutils.html#mathutils.Matrix)
 
-   
-
 This example shows how to use B-Bone segment matrices to emulate deformation produced by the Armature modifier or constraint when assigned to the given bone (without Preserve Volume). The coordinates are processed in armature Pose space:
-
- 
 
 ```python
 import bpy
@@ -751,124 +727,92 @@ matrix = empty.matrix_world
 empty.matrix_world = bbone_deform_matrix(pose_bone, matrix.translation) @ matrix
 ```
 
-     compute_bbone_handles(*, rest=False, ease=False, offsets=False) 
+`compute_bbone_handles(*, rest=False, ease=False, offsets=False)`
 
 Retrieve the vectors and rolls coming from B-Bone custom handles
 
-  Parameters:  
-- rest (bool) – Return the rest pose state (optional) 
-- ease (bool) – Apply scale from ease values (optional) 
-- offsets (bool) – Apply roll and curve offsets from bone properties (optional)   Returns: 
+**Parameters:**
+- **rest** (*bool*) – Return the rest pose state (optional)
+- **ease** (*bool*) – Apply scale from ease values (optional)
+- **offsets** (*bool*) – Apply roll and curve offsets from bone properties (optional)
+
+**Returns:**
 
 `handle1`, The direction vector of the start handle in bone local space, [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
- 
-
 `roll1`, Roll of the start handle, float
-
- 
 
 `handle2`, The direction vector of the end handle in bone local space, [`mathutils.Vector`](mathutils.html#mathutils.Vector)
 
- 
-
 `roll2`, Roll of the end handle, float
 
-  Return type: 
+**Return type:**
 
 tuple[[`mathutils.Vector`](mathutils.html#mathutils.Vector), float, [`mathutils.Vector`](mathutils.html#mathutils.Vector), float]
 
-      parent_index(parent_test) 
+`parent_index(parent_test)`
 
 The same as ‘bone in other_bone.parent_recursive’ but saved generating a list.
 
-  Parameters: 
+**Parameters:**
 
-parent_test (Self) – Bone to search for among this bone’s ancestors.
+**parent_test** (*Self*) – Bone to search for among this bone’s ancestors.
 
-  Returns: 
+**Returns:**
 
-1-based depth of parent_test in the parent chain, or 0 if not found.
+1-based depth of *parent_test* in the parent chain, or 0 if not found.
 
-  Return type: 
+**Return type:**
 
 int
 
-      translate(vec) 
+`translate(vec)`
 
-Utility function to add vec to the head and tail of this bone.
+Utility function to add *vec* to the head and tail of this bone.
 
-  Parameters: 
+**Parameters:**
 
-vec ([`mathutils.Vector`](mathutils.html#mathutils.Vector)) – Translation vector.
+**vec** ([`mathutils.Vector`](mathutils.html#mathutils.Vector)) – Translation vector.
 
-      classmethod bl_rna_get_subclass(id, default=None, /)  Parameters:  
-- id (str) – The RNA type identifier. 
-- default ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.   Returns: 
+`classmethod bl_rna_get_subclass(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** ([`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct) | None) – The value to return when not found.
+
+**Returns:**
 
 The RNA type or default when not found.
 
-  Return type: 
+**Return type:**
 
 [`bpy.types.Struct`](bpy.types.Struct.html#bpy.types.Struct)
 
-      classmethod bl_rna_get_subclass_py(id, default=None, /)  Parameters:  
-- id (str) – The RNA type identifier. 
-- default (type | None) – The value to return when not found.   Returns: 
+`classmethod bl_rna_get_subclass_py(id, default=None, /)`
+
+**Parameters:**
+- **id** (*str*) – The RNA type identifier.
+- **default** (*type** | **None*) – The value to return when not found.
+
+**Returns:**
 
 The class or default when not found.
 
-  Return type: 
+**Return type:**
 
 type
 
-      
-
 ## Inherited Properties
 
-  
-- [`bpy_struct.id_data`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_data)       
+| - `bpy_struct.id_data` |  |
+| --- | --- |
 
 ## Inherited Functions
 
-  
-- [`bpy_struct.as_pointer`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.as_pointer) 
-- [`bpy_struct.driver_add`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.driver_add) 
-- [`bpy_struct.driver_remove`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.driver_remove) 
-- [`bpy_struct.get`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.get) 
-- [`bpy_struct.id_properties_clear`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_clear) 
-- [`bpy_struct.id_properties_ensure`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_ensure) 
-- [`bpy_struct.id_properties_ui`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.id_properties_ui) 
-- [`bpy_struct.is_property_hidden`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_hidden) 
-- [`bpy_struct.is_property_overridable_library`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_overridable_library) 
-- [`bpy_struct.is_property_readonly`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_readonly) 
-- [`bpy_struct.is_property_set`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.is_property_set) 
-- [`bpy_struct.items`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.items)   
-- [`bpy_struct.keyframe_delete`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keyframe_delete) 
-- [`bpy_struct.keyframe_insert`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keyframe_insert) 
-- [`bpy_struct.keys`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.keys) 
-- [`bpy_struct.path_from_id`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_from_id) 
-- [`bpy_struct.path_from_module`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_from_module) 
-- [`bpy_struct.path_resolve`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.path_resolve) 
-- [`bpy_struct.pop`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.pop) 
-- [`bpy_struct.property_overridable_library_set`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.property_overridable_library_set) 
-- [`bpy_struct.property_unset`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.property_unset) 
-- [`bpy_struct.rna_ancestors`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.rna_ancestors) 
-- [`bpy_struct.type_recast`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.type_recast) 
-- [`bpy_struct.values`](bpy.types.bpy_struct.html#bpy.types.bpy_struct.values)     
+| - `bpy_struct.as_pointer` - `bpy_struct.driver_add` - `bpy_struct.driver_remove` - `bpy_struct.get` - `bpy_struct.id_properties_clear` - `bpy_struct.id_properties_ensure` - `bpy_struct.id_properties_ui` - `bpy_struct.is_property_hidden` - `bpy_struct.is_property_overridable_library` - `bpy_struct.is_property_readonly` - `bpy_struct.is_property_set` - `bpy_struct.items` | - `bpy_struct.keyframe_delete` - `bpy_struct.keyframe_insert` - `bpy_struct.keys` - `bpy_struct.path_from_id` - `bpy_struct.path_from_module` - `bpy_struct.path_resolve` - `bpy_struct.pop` - `bpy_struct.property_overridable_library_set` - `bpy_struct.property_unset` - `bpy_struct.rna_ancestors` - `bpy_struct.type_recast` - `bpy_struct.values` |
+| --- | --- |
 
 ## References
 
-  
-- `bpy.context.active_pose_bone` 
-- `bpy.context.pose_bone` 
-- `bpy.context.selected_pose_bones` 
-- `bpy.context.selected_pose_bones_from_active_object` 
-- `bpy.context.visible_pose_bones` 
-- [`Object.convert_space`](bpy.types.Object.html#bpy.types.Object.convert_space)   
-- [`Pose.bones`](bpy.types.Pose.html#bpy.types.Pose.bones) 
-- `PoseBone.bbone_custom_handle_end` 
-- `PoseBone.bbone_custom_handle_start` 
-- `PoseBone.child` 
-- `PoseBone.custom_shape_transform` 
-- `PoseBone.parent`
+| - `bpy.context.active_pose_bone` - `bpy.context.pose_bone` - `bpy.context.selected_pose_bones` - `bpy.context.selected_pose_bones_from_active_object` - `bpy.context.visible_pose_bones` - `Object.convert_space` | - `Pose.bones` - `PoseBone.bbone_custom_handle_end` - `PoseBone.bbone_custom_handle_start` - `PoseBone.child` - `PoseBone.custom_shape_transform` - `PoseBone.parent` |
+| --- | --- |

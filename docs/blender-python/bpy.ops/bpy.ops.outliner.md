@@ -2,1057 +2,1065 @@
 
 # Outliner Operators
 
-   bpy.ops.outliner.action_set(*, action='') 
+`bpy.ops.outliner.action_set(*, action='')`
 
 Change the active action used
 
-  Parameters: 
+**Parameters:**
 
-action (str) – Action, (optional)
+**action** (*str*) – Action, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.animdata_operation(*, type='CLEAR_ANIMDATA') 
+`bpy.ops.outliner.animdata_operation(*, type='CLEAR_ANIMDATA')`
 
 Undocumented, consider [contributing](https://developer.blender.org/).
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['CLEAR_ANIMDATA', 'SET_ACT', 'CLEAR_ACT', 'REFRESH_DRIVERS', 'CLEAR_DRIVERS']) – 
+**type** (*Literal**[**'CLEAR_ANIMDATA'**, **'SET_ACT'**, **'CLEAR_ACT'**, **'REFRESH_DRIVERS'**, **'CLEAR_DRIVERS'**]*) –
 
 Animation Operation, (optional)
 
-  
-- `CLEAR_ANIMDATA` Clear Animation Data – Remove this animation data container. 
-- `SET_ACT` Set Action. 
-- `CLEAR_ACT` Unlink Action. 
-- `REFRESH_DRIVERS` Refresh Drivers. 
+- `CLEAR_ANIMDATA` Clear Animation Data – Remove this animation data container.
+- `SET_ACT` Set Action.
+- `CLEAR_ACT` Unlink Action.
+- `REFRESH_DRIVERS` Refresh Drivers.
 - `CLEAR_DRIVERS` Clear Drivers.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.clear_filter() 
+`bpy.ops.outliner.clear_filter()`
 
 Clear the search filter
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_color_tag_set(*, color='NONE') 
+`bpy.ops.outliner.collection_color_tag_set(*, color='NONE')`
 
 Set a color tag for the selected collections
 
-  Parameters: 
+**Parameters:**
 
-color (Literal[[Collection Color Items](bpy_types_enum_items/collection_color_items.html#rna-enum-collection-color-items)]) – Color Tag, (optional)
+**color** (Literal[[Collection Color Items](bpy_types_enum_items/collection_color_items.html#rna-enum-collection-color-items)]) – Color Tag, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_disable() 
+`bpy.ops.outliner.collection_disable()`
 
 Disable viewport display in the view layers
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_disable_render() 
+`bpy.ops.outliner.collection_disable_render()`
 
 Do not render this collection
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_drop() 
+`bpy.ops.outliner.collection_drop()`
 
 Drag to move to collection in Outliner
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_duplicate() 
+`bpy.ops.outliner.collection_duplicate()`
 
 Recursively duplicate the collection, all its children, objects and object data
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_duplicate_linked() 
+`bpy.ops.outliner.collection_duplicate_linked()`
 
 Recursively duplicate the collection, all its children and objects, with linked object data
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_enable() 
+`bpy.ops.outliner.collection_enable()`
 
 Enable viewport display in the view layers
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_enable_render() 
+`bpy.ops.outliner.collection_enable_render()`
 
 Render the collection
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_exclude_clear() 
+`bpy.ops.outliner.collection_exclude_clear()`
 
 Include collection in the active view layer
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_exclude_set() 
+`bpy.ops.outliner.collection_exclude_set()`
 
 Exclude collection from the active view layer
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_hide() 
+`bpy.ops.outliner.collection_hide()`
 
 Hide the collection in this view layer
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_hide_inside() 
+`bpy.ops.outliner.collection_hide_inside()`
 
 Hide all the objects and collections inside the collection
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_hierarchy_delete() 
+`bpy.ops.outliner.collection_hierarchy_delete()`
 
 Delete selected collection hierarchies
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_holdout_clear() 
+`bpy.ops.outliner.collection_holdout_clear()`
 
 Clear masking of collection in the active view layer
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_holdout_set() 
+`bpy.ops.outliner.collection_holdout_set()`
 
 Mask collection in the active view layer
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_indirect_only_clear() 
+`bpy.ops.outliner.collection_indirect_only_clear()`
 
 Clear collection contributing only indirectly in the view layer
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_indirect_only_set() 
+`bpy.ops.outliner.collection_indirect_only_set()`
 
 Set collection to only contribute indirectly (through shadows and reflections) in the view layer
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_instance() 
+`bpy.ops.outliner.collection_instance()`
 
 Instance selected collections to active scene
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_isolate(*, extend=False) 
+`bpy.ops.outliner.collection_isolate(*, extend=False)`
 
 Hide all but this collection and its parents
 
-  Parameters: 
+**Parameters:**
 
-extend (bool) – Extend, Extend current visible collections (optional)
+**extend** (*bool*) – Extend, Extend current visible collections (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_link() 
+`bpy.ops.outliner.collection_link()`
 
 Link selected collections to active scene
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_new(*, nested=True) 
+`bpy.ops.outliner.collection_new(*, nested=True, rename=True)`
 
-Add a new collection inside selected collection
+Add a new collection as a child of the active collection
 
-  Parameters: 
+**Parameters:**
+- **nested** (*bool*) – Nested, Add as child of the active collection (optional)
+- **rename** (*bool*) – Rename, Rename collection on creation (optional)
 
-nested (bool) – Nested, Add as child of selected collection (optional)
-
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_objects_deselect() 
+`bpy.ops.outliner.collection_objects_deselect()`
 
 Deselect objects in collection
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_objects_select() 
+`bpy.ops.outliner.collection_objects_select()`
 
 Select objects in collection
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_show() 
+`bpy.ops.outliner.collection_show()`
 
 Show the collection in this view layer
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.collection_show_inside() 
+`bpy.ops.outliner.collection_show_inside()`
 
 Show all the objects and collections inside the collection
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.constraint_operation(*, type='ENABLE') 
+`bpy.ops.outliner.constraint_operation(*, type='ENABLE')`
 
 Undocumented, consider [contributing](https://developer.blender.org/).
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['ENABLE', 'DISABLE', 'DELETE']) – Constraint Operation, (optional)
+**type** (*Literal**[**'ENABLE'**, **'DISABLE'**, **'DELETE'**]*) – Constraint Operation, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.data_operation(*, type='DEFAULT') 
+`bpy.ops.outliner.data_operation(*, type='DEFAULT')`
 
 Undocumented, consider [contributing](https://developer.blender.org/).
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['DEFAULT']) – Data Operation, (optional)
+**type** (*Literal**[**'DEFAULT'**]*) – Data Operation, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.datastack_drop() 
+`bpy.ops.outliner.datastack_drop()`
 
 Copy or reorder modifiers, constraints, and effects
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.delete(*, hierarchy=False) 
+`bpy.ops.outliner.delete(*, hierarchy=False)`
 
 Delete selected objects and collections
 
-  Parameters: 
+**Parameters:**
 
-hierarchy (bool) – Hierarchy, Delete child objects and collections (optional)
+**hierarchy** (*bool*) – Hierarchy, Delete child objects and collections (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.drivers_add_selected() 
+`bpy.ops.outliner.drivers_add_selected()`
 
 Add drivers to selected items
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.drivers_delete_selected() 
+`bpy.ops.outliner.drivers_delete_selected()`
 
 Delete drivers assigned to selected items
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.expanded_toggle() 
+`bpy.ops.outliner.expanded_toggle()`
 
 Expand/Collapse all items
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.hide() 
+`bpy.ops.outliner.hide(*, unselected=False)`
 
 Hide selected objects and collections
 
-  Returns: 
+**Parameters:**
+
+**unselected** (*bool*) – Unselected, Hide unselected objects (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.highlight_update() 
+`bpy.ops.outliner.highlight_update()`
 
 Update the item highlight based on the current mouse position
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.id_copy() 
+`bpy.ops.outliner.id_copy()`
 
 Copy the selected data-blocks to the internal clipboard
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.id_delete() 
+`bpy.ops.outliner.id_delete()`
 
 Delete the ID under cursor
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.id_linked_relocate() 
+`bpy.ops.outliner.id_linked_relocate()`
 
 Replace the active linked ID (and its dependencies if any) by another one, from the same or a different library
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.id_operation(*, type='UNLINK') 
+`bpy.ops.outliner.id_operation(*, type='UNLINK')`
 
 General data-block management operations
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['UNLINK', 'LOCAL', 'SINGLE', 'DELETE', 'REMAP', 'COPY', 'PASTE', 'ADD_FAKE', 'CLEAR_FAKE', 'RENAME', 'SELECT_LINKED']) – 
+**type** (*Literal**[**'UNLINK'**, **'LOCAL'**, **'SINGLE'**, **'DELETE'**, **'REMAP'**, **'COPY'**, **'PASTE'**, **'ADD_FAKE'**, **'CLEAR_FAKE'**, **'RENAME'**, **'SELECT_LINKED'**, **'PACK'**]*) –
 
 ID Data Operation, (optional)
 
-  
-- `UNLINK` Unlink. 
-- `LOCAL` Make Local. 
-- `SINGLE` Make Single User. 
-- `DELETE` Delete. 
-- `REMAP` Remap Users – Make all users of selected data-blocks to use instead current (clicked) one. 
-- `COPY` Copy. 
-- `PASTE` Paste. 
-- `ADD_FAKE` Add Fake User – Ensure data-block gets saved even if it isn’t in use (e.g. for motion and material libraries). 
-- `CLEAR_FAKE` Clear Fake User. 
-- `RENAME` Rename. 
+- `UNLINK` Unlink.
+- `LOCAL` Make Local.
+- `SINGLE` Make Single User.
+- `DELETE` Delete.
+- `REMAP` Remap Users – Make all users of selected data-blocks to use instead current (clicked) one.
+- `COPY` Copy.
+- `PASTE` Paste.
+- `ADD_FAKE` Add Fake User – Ensure data-block gets saved even if it isn’t in use (e.g. for motion and material libraries).
+- `CLEAR_FAKE` Clear Fake User.
+- `RENAME` Rename.
 - `SELECT_LINKED` Select Linked.
+- `PACK` Pack – Embed data-blocks into the .blend file.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.id_paste() 
+`bpy.ops.outliner.id_paste()`
 
 Paste data-blocks from the internal clipboard
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.id_remap(*, id_type='OBJECT', old_id=0, new_id=0) 
+`bpy.ops.outliner.id_remap(*, id_type='OBJECT', old_id=0, new_id=0)`
 
 Undocumented, consider [contributing](https://developer.blender.org/).
 
-  Parameters:  
-- id_type (Literal[[Id Type Items](bpy_types_enum_items/id_type_items.html#rna-enum-id-type-items)]) – ID Type, (optional) 
-- old_id (int) – Old ID, Old ID’s session uid to remap data from (in [-inf, inf], optional) 
-- new_id (int) – New ID, New ID’s session uid to remap all selected IDs’ users to (in [-inf, inf], optional)   Returns: 
+**Parameters:**
+- **id_type** (Literal[[Id Type Items](bpy_types_enum_items/id_type_items.html#rna-enum-id-type-items)]) – ID Type, (optional)
+- **old_id** (*int*) – Old ID, Old ID’s session uid to remap data from (in [-inf, inf], optional)
+- **new_id** (*int*) – New ID, New ID’s session uid to remap all selected IDs’ users to (in [-inf, inf], optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.item_activate(*, extend=False, extend_range=False, deselect_all=False, recurse=False) 
+`bpy.ops.outliner.item_activate(*, extend=False, extend_range=False, deselect_all=False, recurse=False)`
 
 Handle mouse clicks to select and activate items
 
-  Parameters:  
-- extend (bool) – Extend, Extend selection for activation (optional) 
-- extend_range (bool) – Extend Range, Select a range from active element (optional) 
-- deselect_all (bool) – Deselect On Nothing, Deselect all when nothing under the cursor (optional) 
-- recurse (bool) – Recurse, Select objects recursively from active element (optional)   Returns: 
+**Parameters:**
+- **extend** (*bool*) – Extend, Extend selection for activation (optional)
+- **extend_range** (*bool*) – Extend Range, Select a range from active element (optional)
+- **deselect_all** (*bool*) – Deselect On Nothing, Deselect all when nothing under the cursor (optional)
+- **recurse** (*bool*) – Recurse, Select objects recursively from active element (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.item_drag_drop() 
+`bpy.ops.outliner.item_drag_drop()`
 
 Drag and drop element to another place
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.item_openclose(*, all=False) 
+`bpy.ops.outliner.item_openclose(*, all=False)`
 
 Toggle whether item under cursor is open or closed
 
-  Parameters: 
+**Parameters:**
 
-all (bool) – All, Close or open all items (optional)
+**all** (*bool*) – All, Close or open all items (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.item_rename(*, use_active=False) 
+`bpy.ops.outliner.item_rename(*, use_active=False)`
 
 Rename the active element
 
-  Parameters: 
+**Parameters:**
 
-use_active (bool) – Use Active, Rename the active item, rather than the one the mouse is over (optional)
+**use_active** (*bool*) – Use Active, Rename the active item, rather than the one the mouse is over (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.keyingset_add_selected() 
+`bpy.ops.outliner.keyingset_add_selected()`
 
 Add selected items (blue-gray rows) to active Keying Set
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.keyingset_remove_selected() 
+`bpy.ops.outliner.keyingset_remove_selected()`
 
 Remove selected items (blue-gray rows) from active Keying Set
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.lib_operation(*, type='DELETE') 
+`bpy.ops.outliner.lib_operation(*, type='DELETE')`
 
 Undocumented, consider [contributing](https://developer.blender.org/).
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['DELETE', 'RELOCATE', 'RELOAD']) – 
+**type** (*Literal**[**'DELETE'**, **'RELOCATE'**, **'RELOAD'**]*) –
 
 Library Operation, (optional)
 
-  
-- `DELETE` Delete – Delete this library and all its items. 
-- `RELOCATE` Relocate – Select a new path for this library, and reload all its data. 
+- `DELETE` Delete – Delete this library and all its items.
+- `RELOCATE` Relocate – Select a new path for this library, and reload all its data.
 - `RELOAD` Reload – Reload all data from this library.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.lib_relocate() 
+`bpy.ops.outliner.lib_relocate()`
 
 Relocate the library under cursor
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.liboverride_operation(*, type='OVERRIDE_LIBRARY_CREATE_HIERARCHY', selection_set='SELECTED') 
+`bpy.ops.outliner.liboverride_operation(*, type='OVERRIDE_LIBRARY_CREATE_HIERARCHY', selection_set='SELECTED')`
 
 Create, reset or clear library override hierarchies
 
-  Parameters:  
-- type (Literal['OVERRIDE_LIBRARY_CREATE_HIERARCHY', 'OVERRIDE_LIBRARY_RESET', 'OVERRIDE_LIBRARY_CLEAR_SINGLE']) – 
+**Parameters:**
+- **type** (*Literal**[**'OVERRIDE_LIBRARY_CREATE_HIERARCHY'**, **'OVERRIDE_LIBRARY_RESET'**, **'OVERRIDE_LIBRARY_CLEAR_SINGLE'**]*) – Library Override Operation, (optional)
+  - `OVERRIDE_LIBRARY_CREATE_HIERARCHY` Make – Create a local override of the selected linked data-blocks, and their hierarchy of dependencies.
+  - `OVERRIDE_LIBRARY_RESET` Reset – Reset the selected local overrides to their linked references values.
+  - `OVERRIDE_LIBRARY_CLEAR_SINGLE` Clear – Delete the selected local overrides and relink their usages to the linked data-blocks if possible, else reset them and mark them as non editable.
 
-Library Override Operation, (optional)
+- **selection_set** (*Literal**[**'SELECTED'**, **'CONTENT'**, **'SELECTED_AND_CONTENT'**]*) – Selection Set, Over which part of the tree items to apply the operation (optional)
+  - `SELECTED` Selected – Apply the operation over selected data-blocks only.
+  - `CONTENT` Content – Apply the operation over content of the selected items only (the data-blocks in their sub-tree).
+  - `SELECTED_AND_CONTENT` Selected & Content – Apply the operation over selected data-blocks and all their dependencies.
 
-  
-- `OVERRIDE_LIBRARY_CREATE_HIERARCHY` Make – Create a local override of the selected linked data-blocks, and their hierarchy of dependencies. 
-- `OVERRIDE_LIBRARY_RESET` Reset – Reset the selected local overrides to their linked references values. 
-- `OVERRIDE_LIBRARY_CLEAR_SINGLE` Clear – Delete the selected local overrides and relink their usages to the linked data-blocks if possible, else reset them and mark them as non editable. 
-- selection_set (Literal['SELECTED', 'CONTENT', 'SELECTED_AND_CONTENT']) – 
-
-Selection Set, Over which part of the tree items to apply the operation (optional)
-
-  
-- `SELECTED` Selected – Apply the operation over selected data-blocks only. 
-- `CONTENT` Content – Apply the operation over content of the selected items only (the data-blocks in their sub-tree). 
-- `SELECTED_AND_CONTENT` Selected & Content – Apply the operation over selected data-blocks and all their dependencies.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.liboverride_property_remove() 
+`bpy.ops.outliner.liboverride_property_remove()`
 
 Remove the selected library override properties, and reset the relevant data to the linked reference values
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.liboverride_troubleshoot_operation(*, type='OVERRIDE_LIBRARY_RESYNC_HIERARCHY', selection_set='SELECTED') 
+`bpy.ops.outliner.liboverride_troubleshoot_operation(*, type='OVERRIDE_LIBRARY_RESYNC_HIERARCHY', selection_set='SELECTED')`
 
 Advanced operations over library override to help fix broken hierarchies
 
-  Parameters:  
-- type (Literal['OVERRIDE_LIBRARY_RESYNC_HIERARCHY', 'OVERRIDE_LIBRARY_RESYNC_HIERARCHY_ENFORCE', 'OVERRIDE_LIBRARY_DELETE_HIERARCHY']) – 
+**Parameters:**
+- **type** (*Literal**[**'OVERRIDE_LIBRARY_RESYNC_HIERARCHY'**, **'OVERRIDE_LIBRARY_RESYNC_HIERARCHY_ENFORCE'**, **'OVERRIDE_LIBRARY_DELETE_HIERARCHY'**]*) – Library Override Troubleshoot Operation, (optional)
+  - `OVERRIDE_LIBRARY_RESYNC_HIERARCHY` Resync – Rebuild the selected local overrides from their linked references, as well as their hierarchies of dependencies.
+  - `OVERRIDE_LIBRARY_RESYNC_HIERARCHY_ENFORCE` Resync Enforce – Rebuild the selected local overrides from their linked references, as well as their hierarchies of dependencies, enforcing these hierarchies to match the linked data (i.e. ignoring existing overrides on data-blocks pointer properties).
+  - `OVERRIDE_LIBRARY_DELETE_HIERARCHY` Delete – Delete the selected local overrides (including their hierarchies of override dependencies) and relink their usages to the linked data-blocks.
 
-Library Override Troubleshoot Operation, (optional)
+- **selection_set** (*Literal**[**'SELECTED'**, **'CONTENT'**, **'SELECTED_AND_CONTENT'**]*) – Selection Set, Over which part of the tree items to apply the operation (optional)
+  - `SELECTED` Selected – Apply the operation over selected data-blocks only.
+  - `CONTENT` Content – Apply the operation over content of the selected items only (the data-blocks in their sub-tree).
+  - `SELECTED_AND_CONTENT` Selected & Content – Apply the operation over selected data-blocks and all their dependencies.
 
-  
-- `OVERRIDE_LIBRARY_RESYNC_HIERARCHY` Resync – Rebuild the selected local overrides from their linked references, as well as their hierarchies of dependencies. 
-- `OVERRIDE_LIBRARY_RESYNC_HIERARCHY_ENFORCE` Resync Enforce – Rebuild the selected local overrides from their linked references, as well as their hierarchies of dependencies, enforcing these hierarchies to match the linked data (i.e. ignoring existing overrides on data-blocks pointer properties). 
-- `OVERRIDE_LIBRARY_DELETE_HIERARCHY` Delete – Delete the selected local overrides (including their hierarchies of override dependencies) and relink their usages to the linked data-blocks. 
-- selection_set (Literal['SELECTED', 'CONTENT', 'SELECTED_AND_CONTENT']) – 
-
-Selection Set, Over which part of the tree items to apply the operation (optional)
-
-  
-- `SELECTED` Selected – Apply the operation over selected data-blocks only. 
-- `CONTENT` Content – Apply the operation over content of the selected items only (the data-blocks in their sub-tree). 
-- `SELECTED_AND_CONTENT` Selected & Content – Apply the operation over selected data-blocks and all their dependencies.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.material_drop() 
+`bpy.ops.outliner.material_drop()`
 
 Drag material to object in Outliner
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.modifier_operation(*, type='APPLY') 
+`bpy.ops.outliner.modifier_operation(*, type='APPLY')`
 
 Undocumented, consider [contributing](https://developer.blender.org/).
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['APPLY', 'DELETE', 'TOGVIS', 'TOGREN']) – Modifier Operation, (optional)
+**type** (*Literal**[**'APPLY'**, **'DELETE'**, **'TOGVIS'**, **'TOGREN'**]*) – Modifier Operation, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.object_operation(*, type='SELECT') 
+`bpy.ops.outliner.object_operation(*, type='SELECT')`
 
 Undocumented, consider [contributing](https://developer.blender.org/).
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['SELECT', 'DESELECT', 'SELECT_HIERARCHY', 'REMAP', 'RENAME']) – 
+**type** (*Literal**[**'SELECT'**, **'DESELECT'**, **'SELECT_HIERARCHY'**, **'REMAP'**, **'RENAME'**]*) –
 
 Object Operation, (optional)
 
-  
-- `SELECT` Select. 
-- `DESELECT` Deselect. 
-- `SELECT_HIERARCHY` Select Hierarchy. 
-- `REMAP` Remap Users – Make all users of selected data-blocks to use instead a new chosen one. 
+- `SELECT` Select.
+- `DESELECT` Deselect.
+- `SELECT_HIERARCHY` Select Hierarchy.
+- `REMAP` Remap Users – Make all users of selected data-blocks to use instead a new chosen one.
 - `RENAME` Rename.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.operation() 
+`bpy.ops.outliner.operation()`
 
 Context menu for item operations
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.orphans_manage() 
+`bpy.ops.outliner.orphans_manage()`
 
 Open a window to manage unused data
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.orphans_purge(*, do_local_ids=True, do_linked_ids=True, do_recursive=True) 
+`bpy.ops.outliner.orphans_purge(*, do_local_ids=True, do_linked_ids=True, do_recursive=True)`
 
 Clear all orphaned data-blocks without any users from the file
 
-  Parameters:  
-- do_local_ids (bool) – Local Data-blocks, Include unused local data-blocks into deletion (optional) 
-- do_linked_ids (bool) – Linked Data-blocks, Include unused linked data-blocks into deletion (optional) 
-- do_recursive (bool) – Recursive Delete, Recursively check for indirectly unused data-blocks, ensuring that no orphaned data-blocks remain after execution (optional)   Returns: 
+**Parameters:**
+- **do_local_ids** (*bool*) – Local Data-blocks, Include unused local data-blocks into deletion (optional)
+- **do_linked_ids** (*bool*) – Linked Data-blocks, Include unused linked data-blocks into deletion (optional)
+- **do_recursive** (*bool*) – Recursive Delete, Recursively check for indirectly unused data-blocks, ensuring that no orphaned data-blocks remain after execution (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.parent_clear() 
+`bpy.ops.outliner.pack_data()`
+
+Embed selected data-blocks into the .blend file
+
+**Returns:**
+
+Result of the operator call.
+
+**Return type:**
+
+set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
+
+`bpy.ops.outliner.parent_clear()`
 
 Drag to clear parent in Outliner
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.parent_drop() 
+`bpy.ops.outliner.parent_drop()`
 
 Drag to parent in Outliner
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.scene_drop() 
+`bpy.ops.outliner.scene_drop()`
 
 Drag object to scene in Outliner
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.scene_operation(*, type='DELETE') 
+`bpy.ops.outliner.scene_operation(*, type='DELETE')`
 
 Context menu for scene operations
 
-  Parameters: 
+**Parameters:**
 
-type (Literal['DELETE']) – Scene Operation, (optional)
+**type** (*Literal**[**'DELETE'**]*) – Scene Operation, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.scroll_page(*, up=False) 
+`bpy.ops.outliner.scroll_page(*, up=False)`
 
 Scroll page up or down
 
-  Parameters: 
+**Parameters:**
 
-up (bool) – Up, Scroll up one page (optional)
+**up** (*bool*) – Up, Scroll up one page (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.select_all(*, action='TOGGLE') 
+`bpy.ops.outliner.select_all(*, action='TOGGLE')`
 
 Toggle the Outliner selection of items
 
-  Parameters: 
+**Parameters:**
 
-action (Literal['TOGGLE', 'SELECT', 'DESELECT', 'INVERT']) – 
+**action** (*Literal**[**'TOGGLE'**, **'SELECT'**, **'DESELECT'**, **'INVERT'**]*) –
 
 Action, Selection action to execute (optional)
 
-  
-- `TOGGLE` Toggle – Toggle selection for all elements. 
-- `SELECT` Select – Select all elements. 
-- `DESELECT` Deselect – Deselect all elements. 
+- `TOGGLE` Toggle – Toggle selection for all elements.
+- `SELECT` Select – Select all elements.
+- `DESELECT` Deselect – Deselect all elements.
 - `INVERT` Invert – Invert selection of all elements.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.select_box(*, tweak=False, xmin=0, xmax=0, ymin=0, ymax=0, wait_for_input=True, mode='SET') 
+`bpy.ops.outliner.select_box(*, tweak=False, xmin=0, xmax=0, ymin=0, ymax=0, wait_for_input=True, mode='SET')`
 
 Use box selection to select tree elements
 
-  Parameters:  
-- tweak (bool) – Tweak, Tweak gesture from empty space for box selection (optional) 
-- xmin (int) – X Min, (in [-inf, inf], optional) 
-- xmax (int) – X Max, (in [-inf, inf], optional) 
-- ymin (int) – Y Min, (in [-inf, inf], optional) 
-- ymax (int) – Y Max, (in [-inf, inf], optional) 
-- wait_for_input (bool) – Wait for Input, (optional) 
-- mode (Literal['SET', 'ADD', 'SUB']) – 
+**Parameters:**
+- **tweak** (*bool*) – Tweak, Tweak gesture from empty space for box selection (optional)
+- **xmin** (*int*) – X Min, (in [-inf, inf], optional)
+- **xmax** (*int*) – X Max, (in [-inf, inf], optional)
+- **ymin** (*int*) – Y Min, (in [-inf, inf], optional)
+- **ymax** (*int*) – Y Max, (in [-inf, inf], optional)
+- **wait_for_input** (*bool*) – Wait for Input, (optional)
+- **mode** (*Literal**[**'SET'**, **'ADD'**, **'SUB'**]*) – Mode, (optional)
+  - `SET` Set – Set a new selection.
+  - `ADD` Extend – Extend existing selection.
+  - `SUB` Subtract – Subtract existing selection.
 
-Mode, (optional)
-
-  
-- `SET` Set – Set a new selection. 
-- `ADD` Extend – Extend existing selection. 
-- `SUB` Subtract – Subtract existing selection.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.select_walk(*, direction='UP', extend=False, toggle_all=False) 
+`bpy.ops.outliner.select_walk(*, direction='UP', extend=False, toggle_all=False)`
 
 Use walk navigation to select tree elements
 
-  Parameters:  
-- direction (Literal['UP', 'DOWN', 'LEFT', 'RIGHT']) – Walk Direction, Select/Deselect element in this direction (optional) 
-- extend (bool) – Extend, Extend selection on walk (optional) 
-- toggle_all (bool) – Toggle All, Toggle open/close hierarchy (optional)   Returns: 
+**Parameters:**
+- **direction** (*Literal**[**'UP'**, **'DOWN'**, **'LEFT'**, **'RIGHT'**]*) – Walk Direction, Select/Deselect element in this direction (optional)
+- **extend** (*bool*) – Extend, Extend selection on walk (optional)
+- **toggle_all** (*bool*) – Toggle All, Toggle open/close hierarchy (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.show_active() 
+`bpy.ops.outliner.show_active()`
 
 Open up the tree and adjust the view so that the active object is shown centered
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.show_hierarchy() 
+`bpy.ops.outliner.show_hierarchy()`
 
 Open all object entries and close all others
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.show_one_level(*, open=True) 
+`bpy.ops.outliner.show_one_level(*, open=True)`
 
 Expand/collapse all entries by one level
 
-  Parameters: 
+**Parameters:**
 
-open (bool) – Open, Expand all entries one level deep (optional)
+**open** (*bool*) – Open, Expand all entries one level deep (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.start_filter() 
+`bpy.ops.outliner.start_filter()`
 
 Start entering filter text
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.outliner.unhide_all() 
+`bpy.ops.outliner.unhide_all()`
 
 Unhide all objects and collections
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]

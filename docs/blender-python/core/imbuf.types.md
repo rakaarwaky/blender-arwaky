@@ -2,238 +2,259 @@
 
 # Image Buffer Types (imbuf.types)
 
- 
-
 This module provides access to image buffer types.
 
-  
+> **Note:**
 
-Note
+> Image buffer is also the structure used by [`bpy.types.Image`](bpy.types.Image.html#bpy.types.Image) ID type to store and manipulate image data at runtime.
 
- 
+`class imbuf.types.ImBuf`
 
-Image buffer is also the structure used by [`bpy.types.Image`](bpy.types.Image.html#bpy.types.Image) ID type to store and manipulate image data at runtime.
-
-    class imbuf.types.ImBuf   convert_buffer_type(buffer_type) 
+`convert_buffer_type(buffer_type)`
 
 Convert the image’s pixel buffer to the given type. When the image is already of the given type this is a no-op. The previous buffer is freed.
 
-  Parameters: 
+**Parameters:**
 
-buffer_type (Literal['BYTE', 'FLOAT']) – The buffer type.
+**buffer_type** (*Literal**[**'BYTE'**, **'FLOAT'**]*) – The buffer type.
 
-      copy() 
+`copy()`
 
 Return a copy of the image.
 
-  Returns: 
+**Returns:**
 
 A copy of the image.
 
-  Return type: 
+**Return type:**
 
-`ImBuf`
+[`ImBuf`](#imbuf.types.ImBuf)
 
-      crop(min, max) 
+`crop(min, max)`
 
 Crop the image in-place.
 
-  Parameters:  
-- min (tuple[int, int]) – Minimum pixel coordinates (X, Y), inclusive. 
-- max (tuple[int, int]) – Maximum pixel coordinates (X, Y), inclusive.       free() 
+**Parameters:**
+- **min** (*tuple**[**int**, **int**]*) – Minimum pixel coordinates (X, Y), inclusive.
+- **max** (*tuple**[**int**, **int**]*) – Maximum pixel coordinates (X, Y), inclusive.
+
+`free()`
 
 Clear image data immediately (causing an error on re-use).
 
-    resize(size, *, method='FAST') 
+`resize(size, *, method='FAST')`
 
 Resize the image in-place.
 
-  Parameters:  
-- size (tuple[int, int]) – New size. 
-- method (str) – Method of resizing (‘FAST’, ‘BILINEAR’).       with_buffer(*, write=False, region=None) 
+**Parameters:**
+- **size** (*tuple**[**int**, **int**]*) – New size.
+- **method** (*str*) – Method of resizing (‘FAST’, ‘BILINEAR’).
+
+`with_buffer(*, write=False, region=None)`
 
 Return a context manager that yields a `memoryview` of the image’s pixel data, shaped `(height, width, channels)`.
 
- 
-
 Usage:
-
- 
 
 ```python
 with image.with_buffer(write=True) as buf:
     buf[0, 0, 0] = 255  # set red channel of pixel (0, 0)
 ```
 
-   Parameters:  
-- write (bool) – When true the buffer is writable. 
-- region (tuple[tuple[int, int], tuple[int, int]] | None) – Optional sub-region `((x_min, y_min), (x_max, y_max))`, clamped to image bounds. When set the shape becomes `(region_height, region_width, channels)`.   Returns: 
+**Parameters:**
+- **write** (*bool*) – When true the buffer is writable.
+- **region** (*tuple**[**tuple**[**int**, **int**]**, **tuple**[**int**, **int**]**] **| **None*) – Optional sub-region `((x_min, y_min), (x_max, y_max))`, clamped to image bounds. When set the shape becomes `(region_height, region_width, channels)`.
+
+**Returns:**
 
 A context manager yielding a `memoryview` of pixel data.
 
-  Return type: 
+**Return type:**
 
-`ImBufBuffer`
+[`ImBufBuffer`](#imbuf.types.ImBufBuffer)
 
-      buffer_type 
+`buffer_type`
 
 Type of the image’s pixel buffer (`'BYTE'` or `'FLOAT'`).
 
-  Type: 
+**Type:**
 
 str
 
-      channels 
+`channels`
 
 Number of color channels.
 
-  Type: 
+**Type:**
 
 int
 
-      compress 
+`compress`
 
 Compression level for formats that support lossless compression levels (0 - 100, clamped).
 
-  Type: 
+**Type:**
 
 int
 
-      file_type 
+`file_type`
 
 The file type identifier.
 
-  Type: 
+**Type:**
 
 str
 
-      filepath 
+`filepath`
 
 Filepath associated with this image.
 
-  Type: 
+**Type:**
 
 str | bytes
 
-      planes 
+`planes`
 
 Number of bits per pixel for the byte buffer. Used when reading and writing image files.
 
-  
-- 8: Gray-scale. 
-- 16: Gray-scale with alpha. 
-- 24: RGB. 
-- 32: RGBA.   
+- 8: Gray-scale.
+- 16: Gray-scale with alpha.
+- 24: RGB.
+- 32: RGBA.
 
-Note
+> **Note:**
 
- 
+> This value may be set by the file format on load, and determines how many channels are written on save.
 
-This value may be set by the file format on load, and determines how many channels are written on save.
-
-   Type: 
+**Type:**
 
 int
 
-      ppm 
+`ppm`
 
 Pixels per meter.
 
-  Type: 
+**Type:**
 
 tuple[float, float]
 
-      quality 
+`quality`
 
 Quality for formats that support lossy compression (0 - 100, clamped).
 
-  Type: 
+**Type:**
 
 int
 
-      size 
+`size`
 
 Size of the image in pixels.
 
-  Type: 
+**Type:**
 
 tuple[int, int]
 
-    Special Methods  __hash__()  Return type: 
+Special Methods
+
+`__hash__()`
+
+**Return type:**
 
 int
 
-      __repr__()  Return type: 
+`__repr__()`
+
+**Return type:**
 
 str
 
-       class imbuf.types.ImBufBuffer Special Methods  __enter__()  Return type: 
+`class imbuf.types.ImBufBuffer`
 
-`ImBufBuffer`
+Special Methods
 
-      __exit__(exc_type, exc_value, traceback)  Parameters:  
-- exc_type (type | None) – Exception type, or `None`. 
-- exc_value (BaseException | None) – Exception instance, or `None`. 
-- traceback (BaseException | None) – Traceback object, or `None`.   Return type: 
+`__enter__()`
+
+**Return type:**
+
+[`ImBufBuffer`](#imbuf.types.ImBufBuffer)
+
+`__exit__(exc_type, exc_value, traceback)`
+
+**Parameters:**
+- **exc_type** (*type** | **None*) – Exception type, or `None`.
+- **exc_value** (*BaseException** | **None*) – Exception instance, or `None`.
+- **traceback** (*BaseException** | **None*) – Traceback object, or `None`.
+
+**Return type:**
 
 bool
 
-      __repr__()  Return type: 
+`__repr__()`
+
+**Return type:**
 
 str
 
-       class imbuf.types.ImBufFileType   file_extensions 
+`class imbuf.types.ImBufFileType`
+
+`file_extensions`
 
 The file extensions associated with this image file type (e.g. `(".jpg", ".jpeg")`).
 
-  Type: 
+**Type:**
 
 tuple[str, …]
 
-      has_read_file 
+`has_read_file`
 
 True when images of this file type can be read from a file.
 
-  Type: 
+**Type:**
 
 bool
 
-      has_read_memory 
+`has_read_memory`
 
 True when images of this file type can be read from memory.
 
-  Type: 
+**Type:**
 
 bool
 
-      has_write_file 
+`has_write_file`
 
 True when images of this file type can be written to a file.
 
-  Type: 
+**Type:**
 
 bool
 
-      has_write_memory 
+`has_write_memory`
 
 True when images of this file type can be written to memory.
 
-  Type: 
+**Type:**
 
 bool
 
-      id 
+`id`
 
 The identifier for this image file type (e.g. `"PNG"`, `"JPEG"`).
 
-  Type: 
+**Type:**
 
 str
 
-    Special Methods  __hash__()  Return type: 
+Special Methods
+
+`__hash__()`
+
+**Return type:**
 
 int
 
-      __repr__()  Return type: 
+`__repr__()`
+
+**Return type:**
 
 str

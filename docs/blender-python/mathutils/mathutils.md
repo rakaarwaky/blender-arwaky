@@ -2,37 +2,27 @@
 
 # Math Types & Utilities (mathutils)
 
- 
-
 This module provides access to math operations.
 
-  
+> **Note:**
 
-Note
+> Classes, methods and attributes that accept vectors also accept other numeric sequences, such as tuples, lists.
 
- 
+The [`mathutils`](#module-mathutils) module provides the following classes:
 
-Classes, methods and attributes that accept vectors also accept other numeric sequences, such as tuples, lists.
-
-  
-
-The `mathutils` module provides the following classes:
-
-  
-- `Color`, 
-- `Euler`, 
-- `Matrix`, 
-- `Quaternion`, 
-- `Vector`,   
+- [`Color`](#mathutils.Color),
+- [`Euler`](#mathutils.Euler),
+- [`Matrix`](#mathutils.Matrix),
+- [`Quaternion`](#mathutils.Quaternion),
+- [`Vector`](#mathutils.Vector),
 
 Submodules
 
-  
-- [Geometry Utilities (mathutils.geometry)](mathutils.geometry.html) 
-- [BVHTree Utilities (mathutils.bvhtree)](mathutils.bvhtree.html) 
-- [KDTree Utilities (mathutils.kdtree)](mathutils.kdtree.html) 
-- [Interpolation Utilities (mathutils.interpolate)](mathutils.interpolate.html) 
-- [Noise Utilities (mathutils.noise)](mathutils.noise.html)   
+- [Geometry Utilities (mathutils.geometry)](mathutils.geometry.html)
+- [BVHTree Utilities (mathutils.bvhtree)](mathutils.bvhtree.html)
+- [KDTree Utilities (mathutils.kdtree)](mathutils.kdtree.html)
+- [Interpolation Utilities (mathutils.interpolate)](mathutils.interpolate.html)
+- [Noise Utilities (mathutils.noise)](mathutils.noise.html)
 
 ```python
 import mathutils
@@ -55,19 +45,15 @@ quat_diff = quat1.rotation_difference(quat2)
 print(quat_diff.angle)
 ```
 
-    class mathutils.Color(rgb=(0.0, 0.0, 0.0), /) 
+`class mathutils.Color(rgb=(0.0, 0.0, 0.0), /)`
 
 This object gives access to Colors in Blender.
 
- 
-
 Most colors returned by Blender APIs are in scene linear color space, as defined by the OpenColorIO configuration. The notable exception is user interface theming colors, which are in sRGB color space.
 
-  Parameters: 
+**Parameters:**
 
-rgb (Sequence[float]) – (red, green, blue) color values where (0, 0, 0) is black & (1, 1, 1) is white.
-
-   
+**rgb** (*Sequence**[**float**]*) – (red, green, blue) color values where (0, 0, 0) is black & (1, 1, 1) is white.
 
 ```python
 import mathutils
@@ -104,411 +90,443 @@ print("Hexadecimal: {:02x}{:02x}{:02x}".format(int(col.r * 255), int(col.g * 255
 print(memoryview(col).tobytes())
 ```
 
-    copy() 
+`copy()`
 
 Returns a copy of this color.
 
-  Returns: 
+**Returns:**
 
 A copy of the color.
 
-  Return type: 
+**Return type:**
 
-`Color`
+[`Color`](#mathutils.Color)
 
-    
+> **Note:**
 
-Note
+> use this to get a copy of a wrapped color with no reference to the original data.
 
- 
-
-use this to get a copy of a wrapped color with no reference to the original data.
-
-     freeze() 
+`freeze()`
 
 Make this object immutable.
 
- 
-
 After this the object can be hashed, used in dictionaries & sets.
 
-  Returns: 
+**Returns:**
 
 An instance of this object.
 
-  Return type: 
+**Return type:**
 
 Self
 
-      from_aces_to_scene_linear() 
+`from_aces_to_scene_linear()`
 
 Convert from ACES2065-1 linear to scene linear color space.
 
-  Returns: 
+**Returns:**
 
 A color in scene linear color space.
 
-  Return type: 
+**Return type:**
 
-`Color`
+[`Color`](#mathutils.Color)
 
-      from_acescg_to_scene_linear() 
+`from_acescg_to_scene_linear()`
 
 Convert from ACEScg linear to scene linear color space.
 
-  Returns: 
+**Returns:**
 
 A color in scene linear color space.
 
-  Return type: 
+**Return type:**
 
-`Color`
+[`Color`](#mathutils.Color)
 
-      from_rec2020_linear_to_scene_linear() 
+`from_rec2020_linear_to_scene_linear()`
 
 Convert from Rec.2020 linear color space to scene linear color space.
 
-  Returns: 
+**Returns:**
 
 A color in scene linear color space.
 
-  Return type: 
+**Return type:**
 
-`Color`
+[`Color`](#mathutils.Color)
 
-      from_rec709_linear_to_scene_linear() 
+`from_rec709_linear_to_scene_linear()`
 
 Convert from Rec.709 linear color space to scene linear color space.
 
-  Returns: 
+**Returns:**
 
 A color in scene linear color space.
 
-  Return type: 
+**Return type:**
 
-`Color`
+[`Color`](#mathutils.Color)
 
-      from_scene_linear_to_aces() 
+`from_scene_linear_to_aces()`
 
 Convert from scene linear to ACES2065-1 linear color space.
 
-  Returns: 
+**Returns:**
 
 A color in ACES2065-1 linear color space.
 
-  Return type: 
+**Return type:**
 
-`Color`
+[`Color`](#mathutils.Color)
 
-      from_scene_linear_to_acescg() 
+`from_scene_linear_to_acescg()`
 
 Convert from scene linear to ACEScg linear color space.
 
-  Returns: 
+**Returns:**
 
 A color in ACEScg linear color space.
 
-  Return type: 
+**Return type:**
 
-`Color`
+[`Color`](#mathutils.Color)
 
-      from_scene_linear_to_rec2020_linear() 
+`from_scene_linear_to_rec2020_linear()`
 
 Convert from scene linear to Rec.2020 linear color space.
 
-  Returns: 
+**Returns:**
 
 A color in Rec.2020 linear color space.
 
-  Return type: 
+**Return type:**
 
-`Color`
+[`Color`](#mathutils.Color)
 
-      from_scene_linear_to_rec709_linear() 
+`from_scene_linear_to_rec709_linear()`
 
 Convert from scene linear to Rec.709 linear color space.
 
-  Returns: 
+**Returns:**
 
 A color in Rec.709 linear color space.
 
-  Return type: 
+**Return type:**
 
-`Color`
+[`Color`](#mathutils.Color)
 
-      from_scene_linear_to_srgb() 
+`from_scene_linear_to_srgb()`
 
 Convert from scene linear to sRGB color space.
 
-  Returns: 
+**Returns:**
 
 A color in sRGB color space.
 
-  Return type: 
+**Return type:**
 
-`Color`
+[`Color`](#mathutils.Color)
 
-      from_scene_linear_to_xyz_d65() 
+`from_scene_linear_to_xyz_d65()`
 
 Convert from scene linear to CIE XYZ (Illuminant D65) color space.
 
-  Returns: 
+**Returns:**
 
 A color in XYZ color space.
 
-  Return type: 
+**Return type:**
 
-`Color`
+[`Color`](#mathutils.Color)
 
-      from_srgb_to_scene_linear() 
+`from_srgb_to_scene_linear()`
 
 Convert from sRGB to scene linear color space.
 
-  Returns: 
+**Returns:**
 
 A color in scene linear color space.
 
-  Return type: 
+**Return type:**
 
-`Color`
+[`Color`](#mathutils.Color)
 
-      from_xyz_d65_to_scene_linear() 
+`from_xyz_d65_to_scene_linear()`
 
 Convert from CIE XYZ (Illuminant D65) to scene linear color space.
 
-  Returns: 
+**Returns:**
 
 A color in scene linear color space.
 
-  Return type: 
+**Return type:**
 
-`Color`
+[`Color`](#mathutils.Color)
 
-      b 
+`b`
 
 Blue color channel.
 
-  Type: 
+**Type:**
 
 float
 
-      g 
+`g`
 
 Green color channel.
 
-  Type: 
+**Type:**
 
 float
 
-      h 
+`h`
 
 HSV Hue component in [0, 1].
 
-  Type: 
+**Type:**
 
 float
 
-      hsv 
+`hsv`
 
 HSV Values in [0, 1].
 
-  Type: 
+**Type:**
 
 tuple[float, float, float]
 
-      is_frozen 
+`is_frozen`
 
 True when this object has been frozen (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_valid 
+`is_valid`
 
 True when the owner of this data is valid.
 
-  Type: 
+**Type:**
 
 bool
 
-      is_wrapped 
+`is_wrapped`
 
 True when this object wraps external data (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      owner 
+`owner`
 
 The item this is wrapping or None (read-only).
 
-  Type: 
+**Type:**
 
 Any
 
-      r 
+`r`
 
 Red color channel.
 
-  Type: 
+**Type:**
 
 float
 
-      s 
+`s`
 
 HSV Saturation component in [0, 1].
 
-  Type: 
+**Type:**
 
 float
 
-      v 
+`v`
 
 HSV Value component in [0, 1].
 
-  Type: 
+**Type:**
 
 float
 
-    Special Methods  __add__(other)  Parameters: 
+Special Methods
 
-other (Self) – The other operand.
+`__add__(other)`
 
-  Return type: 
+**Parameters:**
 
-`Color`
+**other** (*Self*) – The other operand.
 
-      __eq__(other)  Parameters: 
+**Return type:**
 
-other (object) – The other operand.
+[`Color`](#mathutils.Color)
 
-  Return type: 
+`__eq__(other)`
+
+**Parameters:**
+
+**other** (*object*) – The other operand.
+
+**Return type:**
 
 bool
 
-      __getitem__(key)  Parameters: 
+`__getitem__(key)`
 
-key (int) – Index or key.
+**Parameters:**
 
-  Return type: 
+**key** (*int*) – Index or key.
+
+**Return type:**
 
 float
 
-      __hash__()  Return type: 
+`__hash__()`
+
+**Return type:**
 
 int
 
-      __iadd__(other)  Parameters: 
+`__iadd__(other)`
 
-other (Self) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** (*Self*) – The other operand.
 
-`Color`
+**Return type:**
 
-      __imul__(other)  Parameters: 
+[`Color`](#mathutils.Color)
 
-other (float) – Scalar.
+`__imul__(other)`
 
-  Return type: 
+**Parameters:**
 
-`Color`
+**other** (*float*) – Scalar.
 
-      __isub__(other)  Parameters: 
+**Return type:**
 
-other (Self) – The other operand.
+[`Color`](#mathutils.Color)
 
-  Return type: 
+`__isub__(other)`
 
-`Color`
+**Parameters:**
 
-      __itruediv__(other)  Parameters: 
+**other** (*Self*) – The other operand.
 
-other (float) – Scalar divisor.
+**Return type:**
 
-  Return type: 
+[`Color`](#mathutils.Color)
 
-`Color`
+`__itruediv__(other)`
 
-      __len__()  Return type: 
+**Parameters:**
+
+**other** (*float*) – Scalar divisor.
+
+**Return type:**
+
+[`Color`](#mathutils.Color)
+
+`__len__()`
+
+**Return type:**
 
 int
 
-      __mul__(other)  Parameters: 
+`__mul__(other)`
 
-other (float) – Scalar.
+**Parameters:**
 
-  Return type: 
+**other** (*float*) – Scalar.
 
-`Color`
+**Return type:**
 
-      __ne__(other)  Parameters: 
+[`Color`](#mathutils.Color)
 
-other (object) – The other operand.
+`__ne__(other)`
 
-  Return type: 
+**Parameters:**
+
+**other** (*object*) – The other operand.
+
+**Return type:**
 
 bool
 
-      __neg__()  Return type: 
+`__neg__()`
 
-`Color`
+**Return type:**
 
-      __pos__()  Return type: 
+[`Color`](#mathutils.Color)
 
-`Color`
+`__pos__()`
 
-      __repr__()  Return type: 
+**Return type:**
 
-str
+[`Color`](#mathutils.Color)
 
-      __rmul__(other)  Parameters: 
+`__repr__()`
 
-other (float) – Scalar.
-
-  Return type: 
-
-`Color`
-
-      __setitem__(key, value)  Parameters:  
-- key (int) – Index or key. 
-- value (object) – Value to assign.       __str__()  Return type: 
+**Return type:**
 
 str
 
-      __sub__(other)  Parameters: 
+`__rmul__(other)`
 
-other (Self) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** (*float*) – Scalar.
 
-`Color`
+**Return type:**
 
-      __truediv__(other)  Parameters: 
+[`Color`](#mathutils.Color)
 
-other (float) – Scalar divisor.
+`__setitem__(key, value)`
 
-  Return type: 
+**Parameters:**
+- **key** (*int*) – Index or key.
+- **value** (*object*) – Value to assign.
 
-`Color`
+`__str__()`
 
-       class mathutils.Euler(angles=(0.0, 0.0, 0.0), order='XYZ', /) 
+**Return type:**
+
+str
+
+`__sub__(other)`
+
+**Parameters:**
+
+**other** (*Self*) – The other operand.
+
+**Return type:**
+
+[`Color`](#mathutils.Color)
+
+`__truediv__(other)`
+
+**Parameters:**
+
+**other** (*float*) – Scalar divisor.
+
+**Return type:**
+
+[`Color`](#mathutils.Color)
+
+`class mathutils.Euler(angles=(0.0, 0.0, 0.0), order='XYZ', /)`
 
 This object gives access to Eulers in Blender.
 
-  
+> **See also:**
 
-See also
+> [Euler angles](https://en.wikipedia.org/wiki/Euler_angles) on Wikipedia.
 
- 
-
-[Euler angles](https://en.wikipedia.org/wiki/Euler_angles) on Wikipedia.
-
-   Parameters:  
-- angles (Sequence[float]) – (X, Y, Z) angles in radians. 
-- order (Literal['XYZ', 'XZY', 'YXZ', 'YZX', 'ZXY', 'ZYX']) – Euler rotation order.    
+**Parameters:**
+- **angles** (*Sequence**[**float**]*) – (X, Y, Z) angles in radians.
+- **order** (*Literal**[**'XYZ'**, **'XZY'**, **'YXZ'**, **'YZX'**, **'ZXY'**, **'ZYX'**]*) – Euler rotation order.
 
 ```python
 import mathutils
@@ -548,215 +566,225 @@ mat = mat_loc @ mat_rot.to_4x4()
 print(memoryview(eul).tobytes())
 ```
 
-    copy() 
+`copy()`
 
 Returns a copy of this euler.
 
-  Returns: 
+**Returns:**
 
 A copy of the euler.
 
-  Return type: 
+**Return type:**
 
-`Euler`
+[`Euler`](#mathutils.Euler)
 
-    
+> **Note:**
 
-Note
+> use this to get a copy of a wrapped euler with no reference to the original data.
 
- 
-
-use this to get a copy of a wrapped euler with no reference to the original data.
-
-     freeze() 
+`freeze()`
 
 Make this object immutable.
 
- 
-
 After this the object can be hashed, used in dictionaries & sets.
 
-  Returns: 
+**Returns:**
 
 An instance of this object.
 
-  Return type: 
+**Return type:**
 
 Self
 
-      make_compatible(other, /) 
+`make_compatible(other, /)`
 
 Make this euler compatible with another, so interpolating between them works as intended.
 
-  Parameters: 
+**Parameters:**
 
-other (`Euler`) – Other euler rotation.
+**other** ([`Euler`](#mathutils.Euler)) – Other euler rotation.
 
-    
+> **Note:**
 
-Note
+> the rotation order is not taken into account for this function.
 
- 
-
-the rotation order is not taken into account for this function.
-
-     rotate(other, /) 
+`rotate(other, /)`
 
 Rotates the euler by another mathutils value.
 
-  Parameters: 
+**Parameters:**
 
-other (`Euler` | `Quaternion` | `Matrix`) – rotation component of mathutils value
+**other** ([`Euler`](#mathutils.Euler) | [`Quaternion`](#mathutils.Quaternion) | [`Matrix`](#mathutils.Matrix)) – rotation component of mathutils value
 
-      rotate_axis(axis, angle, /) 
+`rotate_axis(axis, angle, /)`
 
 Rotates the euler a certain amount, wrapping the result to produce a unique euler rotation (no 720 degree pitches).
 
-  Parameters:  
-- axis (Literal['X', 'Y', 'Z']) – An axis string. 
-- angle (float) – angle in radians.       to_matrix() 
+**Parameters:**
+- **axis** (*Literal**[**'X'**, **'Y'**, **'Z'**]*) – An axis string.
+- **angle** (*float*) – angle in radians.
+
+`to_matrix()`
 
 Return a matrix representation of the euler.
 
-  Returns: 
+**Returns:**
 
 A 3x3 rotation matrix representation of the euler.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-      to_quaternion() 
+`to_quaternion()`
 
 Return a quaternion representation of the euler.
 
-  Returns: 
+**Returns:**
 
 Quaternion representation of the euler.
 
-  Return type: 
+**Return type:**
 
-`Quaternion`
+[`Quaternion`](#mathutils.Quaternion)
 
-      zero() 
+`zero()`
 
 Set all values to zero.
 
-    is_frozen 
+`is_frozen`
 
 True when this object has been frozen (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_valid 
+`is_valid`
 
 True when the owner of this data is valid.
 
-  Type: 
+**Type:**
 
 bool
 
-      is_wrapped 
+`is_wrapped`
 
 True when this object wraps external data (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      order 
+`order`
 
 Euler rotation order.
 
-  Type: 
+**Type:**
 
 Literal[‘XYZ’, ‘XZY’, ‘YXZ’, ‘YZX’, ‘ZXY’, ‘ZYX’]
 
-      owner 
+`owner`
 
 The item this is wrapping or None (read-only).
 
-  Type: 
+**Type:**
 
 Any
 
-      x 
+`x`
 
 Euler axis angle in radians.
 
-  Type: 
+**Type:**
 
 float
 
-      y 
+`y`
 
 Euler axis angle in radians.
 
-  Type: 
+**Type:**
 
 float
 
-      z 
+`z`
 
 Euler axis angle in radians.
 
-  Type: 
+**Type:**
 
 float
 
-    Special Methods  __eq__(other)  Parameters: 
+Special Methods
 
-other (object) – The other operand.
+`__eq__(other)`
 
-  Return type: 
+**Parameters:**
+
+**other** (*object*) – The other operand.
+
+**Return type:**
 
 bool
 
-      __getitem__(key)  Parameters: 
+`__getitem__(key)`
 
-key (int) – Index or key.
+**Parameters:**
 
-  Return type: 
+**key** (*int*) – Index or key.
+
+**Return type:**
 
 float
 
-      __hash__()  Return type: 
+`__hash__()`
+
+**Return type:**
 
 int
 
-      __len__()  Return type: 
+`__len__()`
+
+**Return type:**
 
 int
 
-      __ne__(other)  Parameters: 
+`__ne__(other)`
 
-other (object) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** (*object*) – The other operand.
+
+**Return type:**
 
 bool
 
-      __repr__()  Return type: 
+`__repr__()`
+
+**Return type:**
 
 str
 
-      __setitem__(key, value)  Parameters:  
-- key (int) – Index or key. 
-- value (object) – Value to assign.       __str__()  Return type: 
+`__setitem__(key, value)`
+
+**Parameters:**
+- **key** (*int*) – Index or key.
+- **value** (*object*) – Value to assign.
+
+`__str__()`
+
+**Return type:**
 
 str
 
-       class mathutils.Matrix(rows=((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)), /) 
+`class mathutils.Matrix(rows=((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)), /)`
 
 This object gives access to Matrices in Blender, supporting square and rectangular matrices from 2x2 up to 4x4.
 
-  Parameters: 
+**Parameters:**
 
-rows (Sequence[Sequence[float]]) – Sequence of rows.
-
-   
+**rows** (*Sequence**[**Sequence**[**float**]**]*) – Sequence of rows.
 
 ```python
 import mathutils
@@ -796,58 +824,56 @@ mat[0].xyz = 0.0, 1.0, 2.0
 print(memoryview(mat).tobytes())
 ```
 
-    classmethod Diagonal(vector, /) 
+`classmethod Diagonal(vector, /)`
 
 Create a diagonal (scaling) matrix using the values from the vector.
 
-  Parameters: 
+**Parameters:**
 
-vector (Sequence[float]) – The vector of values for the diagonal.
+**vector** (*Sequence**[**float**]*) – The vector of values for the diagonal.
 
-  Returns: 
+**Returns:**
 
 A diagonal matrix.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-      classmethod Identity(size, /) 
+`classmethod Identity(size, /)`
 
 Create an identity matrix.
 
-  Parameters: 
+**Parameters:**
 
-size (int) – The size of the identity matrix to construct [2, 4].
+**size** (*int*) – The size of the identity matrix to construct [2, 4].
 
-  Returns: 
+**Returns:**
 
 A new identity matrix.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-      classmethod LocRotScale(location, rotation, scale, /) 
+`classmethod LocRotScale(location, rotation, scale, /)`
 
 Create a matrix combining translation, rotation and scale, acting as the inverse of the decompose() method.
 
- 
-
 Any of the inputs may be replaced with None if not needed.
 
-  Parameters:  
-- location (Sequence[float] | None) – The translation component. 
-- rotation (`Matrix` | `Quaternion` | `Euler` | None) – The rotation component as a 3x3 matrix, quaternion, euler or None for no rotation. 
-- scale (Sequence[float] | None) – The scale component.   Returns: 
+**Parameters:**
+- **location** (*Sequence**[**float**] **| **None*) – The translation component.
+- **rotation** ([`Matrix`](#mathutils.Matrix) | [`Quaternion`](#mathutils.Quaternion) | [`Euler`](#mathutils.Euler) | None) – The rotation component as a 3x3 matrix, quaternion, euler or None for no rotation.
+- **scale** (*Sequence**[**float**] **| **None*) – The scale component.
+
+**Returns:**
 
 Combined transformation as a 4x4 matrix.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
-
-   
+[`Matrix`](#mathutils.Matrix)
 
 ```python
 # Compute local object transformation matrix:
@@ -862,732 +888,738 @@ else:
     matrix = mathutils.Matrix.LocRotScale(obj.location, obj.rotation_euler, obj.scale)
 ```
 
-     classmethod OrthoProjection(axis, size, /) 
+`classmethod OrthoProjection(axis, size, /)`
 
 Create a matrix to represent an orthographic projection.
 
-  Parameters:  
-- axis (Literal['X', 'Y', 'XY', 'XZ', 'YZ'] | Sequence[float]) – An axis string, where a single axis is for a 2D matrix. Or a vector for an arbitrary axis 
-- size (int) – The size of the projection matrix to construct [2, 4].   Returns: 
+**Parameters:**
+- **axis** (*Literal**[**'X'**, **'Y'**, **'XY'**, **'XZ'**, **'YZ'**] **| **Sequence**[**float**]*) – An axis string, where a single axis is for a 2D matrix. Or a vector for an arbitrary axis
+- **size** (*int*) – The size of the projection matrix to construct [2, 4].
+
+**Returns:**
 
 A new projection matrix.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-      classmethod Rotation(angle, size, axis=None, /) 
+`classmethod Rotation(angle, size, axis=None, /)`
 
 Create a matrix representing a rotation.
 
-  Parameters:  
-- angle (float) – The angle of rotation desired, in radians. 
-- size (int) – The size of the rotation matrix to construct [2, 4]. 
-- axis (Literal['X', 'Y', 'Z'] | Sequence[float] | None) – Axis of rotation: a single-character string (‘X’, ‘Y’ or ‘Z’) or a 3D vector. Required for `size` 3 or 4. Must be None (or omitted) when `size` is 2 - 2D rotation has no axis.   Returns: 
+**Parameters:**
+- **angle** (*float*) – The angle of rotation desired, in radians.
+- **size** (*int*) – The size of the rotation matrix to construct [2, 4].
+- **axis** (*Literal**[**'X'**, **'Y'**, **'Z'**] **| **Sequence**[**float**] **| **None*) – Axis of rotation: a single-character string (‘X’, ‘Y’ or ‘Z’) or a 3D vector. Required for `size` 3 or 4. Must be None (or omitted) when `size` is 2 - 2D rotation has no axis.
+
+**Returns:**
 
 A new rotation matrix.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-      classmethod Scale(factor, size, axis=None, /) 
+`classmethod Scale(factor, size, axis=None, /)`
 
 Create a matrix representing a scaling.
 
-  Parameters:  
-- factor (float) – The factor of scaling to apply. 
-- size (int) – The size of the scale matrix to construct [2, 4]. 
-- axis (Sequence[float] | None) – Direction along which to scale. When None (or omitted), `factor` is applied uniformly along all axes.   Returns: 
+**Parameters:**
+- **factor** (*float*) – The factor of scaling to apply.
+- **size** (*int*) – The size of the scale matrix to construct [2, 4].
+- **axis** (*Sequence**[**float**] **| **None*) – Direction along which to scale. When None (or omitted), `factor` is applied uniformly along all axes.
+
+**Returns:**
 
 A new scale matrix.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-      classmethod Shear(plane, size, factor, /) 
+`classmethod Shear(plane, size, factor, /)`
 
 Create a matrix to represent a shear transformation.
 
-  Parameters:  
-- plane (Literal['X', 'Y', 'XY', 'XZ', 'YZ']) – An axis string, where a single axis is for a 2D matrix only. 
-- size (int) – The size of the shear matrix to construct [2, 4]. 
-- factor (float | Sequence[float]) – The factor of shear to apply. For a 2 size matrix use a single float. For a 3 or 4 size matrix pass a pair of floats corresponding with the plane axis.   Returns: 
+**Parameters:**
+- **plane** (*Literal**[**'X'**, **'Y'**, **'XY'**, **'XZ'**, **'YZ'**]*) – An axis string, where a single axis is for a 2D matrix only.
+- **size** (*int*) – The size of the shear matrix to construct [2, 4].
+- **factor** (*float** | **Sequence**[**float**]*) – The factor of shear to apply. For a 2 *size* matrix use a single float. For a 3 or 4 *size* matrix pass a pair of floats corresponding with the *plane* axis.
+
+**Returns:**
 
 A new shear matrix.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-      classmethod Translation(vector, /) 
+`classmethod Translation(vector, /)`
 
 Create a matrix representing a translation.
 
-  Parameters: 
+**Parameters:**
 
-vector (Sequence[float]) – The translation vector.
+**vector** (*Sequence**[**float**]*) – The translation vector.
 
-  Returns: 
+**Returns:**
 
 An identity matrix with a translation.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-      adjugate() 
+`adjugate()`
 
 Set the matrix to its adjugate.
 
-  Raises: 
+**Raises:**
 
-ValueError – if the matrix cannot be adjugated.
+**ValueError** – if the matrix cannot be adjugated.
 
-    
+> **See also:**
 
-See also
+> [Adjugate matrix](https://en.wikipedia.org/wiki/Adjugate_matrix) on Wikipedia.
 
- 
-
-[Adjugate matrix](https://en.wikipedia.org/wiki/Adjugate_matrix) on Wikipedia.
-
-     adjugated() 
+`adjugated()`
 
 Return an adjugated copy of the matrix.
 
-  Returns: 
+**Returns:**
 
 the adjugated matrix.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-  Raises: 
+**Raises:**
 
-ValueError – if the matrix cannot be adjugated
+**ValueError** – if the matrix cannot be adjugated
 
-      copy() 
+`copy()`
 
 Returns a copy of this matrix.
 
-  Returns: 
+**Returns:**
 
 A copy of the matrix.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-      decompose() 
+`decompose()`
 
 Return the translation, rotation, and scale components of this 4x4 matrix.
 
-  Returns: 
+**Returns:**
 
 Tuple of translation, rotation, and scale.
 
-  Return type: 
+**Return type:**
 
-tuple[`Vector`, `Quaternion`, `Vector`]
+tuple[[`Vector`](#mathutils.Vector), [`Quaternion`](#mathutils.Quaternion), [`Vector`](#mathutils.Vector)]
 
-      determinant() 
-
-Return the determinant of a matrix.
-
-  Returns: 
+`determinant()`
 
 Return the determinant of a matrix.
 
-  Return type: 
+**Returns:**
+
+Return the determinant of a matrix.
+
+**Return type:**
 
 float
 
-    
+> **See also:**
 
-See also
+> [Determinant](https://en.wikipedia.org/wiki/Determinant) on Wikipedia.
 
- 
-
-[Determinant](https://en.wikipedia.org/wiki/Determinant) on Wikipedia.
-
-     freeze() 
+`freeze()`
 
 Make this object immutable.
 
- 
-
 After this the object can be hashed, used in dictionaries & sets.
 
-  Returns: 
+**Returns:**
 
 An instance of this object.
 
-  Return type: 
+**Return type:**
 
 Self
 
-      identity() 
+`identity()`
 
 Set the matrix to the identity matrix.
 
-  
+> **Note:**
 
-Note
+> An object with a location and rotation of zero, and a scale of one will have an identity matrix.
 
- 
+> **See also:**
 
-An object with a location and rotation of zero, and a scale of one will have an identity matrix.
+> [Identity matrix](https://en.wikipedia.org/wiki/Identity_matrix) on Wikipedia.
 
-   
-
-See also
-
- 
-
-[Identity matrix](https://en.wikipedia.org/wiki/Identity_matrix) on Wikipedia.
-
-     invert(fallback=None, /) 
+`invert(fallback=None, /)`
 
 Set the matrix to its inverse.
 
-  Parameters: 
+**Parameters:**
 
-fallback (`Matrix` | None) – Set the matrix to this value when the inverse cannot be calculated (instead of raising a `ValueError` exception).
+**fallback** ([`Matrix`](#mathutils.Matrix) | None) – Set the matrix to this value when the inverse cannot be calculated (instead of raising a `ValueError` exception).
 
-    
+> **See also:**
 
-See also
+> [Inverse matrix](https://en.wikipedia.org/wiki/Inverse_matrix) on Wikipedia.
 
- 
-
-[Inverse matrix](https://en.wikipedia.org/wiki/Inverse_matrix) on Wikipedia.
-
-     invert_safe() 
+`invert_safe()`
 
 Set the matrix to its inverse, will never error. If degenerated (e.g. zero scale on an axis), add some epsilon to its diagonal, to get an invertible one. If tweaked matrix is still degenerated, set to the identity matrix instead.
 
-  
+> **See also:**
 
-See also
+> [Inverse Matrix](https://en.wikipedia.org/wiki/Inverse_matrix) on Wikipedia.
 
- 
-
-[Inverse Matrix](https://en.wikipedia.org/wiki/Inverse_matrix) on Wikipedia.
-
-     inverted(fallback=None, /) 
+`inverted(fallback=None, /)`
 
 Return an inverted copy of the matrix.
 
-  Parameters: 
+**Parameters:**
 
-fallback (Any) – return this when the inverse can’t be calculated (instead of raising a `ValueError`).
+**fallback** (*Any*) – return this when the inverse can’t be calculated (instead of raising a `ValueError`).
 
-  Returns: 
+**Returns:**
 
 The inverted matrix or fallback when given.
 
-  Return type: 
+**Return type:**
 
-`Matrix` | Any
+[`Matrix`](#mathutils.Matrix) | Any
 
-      inverted_safe() 
+`inverted_safe()`
 
 Return an inverted copy of the matrix, will never error. If degenerated (e.g. zero scale on an axis), add some epsilon to its diagonal, to get an invertible one. If tweaked matrix is still degenerated, return the identity matrix instead.
 
-  Returns: 
+**Returns:**
 
 the inverted matrix.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-      lerp(other, factor, /) 
+`lerp(other, factor, /)`
 
 Returns the interpolation of two matrices. Uses polar decomposition, see “Matrix Animation and Polar Decomposition”, Shoemake and Duff, 1992.
 
-  Parameters:  
-- other (`Matrix`) – value to interpolate with. 
-- factor (float) – The interpolation value in [0.0, 1.0].   Returns: 
+**Parameters:**
+- **other** ([`Matrix`](#mathutils.Matrix)) – value to interpolate with.
+- **factor** (*float*) – The interpolation value in [0.0, 1.0].
+
+**Returns:**
 
 The interpolated matrix.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-      normalize() 
+`normalize()`
 
 Normalize each of the matrix columns (3x3 and 4x4 only).
 
-  
+> **Note:**
 
-Note
+> for 4x4 matrices, the 4th column (translation) is left untouched.
 
- 
-
-for 4x4 matrices, the 4th column (translation) is left untouched.
-
-     normalized() 
+`normalized()`
 
 Return a column normalized matrix (3x3 and 4x4 only).
 
-  Returns: 
+**Returns:**
 
 a column normalized matrix
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-    
+> **Note:**
 
-Note
+> for 4x4 matrices, the 4th column (translation) is left untouched.
 
- 
-
-for 4x4 matrices, the 4th column (translation) is left untouched.
-
-     resize_4x4() 
+`resize_4x4()`
 
 Resize the matrix to 4x4.
 
-    rotate(other, /) 
+`rotate(other, /)`
 
 Rotates the matrix by another mathutils value.
 
-  
+> **Note:**
 
-Note
+> The matrix must be 3x3.
 
- 
+> **Note:**
 
-The matrix must be 3x3.
+> If any of the columns are not unit length this may not have desired results.
 
-   
+**Parameters:**
 
-Note
+**other** ([`Euler`](#mathutils.Euler) | [`Quaternion`](#mathutils.Quaternion) | [`Matrix`](#mathutils.Matrix)) – rotation component of mathutils value
 
- 
-
-If any of the columns are not unit length this may not have desired results.
-
-   Parameters: 
-
-other (`Euler` | `Quaternion` | `Matrix`) – rotation component of mathutils value
-
-      to_2x2() 
+`to_2x2()`
 
 Return a 2x2 copy of this matrix.
 
-  Returns: 
+**Returns:**
 
 a new matrix.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-      to_3x3() 
+`to_3x3()`
 
 Return a 3x3 copy of this matrix.
 
-  Returns: 
+**Returns:**
 
 a new matrix.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-      to_4x4() 
+`to_4x4()`
 
 Return a 4x4 copy of this matrix.
 
-  Returns: 
+**Returns:**
 
 a new matrix.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-      to_euler(order='XYZ', euler_compat=None, /) 
+`to_euler(order='XYZ', euler_compat=None, /)`
 
 Return an Euler representation of the rotation matrix (3x3 or 4x4 matrix only).
 
-  Parameters:  
-- order (Literal['XYZ', 'XZY', 'YXZ', 'YZX', 'ZXY', 'ZYX']) – A rotation order string. 
-- euler_compat (`Euler` | None) – Optional euler argument the new euler will be made compatible with (no axis flipping between them). Useful for converting a series of matrices to animation curves.   Returns: 
+**Parameters:**
+- **order** (*Literal**[**'XYZ'**, **'XZY'**, **'YXZ'**, **'YZX'**, **'ZXY'**, **'ZYX'**]*) – A rotation order string.
+- **euler_compat** ([`Euler`](#mathutils.Euler) | None) – Optional euler argument the new euler will be made compatible with (no axis flipping between them). Useful for converting a series of matrices to animation curves.
+
+**Returns:**
 
 Euler representation of the matrix.
 
-  Return type: 
+**Return type:**
 
-`Euler`
+[`Euler`](#mathutils.Euler)
 
-      to_quaternion() 
+`to_quaternion()`
 
 Return a quaternion representation of the rotation matrix.
 
-  Returns: 
+**Returns:**
 
 Quaternion representation of the rotation matrix.
 
-  Return type: 
+**Return type:**
 
-`Quaternion`
+[`Quaternion`](#mathutils.Quaternion)
 
-      to_scale() 
+`to_scale()`
 
 Return the scale part of a 3x3 or 4x4 matrix.
 
-  Returns: 
+**Returns:**
 
 Return the scale of a matrix.
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-    
+> **Note:**
 
-Note
+> This method does not return a negative scale on any axis because it is not possible to obtain this data from the matrix alone.
 
- 
-
-This method does not return a negative scale on any axis because it is not possible to obtain this data from the matrix alone.
-
-     to_translation() 
+`to_translation()`
 
 Return the translation part of a 4x4 matrix.
 
-  Returns: 
+**Returns:**
 
 Return the translation of a matrix.
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      transpose() 
+`transpose()`
 
 Set the matrix to its transpose.
 
-  
+> **See also:**
 
-See also
+> [Transpose](https://en.wikipedia.org/wiki/Transpose) on Wikipedia.
 
- 
-
-[Transpose](https://en.wikipedia.org/wiki/Transpose) on Wikipedia.
-
-     transposed() 
+`transposed()`
 
 Return a new, transposed matrix.
 
-  Returns: 
+**Returns:**
 
 a transposed matrix
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-      zero() 
+`zero()`
 
 Set all the matrix values to zero.
 
-    col 
+`col`
 
 Access the matrix by columns (read-only).
 
-  Type: 
+**Type:**
 
-`MatrixAccess`
+[`MatrixAccess`](#mathutils.MatrixAccess)
 
-      is_frozen 
+`is_frozen`
 
 True when this object has been frozen (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_identity 
+`is_identity`
 
 True if this is an identity matrix (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_negative 
+`is_negative`
 
 True if this matrix results in a negative scale, 3x3 and 4x4 only, (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_orthogonal 
+`is_orthogonal`
 
 True if this matrix is orthogonal, 3x3 and 4x4 only, (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_orthogonal_axis_vectors 
+`is_orthogonal_axis_vectors`
 
 True if this matrix has orthogonal axis vectors, 3x3 and 4x4 only, (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_valid 
+`is_valid`
 
 True when the owner of this data is valid.
 
-  Type: 
+**Type:**
 
 bool
 
-      is_wrapped 
+`is_wrapped`
 
 True when this object wraps external data (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      median_scale 
+`median_scale`
 
 The average scale applied to each axis (read-only).
 
-  Type: 
+**Type:**
 
 float
 
-      owner 
+`owner`
 
 The item this is wrapping or None (read-only).
 
-  Type: 
+**Type:**
 
 Any
 
-      row 
+`row`
 
 Access the matrix by rows (default), (read-only).
 
-  Type: 
+**Type:**
 
-`MatrixAccess`
+[`MatrixAccess`](#mathutils.MatrixAccess)
 
-      translation 
+`translation`
 
 The translation component of the matrix.
 
-  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-    Special Methods  __add__(other)  Parameters: 
+Special Methods
 
-other (Self) – The other operand.
+`__add__(other)`
 
-  Return type: 
+**Parameters:**
 
-`Matrix`
+**other** (*Self*) – The other operand.
 
-      __eq__(other)  Parameters: 
+**Return type:**
 
-other (object) – The other operand.
+[`Matrix`](#mathutils.Matrix)
 
-  Return type: 
+`__eq__(other)`
 
-bool
+**Parameters:**
 
-      __getitem__(key)  Parameters: 
+**other** (*object*) – The other operand.
 
-key (int) – Index or key.
-
-  Return type: 
-
-`Vector`
-
-      __hash__()  Return type: 
-
-int
-
-      __imatmul__(other)  Parameters: 
-
-other (Self) – The other operand.
-
-  Return type: 
-
-`Matrix`
-
-      __imul__(other)  Parameters: 
-
-other (`Matrix`) – The other operand.
-
-  Return type: 
-
-`Matrix`
-
-      __imul__(other)  Parameters: 
-
-other (float) – The other operand.
-
-  Return type: 
-
-`Matrix`
-
-      __invert__()  Return type: 
-
-`Matrix`
-
-      __len__()  Return type: 
-
-int
-
-      __matmul__(other)  Parameters: 
-
-other (`Matrix`) – The other operand.
-
-  Return type: 
-
-`Matrix`
-
-      __matmul__(other)  Parameters: 
-
-other (`Vector`) – The other operand.
-
-  Return type: 
-
-`Vector`
-
-      __mul__(other)  Parameters: 
-
-other (`Matrix`) – The other operand.
-
-  Return type: 
-
-`Matrix`
-
-      __mul__(other)  Parameters: 
-
-other (float) – The other operand.
-
-  Return type: 
-
-`Matrix`
-
-      __ne__(other)  Parameters: 
-
-other (object) – The other operand.
-
-  Return type: 
+**Return type:**
 
 bool
 
-      __repr__()  Return type: 
+`__getitem__(key)`
+
+**Parameters:**
+
+**key** (*int*) – Index or key.
+
+**Return type:**
+
+[`Vector`](#mathutils.Vector)
+
+`__hash__()`
+
+**Return type:**
+
+int
+
+`__imatmul__(other)`
+
+**Parameters:**
+
+**other** (*Self*) – The other operand.
+
+**Return type:**
+
+[`Matrix`](#mathutils.Matrix)
+
+`__imul__(other)`
+
+**Parameters:**
+
+**other** ([`Matrix`](#mathutils.Matrix)) – The other operand.
+
+**Return type:**
+
+[`Matrix`](#mathutils.Matrix)
+
+`__imul__(other)`
+
+**Parameters:**
+
+**other** (*float*) – The other operand.
+
+**Return type:**
+
+[`Matrix`](#mathutils.Matrix)
+
+`__invert__()`
+
+**Return type:**
+
+[`Matrix`](#mathutils.Matrix)
+
+`__len__()`
+
+**Return type:**
+
+int
+
+`__matmul__(other)`
+
+**Parameters:**
+
+**other** ([`Matrix`](#mathutils.Matrix)) – The other operand.
+
+**Return type:**
+
+[`Matrix`](#mathutils.Matrix)
+
+`__matmul__(other)`
+
+**Parameters:**
+
+**other** ([`Vector`](#mathutils.Vector)) – The other operand.
+
+**Return type:**
+
+[`Vector`](#mathutils.Vector)
+
+`__mul__(other)`
+
+**Parameters:**
+
+**other** ([`Matrix`](#mathutils.Matrix)) – The other operand.
+
+**Return type:**
+
+[`Matrix`](#mathutils.Matrix)
+
+`__mul__(other)`
+
+**Parameters:**
+
+**other** (*float*) – The other operand.
+
+**Return type:**
+
+[`Matrix`](#mathutils.Matrix)
+
+`__ne__(other)`
+
+**Parameters:**
+
+**other** (*object*) – The other operand.
+
+**Return type:**
+
+bool
+
+`__repr__()`
+
+**Return type:**
 
 str
 
-      __rmul__(other)  Parameters: 
+`__rmul__(other)`
 
-other (float) – Scalar.
+**Parameters:**
 
-  Return type: 
+**other** (*float*) – Scalar.
 
-`Matrix`
+**Return type:**
 
-      __setitem__(key, value)  Parameters:  
-- key (int) – Index or key. 
-- value (object) – Value to assign.       __str__()  Return type: 
+[`Matrix`](#mathutils.Matrix)
+
+`__setitem__(key, value)`
+
+**Parameters:**
+- **key** (*int*) – Index or key.
+- **value** (*object*) – Value to assign.
+
+`__str__()`
+
+**Return type:**
 
 str
 
-      __sub__(other)  Parameters: 
+`__sub__(other)`
 
-other (Self) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** (*Self*) – The other operand.
 
-`Matrix`
+**Return type:**
 
-       class mathutils.MatrixAccess 
+[`Matrix`](#mathutils.Matrix)
 
-An indexable type for accessing matrix rows or columns as `Vector` types.
+`class mathutils.MatrixAccess`
 
- Special Methods  __getitem__(key)  Parameters: 
+An indexable type for accessing matrix rows or columns as [`Vector`](#mathutils.Vector) types.
 
-key (int) – Index or key.
+Special Methods
 
-  Return type: 
+`__getitem__(key)`
+
+**Parameters:**
+
+**key** (*int*) – Index or key.
+
+**Return type:**
 
 float
 
-      __iter__()  Return type: 
+`__iter__()`
 
-`MatrixAccess`
+**Return type:**
 
-      __len__()  Return type: 
+[`MatrixAccess`](#mathutils.MatrixAccess)
+
+`__len__()`
+
+**Return type:**
 
 int
 
-      __setitem__(key, value)  Parameters:  
-- key (int) – Index or key. 
-- value (object) – Value to assign.        class mathutils.Quaternion(seq=(1.0, 0.0, 0.0, 0.0), angle=0.0, /) 
+`__setitem__(key, value)`
+
+**Parameters:**
+- **key** (*int*) – Index or key.
+- **value** (*object*) – Value to assign.
+
+`class mathutils.Quaternion(seq=(1.0, 0.0, 0.0, 0.0), angle=0.0, /)`
 
 This object gives access to Quaternions in Blender.
 
-  Parameters:  
-- seq (Sequence[float]) – A (w, x, y, z) quaternion, a 3D exponential map vector, or a 3D axis vector (when angle is also provided). 
-- angle (float) – rotation angle, in radians    
+**Parameters:**
+- **seq** (*Sequence**[**float**]*) – A (w, x, y, z) quaternion, a 3D exponential map vector, or a 3D axis vector (when *angle* is also provided).
+- **angle** (*float*) – rotation angle, in radians
 
 The constructor takes arguments in various forms:
 
-  (), no args
+(), no args
 
 Create an identity quaternion
 
-  (wxyz)
+(wxyz)
 
 Create a quaternion from a `(w, x, y, z)` vector.
 
-  (exponential_map)
+(exponential_map)
 
 Create a quaternion from a 3d exponential map vector.
 
-  
+> **See also:**
 
-See also
+> [`to_exponential_map()`](#mathutils.Quaternion.to_exponential_map)
 
- 
+(axis, angle)
 
-`to_exponential_map()`
+Create a quaternion representing a rotation of *angle* radians over *axis*.
 
-   (axis, angle)
+> **See also:**
 
-Create a quaternion representing a rotation of angle radians over axis.
-
-  
-
-See also
-
- 
-
-`to_axis_angle()`
-
-    
+> [`to_axis_angle()`](#mathutils.Quaternion.to_axis_angle)
 
 ```python
 import mathutils
@@ -1626,477 +1658,513 @@ print(quat_avg)
 print(memoryview(quat_avg).tobytes())
 ```
 
-    conjugate() 
+`conjugate()`
 
 Set the quaternion to its conjugate (negate x, y, z).
 
-    conjugated() 
+`conjugated()`
 
 Return a new conjugated quaternion.
 
-  Returns: 
+**Returns:**
 
 a new quaternion.
 
-  Return type: 
+**Return type:**
 
-`Quaternion`
+[`Quaternion`](#mathutils.Quaternion)
 
-      copy() 
+`copy()`
 
 Returns a copy of this quaternion.
 
-  Returns: 
+**Returns:**
 
 A copy of the quaternion.
 
-  Return type: 
+**Return type:**
 
-`Quaternion`
+[`Quaternion`](#mathutils.Quaternion)
 
-    
+> **Note:**
 
-Note
+> use this to get a copy of a wrapped quaternion with no reference to the original data.
 
- 
-
-use this to get a copy of a wrapped quaternion with no reference to the original data.
-
-     cross(other, /) 
+`cross(other, /)`
 
 Return the cross product of this quaternion and another.
 
-  Parameters: 
+**Parameters:**
 
-other (`Quaternion`) – The other quaternion to perform the cross product with.
+**other** ([`Quaternion`](#mathutils.Quaternion)) – The other quaternion to perform the cross product with.
 
-  Returns: 
+**Returns:**
 
 The cross product.
 
-  Return type: 
+**Return type:**
 
-`Quaternion`
+[`Quaternion`](#mathutils.Quaternion)
 
-      dot(other, /) 
+`dot(other, /)`
 
 Return the dot product of this quaternion and another.
 
-  Parameters: 
+**Parameters:**
 
-other (`Quaternion`) – The other quaternion to perform the dot product with.
+**other** ([`Quaternion`](#mathutils.Quaternion)) – The other quaternion to perform the dot product with.
 
-  Returns: 
+**Returns:**
 
 The dot product.
 
-  Return type: 
+**Return type:**
 
 float
 
-      freeze() 
+`freeze()`
 
 Make this object immutable.
 
- 
-
 After this the object can be hashed, used in dictionaries & sets.
 
-  Returns: 
+**Returns:**
 
 An instance of this object.
 
-  Return type: 
+**Return type:**
 
 Self
 
-      identity() 
+`identity()`
 
 Set the quaternion to an identity quaternion.
 
-    invert() 
+`invert()`
 
 Set the quaternion to its inverse.
 
-    inverted() 
+`inverted()`
 
 Return a new, inverted quaternion.
 
-  Returns: 
+**Returns:**
 
 the inverted value.
 
-  Return type: 
+**Return type:**
 
-`Quaternion`
+[`Quaternion`](#mathutils.Quaternion)
 
-      make_compatible(other, /) 
+`make_compatible(other, /)`
 
 Make this quaternion compatible with another, so interpolating between them works as intended.
 
-  Parameters: 
+**Parameters:**
 
-other (`Quaternion`) – The reference quaternion to make this one compatible with.
+**other** ([`Quaternion`](#mathutils.Quaternion)) – The reference quaternion to make this one compatible with.
 
-      negate() 
+`negate()`
 
 Set the quaternion to its negative.
 
-    normalize() 
+`normalize()`
 
 Normalize the quaternion.
 
-    normalized() 
+`normalized()`
 
 Return a new normalized quaternion.
 
-  Returns: 
+**Returns:**
 
 a normalized copy.
 
-  Return type: 
+**Return type:**
 
-`Quaternion`
+[`Quaternion`](#mathutils.Quaternion)
 
-      rotate(other, /) 
+`rotate(other, /)`
 
 Rotates the quaternion by another mathutils value.
 
-  Parameters: 
+**Parameters:**
 
-other (`Euler` | `Quaternion` | `Matrix`) – rotation component of mathutils value
+**other** ([`Euler`](#mathutils.Euler) | [`Quaternion`](#mathutils.Quaternion) | [`Matrix`](#mathutils.Matrix)) – rotation component of mathutils value
 
-      rotation_difference(other, /) 
+`rotation_difference(other, /)`
 
 Returns a quaternion representing the rotational difference.
 
-  Parameters: 
+**Parameters:**
 
-other (`Quaternion`) – second quaternion.
+**other** ([`Quaternion`](#mathutils.Quaternion)) – second quaternion.
 
-  Returns: 
+**Returns:**
 
 the rotational difference between the two quat rotations.
 
-  Return type: 
+**Return type:**
 
-`Quaternion`
+[`Quaternion`](#mathutils.Quaternion)
 
-      slerp(other, factor, /) 
+`slerp(other, factor, /)`
 
 Returns the interpolation of two quaternions.
 
-  Parameters:  
-- other (`Quaternion`) – value to interpolate with. 
-- factor (float) – The interpolation value in [0.0, 1.0].   Returns: 
+**Parameters:**
+- **other** ([`Quaternion`](#mathutils.Quaternion)) – value to interpolate with.
+- **factor** (*float*) – The interpolation value in [0.0, 1.0].
+
+**Returns:**
 
 The interpolated rotation.
 
-  Return type: 
+**Return type:**
 
-`Quaternion`
+[`Quaternion`](#mathutils.Quaternion)
 
-      to_axis_angle() 
+`to_axis_angle()`
 
 Return the axis, angle representation of the quaternion.
 
-  Returns: 
+**Returns:**
 
 Axis, angle.
 
-  Return type: 
+**Return type:**
 
-tuple[`Vector`, float]
+tuple[[`Vector`](#mathutils.Vector), float]
 
-      to_euler(order='XYZ', euler_compat=None, /) 
+`to_euler(order='XYZ', euler_compat=None, /)`
 
 Return Euler representation of the quaternion.
 
-  Parameters:  
-- order (Literal['XYZ', 'XZY', 'YXZ', 'YZX', 'ZXY', 'ZYX']) – Rotation order. 
-- euler_compat (`Euler` | None) – Optional euler argument the new euler will be made compatible with (no axis flipping between them). Useful for converting a series of quaternions to animation curves.   Returns: 
+**Parameters:**
+- **order** (*Literal**[**'XYZ'**, **'XZY'**, **'YXZ'**, **'YZX'**, **'ZXY'**, **'ZYX'**]*) – Rotation order.
+- **euler_compat** ([`Euler`](#mathutils.Euler) | None) – Optional euler argument the new euler will be made compatible with (no axis flipping between them). Useful for converting a series of quaternions to animation curves.
+
+**Returns:**
 
 Euler representation of the quaternion.
 
-  Return type: 
+**Return type:**
 
-`Euler`
+[`Euler`](#mathutils.Euler)
 
-      to_exponential_map() 
+`to_exponential_map()`
 
 Return the exponential map representation of the quaternion.
 
- 
-
 This representation consists of the rotation axis multiplied by the rotation angle. Such a representation is useful for interpolation between multiple orientations.
 
-  Returns: 
+**Returns:**
 
 3D exponential map.
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-   
+To convert back to a quaternion, pass it to the [`Quaternion`](#mathutils.Quaternion) constructor.
 
-To convert back to a quaternion, pass it to the `Quaternion` constructor.
-
-    to_matrix() 
+`to_matrix()`
 
 Return a matrix representation of the quaternion.
 
-  Returns: 
+**Returns:**
 
 A 3x3 rotation matrix representation of the quaternion.
 
-  Return type: 
+**Return type:**
 
-`Matrix`
+[`Matrix`](#mathutils.Matrix)
 
-      to_swing_twist(axis, /) 
+`to_swing_twist(axis, /)`
 
 Split the rotation into a swing quaternion with the specified axis fixed at zero, and the remaining twist rotation angle.
 
-  Parameters: 
+**Parameters:**
 
-axis (Literal['X', 'Y', 'Z']) – Twist axis as a string.
+**axis** (*Literal**[**'X'**, **'Y'**, **'Z'**]*) – Twist axis as a string.
 
-  Returns: 
+**Returns:**
 
 Swing, twist angle.
 
-  Return type: 
+**Return type:**
 
-tuple[`Quaternion`, float]
+tuple[[`Quaternion`](#mathutils.Quaternion), float]
 
-      angle 
+`angle`
 
 Angle of the quaternion.
 
-  Type: 
+**Type:**
 
 float
 
-      axis 
+`axis`
 
 Quaternion axis as a vector.
 
-  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      is_frozen 
+`is_frozen`
 
 True when this object has been frozen (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_valid 
+`is_valid`
 
 True when the owner of this data is valid.
 
-  Type: 
+**Type:**
 
 bool
 
-      is_wrapped 
+`is_wrapped`
 
 True when this object wraps external data (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      magnitude 
+`magnitude`
 
 Size of the quaternion (read-only).
 
-  Type: 
+**Type:**
 
 float
 
-      owner 
+`owner`
 
 The item this is wrapping or None (read-only).
 
-  Type: 
+**Type:**
 
 Any
 
-      w 
+`w`
 
 Quaternion component value.
 
-  Type: 
+**Type:**
 
 float
 
-      x 
+`x`
 
 Quaternion component value.
 
-  Type: 
+**Type:**
 
 float
 
-      y 
+`y`
 
 Quaternion component value.
 
-  Type: 
+**Type:**
 
 float
 
-      z 
+`z`
 
 Quaternion component value.
 
-  Type: 
+**Type:**
 
 float
 
-    Special Methods  __add__(other)  Parameters: 
+Special Methods
 
-other (Self) – The other operand.
+`__add__(other)`
 
-  Return type: 
+**Parameters:**
 
-`Quaternion`
+**other** (*Self*) – The other operand.
 
-      __eq__(other)  Parameters: 
+**Return type:**
 
-other (object) – The other operand.
+[`Quaternion`](#mathutils.Quaternion)
 
-  Return type: 
+`__eq__(other)`
+
+**Parameters:**
+
+**other** (*object*) – The other operand.
+
+**Return type:**
 
 bool
 
-      __getitem__(key)  Parameters: 
+`__getitem__(key)`
 
-key (int) – Index or key.
+**Parameters:**
 
-  Return type: 
+**key** (*int*) – Index or key.
+
+**Return type:**
 
 float
 
-      __hash__()  Return type: 
+`__hash__()`
+
+**Return type:**
 
 int
 
-      __imatmul__(other)  Parameters: 
+`__imatmul__(other)`
 
-other (Self) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** (*Self*) – The other operand.
 
-`Quaternion`
+**Return type:**
 
-      __imul__(other)  Parameters: 
+[`Quaternion`](#mathutils.Quaternion)
 
-other (`Quaternion`) – The other operand.
+`__imul__(other)`
 
-  Return type: 
+**Parameters:**
 
-`Quaternion`
+**other** ([`Quaternion`](#mathutils.Quaternion)) – The other operand.
 
-      __imul__(other)  Parameters: 
+**Return type:**
 
-other (float) – The other operand.
+[`Quaternion`](#mathutils.Quaternion)
 
-  Return type: 
+`__imul__(other)`
 
-`Quaternion`
+**Parameters:**
 
-      __len__()  Return type: 
+**other** (*float*) – The other operand.
+
+**Return type:**
+
+[`Quaternion`](#mathutils.Quaternion)
+
+`__len__()`
+
+**Return type:**
 
 int
 
-      __matmul__(other)  Parameters: 
+`__matmul__(other)`
 
-other (`Quaternion`) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** ([`Quaternion`](#mathutils.Quaternion)) – The other operand.
 
-`Quaternion`
+**Return type:**
 
-      __matmul__(other)  Parameters: 
+[`Quaternion`](#mathutils.Quaternion)
 
-other (`Vector`) – The other operand.
+`__matmul__(other)`
 
-  Return type: 
+**Parameters:**
 
-`Vector`
+**other** ([`Vector`](#mathutils.Vector)) – The other operand.
 
-      __mul__(other)  Parameters: 
+**Return type:**
 
-other (`Quaternion`) – The other operand.
+[`Vector`](#mathutils.Vector)
 
-  Return type: 
+`__mul__(other)`
 
-`Quaternion`
+**Parameters:**
 
-      __mul__(other)  Parameters: 
+**other** ([`Quaternion`](#mathutils.Quaternion)) – The other operand.
 
-other (float) – The other operand.
+**Return type:**
 
-  Return type: 
+[`Quaternion`](#mathutils.Quaternion)
 
-`Quaternion`
+`__mul__(other)`
 
-      __ne__(other)  Parameters: 
+**Parameters:**
 
-other (object) – The other operand.
+**other** (*float*) – The other operand.
 
-  Return type: 
+**Return type:**
+
+[`Quaternion`](#mathutils.Quaternion)
+
+`__ne__(other)`
+
+**Parameters:**
+
+**other** (*object*) – The other operand.
+
+**Return type:**
 
 bool
 
-      __neg__()  Return type: 
+`__neg__()`
 
-`Quaternion`
+**Return type:**
 
-      __pos__()  Return type: 
+[`Quaternion`](#mathutils.Quaternion)
 
-`Quaternion`
+`__pos__()`
 
-      __repr__()  Return type: 
+**Return type:**
 
-str
+[`Quaternion`](#mathutils.Quaternion)
 
-      __rmul__(other)  Parameters: 
+`__repr__()`
 
-other (float) – Scalar.
-
-  Return type: 
-
-`Quaternion`
-
-      __setitem__(key, value)  Parameters:  
-- key (int) – Index or key. 
-- value (object) – Value to assign.       __str__()  Return type: 
+**Return type:**
 
 str
 
-      __sub__(other)  Parameters: 
+`__rmul__(other)`
 
-other (Self) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** (*float*) – Scalar.
 
-`Quaternion`
+**Return type:**
 
-       class mathutils.Vector(seq=(0.0, 0.0, 0.0), /) 
+[`Quaternion`](#mathutils.Quaternion)
+
+`__setitem__(key, value)`
+
+**Parameters:**
+- **key** (*int*) – Index or key.
+- **value** (*object*) – Value to assign.
+
+`__str__()`
+
+**Return type:**
+
+str
+
+`__sub__(other)`
+
+**Parameters:**
+
+**other** (*Self*) – The other operand.
+
+**Return type:**
+
+[`Quaternion`](#mathutils.Quaternion)
+
+`class mathutils.Vector(seq=(0.0, 0.0, 0.0), /)`
 
 This object gives access to Vectors in Blender.
 
-  Parameters: 
+**Parameters:**
 
-seq (Sequence[float]) – Components of the vector, must be a sequence of at least two.
-
-   
+**seq** (*Sequence**[**float**]*) – Components of the vector, must be a sequence of at least two.
 
 ```python
 import mathutils
@@ -2156,2065 +2224,2773 @@ vec4d.wxyz = vec.yxyx
 raw_data = memoryview(vec).tobytes()
 ```
 
-    classmethod Fill(size, fill=0.0, /) 
+`classmethod Fill(size, fill=0.0, /)`
 
 Create a vector of length size with all values set to fill.
 
-  Parameters:  
-- size (int) – The length of the vector to be created. 
-- fill (float) – The value used to fill the vector.   Returns: 
+**Parameters:**
+- **size** (*int*) – The length of the vector to be created.
+- **fill** (*float*) – The value used to fill the vector.
+
+**Returns:**
 
 A new vector.
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      classmethod Linspace(start, stop, size, /) 
+`classmethod Linspace(start, stop, size, /)`
 
 Create a vector of the specified size which is filled with linearly spaced values between start and stop values.
 
-  Parameters:  
-- start (float) – The start of the range used to fill the vector. 
-- stop (float) – The end of the range used to fill the vector. 
-- size (int) – The size of the vector to be created.   Returns: 
+**Parameters:**
+- **start** (*float*) – The start of the range used to fill the vector.
+- **stop** (*float*) – The end of the range used to fill the vector.
+- **size** (*int*) – The size of the vector to be created.
+
+**Returns:**
 
 A new vector.
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      classmethod Range(start, stop, step=1, /) 
+`classmethod Range(start, stop, step=1, /)`
 
 Create a vector filled with a range of values.
 
- 
-
 This method can also be called with a single argument, in which case the argument is interpreted as `stop` and `start` defaults to 0.
 
-  Parameters:  
-- start (int) – The start of the range used to fill the vector. 
-- stop (int) – The end of the range used to fill the vector. 
-- step (int) – The step between successive values in the vector.   Returns: 
+**Parameters:**
+- **start** (*int*) – The start of the range used to fill the vector.
+- **stop** (*int*) – The end of the range used to fill the vector.
+- **step** (*int*) – The step between successive values in the vector.
+
+**Returns:**
 
 A new vector.
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      classmethod Repeat(vector, size, /) 
+`classmethod Repeat(vector, size, /)`
 
 Create a vector by repeating the values in vector until the required size is reached.
 
-  Parameters:  
-- vector (`Vector`) – The vector to draw values from. 
-- size (int) – The size of the vector to be created.   Returns: 
+**Parameters:**
+- **vector** ([`Vector`](#mathutils.Vector)) – The vector to draw values from.
+- **size** (*int*) – The size of the vector to be created.
+
+**Returns:**
 
 A new vector.
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      angle(other, fallback=None, /) 
+`angle(other, fallback=None, /)`
 
 Return the angle between two vectors.
 
-  
+> **Note:**
 
-Note
+> For 4D vectors, only the x, y, z components are used.
 
- 
+**Parameters:**
+- **other** ([`Vector`](#mathutils.Vector)) – another vector to compare the angle with
+- **fallback** (*Any*) – return this when the angle can’t be calculated (zero length vector), (instead of raising a `ValueError`).
 
-For 4D vectors, only the x, y, z components are used.
-
-   Parameters:  
-- other (`Vector`) – another vector to compare the angle with 
-- fallback (Any) – return this when the angle can’t be calculated (zero length vector), (instead of raising a `ValueError`).   Returns: 
+**Returns:**
 
 angle in radians or fallback when given
 
-  Return type: 
+**Return type:**
 
 float | Any
 
-      angle_signed(other, fallback=None, /) 
+`angle_signed(other, fallback=None, /)`
 
 Return the signed angle between two 2D vectors (clockwise is positive).
 
-  Parameters:  
-- other (`Vector`) – another vector to compare the angle with 
-- fallback (Any) – return this when the angle can’t be calculated (zero length vector), (instead of raising a `ValueError`).   Returns: 
+**Parameters:**
+- **other** ([`Vector`](#mathutils.Vector)) – another vector to compare the angle with
+- **fallback** (*Any*) – return this when the angle can’t be calculated (zero length vector), (instead of raising a `ValueError`).
+
+**Returns:**
 
 angle in radians or fallback when given
 
-  Return type: 
+**Return type:**
 
 float | Any
 
-      copy() 
+`copy()`
 
 Returns a copy of this vector.
 
-  Returns: 
+**Returns:**
 
 A copy of the vector.
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-    
+> **Note:**
 
-Note
+> use this to get a copy of a wrapped vector with no reference to the original data.
 
- 
-
-use this to get a copy of a wrapped vector with no reference to the original data.
-
-     cross(other, /) 
+`cross(other, /)`
 
 Return the cross product of this vector and another.
 
-  Parameters: 
+**Parameters:**
 
-other (`Vector`) – The other vector to perform the cross product with.
+**other** ([`Vector`](#mathutils.Vector)) – The other vector to perform the cross product with.
 
-  Returns: 
+**Returns:**
 
 The cross product as a vector or a float when 2D vectors are used.
 
-  Return type: 
+**Return type:**
 
-`Vector` | float
+[`Vector`](#mathutils.Vector) | float
 
-    
+> **Note:**
 
-Note
+> both vectors must be 2D or 3D
 
- 
-
-both vectors must be 2D or 3D
-
-     dot(other, /) 
+`dot(other, /)`
 
 Return the dot product of this vector and another.
 
-  Parameters: 
+**Parameters:**
 
-other (`Vector`) – The other vector to perform the dot product with.
+**other** ([`Vector`](#mathutils.Vector)) – The other vector to perform the dot product with.
 
-  Returns: 
+**Returns:**
 
 The dot product.
 
-  Return type: 
+**Return type:**
 
 float
 
-      freeze() 
+`freeze()`
 
 Make this object immutable.
 
- 
-
 After this the object can be hashed, used in dictionaries & sets.
 
-  Returns: 
+**Returns:**
 
 An instance of this object.
 
-  Return type: 
+**Return type:**
 
 Self
 
-      lerp(other, factor, /) 
+`lerp(other, factor, /)`
 
 Returns the interpolation of two vectors.
 
-  Parameters:  
-- other (`Vector`) – value to interpolate with. 
-- factor (float) – The interpolation value in [0.0, 1.0].   Returns: 
+**Parameters:**
+- **other** ([`Vector`](#mathutils.Vector)) – value to interpolate with.
+- **factor** (*float*) – The interpolation value in [0.0, 1.0].
+
+**Returns:**
 
 The interpolated vector.
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      negate() 
+`negate()`
 
 Set all values to their negative.
 
-    normalize() 
+`normalize()`
 
 Normalize the vector, making the length of the vector always 1.0.
 
-  
+> **Warning:**
 
-Warning
+> Normalizing a vector where all values are zero has no effect.
 
- 
+> **Note:**
 
-Normalizing a vector where all values are zero has no effect.
+> For 4D vectors, only the x, y, z components are normalized; the w component is left untouched. The resulting 4D vector may not have unit length.
 
-   
-
-Note
-
- 
-
-For 4D vectors, only the x, y, z components are normalized; the w component is left untouched. The resulting 4D vector may not have unit length.
-
-     normalized() 
+`normalized()`
 
 Return a new, normalized vector.
 
-  
+> **Note:**
 
-Note
+> For 4D vectors, only the x, y, z components are normalized; the w component is left untouched. The resulting 4D vector may not have unit length.
 
- 
-
-For 4D vectors, only the x, y, z components are normalized; the w component is left untouched. The resulting 4D vector may not have unit length.
-
-   Returns: 
+**Returns:**
 
 a normalized copy of the vector
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      orthogonal() 
+`orthogonal()`
 
 Return a perpendicular vector.
 
-  Returns: 
+**Returns:**
 
 a new vector 90 degrees from this vector.
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-    
+> **Note:**
 
-Note
+> the axis is undefined, only use when any orthogonal vector is acceptable.
 
- 
+`project(other, /)`
 
-the axis is undefined, only use when any orthogonal vector is acceptable.
+Return the projection of this vector onto the *other*.
 
-     project(other, /) 
+**Parameters:**
 
-Return the projection of this vector onto the other.
+**other** ([`Vector`](#mathutils.Vector)) – second vector.
 
-  Parameters: 
-
-other (`Vector`) – second vector.
-
-  Returns: 
+**Returns:**
 
 the parallel projection vector
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      reflect(mirror, /) 
+`reflect(mirror, /)`
 
-Return the reflection vector from the mirror argument.
+Return the reflection vector from the *mirror* argument.
 
-  Parameters: 
+**Parameters:**
 
-mirror (`Vector`) – This vector could be a normal from the reflecting surface.
+**mirror** ([`Vector`](#mathutils.Vector)) – This vector could be a normal from the reflecting surface.
 
-  Returns: 
+**Returns:**
 
 The reflected vector matching the size of this vector.
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      resize(size, /) 
+`resize(size, /)`
 
 Resize the vector to have size number of elements.
 
-  Parameters: 
+**Parameters:**
 
-size (int) – The new size of the vector.
+**size** (*int*) – The new size of the vector.
 
-      resize_2d() 
+`resize_2d()`
 
 Resize the vector to 2D (x, y).
 
-    resize_3d() 
+`resize_3d()`
 
 Resize the vector to 3D (x, y, z).
 
-    resize_4d() 
+`resize_4d()`
 
 Resize the vector to 4D (x, y, z, w).
 
-    resized(size, /) 
+`resized(size, /)`
 
 Return a resized copy of the vector with size number of elements.
 
-  Parameters: 
+**Parameters:**
 
-size (int) – The new size of the vector.
+**size** (*int*) – The new size of the vector.
 
-  Returns: 
+**Returns:**
 
 A new vector.
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      rotate(other, /) 
+`rotate(other, /)`
 
 Rotate the vector by a rotation value.
 
-  
+> **Note:**
 
-Note
+> 2D vectors are a special case that can only be rotated by a 2x2 matrix.
 
- 
+**Parameters:**
 
-2D vectors are a special case that can only be rotated by a 2x2 matrix.
+**other** ([`Euler`](#mathutils.Euler) | [`Quaternion`](#mathutils.Quaternion) | [`Matrix`](#mathutils.Matrix)) – rotation component of mathutils value
 
-   Parameters: 
-
-other (`Euler` | `Quaternion` | `Matrix`) – rotation component of mathutils value
-
-      rotation_difference(other, /) 
+`rotation_difference(other, /)`
 
 Returns a quaternion representing the rotational difference between this vector and another.
 
-  Parameters: 
+**Parameters:**
 
-other (`Vector`) – second vector.
+**other** ([`Vector`](#mathutils.Vector)) – second vector.
 
-  Returns: 
+**Returns:**
 
 the rotational difference between the two vectors.
 
-  Return type: 
+**Return type:**
 
-`Quaternion`
+[`Quaternion`](#mathutils.Quaternion)
 
-    
+> **Note:**
 
-Note
+> 2D vectors raise an `AttributeError`.
 
- 
-
-2D vectors raise an `AttributeError`.
-
-     slerp(other, factor, fallback=None, /) 
+`slerp(other, factor, fallback=None, /)`
 
 Returns the interpolation of two non-zero vectors (spherical coordinates).
 
-  Parameters:  
-- other (`Vector`) – value to interpolate with. 
-- factor (float) – The interpolation value typically in [0.0, 1.0]. 
-- fallback (Any) – return this when the vector can’t be calculated (zero length vector or direct opposites), (instead of raising a `ValueError`).   Returns: 
+**Parameters:**
+- **other** ([`Vector`](#mathutils.Vector)) – value to interpolate with.
+- **factor** (*float*) – The interpolation value typically in [0.0, 1.0].
+- **fallback** (*Any*) – return this when the vector can’t be calculated (zero length vector or direct opposites), (instead of raising a `ValueError`).
+
+**Returns:**
 
 The interpolated vector.
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      to_2d() 
+`to_2d()`
 
 Return a 2d copy of the vector.
 
-  Returns: 
+**Returns:**
 
 a new vector
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      to_3d() 
+`to_3d()`
 
 Return a 3d copy of the vector.
 
-  Returns: 
+**Returns:**
 
 a new vector
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      to_4d() 
+`to_4d()`
 
 Return a 4d copy of the vector.
 
-  Returns: 
+**Returns:**
 
 a new vector
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      to_track_quat(track='Z', up='Y', /) 
+`to_track_quat(track='Z', up='Y', /)`
 
 Return a quaternion rotation from the vector and the track and up axis.
 
-  Parameters:  
-- track (Literal['X', 'Y', 'Z', '-X', '-Y', '-Z']) – Track axis string. 
-- up (Literal['X', 'Y', 'Z']) – Up axis string.   Returns: 
+**Parameters:**
+- **track** (*Literal**[**'X'**, **'Y'**, **'Z'**, **'-X'**, **'-Y'**, **'-Z'**]*) – Track axis string.
+- **up** (*Literal**[**'X'**, **'Y'**, **'Z'**]*) – Up axis string.
+
+**Returns:**
 
 rotation from the vector and the track and up axis.
 
-  Return type: 
+**Return type:**
 
-`Quaternion`
+[`Quaternion`](#mathutils.Quaternion)
 
-      to_tuple(precision=-1, /) 
+`to_tuple(precision=-1, /)`
 
 Return this vector as a tuple with a given precision.
 
-  Parameters: 
+**Parameters:**
 
-precision (int) – The number to round the value to in [-1, 21].
+**precision** (*int*) – The number to round the value to in [-1, 21].
 
-  Returns: 
+**Returns:**
 
-the values of the vector rounded by precision
+the values of the vector rounded by *precision*
 
-  Return type: 
+**Return type:**
 
 tuple[float, …]
 
-      zero() 
+`zero()`
 
 Set all values to zero.
 
-    is_frozen 
+`is_frozen`
 
 True when this object has been frozen (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      is_valid 
+`is_valid`
 
 True when the owner of this data is valid.
 
-  Type: 
+**Type:**
 
 bool
 
-      is_wrapped 
+`is_wrapped`
 
 True when this object wraps external data (read-only).
 
-  Type: 
+**Type:**
 
 bool
 
-      length 
+`length`
 
 Vector Length.
 
-  Type: 
+**Type:**
 
 float
 
-      length_squared 
+`length_squared`
 
 Vector length squared (v.dot(v)).
 
-  Type: 
+**Type:**
 
 float
 
-      magnitude 
+`magnitude`
 
 Vector Length.
 
-  Type: 
+**Type:**
 
 float
 
-      owner 
+`owner`
 
 The item this is wrapping or None (read-only).
 
-  Type: 
+**Type:**
 
 Any
 
-      w 
+`w`
 
 Vector W axis (4D Vectors only).
 
-  Type: 
+**Type:**
 
 float
 
-      ww  Type: 
+`ww`
 
-`Vector`
+**Type:**
 
-      www  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`www`
 
-      wwww  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wwwx  Type: 
+`wwww`
 
-`Vector`
+**Type:**
 
-      wwwy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wwwx`
 
-      wwwz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wwx  Type: 
+`wwwy`
 
-`Vector`
+**Type:**
 
-      wwxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wwwz`
 
-      wwxx  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wwxy  Type: 
+`wwx`
 
-`Vector`
+**Type:**
 
-      wwxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wwxw`
 
-      wwy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wwyw  Type: 
+`wwxx`
 
-`Vector`
+**Type:**
 
-      wwyx  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wwxy`
 
-      wwyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wwyz  Type: 
+`wwxz`
 
-`Vector`
+**Type:**
 
-      wwz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wwy`
 
-      wwzw  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wwzx  Type: 
+`wwyw`
 
-`Vector`
+**Type:**
 
-      wwzy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wwyx`
 
-      wwzz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wx  Type: 
+`wwyy`
 
-`Vector`
+**Type:**
 
-      wxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wwyz`
 
-      wxww  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wxwx  Type: 
+`wwz`
 
-`Vector`
+**Type:**
 
-      wxwy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wwzw`
 
-      wxwz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wxx  Type: 
+`wwzx`
 
-`Vector`
+**Type:**
 
-      wxxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wwzy`
 
-      wxxx  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wxxy  Type: 
+`wwzz`
 
-`Vector`
+**Type:**
 
-      wxxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wx`
 
-      wxy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wxyw  Type: 
+`wxw`
 
-`Vector`
+**Type:**
 
-      wxyx  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wxww`
 
-      wxyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wxyz  Type: 
+`wxwx`
 
-`Vector`
+**Type:**
 
-      wxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wxwy`
 
-      wxzw  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wxzx  Type: 
+`wxwz`
 
-`Vector`
+**Type:**
 
-      wxzy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wxx`
 
-      wxzz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wy  Type: 
+`wxxw`
 
-`Vector`
+**Type:**
 
-      wyw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wxxx`
 
-      wyww  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wywx  Type: 
+`wxxy`
 
-`Vector`
+**Type:**
 
-      wywy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wxxz`
 
-      wywz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wyx  Type: 
+`wxy`
 
-`Vector`
+**Type:**
 
-      wyxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wxyw`
 
-      wyxx  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wyxy  Type: 
+`wxyx`
 
-`Vector`
+**Type:**
 
-      wyxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wxyy`
 
-      wyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wyyw  Type: 
+`wxyz`
 
-`Vector`
+**Type:**
 
-      wyyx  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wxz`
 
-      wyyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wyyz  Type: 
+`wxzw`
 
-`Vector`
+**Type:**
 
-      wyz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wxzx`
 
-      wyzw  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wyzx  Type: 
+`wxzy`
 
-`Vector`
+**Type:**
 
-      wyzy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wxzz`
 
-      wyzz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wz  Type: 
+`wy`
 
-`Vector`
+**Type:**
 
-      wzw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wyw`
 
-      wzww  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wzwx  Type: 
+`wyww`
 
-`Vector`
+**Type:**
 
-      wzwy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wywx`
 
-      wzwz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wzx  Type: 
+`wywy`
 
-`Vector`
+**Type:**
 
-      wzxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wywz`
 
-      wzxx  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wzxy  Type: 
+`wyx`
 
-`Vector`
+**Type:**
 
-      wzxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wyxw`
 
-      wzy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wzyw  Type: 
+`wyxx`
 
-`Vector`
+**Type:**
 
-      wzyx  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wyxy`
 
-      wzyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wzyz  Type: 
+`wyxz`
 
-`Vector`
+**Type:**
 
-      wzz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wyy`
 
-      wzzw  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      wzzx  Type: 
+`wyyw`
 
-`Vector`
+**Type:**
 
-      wzzy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`wyyx`
 
-      wzzz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      x 
+`wyyy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wyyz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wyz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wyzw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wyzx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wyzy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wyzz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzww`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzwx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzwy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzwz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzxw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzxx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzxy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzxz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzyw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzyx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzyy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzyz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzzw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzzx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzzy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`wzzz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`x`
 
 Vector X axis.
 
-  Type: 
+**Type:**
 
 float
 
-      xw  Type: 
+`xw`
 
-`Vector`
+**Type:**
 
-      xww  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xww`
 
-      xwww  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xwwx  Type: 
+`xwww`
 
-`Vector`
+**Type:**
 
-      xwwy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xwwx`
 
-      xwwz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xwx  Type: 
+`xwwy`
 
-`Vector`
+**Type:**
 
-      xwxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xwwz`
 
-      xwxx  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xwxy  Type: 
+`xwx`
 
-`Vector`
+**Type:**
 
-      xwxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xwxw`
 
-      xwy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xwyw  Type: 
+`xwxx`
 
-`Vector`
+**Type:**
 
-      xwyx  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xwxy`
 
-      xwyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xwyz  Type: 
+`xwxz`
 
-`Vector`
+**Type:**
 
-      xwz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xwy`
 
-      xwzw  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xwzx  Type: 
+`xwyw`
 
-`Vector`
+**Type:**
 
-      xwzy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xwyx`
 
-      xwzz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xx  Type: 
+`xwyy`
 
-`Vector`
+**Type:**
 
-      xxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xwyz`
 
-      xxww  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xxwx  Type: 
+`xwz`
 
-`Vector`
+**Type:**
 
-      xxwy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xwzw`
 
-      xxwz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xxx  Type: 
+`xwzx`
 
-`Vector`
+**Type:**
 
-      xxxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xwzy`
 
-      xxxx  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xxxy  Type: 
+`xwzz`
 
-`Vector`
+**Type:**
 
-      xxxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xx`
 
-      xxy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xxyw  Type: 
+`xxw`
 
-`Vector`
+**Type:**
 
-      xxyx  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xxww`
 
-      xxyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xxyz  Type: 
+`xxwx`
 
-`Vector`
+**Type:**
 
-      xxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xxwy`
 
-      xxzw  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xxzx  Type: 
+`xxwz`
 
-`Vector`
+**Type:**
 
-      xxzy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xxx`
 
-      xxzz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xy  Type: 
+`xxxw`
 
-`Vector`
+**Type:**
 
-      xyw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xxxx`
 
-      xyww  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xywx  Type: 
+`xxxy`
 
-`Vector`
+**Type:**
 
-      xywy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xxxz`
 
-      xywz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xyx  Type: 
+`xxy`
 
-`Vector`
+**Type:**
 
-      xyxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xxyw`
 
-      xyxx  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xyxy  Type: 
+`xxyx`
 
-`Vector`
+**Type:**
 
-      xyxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xxyy`
 
-      xyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xyyw  Type: 
+`xxyz`
 
-`Vector`
+**Type:**
 
-      xyyx  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xxz`
 
-      xyyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xyyz  Type: 
+`xxzw`
 
-`Vector`
+**Type:**
 
-      xyz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xxzx`
 
-      xyzw  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xyzx  Type: 
+`xxzy`
 
-`Vector`
+**Type:**
 
-      xyzy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xxzz`
 
-      xyzz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xz  Type: 
+`xy`
 
-`Vector`
+**Type:**
 
-      xzw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xyw`
 
-      xzww  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xzwx  Type: 
+`xyww`
 
-`Vector`
+**Type:**
 
-      xzwy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xywx`
 
-      xzwz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xzx  Type: 
+`xywy`
 
-`Vector`
+**Type:**
 
-      xzxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xywz`
 
-      xzxx  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xzxy  Type: 
+`xyx`
 
-`Vector`
+**Type:**
 
-      xzxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xyxw`
 
-      xzy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xzyw  Type: 
+`xyxx`
 
-`Vector`
+**Type:**
 
-      xzyx  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xyxy`
 
-      xzyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xzyz  Type: 
+`xyxz`
 
-`Vector`
+**Type:**
 
-      xzz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xyy`
 
-      xzzw  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      xzzx  Type: 
+`xyyw`
 
-`Vector`
+**Type:**
 
-      xzzy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`xyyx`
 
-      xzzz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      y 
+`xyyy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xyyz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xyz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xyzw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xyzx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xyzy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xyzz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzww`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzwx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzwy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzwz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzxw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzxx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzxy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzxz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzyw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzyx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzyy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzyz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzzw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzzx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzzy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`xzzz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`y`
 
 Vector Y axis.
 
-  Type: 
+**Type:**
 
 float
 
-      yw  Type: 
+`yw`
 
-`Vector`
+**Type:**
 
-      yww  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yww`
 
-      ywww  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      ywwx  Type: 
+`ywww`
 
-`Vector`
+**Type:**
 
-      ywwy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`ywwx`
 
-      ywwz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      ywx  Type: 
+`ywwy`
 
-`Vector`
+**Type:**
 
-      ywxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`ywwz`
 
-      ywxx  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      ywxy  Type: 
+`ywx`
 
-`Vector`
+**Type:**
 
-      ywxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`ywxw`
 
-      ywy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      ywyw  Type: 
+`ywxx`
 
-`Vector`
+**Type:**
 
-      ywyx  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`ywxy`
 
-      ywyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      ywyz  Type: 
+`ywxz`
 
-`Vector`
+**Type:**
 
-      ywz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`ywy`
 
-      ywzw  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      ywzx  Type: 
+`ywyw`
 
-`Vector`
+**Type:**
 
-      ywzy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`ywyx`
 
-      ywzz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yx  Type: 
+`ywyy`
 
-`Vector`
+**Type:**
 
-      yxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`ywyz`
 
-      yxww  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yxwx  Type: 
+`ywz`
 
-`Vector`
+**Type:**
 
-      yxwy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`ywzw`
 
-      yxwz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yxx  Type: 
+`ywzx`
 
-`Vector`
+**Type:**
 
-      yxxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`ywzy`
 
-      yxxx  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yxxy  Type: 
+`ywzz`
 
-`Vector`
+**Type:**
 
-      yxxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yx`
 
-      yxy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yxyw  Type: 
+`yxw`
 
-`Vector`
+**Type:**
 
-      yxyx  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yxww`
 
-      yxyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yxyz  Type: 
+`yxwx`
 
-`Vector`
+**Type:**
 
-      yxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yxwy`
 
-      yxzw  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yxzx  Type: 
+`yxwz`
 
-`Vector`
+**Type:**
 
-      yxzy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yxx`
 
-      yxzz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yy  Type: 
+`yxxw`
 
-`Vector`
+**Type:**
 
-      yyw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yxxx`
 
-      yyww  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yywx  Type: 
+`yxxy`
 
-`Vector`
+**Type:**
 
-      yywy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yxxz`
 
-      yywz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yyx  Type: 
+`yxy`
 
-`Vector`
+**Type:**
 
-      yyxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yxyw`
 
-      yyxx  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yyxy  Type: 
+`yxyx`
 
-`Vector`
+**Type:**
 
-      yyxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yxyy`
 
-      yyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yyyw  Type: 
+`yxyz`
 
-`Vector`
+**Type:**
 
-      yyyx  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yxz`
 
-      yyyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yyyz  Type: 
+`yxzw`
 
-`Vector`
+**Type:**
 
-      yyz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yxzx`
 
-      yyzw  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yyzx  Type: 
+`yxzy`
 
-`Vector`
+**Type:**
 
-      yyzy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yxzz`
 
-      yyzz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yz  Type: 
+`yy`
 
-`Vector`
+**Type:**
 
-      yzw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yyw`
 
-      yzww  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yzwx  Type: 
+`yyww`
 
-`Vector`
+**Type:**
 
-      yzwy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yywx`
 
-      yzwz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yzx  Type: 
+`yywy`
 
-`Vector`
+**Type:**
 
-      yzxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yywz`
 
-      yzxx  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yzxy  Type: 
+`yyx`
 
-`Vector`
+**Type:**
 
-      yzxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yyxw`
 
-      yzy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yzyw  Type: 
+`yyxx`
 
-`Vector`
+**Type:**
 
-      yzyx  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yyxy`
 
-      yzyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yzyz  Type: 
+`yyxz`
 
-`Vector`
+**Type:**
 
-      yzz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yyy`
 
-      yzzw  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      yzzx  Type: 
+`yyyw`
 
-`Vector`
+**Type:**
 
-      yzzy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`yyyx`
 
-      yzzz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      z 
+`yyyy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yyyz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yyz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yyzw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yyzx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yyzy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yyzz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzww`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzwx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzwy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzwz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzxw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzxx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzxy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzxz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzyw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzyx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzyy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzyz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzzw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzzx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzzy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`yzzz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`z`
 
 Vector Z axis (3D Vectors only).
 
-  Type: 
+**Type:**
 
 float
 
-      zw  Type: 
+`zw`
 
-`Vector`
+**Type:**
 
-      zww  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zww`
 
-      zwww  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zwwx  Type: 
+`zwww`
 
-`Vector`
+**Type:**
 
-      zwwy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zwwx`
 
-      zwwz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zwx  Type: 
+`zwwy`
 
-`Vector`
+**Type:**
 
-      zwxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zwwz`
 
-      zwxx  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zwxy  Type: 
+`zwx`
 
-`Vector`
+**Type:**
 
-      zwxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zwxw`
 
-      zwy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zwyw  Type: 
+`zwxx`
 
-`Vector`
+**Type:**
 
-      zwyx  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zwxy`
 
-      zwyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zwyz  Type: 
+`zwxz`
 
-`Vector`
+**Type:**
 
-      zwz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zwy`
 
-      zwzw  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zwzx  Type: 
+`zwyw`
 
-`Vector`
+**Type:**
 
-      zwzy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zwyx`
 
-      zwzz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zx  Type: 
+`zwyy`
 
-`Vector`
+**Type:**
 
-      zxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zwyz`
 
-      zxww  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zxwx  Type: 
+`zwz`
 
-`Vector`
+**Type:**
 
-      zxwy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zwzw`
 
-      zxwz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zxx  Type: 
+`zwzx`
 
-`Vector`
+**Type:**
 
-      zxxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zwzy`
 
-      zxxx  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zxxy  Type: 
+`zwzz`
 
-`Vector`
+**Type:**
 
-      zxxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zx`
 
-      zxy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zxyw  Type: 
+`zxw`
 
-`Vector`
+**Type:**
 
-      zxyx  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zxww`
 
-      zxyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zxyz  Type: 
+`zxwx`
 
-`Vector`
+**Type:**
 
-      zxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zxwy`
 
-      zxzw  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zxzx  Type: 
+`zxwz`
 
-`Vector`
+**Type:**
 
-      zxzy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zxx`
 
-      zxzz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zy  Type: 
+`zxxw`
 
-`Vector`
+**Type:**
 
-      zyw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zxxx`
 
-      zyww  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zywx  Type: 
+`zxxy`
 
-`Vector`
+**Type:**
 
-      zywy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zxxz`
 
-      zywz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zyx  Type: 
+`zxy`
 
-`Vector`
+**Type:**
 
-      zyxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zxyw`
 
-      zyxx  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zyxy  Type: 
+`zxyx`
 
-`Vector`
+**Type:**
 
-      zyxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zxyy`
 
-      zyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zyyw  Type: 
+`zxyz`
 
-`Vector`
+**Type:**
 
-      zyyx  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zxz`
 
-      zyyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zyyz  Type: 
+`zxzw`
 
-`Vector`
+**Type:**
 
-      zyz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zxzx`
 
-      zyzw  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zyzx  Type: 
+`zxzy`
 
-`Vector`
+**Type:**
 
-      zyzy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zxzz`
 
-      zyzz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zz  Type: 
+`zy`
 
-`Vector`
+**Type:**
 
-      zzw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zyw`
 
-      zzww  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zzwx  Type: 
+`zyww`
 
-`Vector`
+**Type:**
 
-      zzwy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zywx`
 
-      zzwz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zzx  Type: 
+`zywy`
 
-`Vector`
+**Type:**
 
-      zzxw  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zywz`
 
-      zzxx  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zzxy  Type: 
+`zyx`
 
-`Vector`
+**Type:**
 
-      zzxz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zyxw`
 
-      zzy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zzyw  Type: 
+`zyxx`
 
-`Vector`
+**Type:**
 
-      zzyx  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zyxy`
 
-      zzyy  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zzyz  Type: 
+`zyxz`
 
-`Vector`
+**Type:**
 
-      zzz  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zyy`
 
-      zzzw  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      zzzx  Type: 
+`zyyw`
 
-`Vector`
+**Type:**
 
-      zzzy  Type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zyyx`
 
-      zzzz  Type: 
+**Type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-    Special Methods  __add__(other)  Parameters: 
+`zyyy`
 
-other (Self) – The other operand.
+**Type:**
 
-  Return type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`zyyz`
 
-      __eq__(other)  Parameters: 
+**Type:**
 
-other (object) – The other operand.
+[`Vector`](#mathutils.Vector)
 
-  Return type: 
+`zyz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zyzw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zyzx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zyzy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zyzz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzww`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzwx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzwy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzwz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzxw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzxx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzxy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzxz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzyw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzyx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzyy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzyz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzzw`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzzx`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzzy`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+`zzzz`
+
+**Type:**
+
+[`Vector`](#mathutils.Vector)
+
+Special Methods
+
+`__add__(other)`
+
+**Parameters:**
+
+**other** (*Self*) – The other operand.
+
+**Return type:**
+
+[`Vector`](#mathutils.Vector)
+
+`__eq__(other)`
+
+**Parameters:**
+
+**other** (*object*) – The other operand.
+
+**Return type:**
 
 bool
 
-      __ge__(other)  Parameters: 
+`__ge__(other)`
 
-other (Self) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** (*Self*) – The other operand.
+
+**Return type:**
 
 bool
 
-      __getitem__(key)  Parameters: 
+`__getitem__(key)`
 
-key (int) – Index or key.
+**Parameters:**
 
-  Return type: 
+**key** (*int*) – Index or key.
+
+**Return type:**
 
 float
 
-      __gt__(other)  Parameters: 
+`__gt__(other)`
 
-other (Self) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** (*Self*) – The other operand.
+
+**Return type:**
 
 bool
 
-      __hash__()  Return type: 
+`__hash__()`
+
+**Return type:**
 
 int
 
-      __iadd__(other)  Parameters: 
+`__iadd__(other)`
 
-other (Self) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** (*Self*) – The other operand.
 
-`Vector`
+**Return type:**
 
-      __imul__(other)  Parameters: 
+[`Vector`](#mathutils.Vector)
 
-other (`Vector`) – The other operand.
+`__imul__(other)`
 
-  Return type: 
+**Parameters:**
 
-`Vector`
+**other** ([`Vector`](#mathutils.Vector)) – The other operand.
 
-      __imul__(other)  Parameters: 
+**Return type:**
 
-other (float) – The other operand.
+[`Vector`](#mathutils.Vector)
 
-  Return type: 
+`__imul__(other)`
 
-`Vector`
+**Parameters:**
 
-      __isub__(other)  Parameters: 
+**other** (*float*) – The other operand.
 
-other (Self) – The other operand.
+**Return type:**
 
-  Return type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`__isub__(other)`
 
-      __itruediv__(other)  Parameters: 
+**Parameters:**
 
-other (float) – Scalar divisor.
+**other** (*Self*) – The other operand.
 
-  Return type: 
+**Return type:**
 
-`Vector`
+[`Vector`](#mathutils.Vector)
 
-      __le__(other)  Parameters: 
+`__itruediv__(other)`
 
-other (Self) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** (*float*) – Scalar divisor.
+
+**Return type:**
+
+[`Vector`](#mathutils.Vector)
+
+`__le__(other)`
+
+**Parameters:**
+
+**other** (*Self*) – The other operand.
+
+**Return type:**
 
 bool
 
-      __len__()  Return type: 
+`__len__()`
+
+**Return type:**
 
 int
 
-      __lt__(other)  Parameters: 
+`__lt__(other)`
 
-other (Self) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** (*Self*) – The other operand.
+
+**Return type:**
 
 bool
 
-      __matmul__(other)  Parameters: 
+`__matmul__(other)`
 
-other (`Vector`) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** ([`Vector`](#mathutils.Vector)) – The other operand.
+
+**Return type:**
 
 float
 
-      __matmul__(other)  Parameters: 
+`__matmul__(other)`
 
-other (`Matrix`) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** ([`Matrix`](#mathutils.Matrix)) – The other operand.
 
-`Vector`
+**Return type:**
 
-      __mul__(other)  Parameters: 
+[`Vector`](#mathutils.Vector)
 
-other (`Vector`) – The other operand.
+`__mul__(other)`
 
-  Return type: 
+**Parameters:**
 
-`Vector`
+**other** ([`Vector`](#mathutils.Vector)) – The other operand.
 
-      __mul__(other)  Parameters: 
+**Return type:**
 
-other (float) – The other operand.
+[`Vector`](#mathutils.Vector)
 
-  Return type: 
+`__mul__(other)`
 
-`Vector`
+**Parameters:**
 
-      __ne__(other)  Parameters: 
+**other** (*float*) – The other operand.
 
-other (object) – The other operand.
+**Return type:**
 
-  Return type: 
+[`Vector`](#mathutils.Vector)
+
+`__ne__(other)`
+
+**Parameters:**
+
+**other** (*object*) – The other operand.
+
+**Return type:**
 
 bool
 
-      __neg__()  Return type: 
+`__neg__()`
 
-`Vector`
+**Return type:**
 
-      __pos__()  Return type: 
+[`Vector`](#mathutils.Vector)
 
-`Vector`
+`__pos__()`
 
-      __repr__()  Return type: 
+**Return type:**
 
-str
+[`Vector`](#mathutils.Vector)
 
-      __rmul__(other)  Parameters: 
+`__repr__()`
 
-other (float) – Scalar.
-
-  Return type: 
-
-`Vector`
-
-      __setitem__(key, value)  Parameters:  
-- key (int) – Index or key. 
-- value (object) – Value to assign.       __str__()  Return type: 
+**Return type:**
 
 str
 
-      __sub__(other)  Parameters: 
+`__rmul__(other)`
 
-other (Self) – The other operand.
+**Parameters:**
 
-  Return type: 
+**other** (*float*) – Scalar.
 
-`Vector`
+**Return type:**
 
-      __truediv__(other)  Parameters: 
+[`Vector`](#mathutils.Vector)
 
-other (float) – Scalar divisor.
+`__setitem__(key, value)`
 
-  Return type: 
+**Parameters:**
+- **key** (*int*) – Index or key.
+- **value** (*object*) – Value to assign.
 
-`Vector`
+`__str__()`
+
+**Return type:**
+
+str
+
+`__sub__(other)`
+
+**Parameters:**
+
+**other** (*Self*) – The other operand.
+
+**Return type:**
+
+[`Vector`](#mathutils.Vector)
+
+`__truediv__(other)`
+
+**Parameters:**
+
+**other** (*float*) – Scalar divisor.
+
+**Return type:**
+
+[`Vector`](#mathutils.Vector)

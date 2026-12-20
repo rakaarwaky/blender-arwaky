@@ -2,11 +2,7 @@
 
 # InlineShaderNodes
 
-  
-
 ## Inline Shader Nodes
-
- 
 
 ```python
 import bpy
@@ -30,38 +26,38 @@ for node in tree.nodes:
     print(node.name)
 ```
 
-    class bpy.types.InlineShaderNodes 
+`class bpy.types.InlineShaderNodes`
 
 An inlined shader node tree.
 
-   node_tree 
+`node_tree`
 
 The inlined node tree.
 
-  Type: 
+**Type:**
 
 [`bpy.types.NodeTree`](bpy.types.NodeTree.html#bpy.types.NodeTree)
 
-      static from_light(light) 
+`static from_light(light)`
 
 Create an inlined shader node tree from a light.
 
-  Parameters: 
+**Parameters:**
 
-light ([bpy.types.Light](bpy.types.Light.html#bpy.types.Light)) – The light to online the node tree of.
+**light** ([*bpy.types.Light*](bpy.types.Light.html#bpy.types.Light)) – The light to online the node tree of.
 
-      static from_material(material) 
+`static from_material(material)`
 
 Create an inlined shader node tree from a material.
 
-  Parameters: 
+**Parameters:**
 
-material ([bpy.types.Material](bpy.types.Material.html#bpy.types.Material)) – The material to inline the node tree of.
+**material** ([*bpy.types.Material*](bpy.types.Material.html#bpy.types.Material)) – The material to inline the node tree of.
 
-      static from_world(world) 
+`static from_world(world)`
 
 Create an inlined shader node tree from a world.
 
-  Parameters: 
+**Parameters:**
 
-world ([bpy.types.World](bpy.types.World.html#bpy.types.World)) – The world to inline the node tree of.
+**world** ([*bpy.types.World*](bpy.types.World.html#bpy.types.World)) – The world to inline the node tree of.

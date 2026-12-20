@@ -2,94 +2,94 @@
 
 # Ptcache Operators
 
-   bpy.ops.ptcache.add() 
+`bpy.ops.ptcache.add()`
 
 Add new cache
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.ptcache.bake(*, bake=False) 
+`bpy.ops.ptcache.bake(*, bake=False)`
 
 Bake physics
 
-  Parameters: 
+**Parameters:**
 
-bake (bool) – Bake, (optional)
+**bake** (*bool*) – Bake, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.ptcache.bake_all(*, bake=True) 
+`bpy.ops.ptcache.bake_all(*, bake=True)`
 
 Bake all physics simulations in the current scene
 
-  Parameters: 
+**Parameters:**
 
-bake (bool) – Bake, (optional)
+**bake** (*bool*) – Bake, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.ptcache.bake_from_cache() 
+`bpy.ops.ptcache.bake_from_cache()`
 
 Bake from cache
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.ptcache.free_bake() 
+`bpy.ops.ptcache.free_bake()`
 
 Delete physics bake
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.ptcache.free_bake_all() 
+`bpy.ops.ptcache.free_bake_all()`
 
 Delete all baked caches of all objects in the current scene
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.ptcache.remove() 
+`bpy.ops.ptcache.remove()`
 
 Delete current cache
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]

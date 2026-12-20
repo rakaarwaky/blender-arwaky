@@ -2,70 +2,70 @@
 
 # Dpaint Operators
 
-   bpy.ops.dpaint.bake() 
+`bpy.ops.dpaint.bake()`
 
 Bake dynamic paint image sequence surface
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.dpaint.output_toggle(*, output='A') 
+`bpy.ops.dpaint.output_toggle(*, output='A')`
 
 Add or remove Dynamic Paint output data layer
 
-  Parameters: 
+**Parameters:**
 
-output (Literal['A', 'B']) – Output Toggle, (optional)
+**output** (*Literal**[**'A'**, **'B'**]*) – Output Toggle, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.dpaint.surface_slot_add() 
+`bpy.ops.dpaint.surface_slot_add()`
 
 Add a new Dynamic Paint surface slot
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.dpaint.surface_slot_remove() 
+`bpy.ops.dpaint.surface_slot_remove()`
 
 Remove the selected surface slot
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.dpaint.type_toggle(*, type='CANVAS') 
+`bpy.ops.dpaint.type_toggle(*, type='CANVAS')`
 
 Toggle whether given type is active or not
 
-  Parameters: 
+**Parameters:**
 
-type (Literal[[Prop Dynamicpaint Type Items](bpy_types_enum_items/prop_dynamicpaint_type_items.html#rna-enum-prop-dynamicpaint-type-items)]) – Type, (optional)
+**type** (Literal[[Prop Dynamicpaint Type Items](bpy_types_enum_items/prop_dynamicpaint_type_items.html#rna-enum-prop-dynamicpaint-type-items)]) – Type, (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]

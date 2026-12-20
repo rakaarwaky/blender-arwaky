@@ -2,19 +2,15 @@
 
 # Data Access (bpy.data)
 
- 
-
 This module is used for all Blender/Python access.
 
-   bpy.data.data 
+`bpy.data.data`
 
 Access to Blender’s internal data
 
-  Type: 
+**Type:**
 
 [`bpy.types.BlendData`](bpy.types.BlendData.html#bpy.types.BlendData)
-
-    
 
 ```python
 import bpy

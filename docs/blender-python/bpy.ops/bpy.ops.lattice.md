@@ -2,129 +2,128 @@
 
 # Lattice Operators
 
-   bpy.ops.lattice.flip(*, axis='U') 
+`bpy.ops.lattice.flip(*, axis='U')`
 
 Mirror all control points without inverting the lattice deform
 
-  Parameters: 
+**Parameters:**
 
-axis (Literal['U', 'V', 'W']) – Flip Axis, Coordinates along this axis get flipped (optional)
+**axis** (*Literal**[**'U'**, **'V'**, **'W'**]*) – Flip Axis, Coordinates along this axis get flipped (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.lattice.make_regular() 
+`bpy.ops.lattice.make_regular()`
 
 Set UVW control points a uniform distance apart
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.lattice.select_all(*, action='TOGGLE') 
+`bpy.ops.lattice.select_all(*, action='TOGGLE')`
 
 Change selection of all UVW control points
 
-  Parameters: 
+**Parameters:**
 
-action (Literal['TOGGLE', 'SELECT', 'DESELECT', 'INVERT']) – 
+**action** (*Literal**[**'TOGGLE'**, **'SELECT'**, **'DESELECT'**, **'INVERT'**]*) –
 
 Action, Selection action to execute (optional)
 
-  
-- `TOGGLE` Toggle – Toggle selection for all elements. 
-- `SELECT` Select – Select all elements. 
-- `DESELECT` Deselect – Deselect all elements. 
+- `TOGGLE` Toggle – Toggle selection for all elements.
+- `SELECT` Select – Select all elements.
+- `DESELECT` Deselect – Deselect all elements.
 - `INVERT` Invert – Invert selection of all elements.
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.lattice.select_less() 
+`bpy.ops.lattice.select_less()`
 
 Deselect vertices at the boundary of each selection region
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.lattice.select_mirror(*, axis={'X'}, extend=False) 
+`bpy.ops.lattice.select_mirror(*, axis={'X'}, extend=False)`
 
 Select mirrored lattice points
 
-  Parameters:  
-- axis (set[Literal[[Axis Flag Xyz Items](bpy_types_enum_items/axis_flag_xyz_items.html#rna-enum-axis-flag-xyz-items)]]) – Axis, (optional) 
-- extend (bool) – Extend, Extend the selection (optional)   Returns: 
+**Parameters:**
+- **axis** (set[Literal[[Axis Flag Xyz Items](bpy_types_enum_items/axis_flag_xyz_items.html#rna-enum-axis-flag-xyz-items)]]) – Axis, (optional)
+- **extend** (*bool*) – Extend, Extend the selection (optional)
+
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.lattice.select_more() 
+`bpy.ops.lattice.select_more()`
 
 Select vertices directly linked to already selected ones
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.lattice.select_random(*, ratio=0.5, seed=0, action='SELECT') 
+`bpy.ops.lattice.select_random(*, ratio=0.5, seed=0, action='SELECT')`
 
 Randomly select UVW control points
 
-  Parameters:  
-- ratio (float) – Ratio, Portion of items to select randomly (in [0, 1], optional) 
-- seed (int) – Random Seed, Seed for the random number generator (in [0, inf], optional) 
-- action (Literal['SELECT', 'DESELECT']) – 
+**Parameters:**
+- **ratio** (*float*) – Ratio, Portion of items to select randomly (in [0, 1], optional)
+- **seed** (*int*) – Random Seed, Seed for the random number generator (in [0, inf], optional)
+- **action** (*Literal**[**'SELECT'**, **'DESELECT'**]*) – Action, Selection action to execute (optional)
+  - `SELECT` Select – Select all elements.
+  - `DESELECT` Deselect – Deselect all elements.
 
-Action, Selection action to execute (optional)
-
-  
-- `SELECT` Select – Select all elements. 
-- `DESELECT` Deselect – Deselect all elements.   Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]
 
-      bpy.ops.lattice.select_ungrouped(*, extend=False) 
+`bpy.ops.lattice.select_ungrouped(*, extend=False)`
 
 Select vertices without a group
 
-  Parameters: 
+**Parameters:**
 
-extend (bool) – Extend, Extend the selection (optional)
+**extend** (*bool*) – Extend, Extend the selection (optional)
 
-  Returns: 
+**Returns:**
 
 Result of the operator call.
 
-  Return type: 
+**Return type:**
 
 set[Literal[[Operator Return Items](bpy_types_enum_items/operator_return_items.html#rna-enum-operator-return-items)]]

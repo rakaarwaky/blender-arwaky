@@ -2,11 +2,7 @@
 
 # GeometrySet
 
-  
-
 ## Accessing Evaluated Geometry
-
- 
 
 ```python
 import bpy
@@ -60,90 +56,94 @@ if instances_pointcloud is not None:
     reference_indices = instances_pointcloud.attributes[".reference_index"]
 ```
 
-    class bpy.types.GeometrySet 
+`class bpy.types.GeometrySet`
 
 Stores potentially multiple geometry components of different types. For example, it might contain a mesh, curves and nested instances.
 
-   instance_references() 
+`instance_references()`
 
-This returns a list of geometries that is indexed by the `.reference_index` attribute of the pointcloud returned by `bpy.types.GeometrySet.instances_pointcloud()`. It may contain other geometry sets, objects, collections and None values.
+This returns a list of geometries that is indexed by the `.reference_index` attribute of the pointcloud returned by [`bpy.types.GeometrySet.instances_pointcloud()`](#bpy.types.GeometrySet.instances_pointcloud). It may contain other geometry sets, objects, collections and None values.
 
-  Return type: 
+**Return type:**
 
-list[None | [bpy.types.Object](bpy.types.Object.html#bpy.types.Object) | [bpy.types.Collection](bpy.types.Collection.html#bpy.types.Collection) | bpy.types.GeometrySet]
+list[None | [bpy.types.Object](bpy.types.Object.html#bpy.types.Object) | [bpy.types.Collection](bpy.types.Collection.html#bpy.types.Collection) | [bpy.types.GeometrySet](#bpy.types.GeometrySet)]
 
-      instances_pointcloud() 
+`instances_pointcloud()`
 
-Get a pointcloud that encodes information about the instances of the geometry. The returned pointcloud should not be modified. There is a point per instance and per-instance data is stored in point attributes. The local transforms are stored in the `instance_transform` attribute. The data instanced by each point is referenced by the `.reference_index` attribute, indexing into the list returned by `bpy.types.GeometrySet.instance_references()`.
+Get a pointcloud that encodes information about the instances of the geometry. The returned pointcloud should not be modified. There is a point per instance and per-instance data is stored in point attributes. The local transforms are stored in the `instance_transform` attribute. The data instanced by each point is referenced by the `.reference_index` attribute, indexing into the list returned by [`bpy.types.GeometrySet.instance_references()`](#bpy.types.GeometrySet.instance_references).
 
-  Return type: 
+**Return type:**
 
 [bpy.types.PointCloud](bpy.types.PointCloud.html#bpy.types.PointCloud)
 
-      curves 
+`curves`
 
 The curves data-block in the geometry set.
 
-  Type: 
+**Type:**
 
 [`bpy.types.Curves`](bpy.types.Curves.html#bpy.types.Curves)
 
-      grease_pencil 
+`grease_pencil`
 
 The Grease Pencil data-block in the geometry set.
 
-  Type: 
+**Type:**
 
 [`bpy.types.GreasePencil`](bpy.types.GreasePencil.html#bpy.types.GreasePencil)
 
-      mesh 
+`mesh`
 
 The mesh data-block in the geometry set.
 
-  Type: 
+**Type:**
 
 [`bpy.types.Mesh`](bpy.types.Mesh.html#bpy.types.Mesh)
 
-      mesh_base 
+`mesh_base`
 
 The mesh data-block in the geometry set without final subdivision.
 
-  Type: 
+**Type:**
 
 [`bpy.types.Mesh`](bpy.types.Mesh.html#bpy.types.Mesh)
 
-      name 
+`name`
 
 The name of the geometry set. It can be used for debugging purposes and is not unique.
 
-  Type: 
+**Type:**
 
 str
 
-      pointcloud 
+`pointcloud`
 
 The point cloud data-block in the geometry set.
 
-  Type: 
+**Type:**
 
 [`bpy.types.PointCloud`](bpy.types.PointCloud.html#bpy.types.PointCloud)
 
-      volume 
+`volume`
 
 The volume data-block in the geometry set.
 
-  Type: 
+**Type:**
 
 [`bpy.types.Volume`](bpy.types.Volume.html#bpy.types.Volume)
 
-      static from_evaluated_object(evaluated_object) 
+`static from_evaluated_object(evaluated_object)`
 
 Create a geometry set from the evaluated geometry of an evaluated object. Typically, it’s more convenient to use [`bpy.types.Object.evaluated_geometry()`](bpy.types.Object.html#bpy.types.Object.evaluated_geometry).
 
-  Parameters: 
+**Parameters:**
 
-evaluated_object ([bpy.types.Object](bpy.types.Object.html#bpy.types.Object)) – The evaluated object to create a geometry set from.
+**evaluated_object** ([*bpy.types.Object*](bpy.types.Object.html#bpy.types.Object)) – The evaluated object to create a geometry set from.
 
-    Special Methods  __repr__()  Return type: 
+Special Methods
+
+`__repr__()`
+
+**Return type:**
 
 str
