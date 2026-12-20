@@ -3,6 +3,7 @@
 from modules.shared.src.taxonomy_core_vo import PortNumber
 
 REGISTRY_DEFAULT_PORT: PortNumber = PortNumber(9876)
+REGISTRY_FILE = "registry.json"
 
 EXIT_SUCCESS = 0
 EXIT_VALIDATION = 2

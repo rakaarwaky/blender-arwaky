@@ -176,8 +176,6 @@ Roadmap for the BlenderArwaky workspace. Each module folder carries one PR segme
 
 ### PR-VSE-001: vse
 
-### PR-Common-001: common
-
 | Aspect | Detail |
 | --- | --- |
 | Priority | P2 |

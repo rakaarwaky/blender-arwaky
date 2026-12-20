@@ -7,7 +7,7 @@ seams live in the protocols it inherits from contract_launcher_protocol.
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 
 from .contract_launcher_protocol import (
     ILaunchProtocol,
@@ -19,7 +19,7 @@ from .contract_launcher_protocol import (
 from .taxonomy_launcher_vo import LaunchOutcomeVO, LaunchRequestVO
 
 
-class ILauncherOperateAggregate(ABC,
+class ILauncherOperateAggregate(
     ILocateRegisterProtocol,
     ILaunchProtocol,
     IShutdownProtocol,

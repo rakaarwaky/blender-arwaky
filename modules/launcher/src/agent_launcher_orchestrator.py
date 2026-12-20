@@ -63,6 +63,14 @@ class LauncherOrchestrator(ILauncherOperateAggregate):
         self._persist = persist_cap
 
     # ─── Block 2: Module Contract ───
+    def launch(self, request: LaunchRequestVO) -> LaunchOutcomeVO:
+        """Delegate raw launch to the capabilities layer without persisting state."""
+        return self._launch.launch(request)
+
+    def load(self) -> RuntimeStateVO | None:
+        """Delegate state load to the capabilities layer."""
+        return self._persist.load()
+
     def launch_and_verify(self, request: LaunchRequestVO | None = None) -> LaunchOutcomeVO:
         """FR-LAU-002: Launch Blender and persist process state for later status/shutdown calls."""
         req = request or LaunchRequestVO()

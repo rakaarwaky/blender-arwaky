@@ -28,9 +28,11 @@ from modules.shared.src.taxonomy_core_vo import (
     DuplicatePolicy,
     FilePath,
     MaxSize,
-    ProviderError,
     ProviderName,
     ResolutionPreference,
+)
+from modules.shared.src.taxonomy_domain_error import (
+    ProviderError,
     ValidationError,
 )
 
