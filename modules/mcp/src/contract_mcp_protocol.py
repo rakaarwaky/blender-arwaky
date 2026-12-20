@@ -35,6 +35,15 @@ class IMcpRoutingProtocol(ABC):
     """Protocol for routing tool calls to owning aggregates."""
 
     @abstractmethod
+    def execute_action(self, action_name: str, params: dict[str, Any]) -> dict[str, Any]:
+        """Execute one CLI action by name and return its raw result dict.
+
+        Delegates to the owning CLI action router when no dispatcher
+        aggregate is configured.
+        """
+        ...
+
+    @abstractmethod
     async def route_tool_call(
         self,
         tool_name: ToolName,

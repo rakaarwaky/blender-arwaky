@@ -5,7 +5,7 @@ The Scene module owns scene-level inspection, bulk cleanup policy, preservation 
 
 ## Functional Requirements
 
-### FR-Scene-001: Scene Inspection and Hierarchy
+### DS-Scene-001: Scene Inspection and Hierarchy
 
 #### Business Logic
 Scene Inspection and Hierarchy
@@ -29,7 +29,7 @@ TBD
 #### Metric
 TBD
 
-### FR-Scene-002: Bulk Cleanup and History Navigation
+### DS-Scene-002: Bulk Cleanup and History Navigation
 
 #### Business Logic
 Bulk Cleanup and History Navigation

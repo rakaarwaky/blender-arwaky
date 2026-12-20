@@ -6,19 +6,19 @@ Visual and interaction contract for the MCP surface. Requirements mirror the ent
 
 ## Design Requirements
 
-### FR-MCP-001: Expose MCP Tools
+### DS-MCP-001: Expose MCP Tools
 
 | Variant | Use case | Token | Value |
 | --- | --- | --- | --- |
 | Default | TBD | TBD | TBD |
 
-### FR-MCP-002: Route Tool Calls
+### DS-MCP-002: Route Tool Calls
 
 | Variant | Use case | Token | Value |
 | --- | --- | --- | --- |
 | Default | TBD | TBD | TBD |
 
-### FR-MCP-003: Format MCP Responses
+### DS-MCP-003: Format MCP Responses
 
 | Variant | Use case | Token | Value |
 | --- | --- | --- | --- |

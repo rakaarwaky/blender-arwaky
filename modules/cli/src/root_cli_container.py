@@ -25,3 +25,4 @@ _handles = (
 
 class CliContainer:
     """Dependency injection container for CLI feature."""
+

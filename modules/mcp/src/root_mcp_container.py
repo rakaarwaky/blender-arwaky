@@ -14,8 +14,8 @@ from modules.asset.src.root_asset_container import create_asset_container
 if TYPE_CHECKING:
     pass
 from modules.config.src.root_config_container import ConfigContainer
+from modules.dispatcher.src.root_dispatcher_container import create_dispatcher_feature
 from modules.job.src.root_job_container import create_job_feature
-from modules.launcher.src.root_launcher_container import create_launcher_feature
 from modules.mcp.src.capabilities_mcp_formatter import McpResponseImpl
 from modules.mcp.src.capabilities_routing_proxy import McpRoutingImpl
 from modules.mcp.src.capabilities_schema_provider import McpSchemaImpl
@@ -58,17 +58,14 @@ class McpContainer:
             security_supervisor=security,
             config_getter=config,
         ).get_orchestrator()
-        from modules.cli.src.surface_cli_action_router import CliActionRouter
-        from modules.dispatcher.src.root_dispatcher_container import create_dispatcher_feature
-
         dispatcher = create_dispatcher_feature(job_lifecycle=create_job_feature())
-        action_router = CliActionRouter(
-            create_launcher_feature(),
-            job=create_job_feature(),
+        from modules.cli.src.root_cli_container import build_cli_action_router
+
+        action_router = build_cli_action_router(
+            dispatcher=dispatcher,
             config=config,
             security=security,
             asset=asset,
-            dispatcher=dispatcher,
         )
         self._routing = McpRoutingImpl(schema=schema, action_router=action_router)
 

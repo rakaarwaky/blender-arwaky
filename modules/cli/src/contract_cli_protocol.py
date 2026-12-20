@@ -61,3 +61,17 @@ class IRegistryProtocol(ABC):
     def assert_active(self, filepath: FilePath) -> CliResultVo | None:
         """Return an error VO if active state does not match filepath, else None."""
         ...
+
+
+class IActionRouterProtocol(ABC):
+    """CLI action routing contract shared with the MCP surface.
+
+    Implemented by the CLI action router and injected into the dispatcher
+    and MCP routing capability so module roots never import each other's
+    surface files.
+    """
+
+    @abstractmethod
+    def execute_action(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        """Execute one CLI action by name and return its raw result dict."""
+        ...

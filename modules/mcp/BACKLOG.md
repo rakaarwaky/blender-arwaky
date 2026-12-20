@@ -6,7 +6,7 @@ Progress tracking for the MCP surface. Entries mirror the functional requirement
 
 ## Backlog Status
 
-### FR-MCP-001: Expose MCP Tools
+### DS-MCP-001: Expose MCP Tools
 
 | Aspect | Detail |
 | --- | --- |
@@ -16,7 +16,7 @@ Progress tracking for the MCP surface. Entries mirror the functional requirement
 | Risk | None |
 | Updated | 2026-12-14 |
 
-### FR-MCP-002: Route Tool Calls
+### DS-MCP-002: Route Tool Calls
 
 | Aspect | Detail |
 | --- | --- |
@@ -26,7 +26,7 @@ Progress tracking for the MCP surface. Entries mirror the functional requirement
 | Risk | None |
 | Updated | 2026-12-14 |
 
-### FR-MCP-003: Format MCP Responses
+### DS-MCP-003: Format MCP Responses
 
 | Aspect | Detail |
 | --- | --- |

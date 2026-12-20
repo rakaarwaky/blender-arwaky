@@ -9,8 +9,9 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from modules.cli.src.contract_cli_protocol import IActionRouterProtocol
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
-from modules.mcp.src.contract_mcp_protocol import IMcpRoutingProtocol
+from modules.mcp.src.contract_mcp_protocol import IMcpRoutingProtocol, IMcpSchemaProtocol
 from modules.shared.src.taxonomy_core_vo import RequestId, ToolName
 
 logger = logging.getLogger("BlenderMCPServer")
@@ -25,8 +26,8 @@ class McpRoutingImpl(IMcpRoutingProtocol):
         dispatcher: Any | None = None,
         diagnostics: Any | None = None,
         config: Any | None = None,
-        schema: Any | None = None,
-        action_router: Any | None = None,
+        schema: IMcpSchemaProtocol | None = None,
+        action_router: IActionRouterProtocol | None = None,
     ) -> None:
         self._dispatcher = dispatcher
         self._diagnostics = diagnostics

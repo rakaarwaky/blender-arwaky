@@ -6,13 +6,13 @@ Visual and interaction contract for the scene module. Requirements mirror the en
 
 ## Design Requirements
 
-### FR-Scene-001: Inspect Scene Hierarchy
+### DS-Scene-001: Inspect Scene Hierarchy
 
 | Variant | Use case | Token | Value |
 | --- | --- | --- | --- |
 | Default | TBD | TBD | TBD |
 
-### FR-Scene-002: Clean Up Scene and Navigate History
+### DS-Scene-002: Clean Up Scene and Navigate History
 
 | Variant | Use case | Token | Value |
 | --- | --- | --- | --- |
