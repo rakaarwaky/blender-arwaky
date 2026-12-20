@@ -133,6 +133,50 @@ class SculptingOrchestrator(ISculptingAggregate):
         """FR-Sculpting-006: delegate to face set capability."""
         return await self._face_set.extract_face_set(request)
 
+    async def execute(self, action_name: str, request: object) -> SculptingMutationVO:
+        """Unified FRD dispatch entry point for all 20 sculpting actions."""
+        if action_name == "set_sculpt_mode" and isinstance(request, SculptModeRequestVO):
+            return await self.set_sculpt_mode(request)
+        if action_name == "symmetrize_sculpt" and isinstance(request, SculptModeRequestVO):
+            return await self.symmetrize_sculpt(request)
+        if action_name == "set_pivot_position" and isinstance(request, SculptModeRequestVO):
+            return await self.set_pivot_position(request)
+        if action_name == "apply_brush_stroke" and isinstance(request, SculptStrokeRequestVO):
+            return await self.apply_brush_stroke(request)
+        if action_name == "apply_mesh_filter" and isinstance(request, SculptStrokeRequestVO):
+            return await self.apply_mesh_filter(request)
+        if action_name == "apply_cloth_filter" and isinstance(request, SculptStrokeRequestVO):
+            return await self.apply_cloth_filter(request)
+        if action_name == "configure_dyntopo" and isinstance(request, DyntopoRequestVO):
+            return await self.configure_dyntopo(request)
+        if action_name == "flood_fill_dyntopo" and isinstance(request, DyntopoRequestVO):
+            return await self.flood_fill_dyntopo(request)
+        if action_name == "configure_multires" and isinstance(request, SculptRemeshRequestVO):
+            return await self.configure_multires(request)
+        if action_name == "subdivide_multires" and isinstance(request, SculptRemeshRequestVO):
+            return await self.subdivide_multires(request)
+        if action_name == "voxel_remesh" and isinstance(request, SculptRemeshRequestVO):
+            return await self.voxel_remesh(request)
+        if action_name == "quad_remesh" and isinstance(request, SculptRemeshRequestVO):
+            return await self.quad_remesh(request)
+        if action_name == "init_mask" and isinstance(request, SculptMaskRequestVO):
+            return await self.init_mask(request)
+        if action_name == "filter_mask" and isinstance(request, SculptMaskRequestVO):
+            return await self.filter_mask(request)
+        if action_name == "mask_from_cavity" and isinstance(request, SculptMaskRequestVO):
+            return await self.mask_from_cavity(request)
+        if action_name == "extract_masked_mesh" and isinstance(request, SculptMaskRequestVO):
+            return await self.extract_masked_mesh(request)
+        if action_name == "init_face_sets" and isinstance(request, FaceSetRequestVO):
+            return await self.init_face_sets(request)
+        if action_name == "create_face_set" and isinstance(request, FaceSetRequestVO):
+            return await self.create_face_set(request)
+        if action_name == "edit_face_set" and isinstance(request, FaceSetRequestVO):
+            return await self.edit_face_set(request)
+        if action_name == "extract_face_set" and isinstance(request, FaceSetRequestVO):
+            return await self.extract_face_set(request)
+        raise ValueError(f"Unknown sculpting action or invalid request VO: {action_name}")
+
     # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
         return "SculptingOrchestrator()"

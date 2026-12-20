@@ -82,6 +82,7 @@ class SculptMaskRequestVO:
     filter_type: str = "SMOOTH"
     iterations: int = 1
     threshold: float = 0.5
+    extracted_name: str = ""
     correlation_id: str = ""
 
 
@@ -94,6 +95,7 @@ class FaceSetRequestVO:
     init_mode: str = "LOOSE_PARTS"
     edit_mode: str = "GROW"
     strength: float = 0.5
+    extracted_name: str = ""
     correlation_id: str = ""
 
 
@@ -105,7 +107,7 @@ class SculptingMutationVO:
     operation: str
     changed: bool
     sculpt_mode_active: bool = False
-    symmetry_axes: tuple[bool, bool, bool] = (False, False, False)
+    symmetry_axes: SymmetryAxes = SymmetryAxes((False, False, False))
     dyntopo_enabled: bool = False
     vertex_count: int = 0
     face_count: int = 0

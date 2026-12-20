@@ -425,23 +425,13 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 plugin_container.register_provider(PluginId("rigify"), create_rigify_runtime_provider())
             except (ImportError, OSError, ValueError):
                 pass
-            class _CliSocketCodeExecutor:
-                async def execute_blender_code(
-                    self, code: str, _request_id: str | None = None
-                ) -> dict[str, object]:
-                    from modules.cli.src.surface_cli_store import Registry
+            from modules.cli.src.surface_cli_store import Registry
+            from modules.gateway.src.utility_socket_code_executor import create_socket_code_executor
 
-                    port = Registry.get_instance().get_port()
-                    with BlenderSocketClient(port=port) as client:
-                        response = client.send_command("execute_blender_code", {"code": code})
-                    if response.get("status") != "success":
-                        raise RuntimeError(str(response.get("message", "Blender execution failed")))
-                    result = response.get("result", {})
-                    return result if isinstance(result, dict) else {"result": result}
-
-                async def execute_python(self, code: str) -> str:
-                    res = await self.execute_blender_code(code)
-                    return json.dumps(res)
+            socket_code_executor = create_socket_code_executor(
+                port_provider=lambda: Registry.get_instance().get_port(),
+                socket_client_factory=lambda port: BlenderSocketClient(port=port),
+            )
 
             action_router = CliActionRouter(
                 launcher_container.agent,
@@ -450,7 +440,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 security=security,
                 asset=asset,
                 plugin=plugin_container,
-                sculpting=create_sculpting_feature(_CliSocketCodeExecutor()),
+                sculpting=create_sculpting_feature(socket_code_executor),
                 socket_client_factory=lambda port: BlenderSocketClient(port=port),
             )
             dispatcher_container = DispatcherContainer(launcher_action_router=action_router)

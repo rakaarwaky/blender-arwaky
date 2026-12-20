@@ -50,25 +50,76 @@ def test_dispatcher_catalog_registers_all_sculpting_actions() -> None:
     assert set(DISPATCHER_ACTION_SCHEMAS["sculpting"].keys()) == EXPECTED_SCULPTING_ACTIONS
 
 
-def test_cli_action_router_routes_sculpting_actions() -> None:
+def test_cli_action_router_routes_all_20_sculpting_actions() -> None:
     executor = _StubExecutor()
     sculpting = create_sculpting_feature(executor)
     router = CliActionRouter(launcher=object(), sculpting=sculpting)
 
-    res = router.execute_action(
-        "set_sculpt_mode",
-        {"object_name": "SculptCube", "enabled": True, "symmetry_x": True},
-    )
-    assert res["changed"] is True
-    assert res["object_name"] == "SculptCube"
-    assert len(executor.calls) == 1
+    action_params: dict[str, dict[str, object]] = {
+        "set_sculpt_mode": {"object_name": "SculptCube", "enabled": True},
+        "symmetrize_sculpt": {"object_name": "SculptCube", "direction": "POSITIVE_X"},
+        "set_pivot_position": {"object_name": "SculptCube", "pivot_mode": "ORIGIN"},
+        "apply_brush_stroke": {
+            "object_name": "SculptCube",
+            "brush_type": "DRAW",
+            "stroke_points": [{"location": [0.0, 0.0, 0.0], "pressure": 1.0}],
+        },
+        "apply_mesh_filter": {"object_name": "SculptCube", "filter_type": "SURFACE_SMOOTH"},
+        "apply_cloth_filter": {"object_name": "SculptCube", "filter_type": "GRAVITY"},
+        "configure_dyntopo": {"object_name": "SculptCube", "detail_size": 12.0},
+        "flood_fill_dyntopo": {"object_name": "SculptCube", "detail_size": 12.0},
+        "configure_multires": {"object_name": "SculptCube", "levels": 1},
+        "subdivide_multires": {"object_name": "SculptCube", "levels": 1},
+        "voxel_remesh": {"object_name": "SculptCube", "voxel_size": 0.05},
+        "quad_remesh": {"object_name": "SculptCube", "target_faces": 5000},
+        "init_mask": {"object_name": "SculptCube", "init_mode": "RANDOM_PER_VERTEX"},
+        "filter_mask": {"object_name": "SculptCube", "filter_type": "SMOOTH", "iterations": 1},
+        "mask_from_cavity": {"object_name": "SculptCube", "threshold": 0.5},
+        "extract_masked_mesh": {"object_name": "SculptCube", "extracted_name": "SculptCube_Mask"},
+        "init_face_sets": {"object_name": "SculptCube", "init_mode": "FACE_SET_BOUNDARIES"},
+        "create_face_set": {"object_name": "SculptCube"},
+        "edit_face_set": {"object_name": "SculptCube", "edit_mode": "FAIR_POSITIONS"},
+        "extract_face_set": {"object_name": "SculptCube", "extracted_name": "SculptCube_FS"},
+    }
+    assert set(action_params.keys()) == EXPECTED_SCULPTING_ACTIONS
 
-    res2 = router.execute_action(
-        "voxel_remesh",
-        {"object_name": "SculptCube", "voxel_size": 0.05},
-    )
-    assert res2["changed"] is True
-    assert len(executor.calls) == 2
+    for action_name, params in action_params.items():
+        res = router.execute_action(action_name, params)
+        assert res["changed"] is True
+        assert res["object_name"] == "SculptCube"
+
+    assert len(executor.calls) == 20
+
+
+def test_dispatcher_sculpting_schema_defaults_match_domain() -> None:
+    executor = _StubExecutor()
+    sculpting = create_sculpting_feature(executor)
+    router = CliActionRouter(launcher=object(), sculpting=sculpting)
+
+    schemas = DISPATCHER_ACTION_SCHEMAS["sculpting"]
+    for action_name, schema in schemas.items():
+        params_schema = schema["parameters"]
+        assert isinstance(params_schema, dict)
+        payload: dict[str, object] = {"object_name": "SculptCube"}
+        for param_name, spec in params_schema.items():
+            if param_name == "object_name":
+                continue
+            if param_name == "stroke_points":
+                payload[param_name] = [{"location": [0.0, 0.0, 0.0], "pressure": 1.0}]
+            elif "default" in spec:
+                payload[param_name] = spec["default"]
+        res = router.execute_action(action_name, payload)
+        assert res["changed"] is True
+
+
+@pytest.mark.asyncio
+async def test_cli_action_router_runs_inside_active_event_loop() -> None:
+    executor = _StubExecutor()
+    sculpting = create_sculpting_feature(executor)
+    router = CliActionRouter(launcher=object(), sculpting=sculpting)
+
+    res = router.execute_action("set_sculpt_mode", {"object_name": "SculptCube"})
+    assert res["changed"] is True
 
 
 def test_cli_parser_exposes_sculpting_subcommands() -> None:

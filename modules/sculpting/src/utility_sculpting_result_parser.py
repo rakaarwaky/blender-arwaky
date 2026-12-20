@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from .taxonomy_sculpting_vo import SculptingMutationVO
+from .taxonomy_sculpting_vo import SculptingMutationVO, SymmetryAxes
 
 
 def parse_sculpting_mutation_result(
@@ -37,13 +37,21 @@ def parse_sculpting_mutation_result(
     else:
         raise RuntimeError("Gateway returned a non-object sculpting result")
 
+    if payload.get("status") == "error" or "error" in payload:
+        err_msg = str(payload.get("message") or payload.get("error") or "Sculpting execution failed")
+        if "Object not found:" in err_msg or "Object is not a mesh:" in err_msg:
+            raise ValueError(err_msg)
+        raise RuntimeError(err_msg)
+
     raw_axes = payload.get("symmetry_axes", (False, False, False))
     if isinstance(raw_axes, (list, tuple)) and len(raw_axes) == 3:
-        symmetry_axes = (bool(raw_axes[0]), bool(raw_axes[1]), bool(raw_axes[2]))
+        symmetry_axes = SymmetryAxes((bool(raw_axes[0]), bool(raw_axes[1]), bool(raw_axes[2])))
     else:
-        symmetry_axes = (False, False, False)
+        symmetry_axes = SymmetryAxes((False, False, False))
 
     extracted = payload.get("extracted_object_name")
+    if extracted is None or not str(extracted).strip():
+        extracted = payload.get("extracted_name")
     extracted_name = str(extracted) if extracted is not None and str(extracted).strip() else None
 
     return SculptingMutationVO(

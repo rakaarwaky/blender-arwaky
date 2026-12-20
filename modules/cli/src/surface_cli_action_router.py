@@ -503,7 +503,7 @@ class CliActionRouter:
             request: object = SculptModeRequestVO(
                 object_name=object_name,
                 enabled=bool(params.get("enabled", True)),
-                symmetry_x=bool(params.get("symmetry_x", True)),
+                symmetry_x=bool(params.get("symmetry_x", False)),
                 symmetry_y=bool(params.get("symmetry_y", False)),
                 symmetry_z=bool(params.get("symmetry_z", False)),
                 direction=str(params.get("direction", "POSITIVE_X")),
@@ -550,9 +550,9 @@ class CliActionRouter:
                 object_name=object_name,
                 levels=_as_int(params.get("levels"), 1),
                 sculpt_levels=_as_int(params.get("sculpt_levels"), 1),
-                render_levels=_as_int(params.get("render_levels"), 2),
-                voxel_size=_as_float(params.get("voxel_size"), 0.1),
-                target_faces=_as_int(params.get("target_faces"), 4000),
+                render_levels=_as_int(params.get("render_levels"), 1),
+                voxel_size=_as_float(params.get("voxel_size"), 0.05),
+                target_faces=_as_int(params.get("target_faces"), 5000),
                 correlation_id=correlation_id,
             )
         elif action_name in {"init_mask", "filter_mask", "mask_from_cavity", "extract_masked_mesh"}:
@@ -562,6 +562,7 @@ class CliActionRouter:
                 filter_type=str(params.get("filter_type", "SMOOTH")),
                 iterations=_as_int(params.get("iterations"), 1),
                 threshold=_as_float(params.get("threshold"), 0.5),
+                extracted_name=str(params.get("extracted_name", "")),
                 correlation_id=correlation_id,
             )
         else:
@@ -570,10 +571,20 @@ class CliActionRouter:
                 init_mode=str(params.get("init_mode", "LOOSE_PARTS")),
                 edit_mode=str(params.get("edit_mode", "GROW")),
                 strength=_as_float(params.get("strength"), 0.5),
+                extracted_name=str(params.get("extracted_name", "")),
                 correlation_id=correlation_id,
             )
 
-        result = asyncio.run(getattr(self._sculpting, action_name)(request))
-        if is_dataclass(result):
+        coro = getattr(self._sculpting, action_name)(request)
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            result = asyncio.run(coro)
+        else:
+            from concurrent.futures import ThreadPoolExecutor
+
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                result = pool.submit(asyncio.run, coro).result()
+        if is_dataclass(result) and not isinstance(result, type):
             return asdict(result)
         return result if isinstance(result, dict) else {"result": result}

@@ -242,25 +242,15 @@ class _McpResponseAdapter:
         return {"data": redacted}
 
 
-class _SocketCodeExecutor:
-    """Lazy socket-backed code executor for MCP sculpting feature wiring."""
+def _default_socket_code_executor() -> Any:
+    from modules.cli.src.surface_cli_store import Registry
+    from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+    from modules.gateway.src.utility_socket_code_executor import create_socket_code_executor
 
-    async def execute_blender_code(
-        self, code: str, _request_id: str | None = None
-    ) -> dict[str, Any]:
-        from modules.cli.src.surface_cli_store import Registry
-        from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
-
-        port = Registry.get_instance().get_port()
-        with BlenderSocketClient(port=port) as client:
-            response = client.send_command("execute_blender_code", {"code": code})
-        if response.get("status") != "success":
-            raise RuntimeError(str(response.get("message", "Blender execution failed")))
-        result = response.get("result", {})
-        return result if isinstance(result, dict) else {"result": result}
-
-    async def execute_python(self, code: str) -> dict[str, Any]:
-        return await self.execute_blender_code(code)
+    return create_socket_code_executor(
+        port_provider=lambda: Registry.get_instance().get_port(),
+        socket_client_factory=lambda port: BlenderSocketClient(port=port),
+    )
 
 
 class McpContainer:
@@ -289,7 +279,9 @@ class McpContainer:
             security_supervisor=security,
             config_getter=config,
         ).get_orchestrator()
-        sculpting = create_sculpting_feature(code_executor if code_executor is not None else _SocketCodeExecutor())
+        sculpting = create_sculpting_feature(
+            code_executor if code_executor is not None else _default_socket_code_executor()
+        )
         dispatcher = create_dispatcher_feature(job_lifecycle=create_job_feature())
 
         async def redact_text(text: str) -> str:

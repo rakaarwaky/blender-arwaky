@@ -266,3 +266,86 @@ async def test_validation_and_gateway_errors() -> None:
     failing_feature = create_sculpting_feature(failing_gateway)
     with pytest.raises(RuntimeError, match="gateway failure"):
         await failing_feature.set_sculpt_mode(SculptModeRequestVO(object_name="Cube"))
+
+    non_mesh_gateway = _MockGateway(error=RuntimeError("Object is not a mesh: Cam"))
+    non_mesh_feature = create_sculpting_feature(non_mesh_gateway)
+    with pytest.raises(ValueError, match="Object is not a mesh: Cam"):
+        await non_mesh_feature.set_sculpt_mode(SculptModeRequestVO(object_name="Cam"))
+
+    missing_gateway = _MockGateway(response={"status": "error", "message": "Object not found: Missing"})
+    missing_feature = create_sculpting_feature(missing_gateway)
+    with pytest.raises(ValueError, match="Object not found: Missing"):
+        await missing_feature.set_sculpt_mode(SculptModeRequestVO(object_name="Missing"))
+
+
+@pytest.mark.asyncio
+async def test_gateway_precedence_and_emitter_failure_tolerance() -> None:
+    @dataclass
+    class _DualGateway:
+        blender_calls: list[str] = field(default_factory=list)
+        python_calls: list[str] = field(default_factory=list)
+
+        async def execute_blender_code(self, code: str) -> dict[str, object]:
+            self.blender_calls.append(code)
+            return {"changed": True, "object_name": "Cube"}
+
+        async def execute_python(self, code: str) -> str:
+            self.python_calls.append(code)
+            return json.dumps({"changed": True, "object_name": "Cube"})
+
+    @dataclass
+    class _FailingEmitter:
+        async def emit(self, _event: object) -> None:
+            raise RuntimeError("emitter down")
+
+    dual = _DualGateway()
+    feature = create_sculpting_feature(dual, event_emitter=_FailingEmitter())
+    res = await feature.set_sculpt_mode(SculptModeRequestVO(object_name="Cube"))
+    assert res.changed is True
+    assert len(dual.blender_calls) == 1
+    assert len(dual.python_calls) == 0
+
+
+@pytest.mark.asyncio
+async def test_extracted_name_and_orchestrator_execute() -> None:
+    gateway = _MockGateway(
+        response={"object_name": "Head", "changed": True, "extracted_object_name": "Head_Mask"}
+    )
+    feature = create_sculpting_feature(gateway)
+    res = await feature.execute(
+        "extract_masked_mesh",
+        SculptMaskRequestVO(object_name="Head", extracted_name="Head_Mask"),
+    )
+    assert res.extracted_object_name == "Head_Mask"
+    assert "Head_Mask" in gateway.calls[-1]
+
+    res2 = await feature.execute(
+        "extract_face_set",
+        FaceSetRequestVO(object_name="Head", extracted_name="Head_Part"),
+    )
+    assert res2.changed is True
+    assert "Head_Part" in gateway.calls[-1]
+
+    with pytest.raises(ValueError, match="Unknown sculpting action"):
+        await feature.execute("nonexistent_action", SculptModeRequestVO(object_name="Head"))
+
+
+def test_parse_sculpting_mutation_result_error_paths() -> None:
+    from modules.sculpting.src.utility_sculpting_result_parser import parse_sculpting_mutation_result
+
+    for bad_raw in ("", "   ", "{not-json", "[1, 2, 3]", 12345):
+        with pytest.raises(RuntimeError):
+            parse_sculpting_mutation_result(
+                bad_raw,
+                default_object_name="Cube",
+                default_operation="set_sculpt_mode",
+                event_name="sculpting.mode.updated",
+            )
+
+    parsed = parse_sculpting_mutation_result(
+        {"changed": True, "extracted_name": "AltExtracted"},
+        default_object_name="Cube",
+        default_operation="extract_masked_mesh",
+        event_name="sculpting.mask.updated",
+    )
+    assert parsed.extracted_object_name == "AltExtracted"

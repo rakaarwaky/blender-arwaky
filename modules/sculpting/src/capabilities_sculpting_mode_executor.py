@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 from typing import Any
 
 from modules.shared.src.taxonomy_core_vo import PythonCode
@@ -10,15 +9,14 @@ from modules.shared.src.taxonomy_core_vo import PythonCode
 from .contract_sculpting_protocol import ISculptingModeProtocol
 from .taxonomy_sculpting_constant import VALID_PIVOT_MODES, VALID_SYMMETRY_DIRECTIONS
 from .taxonomy_sculpting_event import SculptingModeUpdatedEvent
-from .taxonomy_sculpting_vo import SculptingMutationVO, SculptModeRequestVO, SymmetryAxes
-from .utility_sculpting_code_builder import (
+from .taxonomy_sculpting_vo import SculptingMutationVO, SculptModeRequestVO
+from .utility_sculpting_executor_support import emit_event_safely, execute_gateway_code
+from .utility_sculpting_mode_builder import (
     build_set_pivot_position_code,
     build_set_sculpt_mode_code,
     build_symmetrize_sculpt_code,
 )
 from .utility_sculpting_result_parser import parse_sculpting_mutation_result
-
-logger = logging.getLogger("BlenderMCPServer")
 
 
 class SculptingModeExecutor(ISculptingModeProtocol):
@@ -81,7 +79,7 @@ class SculptingModeExecutor(ISculptingModeProtocol):
         operation: str,
         correlation_id: str,
     ) -> SculptingMutationVO:
-        raw = await self._execute_code(code)
+        raw = await execute_gateway_code(self._code_executor, str(code), operation=operation)
         mutation = parse_sculpting_mutation_result(
             raw,
             default_object_name=object_name,
@@ -92,25 +90,11 @@ class SculptingModeExecutor(ISculptingModeProtocol):
             object_name=mutation.object_name,
             operation=mutation.operation,
             sculpt_mode_active=mutation.sculpt_mode_active,
-            symmetry_axes=SymmetryAxes(mutation.symmetry_axes),
+            symmetry_axes=mutation.symmetry_axes,
             correlation_id=correlation_id,
         )
-        if self._event_emitter is not None:
-            try:
-                await self._event_emitter.emit(event)
-            except Exception:
-                logger.warning("Failed to emit SculptingModeUpdatedEvent")
+        await emit_event_safely(self._event_emitter, event, operation)
         return mutation
-
-    async def _execute_code(self, code: PythonCode) -> object:
-        try:
-            if hasattr(self._code_executor, "execute_blender_code"):
-                return await self._code_executor.execute_blender_code(code)
-            return await self._code_executor.execute_python(code)
-        except ValueError:
-            raise
-        except Exception as exc:
-            raise RuntimeError(f"Sculpting mode gateway failure: {exc}") from exc
 
     def __repr__(self) -> str:
         return "SculptingModeExecutor()"

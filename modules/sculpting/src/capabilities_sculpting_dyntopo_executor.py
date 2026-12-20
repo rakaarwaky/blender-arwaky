@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 import math
 from typing import Any
 
@@ -17,13 +16,12 @@ from .taxonomy_sculpting_constant import (
 )
 from .taxonomy_sculpting_event import DyntopoUpdatedEvent
 from .taxonomy_sculpting_vo import DyntopoRequestVO, SculptingMutationVO
-from .utility_sculpting_code_builder import (
+from .utility_sculpting_dyntopo_builder import (
     build_configure_dyntopo_code,
     build_flood_fill_dyntopo_code,
 )
+from .utility_sculpting_executor_support import emit_event_safely, execute_gateway_code
 from .utility_sculpting_result_parser import parse_sculpting_mutation_result
-
-logger = logging.getLogger("BlenderMCPServer")
 
 
 class SculptingDyntopoExecutor(ISculptingDyntopoProtocol):
@@ -78,7 +76,7 @@ class SculptingDyntopoExecutor(ISculptingDyntopoProtocol):
         request: DyntopoRequestVO,
         operation: str,
     ) -> SculptingMutationVO:
-        raw = await self._execute_code(code)
+        raw = await execute_gateway_code(self._code_executor, str(code), operation=operation)
         mutation = parse_sculpting_mutation_result(
             raw,
             default_object_name=request.object_name,
@@ -91,22 +89,8 @@ class SculptingDyntopoExecutor(ISculptingDyntopoProtocol):
             detail_size=float(request.detail_size),
             correlation_id=request.correlation_id,
         )
-        if self._event_emitter is not None:
-            try:
-                await self._event_emitter.emit(event)
-            except Exception:
-                logger.warning("Failed to emit DyntopoUpdatedEvent")
+        await emit_event_safely(self._event_emitter, event, operation)
         return mutation
-
-    async def _execute_code(self, code: PythonCode) -> object:
-        try:
-            if hasattr(self._code_executor, "execute_blender_code"):
-                return await self._code_executor.execute_blender_code(code)
-            return await self._code_executor.execute_python(code)
-        except ValueError:
-            raise
-        except Exception as exc:
-            raise RuntimeError(f"Sculpting dyntopo gateway failure: {exc}") from exc
 
     def __repr__(self) -> str:
         return "SculptingDyntopoExecutor()"

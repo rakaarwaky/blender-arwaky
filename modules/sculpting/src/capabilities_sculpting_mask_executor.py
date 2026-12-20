@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 import math
 from typing import Any
 
@@ -19,15 +18,14 @@ from .taxonomy_sculpting_constant import (
 )
 from .taxonomy_sculpting_event import SculptMaskUpdatedEvent
 from .taxonomy_sculpting_vo import SculptingMutationVO, SculptMaskRequestVO
-from .utility_sculpting_code_builder import (
+from .utility_sculpting_executor_support import emit_event_safely, execute_gateway_code
+from .utility_sculpting_mask_builder import (
     build_extract_masked_mesh_code,
     build_filter_mask_code,
     build_init_mask_code,
     build_mask_from_cavity_code,
 )
 from .utility_sculpting_result_parser import parse_sculpting_mutation_result
-
-logger = logging.getLogger("BlenderMCPServer")
 
 
 class SculptingMaskExecutor(ISculptingMaskProtocol):
@@ -106,7 +104,7 @@ class SculptingMaskExecutor(ISculptingMaskProtocol):
         operation: str,
         correlation_id: str,
     ) -> SculptingMutationVO:
-        raw = await self._execute_code(code)
+        raw = await execute_gateway_code(self._code_executor, str(code), operation=operation)
         mutation = parse_sculpting_mutation_result(
             raw,
             default_object_name=object_name,
@@ -119,22 +117,8 @@ class SculptingMaskExecutor(ISculptingMaskProtocol):
             extracted_object_name=mutation.extracted_object_name,
             correlation_id=correlation_id,
         )
-        if self._event_emitter is not None:
-            try:
-                await self._event_emitter.emit(event)
-            except Exception:
-                logger.warning("Failed to emit SculptMaskUpdatedEvent")
+        await emit_event_safely(self._event_emitter, event, operation)
         return mutation
-
-    async def _execute_code(self, code: PythonCode) -> object:
-        try:
-            if hasattr(self._code_executor, "execute_blender_code"):
-                return await self._code_executor.execute_blender_code(code)
-            return await self._code_executor.execute_python(code)
-        except ValueError:
-            raise
-        except Exception as exc:
-            raise RuntimeError(f"Sculpting mask gateway failure: {exc}") from exc
 
     def __repr__(self) -> str:
         return "SculptingMaskExecutor()"
