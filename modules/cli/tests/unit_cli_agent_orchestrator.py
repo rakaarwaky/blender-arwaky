@@ -12,7 +12,8 @@ class _FakeRegistry:
     def get_state(self) -> RegistryStateVo:
         return self._state
 
-    def assert_active(self, filepath: str) -> object:
+    def assert_active(self, filepath: object) -> object:
+        assert filepath is not None
         return None
 
     def assert_no_active(self) -> object:
