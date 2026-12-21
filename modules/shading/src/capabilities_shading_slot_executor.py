@@ -5,13 +5,19 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from modules.shading.src.contract_shading_protocol import IShadingSlotProtocol
+from modules.shading.src.contract_shading_protocol import (
+    IShadingCodeExecutorProtocol,
+    IShadingSlotProtocol,
+)
 from modules.shading.src.taxonomy_shading_constant import (
     MATERIAL_SUPPORTED_OBJECT_TYPES,
     MAX_SLOT_INDEX,
 )
 from modules.shading.src.taxonomy_shading_vo import ShadingMutationVO
 from modules.shading.src.utility_shading_helper import (
+    extract_details,
+    extract_int,
+    extract_str,
     parse_gateway_mapping,
     validate_material_name,
     validate_slot_index,
@@ -22,7 +28,7 @@ class ShadingSlotExecutor(IShadingSlotProtocol):
     """Concrete capability for object material slots and face material indices."""
 
     # ─── Block 1: Module Declaration ───
-    def __init__(self, code_executor: object) -> None:
+    def __init__(self, code_executor: IShadingCodeExecutorProtocol) -> None:
         self._code_executor = code_executor
 
     # ─── Block 2: Module Contract ───
@@ -36,8 +42,7 @@ class ShadingSlotExecutor(IShadingSlotProtocol):
         mat_name = validate_material_name(material_name, "material_name")
         idx = validate_slot_index(slot_index)
         supported_types = json.dumps(sorted(MATERIAL_SUPPORTED_OBJECT_TYPES))
-        code = (
-            """
+        code = """
 import json
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
@@ -55,7 +60,6 @@ obj.data.materials[slot_idx] = mat
 result = {"target_name": obj.name, "material_name": mat.name, "operation": "set_material", "changed": True, "slot_index": slot_idx, "details": {"slot_count": len(obj.material_slots)}, "message": "Material assigned to slot"}
 print(json.dumps(result))
 """
-        )
         code = (
             code.replace("__OBJECT_NAME__", json.dumps(obj_name))
             .replace("__MATERIAL_NAME__", json.dumps(mat_name))
@@ -68,8 +72,8 @@ print(json.dumps(result))
             material_name=str(payload.get("material_name", mat_name)),
             operation="set_material",
             changed=bool(payload.get("changed", True)),
-            slot_index=int(payload.get("slot_index", idx)),
-            details=dict(payload.get("details", {})) if isinstance(payload.get("details"), Mapping) else {},
+            slot_index=extract_int(payload, "slot_index", default=idx),
+            details=extract_details(payload),
             message=str(payload.get("message", "Material assigned to slot")),
         )
 
@@ -81,8 +85,7 @@ print(json.dumps(result))
         obj_name = validate_material_name(object_name, "object_name")
         mat_name = validate_material_name(material_name, "material_name") if material_name is not None else None
         supported_types = json.dumps(sorted(MATERIAL_SUPPORTED_OBJECT_TYPES))
-        code = (
-            """
+        code = """
 import json
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
@@ -96,28 +99,26 @@ if mat_name is not None:
     mat = bpy.data.materials.get(mat_name)
     if mat is None:
         raise ValueError(f"Material not found: {mat_name}")
-if len(obj.material_slots) > __MAX_SLOT__:
-    raise ValueError("Maximum material slot count exceeded")
+__SLOT_BOUND_CHECK__
 obj.data.materials.append(mat)
 new_idx = len(obj.material_slots) - 1
 result = {"target_name": obj.name, "material_name": mat.name if mat else None, "operation": "add_material_slot", "changed": True, "slot_index": new_idx, "details": {"slot_count": len(obj.material_slots)}, "message": "Material slot added"}
 print(json.dumps(result))
 """
-        )
         code = (
             code.replace("__OBJECT_NAME__", json.dumps(obj_name))
-            .replace("__MATERIAL_NAME__", json.dumps(mat_name))
+            .replace("__MATERIAL_NAME__", json.dumps(mat_name) if mat_name is not None else "None")
             .replace("__SUPPORTED_TYPES__", supported_types)
-            .replace("__MAX_SLOT__", str(MAX_SLOT_INDEX))
+            .replace("__SLOT_BOUND_CHECK__", self._bound_slot_check_code())
         )
         payload = await self._execute(code)
         return ShadingMutationVO(
             target_name=str(payload.get("target_name", obj_name)),
-            material_name=payload.get("material_name") if payload.get("material_name") is None else str(payload["material_name"]),
+            material_name=extract_str(payload, "material_name"),
             operation="add_material_slot",
             changed=bool(payload.get("changed", True)),
-            slot_index=int(payload["slot_index"]) if payload.get("slot_index") is not None else None,
-            details=dict(payload.get("details", {})) if isinstance(payload.get("details"), Mapping) else {},
+            slot_index=extract_int(payload, "slot_index"),
+            details=extract_details(payload),
             message=str(payload.get("message", "Material slot added")),
         )
 
@@ -136,8 +137,7 @@ print(json.dumps(result))
         if any(face_idx < 0 for face_idx in validated_faces):
             raise ValueError("face_indices must contain non-negative integers")
         idx = validate_slot_index(slot_index) if slot_index is not None else None
-        code = (
-            """
+        code = """
 import json
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
@@ -168,7 +168,6 @@ for face_idx in __FACE_INDICES__:
 result = {"target_name": obj.name, "material_name": mat.name, "operation": "assign_material_to_faces", "changed": True, "slot_index": slot_idx, "details": {"assigned_faces": len(__FACE_INDICES__)}, "message": "Material assigned to faces"}
 print(json.dumps(result))
 """
-        )
         code = (
             code.replace("__OBJECT_NAME__", json.dumps(obj_name))
             .replace("__MATERIAL_NAME__", json.dumps(mat_name))
@@ -181,12 +180,20 @@ print(json.dumps(result))
             material_name=str(payload.get("material_name", mat_name)),
             operation="assign_material_to_faces",
             changed=bool(payload.get("changed", True)),
-            slot_index=int(payload["slot_index"]) if payload.get("slot_index") is not None else idx,
-            details=dict(payload.get("details", {})) if isinstance(payload.get("details"), Mapping) else {},
+            slot_index=extract_int(payload, "slot_index", default=idx),
+            details=extract_details(payload),
             message=str(payload.get("message", "Material assigned to faces")),
         )
 
     # ─── Block 3: Module Helpers ───
+    def _bound_slot_check_code(self) -> str:
+        """Return the generated-code guard capping the slot count at MAX_SLOT_INDEX + 1.
+
+        Issue 34: the guard is `>= MAX_SLOT_INDEX + 1` so at most 1025 slots
+        (indices 0..1024) exist, matching the FRD bounded slot_index contract.
+        """
+        return f'if len(obj.material_slots) >= {MAX_SLOT_INDEX + 1}:\n    raise ValueError("Maximum material slot count exceeded")'
+
     async def _execute(self, code: str) -> Mapping[str, object]:
         raw = await self._code_executor.execute_blender_code(code)
         return parse_gateway_mapping(raw)

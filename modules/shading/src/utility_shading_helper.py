@@ -13,9 +13,11 @@ from modules.shading.src.taxonomy_shading_constant import (
 )
 
 
-def validate_material_name(name: str, label: str = "material_name") -> str:
-    """Validate that a material or node name is non-empty and within length bounds."""
-    cleaned = str(name).strip()
+def validate_material_name(name: object, label: str = "material_name") -> str:
+    """Validate that a material or node name is a non-empty string within length bounds."""
+    if not isinstance(name, str):
+        raise ValueError(f"{label} must be a non-empty string")
+    cleaned = name.strip()
     if not cleaned:
         raise ValueError(f"{label} must not be empty")
     if len(cleaned) > MAX_MATERIAL_NAME_LENGTH:
@@ -53,6 +55,24 @@ def extract_records(payload: Mapping[str, object], key: str) -> tuple[dict[str, 
     if isinstance(raw, Sequence) and not isinstance(raw, (str, bytes)):
         return tuple({str(k): v for k, v in item.items()} for item in raw if isinstance(item, Mapping))
     return ()
+
+
+def extract_int(payload: Mapping[str, object], key: str, default: int | None = None) -> int | None:
+    """Extract an optional integer value from a mapping payload."""
+    raw = payload.get(key)
+    if raw is None or isinstance(raw, bool):
+        return default
+    if isinstance(raw, int):
+        return raw
+    if isinstance(raw, (float, str)):
+        return int(raw)
+    return default
+
+
+def extract_str(payload: Mapping[str, object], key: str) -> str | None:
+    """Extract an optional string value from a mapping payload."""
+    raw = payload.get(key)
+    return None if raw is None else str(raw)
 
 
 def validate_unit_scalar(value: float, label: str) -> float:

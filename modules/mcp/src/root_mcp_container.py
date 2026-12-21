@@ -16,6 +16,7 @@ from modules.config.src.root_config_container import ConfigContainer
 from modules.dispatcher.src.root_dispatcher_container import create_dispatcher_feature
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
 from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
+from modules.gateway.src.capabilities_socket_client import BlenderCodeExecutorAdapter
 from modules.job.src.root_job_container import create_job_feature
 from modules.mcp.src.utility_response_formatter import (
     envelope_with_tracking,
@@ -29,6 +30,7 @@ from modules.mcp.src.utility_routing_proxy import (
     validate_execute_command_input,
 )
 from modules.security.src.root_security_container import create_security_feature
+from modules.shading.src.contract_shading_aggregate import IShadingAggregate
 from modules.shading.src.root_shading_container import create_shading_feature
 from modules.shared.src.taxonomy_core_vo import RequestId, ToolName
 
@@ -242,21 +244,10 @@ class _McpResponseAdapter:
         return {"data": redacted}
 
 
-class _McpShadingCodeExecutor:
-    """Thin async adapter executing Blender Python via the active MCP socket bridge."""
+def _resolve_mcp_blender_port() -> int:
+    import os
 
-    async def execute_blender_code(self, code: str) -> dict[str, object]:
-        import os
-
-        from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
-
-        port = int(os.environ.get("BLENDER_PORT", "9876"))
-        with BlenderSocketClient(port=port) as client:
-            response = client.send_command("execute_blender_code", {"code": code})
-        if response.get("status") != "success":
-            raise RuntimeError(str(response.get("message", "Blender shading execution failed")))
-        result = response.get("result", {})
-        return result if isinstance(result, dict) else {"executed": True, "result": result}
+    return int(os.environ.get("BLENDER_PORT", "9876"))
 
 
 class McpContainer:
@@ -267,7 +258,7 @@ class McpContainer:
         self._schema: _McpSchemaAdapter | None = None
         self._response: _McpResponseAdapter | None = None
         self._asset: Any = None
-        self._shading: Any = None
+        self._shading: IShadingAggregate | None = None
         self._wired: bool = False
 
     def wire(self) -> None:
@@ -286,7 +277,7 @@ class McpContainer:
             config_getter=config,
         ).get_orchestrator()
         dispatcher = create_dispatcher_feature(job_lifecycle=create_job_feature())
-        shading = create_shading_feature(_McpShadingCodeExecutor())
+        shading = create_shading_feature(BlenderCodeExecutorAdapter(_resolve_mcp_blender_port))
 
         async def redact_text(text: str) -> str:
             from modules.security.src.taxonomy_security_vo import RedactionVO
@@ -323,7 +314,7 @@ class McpContainer:
         return self._asset
 
     @property
-    def shading(self) -> Any:
+    def shading(self) -> IShadingAggregate:
         if not self._wired or self._shading is None:
             raise RuntimeError("McpContainer not wired — call wire() first")
         return self._shading

@@ -10,6 +10,7 @@ from .capabilities_shading_light_linking_executor import ShadingLightLinkingExec
 from .capabilities_shading_material_executor import ShadingMaterialExecutor
 from .capabilities_shading_slot_executor import ShadingSlotExecutor
 from .capabilities_shading_surface_executor import ShadingSurfaceExecutor
+from .contract_shading_protocol import IShadingCodeExecutorProtocol
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -17,7 +18,7 @@ logger = logging.getLogger("BlenderMCPServer")
 class ShadingContainer:
     """Dependency injection container for the Shading feature module."""
 
-    def __init__(self, code_executor: object) -> None:
+    def __init__(self, code_executor: IShadingCodeExecutorProtocol) -> None:
         self._code_executor = code_executor
         self._orchestrator: ShadingOrchestrator | None = None
         self._wired: bool = False
@@ -43,7 +44,7 @@ class ShadingContainer:
         return self._orchestrator
 
 
-def create_shading_feature(code_executor: object) -> ShadingOrchestrator:
+def create_shading_feature(code_executor: IShadingCodeExecutorProtocol) -> ShadingOrchestrator:
     """Factory function to create and wire the Shading feature module."""
     container = ShadingContainer(code_executor)
     container.wire()

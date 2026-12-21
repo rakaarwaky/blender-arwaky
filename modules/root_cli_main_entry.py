@@ -399,24 +399,22 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
             from modules.cli.src.surface_cli_action_router import CliActionRouter
             from modules.config.src.root_config_container import ConfigContainer
             from modules.dispatcher.src.root_dispatcher_container import DispatcherContainer
-            from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+            from modules.gateway.src.capabilities_socket_client import (
+                BlenderCodeExecutorAdapter,
+                BlenderSocketClient,
+            )
             from modules.job.src.root_job_container import create_job_feature
             from modules.launcher.src.root_launcher_container import LauncherConfigVO, LauncherContainer
             from modules.plugin.src.root_plugin_container import PluginContainer
             from modules.security.src.root_security_container import create_security_feature
             from modules.shading.src.root_shading_container import create_shading_feature
 
-            class _CliBlenderCodeExecutor:
-                async def execute_blender_code(self, code: str) -> dict[str, object]:
-                    from modules.cli.src.surface_cli_store import Registry
+            def _resolve_cli_port() -> int:
+                from modules.cli.src.surface_cli_store import Registry
 
-                    port = Registry.get_instance().get_port()
-                    with BlenderSocketClient(port=port) as client:
-                        response = client.send_command("execute_blender_code", {"code": code})
-                    if response.get("status") != "success":
-                        raise RuntimeError(str(response.get("message", "Blender shading execution failed")))
-                    result = response.get("result", {})
-                    return result if isinstance(result, dict) else {"executed": True, "result": result}
+                return Registry.get_instance().get_port()
+
+            _cli_code_executor = BlenderCodeExecutorAdapter(_resolve_cli_port)
 
             launcher_container = LauncherContainer(config=LauncherConfigVO())
             launcher_container.wire()
@@ -444,7 +442,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 security=security,
                 asset=asset,
                 plugin=plugin_container,
-                shading=create_shading_feature(_CliBlenderCodeExecutor()),
+                shading=create_shading_feature(_cli_code_executor),
                 socket_client_factory=lambda port: BlenderSocketClient(port=port),
             )
             dispatcher_container = DispatcherContainer(launcher_action_router=action_router)

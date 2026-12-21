@@ -5,13 +5,19 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from modules.shading.src.contract_shading_protocol import IShadingGraphProtocol
+from modules.shading.src.contract_shading_protocol import (
+    IShadingCodeExecutorProtocol,
+    IShadingGraphProtocol,
+)
 from modules.shading.src.taxonomy_shading_constant import (
     ALLOWED_SHADER_NODE_TYPES,
     MAX_SHADER_NODES,
 )
 from modules.shading.src.taxonomy_shading_vo import ShaderGraphStateVO, ShadingMutationVO
 from modules.shading.src.utility_shading_helper import (
+    extract_details,
+    extract_int,
+    extract_records,
     parse_gateway_mapping,
     validate_limit,
     validate_material_name,
@@ -22,7 +28,7 @@ class ShadingGraphExecutor(IShadingGraphProtocol):
     """Concrete capability for ShaderNodeTree inspection, node creation, linking, and removal."""
 
     # ─── Block 1: Module Declaration ───
-    def __init__(self, code_executor: object) -> None:
+    def __init__(self, code_executor: IShadingCodeExecutorProtocol) -> None:
         self._code_executor = code_executor
 
     # ─── Block 2: Module Contract ───
@@ -30,7 +36,8 @@ class ShadingGraphExecutor(IShadingGraphProtocol):
         mat_name = validate_material_name(material_name, "material_name")
         bounded_limit = validate_limit(limit)
         code = (
-            """
+            (
+                """
 import json
 import bpy
 mat = bpy.data.materials.get(__MATERIAL_NAME__)
@@ -43,15 +50,19 @@ links = [{"from_node": link.from_node.name, "from_socket": link.from_socket.name
 result = {"material_name": mat.name, "nodes": nodes, "links": links, "node_count": len(tree.nodes), "message": "Shader graph inspected"}
 print(json.dumps(result))
 """
-        ).replace("__MATERIAL_NAME__", json.dumps(mat_name)).replace("__LIMIT__", str(bounded_limit))
+            )
+            .replace("__MATERIAL_NAME__", json.dumps(mat_name))
+            .replace("__LIMIT__", str(bounded_limit))
+        )
         payload = await self._execute(code)
-        nodes = tuple(dict(item) for item in payload.get("nodes", []) if isinstance(item, Mapping))
-        links = tuple(dict(item) for item in payload.get("links", []) if isinstance(item, Mapping))
+        nodes = extract_records(payload, "nodes")
+        links = extract_records(payload, "links")
+        node_count = extract_int(payload, "node_count", default=len(nodes))
         return ShaderGraphStateVO(
             material_name=str(payload.get("material_name", mat_name)),
             nodes=nodes,
             links=links,
-            node_count=int(payload.get("node_count", len(nodes))),
+            node_count=node_count if node_count is not None else len(nodes),
             message=str(payload.get("message", "Shader graph inspected")),
         )
 
@@ -66,8 +77,7 @@ print(json.dumps(result))
         if bl_idname not in ALLOWED_SHADER_NODE_TYPES:
             raise ValueError(f"Unsupported shader node type: {bl_idname}")
         custom_name = validate_material_name(node_name, "node_name") if node_name is not None else None
-        code = (
-            """
+        code = """
 import json
 import bpy
 mat = bpy.data.materials.get(__MATERIAL_NAME__)
@@ -84,11 +94,10 @@ if custom_name is not None:
 result = {"target_name": node.name, "material_name": mat.name, "operation": "add_shader_node", "changed": True, "details": {"bl_idname": node.bl_idname}, "message": "Shader node added"}
 print(json.dumps(result))
 """
-        )
         code = (
             code.replace("__MATERIAL_NAME__", json.dumps(mat_name))
             .replace("__NODE_TYPE__", json.dumps(bl_idname))
-            .replace("__NODE_NAME__", json.dumps(custom_name))
+            .replace("__NODE_NAME__", json.dumps(custom_name) if custom_name is not None else "None")
             .replace("__MAX_NODES__", str(MAX_SHADER_NODES))
         )
         payload = await self._execute(code)
@@ -97,7 +106,7 @@ print(json.dumps(result))
             material_name=str(payload.get("material_name", mat_name)),
             operation="add_shader_node",
             changed=bool(payload.get("changed", True)),
-            details=dict(payload.get("details", {})) if isinstance(payload.get("details"), Mapping) else {},
+            details=extract_details(payload),
             message=str(payload.get("message", "Shader node added")),
         )
 
@@ -114,8 +123,7 @@ print(json.dumps(result))
         src_socket = validate_material_name(from_socket, "from_socket")
         dst_node = validate_material_name(to_node, "to_node")
         dst_socket = validate_material_name(to_socket, "to_socket")
-        code = (
-            """
+        code = """
 import json
 import bpy
 mat = bpy.data.materials.get(__MATERIAL_NAME__)
@@ -135,7 +143,6 @@ tree.links.new(out_sock, in_sock)
 result = {"target_name": mat.name, "material_name": mat.name, "operation": "link_shader_nodes", "changed": True, "details": {"from_node": src.name, "from_socket": out_sock.name, "to_node": dst.name, "to_socket": in_sock.name}, "message": "Shader nodes linked"}
 print(json.dumps(result))
 """
-        )
         code = (
             code.replace("__MATERIAL_NAME__", json.dumps(mat_name))
             .replace("__FROM_NODE__", json.dumps(src_node))
@@ -149,7 +156,7 @@ print(json.dumps(result))
             material_name=str(payload.get("material_name", mat_name)),
             operation="link_shader_nodes",
             changed=bool(payload.get("changed", True)),
-            details=dict(payload.get("details", {})) if isinstance(payload.get("details"), Mapping) else {},
+            details=extract_details(payload),
             message=str(payload.get("message", "Shader nodes linked")),
         )
 
@@ -157,7 +164,8 @@ print(json.dumps(result))
         mat_name = validate_material_name(material_name, "material_name")
         target_node = validate_material_name(node_name, "node_name")
         code = (
-            """
+            (
+                """
 import json
 import bpy
 mat = bpy.data.materials.get(__MATERIAL_NAME__)
@@ -172,14 +180,17 @@ mat.node_tree.nodes.remove(node)
 result = {"target_name": __NODE_NAME__, "material_name": mat.name, "operation": "remove_shader_node", "changed": True, "details": {}, "message": "Shader node removed"}
 print(json.dumps(result))
 """
-        ).replace("__MATERIAL_NAME__", json.dumps(mat_name)).replace("__NODE_NAME__", json.dumps(target_node))
+            )
+            .replace("__MATERIAL_NAME__", json.dumps(mat_name))
+            .replace("__NODE_NAME__", json.dumps(target_node))
+        )
         payload = await self._execute(code)
         return ShadingMutationVO(
             target_name=str(payload.get("target_name", target_node)),
             material_name=str(payload.get("material_name", mat_name)),
             operation="remove_shader_node",
             changed=bool(payload.get("changed", True)),
-            details=dict(payload.get("details", {})) if isinstance(payload.get("details"), Mapping) else {},
+            details=extract_details(payload),
             message=str(payload.get("message", "Shader node removed")),
         )
 

@@ -6,7 +6,10 @@ import json
 import math
 from collections.abc import Mapping
 
-from modules.shading.src.contract_shading_protocol import IShadingSurfaceProtocol
+from modules.shading.src.contract_shading_protocol import (
+    IShadingCodeExecutorProtocol,
+    IShadingSurfaceProtocol,
+)
 from modules.shading.src.taxonomy_shading_constant import (
     EMISSION_STRENGTH_MAX,
     IOR_MAX,
@@ -14,6 +17,7 @@ from modules.shading.src.taxonomy_shading_constant import (
 )
 from modules.shading.src.taxonomy_shading_vo import ShadingMutationVO
 from modules.shading.src.utility_shading_helper import (
+    extract_details,
     parse_gateway_mapping,
     validate_material_name,
     validate_rgba,
@@ -25,7 +29,7 @@ class ShadingSurfaceExecutor(IShadingSurfaceProtocol):
     """Concrete capability for Principled BSDF and emission shader configuration."""
 
     # ─── Block 1: Module Declaration ───
-    def __init__(self, code_executor: object) -> None:
+    def __init__(self, code_executor: IShadingCodeExecutorProtocol) -> None:
         self._code_executor = code_executor
 
     # ─── Block 2: Module Contract ───
@@ -53,15 +57,17 @@ class ShadingSurfaceExecutor(IShadingSurfaceProtocol):
             if not math.isfinite(norm_ior) or not IOR_MIN <= norm_ior <= IOR_MAX:
                 raise ValueError(f"ior must be a finite number in [{IOR_MIN}, {IOR_MAX}]")
 
-        code = (
-            """
+        code = """
 import json
 import bpy
 mat = bpy.data.materials.get(__MATERIAL_NAME__)
 if mat is None:
     raise ValueError("Material not found")
 mat.use_nodes = True
-bsdf = mat.node_tree.nodes.get("Principled BSDF")
+bsdf = mat.node_tree.nodes.get("Principled BSDF") or next(
+    (node for node in mat.node_tree.nodes if getattr(node, "bl_idname", "") == "ShaderNodeBsdfPrincipled"),
+    None,
+)
 if bsdf is None:
     raise ValueError("Material has no Principled BSDF node")
 if __BASE_COLOR__ is not None:
@@ -80,7 +86,6 @@ if __TRANSMISSION__ is not None:
 result = {"target_name": mat.name, "material_name": mat.name, "operation": "configure_principled_bsdf", "changed": True, "details": {"metallic": float(bsdf.inputs["Metallic"].default_value), "roughness": float(bsdf.inputs["Roughness"].default_value)}, "message": "Principled BSDF configured"}
 print(json.dumps(result))
 """
-        )
         code = (
             code.replace("__MATERIAL_NAME__", json.dumps(mat_name))
             .replace("__BASE_COLOR__", json.dumps(list(norm_color)) if norm_color is not None else "None")
@@ -95,7 +100,7 @@ print(json.dumps(result))
             material_name=str(payload.get("material_name", mat_name)),
             operation="configure_principled_bsdf",
             changed=bool(payload.get("changed", True)),
-            details=dict(payload.get("details", {})) if isinstance(payload.get("details"), Mapping) else {},
+            details=extract_details(payload),
             message=str(payload.get("message", "Principled BSDF configured")),
         )
 
@@ -113,8 +118,7 @@ print(json.dumps(result))
             if not math.isfinite(norm_strength) or not 0.0 <= norm_strength <= EMISSION_STRENGTH_MAX:
                 raise ValueError(f"emission_strength must be a finite number in [0.0, {EMISSION_STRENGTH_MAX}]")
 
-        code = (
-            """
+        code = """
 import json
 import bpy
 mat = bpy.data.materials.get(__MATERIAL_NAME__)
@@ -137,7 +141,6 @@ if __EMISSION_STRENGTH__ is not None:
 result = {"target_name": mat.name, "material_name": mat.name, "operation": "set_emission_shader", "changed": True, "details": {"node_name": node.name}, "message": "Emission shader updated"}
 print(json.dumps(result))
 """
-        )
         code = (
             code.replace("__MATERIAL_NAME__", json.dumps(mat_name))
             .replace("__EMISSION_COLOR__", json.dumps(list(norm_color)) if norm_color is not None else "None")
@@ -149,7 +152,7 @@ print(json.dumps(result))
             material_name=str(payload.get("material_name", mat_name)),
             operation="set_emission_shader",
             changed=bool(payload.get("changed", True)),
-            details=dict(payload.get("details", {})) if isinstance(payload.get("details"), Mapping) else {},
+            details=extract_details(payload),
             message=str(payload.get("message", "Emission shader updated")),
         )
 

@@ -105,3 +105,19 @@ class BlenderSocketClient(ITransportProtocol):
 
     def __exit__(self, *args: Any) -> None:
         self.disconnect()
+
+
+class BlenderCodeExecutorAdapter:
+    """Shared async adapter executing Blender Python code over BlenderSocketClient."""
+
+    def __init__(self, port_resolver: Any) -> None:
+        self._port_resolver = port_resolver
+
+    async def execute_blender_code(self, code: str) -> dict[str, object]:
+        port = int(self._port_resolver())
+        with BlenderSocketClient(port=port) as client:
+            response = client.send_command("execute_blender_code", {"code": code})
+        if response.get("status") != "success":
+            raise RuntimeError(str(response.get("message", "Blender execution failed")))
+        result = response.get("result", {})
+        return result if isinstance(result, dict) else {"executed": True, "result": result}

@@ -5,13 +5,17 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 
-from modules.shading.src.contract_shading_protocol import IShadingLightLinkingProtocol
+from modules.shading.src.contract_shading_protocol import (
+    IShadingCodeExecutorProtocol,
+    IShadingLightLinkingProtocol,
+)
 from modules.shading.src.taxonomy_shading_constant import (
     LIGHT_LINKING_ROLES,
     LIGHT_LINKING_STATES,
 )
 from modules.shading.src.taxonomy_shading_vo import ShadingMutationVO
 from modules.shading.src.utility_shading_helper import (
+    extract_details,
     parse_gateway_mapping,
     validate_material_name,
 )
@@ -21,7 +25,7 @@ class ShadingLightLinkingExecutor(IShadingLightLinkingProtocol):
     """Concrete capability for Blender 4.0+/5.2 light-linking receiver/blocker collections."""
 
     # ─── Block 1: Module Declaration ───
-    def __init__(self, code_executor: object) -> None:
+    def __init__(self, code_executor: IShadingCodeExecutorProtocol) -> None:
         self._code_executor = code_executor
 
     # ─── Block 2: Module Contract ───
@@ -41,8 +45,7 @@ class ShadingLightLinkingExecutor(IShadingLightLinkingProtocol):
         if norm_state not in LIGHT_LINKING_STATES:
             raise ValueError(f"link_state must be one of {sorted(LIGHT_LINKING_STATES)}")
 
-        code = (
-            """
+        code = """
 import json
 import bpy
 light_obj = bpy.data.objects.get(__LIGHT_NAME__)
@@ -58,16 +61,29 @@ linking = light_obj.light_linking
 col_attr = "receiver_collection" if __ROLE__ == "RECEIVER" else "blocker_collection"
 col = getattr(linking, col_attr, None)
 if col is None:
-    col = bpy.data.collections.new(f"{light_obj.name}_{__ROLE__.lower()}_linking")
-    setattr(linking, col_attr, col)
-if target_obj is not None and target_obj.name not in col.objects:
-    col.objects.link(target_obj)
-if target_col is not None and target_col.name not in col.children:
-    col.children.link(target_col)
-result = {"target_name": light_obj.name, "material_name": None, "operation": "set_light_linking", "changed": True, "details": {"target": __TARGET_NAME__, "role": __ROLE__, "link_state": __LINK_STATE__, "collection": col.name}, "message": "Light linking updated"}
+    if __LINK_STATE__ == "INCLUDE":
+        col = bpy.data.collections.new(f"{light_obj.name}_{__ROLE__.lower()}_linking")
+        setattr(linking, col_attr, col)
+changed = False
+if col is not None:
+    if __LINK_STATE__ == "INCLUDE":
+        if target_obj is not None and target_obj not in col.objects:
+            col.objects.link(target_obj)
+            changed = True
+        if target_col is not None and target_col not in col.children:
+            col.children.link(target_col)
+            changed = True
+    else:
+        if target_obj is not None and target_obj in col.objects:
+            col.objects.unlink(target_obj)
+            changed = True
+        if target_col is not None and target_col in col.children:
+            col.children.unlink(target_col)
+            changed = True
+col_name = col.name if col is not None else None
+result = {"target_name": light_obj.name, "material_name": None, "operation": "set_light_linking", "changed": changed, "details": {"target": __TARGET_NAME__, "role": __ROLE__, "link_state": __LINK_STATE__, "collection": col_name}, "message": "Light linking updated"}
 print(json.dumps(result))
 """
-        )
         code = (
             code.replace("__LIGHT_NAME__", json.dumps(light))
             .replace("__TARGET_NAME__", json.dumps(target))
@@ -79,7 +95,7 @@ print(json.dumps(result))
             target_name=str(payload.get("target_name", light)),
             operation="set_light_linking",
             changed=bool(payload.get("changed", True)),
-            details=dict(payload.get("details", {})) if isinstance(payload.get("details"), Mapping) else {},
+            details=extract_details(payload),
             message=str(payload.get("message", "Light linking updated")),
         )
 
@@ -106,7 +122,7 @@ print(json.dumps(result))
             target_name=str(payload.get("target_name", light)),
             operation="get_light_linking",
             changed=False,
-            details=dict(payload.get("details", {})) if isinstance(payload.get("details"), Mapping) else {},
+            details=extract_details(payload),
             message=str(payload.get("message", "Light linking inspected")),
         )
 

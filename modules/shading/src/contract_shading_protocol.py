@@ -7,12 +7,25 @@ IShadingSlotProtocol supersedes the legacy ISetMaterialProtocol in modules/objec
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from typing import Protocol, runtime_checkable
 
 from .taxonomy_shading_vo import (
     MaterialStateVO,
     ShaderGraphStateVO,
     ShadingMutationVO,
 )
+
+
+@runtime_checkable
+class IShadingCodeExecutorProtocol(Protocol):
+    """Structural contract for the Blender code execution port injected into shading executors.
+
+    Implementations: CLI/MCP socket adapters (gateway) and the test FakeGateway.
+    """
+
+    async def execute_blender_code(self, code: str) -> object:
+        """Execute a generated Blender Python code string and return its gateway response."""
+        ...
 
 
 class IShadingMaterialProtocol(ABC):

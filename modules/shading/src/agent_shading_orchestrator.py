@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Awaitable, Callable
+from typing import Any
 
 from modules.shading.src.contract_shading_aggregate import IShadingAggregate
 from modules.shading.src.contract_shading_protocol import (
@@ -49,17 +51,17 @@ class ShadingOrchestrator(IShadingAggregate):
     # ─── Block 2: Module Contract ───
     async def execute(self, request: ShadingOperationRequest) -> ShadingOperationResult:
         """Dispatch one shading operation by request VO type."""
-        if isinstance(request, MaterialManagementRequestVO):
-            return await self._dispatch_material_management(request)
-        if isinstance(request, MaterialSlotRequestVO):
-            return await self._dispatch_material_slot(request)
-        if isinstance(request, ShaderGraphRequestVO):
-            return await self._dispatch_shader_graph(request)
-        if isinstance(request, SurfaceBsdfRequestVO):
-            return await self._dispatch_surface_bsdf(request)
-        if isinstance(request, LightLinkingRequestVO):
-            return await self._dispatch_light_linking(request)
-        raise ValueError(f"Unknown shading operation request: {type(request).__name__}")
+        handlers: dict[type[object], Callable[[Any], Awaitable[ShadingOperationResult]]] = {
+            MaterialManagementRequestVO: self._dispatch_material_management,
+            MaterialSlotRequestVO: self._dispatch_material_slot,
+            ShaderGraphRequestVO: self._dispatch_shader_graph,
+            SurfaceBsdfRequestVO: self._dispatch_surface_bsdf,
+            LightLinkingRequestVO: self._dispatch_light_linking,
+        }
+        handler = handlers.get(type(request))
+        if handler is None:
+            raise ValueError(f"Unknown shading operation request: {type(request).__name__}")
+        return await handler(request)
 
     async def create_material(self, material_name: str) -> ShadingMutationVO:
         return await self._material.create_material(material_name)
@@ -179,7 +181,8 @@ class ShadingOrchestrator(IShadingAggregate):
 
     async def _dispatch_material_slot(self, req: MaterialSlotRequestVO) -> ShadingMutationVO:
         if req.operation == "set_material":
-            return await self.set_material(req.object_name, req.material_name, req.slot_index or 0)
+            slot_idx = req.slot_index if req.slot_index is not None else 0
+            return await self.set_material(req.object_name, req.material_name, slot_idx)
         if req.operation == "add_material_slot":
             return await self.add_material_slot(req.object_name, req.material_name or None)
         if req.operation == "assign_material_to_faces":
