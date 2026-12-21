@@ -5,9 +5,13 @@ from __future__ import annotations
 from typing import Any
 
 from .contract_vse_protocol import IVseStripProtocol
+from .taxonomy_vse_constant import (
+    ALLOWED_STRIP_TYPES,
+    DEFAULT_COLOR_STRIP_DURATION,
+    MEDIA_FILE_STRIP_TYPES,
+)
 from .taxonomy_vse_vo import SequenceMutationVO, SequenceStateVO, SequenceStripVO
 from .utility_vse_code_builder import (
-    ALLOWED_STRIP_TYPES,
     build_configure_channel_code,
     build_create_strip_code,
     build_inspect_code,
@@ -21,12 +25,14 @@ from .utility_vse_code_builder import (
 )
 
 
+# ─── Block 1: Module Declaration ───
 class VseStripExecutor(IVseStripProtocol):
     """Inspect, create, rename, lock, mute, and remove VSE strips and channels."""
 
     def __init__(self, code_executor: Any) -> None:
         self._code_executor = code_executor
 
+    # ─── Block 2: Module Contract ───
     async def inspect(self, limit: int = 100) -> SequenceStateVO:
         limit = validate_limit(limit)
         result = await execute_gateway_code(self._code_executor, build_inspect_code(limit))
@@ -64,11 +70,17 @@ class VseStripExecutor(IVseStripProtocol):
         name = validate_strip_name(strip_name)
         channel = validate_channel(channel)
         start = validate_frame(frame_start)
-        end = start + 1 if frame_end is None else validate_frame(frame_end)
-        if end <= start:
-            raise ValueError("frame_end must be greater than frame_start")
-        if strip_type != "COLOR" and not filepath:
+        end: int | None = None
+        if frame_end is not None:
+            end = validate_frame(frame_end)
+            if end <= start:
+                raise ValueError("frame_end must be greater than frame_start")
+        elif strip_type == "COLOR":
+            end = start + DEFAULT_COLOR_STRIP_DURATION
+        if strip_type in MEDIA_FILE_STRIP_TYPES and not filepath:
             raise ValueError("filepath is required for media strips")
+        if strip_type == "MASK" and not (mask_name and str(mask_name).strip()):
+            raise ValueError("mask_name is required for MASK strips")
         result = await execute_gateway_code(
             self._code_executor,
             build_create_strip_code(strip_type, name, filepath, channel, start, end, scene_name, mask_name),
@@ -95,8 +107,12 @@ class VseStripExecutor(IVseStripProtocol):
         strip_name: str | None = None,
     ) -> SequenceMutationVO:
         channel = validate_channel(channel)
+        validated_strip = validate_strip_name(strip_name) if strip_name is not None else None
         result = await execute_gateway_code(
             self._code_executor,
-            build_configure_channel_code(channel, channel_name, lock, mute, strip_name),
+            build_configure_channel_code(channel, channel_name, lock, mute, validated_strip),
         )
-        return parse_mutation_result(result, default_strip_name=strip_name, default_message="Channel configured")
+        return parse_mutation_result(result, default_strip_name=validated_strip, default_message="Channel configured")
+
+
+# ─── Block 3: Module Helpers ───

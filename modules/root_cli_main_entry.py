@@ -91,12 +91,13 @@ def _add_common_flags(parser: argparse.ArgumentParser) -> None:
         default=argparse.SUPPRESS,
         help="Show masked structural diagnostics",
     )
-    parser.add_argument(
-        "--color",
-        choices=["auto", "always", "never"],
-        default=argparse.SUPPRESS,
-        help="Color policy for text output",
-    )
+    if not any("--color" in action.option_strings for action in parser._actions):
+        parser.add_argument(
+            "--color",
+            choices=["auto", "always", "never"],
+            default=argparse.SUPPRESS,
+            help="Color policy for text output",
+        )
     parser.add_argument(
         "--no-progress",
         action="store_true",
@@ -138,7 +139,7 @@ def _schema_arg_options(name: str, spec: dict[str, object]) -> dict[str, object]
         options["choices"] = list(spec["enum"])
     parameter_type = str(spec.get("type", "string"))
     if parameter_type == "boolean":
-        options["action"] = "store_true"
+        options["action"] = argparse.BooleanOptionalAction
         options["default"] = None
     elif parameter_type == "integer":
         options["type"] = int
@@ -150,6 +151,9 @@ def _schema_arg_options(name: str, spec: dict[str, object]) -> dict[str, object]
         options["metavar"] = ("X", "Y", "Z")
     elif parameter_type == "array[string]":
         options["action"] = "append"
+    elif parameter_type == "array[integer]":
+        options["action"] = "append"
+        options["type"] = int
     elif parameter_type == "any":
         options["type"] = str
     return options
@@ -424,13 +428,25 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 plugin_container.register_provider(PluginId("rigify"), create_rigify_runtime_provider())
             except (ImportError, OSError, ValueError):
                 pass
+
             class _CliVseCodeExecutor:
                 async def execute_blender_code(self, code: str) -> object:
-                    from modules.launcher.src.capabilities_runtime_registry import get_runtime_registry
+                    from modules.cli.src.surface_cli_store import Registry
 
-                    port = get_runtime_registry().get_port()
+                    port = Registry.get_instance().get_port()
                     with BlenderSocketClient(port=port) as client:
-                        return client.send_command("execute_blender_code", {"code": code})
+                        response = client.send_command("execute_blender_code", {"code": code})
+                    if not isinstance(response, dict) or response.get("status") != "success":
+                        msg = (
+                            response.get("message", "Blender VSE execution failed")
+                            if isinstance(response, dict)
+                            else "Invalid gateway response"
+                        )
+                        raise RuntimeError(str(msg))
+                    inner = response.get("result", {})
+                    if not isinstance(inner, dict):
+                        raise RuntimeError("Gateway returned a non-object VSE result")
+                    return inner
 
             from modules.vse.src.root_vse_container import create_vse_feature
 

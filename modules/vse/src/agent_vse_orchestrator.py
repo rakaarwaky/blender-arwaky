@@ -137,5 +137,7 @@ class VseOrchestrator(IVseAggregate):
         return await self._sequence_render.render(output_path, frame_start, frame_end)
 
     async def match_render_size(self, strip_name: str | None = None) -> SequenceMutationVO:
-        # ─── Block 3: Module Helpers ───
         return await self._sequence_render.match_render_size(strip_name)
+
+
+# ─── Block 3: Module Helpers ───

@@ -26,10 +26,6 @@ class VseContainer:
             sequence_render=VseRenderExecutor(code_executor),
         )
 
-    @property
-    def aggregate(self) -> VseOrchestrator:
-        return self._orchestrator
-
     def get_orchestrator(self) -> VseOrchestrator:
         return self._orchestrator
 
@@ -41,4 +37,4 @@ def create_vse_container(code_executor: object) -> VseContainer:
 
 def create_vse_feature(code_executor: object) -> VseOrchestrator:
     """Create the fully wired VSE feature aggregate."""
-    return VseContainer(code_executor).aggregate
+    return VseContainer(code_executor).get_orchestrator()

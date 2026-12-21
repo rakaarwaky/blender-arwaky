@@ -15,16 +15,7 @@ from .contract_vse_protocol import (
     IVseTextProtocol,
     IVseTimelineProtocol,
 )
-from .taxonomy_vse_vo import (
-    SequenceMutationVO,
-    SequenceStateVO,
-    SequenceStripVO,
-    VseEffectRequestVO,
-    VseProxyRequestVO,
-    VseRetimingRequestVO,
-    VseTextRequestVO,
-    VseTimelineRequestVO,
-)
+from .taxonomy_vse_vo import SequenceMutationVO, SequenceStateVO
 
 
 class IVseAggregate(
@@ -39,16 +30,6 @@ class IVseAggregate(
     """Facade for all seven VSE subsystem protocols."""
 
 
-# Aggregate-level aliases: canonical request/result VOs exposed at the facade.
-VseStripRequest = SequenceStateVO
-VseTimelineEditRequest = VseTimelineRequestVO
-VseMetaStripRequest = VseTimelineRequestVO
-VseEffectStripRequest = VseEffectRequestVO
-VseModifierRequest = VseEffectRequestVO
-VseFadeRequest = VseEffectRequestVO
-VseRetimingConfigRequest = VseRetimingRequestVO
-VseTextStripRequest = VseTextRequestVO
-VseSubtitleExportRequest = VseTextRequestVO
-VseProxyConfigRequest = VseProxyRequestVO
-VseSequencerRefreshRequest = VseProxyRequestVO
-VseRenderRequest = SequenceMutationVO
+# Aggregate-level aliases: canonical result VOs exposed at the facade.
+SequenceMutationResult = SequenceMutationVO
+SequenceStateResult = SequenceStateVO

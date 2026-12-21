@@ -13,15 +13,18 @@ from .utility_vse_code_builder import (
     parse_mutation_result,
     validate_frame,
     validate_output_file_path,
+    validate_strip_name,
 )
 
 
+# ─── Block 1: Module Declaration ───
 class VseRenderExecutor(IVseRenderProtocol):
     """Render active VSE timeline while preserving original scene render settings."""
 
     def __init__(self, code_executor: Any) -> None:
         self._code_executor = code_executor
 
+    # ─── Block 2: Module Contract ───
     async def render(
         self,
         output_path: str,
@@ -40,12 +43,16 @@ class VseRenderExecutor(IVseRenderProtocol):
         return parse_mutation_result(result, default_message="Sequence render completed")
 
     async def match_render_size(self, strip_name: str | None = None) -> SequenceMutationVO:
+        validated_strip = validate_strip_name(strip_name) if strip_name is not None else None
         result = await execute_gateway_code(
             self._code_executor,
-            build_match_render_size_code(strip_name),
+            build_match_render_size_code(validated_strip),
         )
         return parse_mutation_result(
             result,
-            default_strip_name=strip_name,
+            default_strip_name=validated_strip,
             default_message="Render size matched to strip",
         )
+
+
+# ─── Block 3: Module Helpers ───

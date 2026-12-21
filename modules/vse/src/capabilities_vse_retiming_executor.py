@@ -6,6 +6,7 @@ import math
 from typing import Any
 
 from .contract_vse_protocol import IVseRetimingProtocol
+from .taxonomy_vse_constant import ALLOWED_RETIMING_OPS
 from .taxonomy_vse_vo import SequenceMutationVO, VseRetimingRequestVO
 from .utility_vse_code_builder import (
     build_retiming_code,
@@ -15,18 +16,18 @@ from .utility_vse_code_builder import (
     validate_strip_name,
 )
 
-_ALLOWED_RETIMING_OPS = {"key_add", "set_speed", "freeze_frame", "transition_add", "reset"}
 
-
+# ─── Block 1: Module Declaration ───
 class VseRetimingExecutor(IVseRetimingProtocol):
     """Configure non-linear strip retiming keys, speed segments, and freeze frames."""
 
     def __init__(self, code_executor: Any) -> None:
         self._code_executor = code_executor
 
+    # ─── Block 2: Module Contract ───
     async def configure_retiming(self, request: VseRetimingRequestVO) -> SequenceMutationVO:
         name = validate_strip_name(request.strip_name)
-        if request.operation not in _ALLOWED_RETIMING_OPS:
+        if request.operation not in ALLOWED_RETIMING_OPS:
             raise ValueError(f"Unsupported retiming operation: {request.operation}")
         speed = float(request.speed)
         if not math.isfinite(speed) or not 0.01 <= speed <= 100.0:
@@ -41,3 +42,6 @@ class VseRetimingExecutor(IVseRetimingProtocol):
             default_strip_name=name,
             default_message=f"Retiming {request.operation} completed",
         )
+
+
+# ─── Block 3: Module Helpers ───

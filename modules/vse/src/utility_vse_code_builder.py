@@ -10,6 +10,12 @@ from typing import Any
 
 from modules.shared.src.taxonomy_core_vo import PythonCode
 
+from .taxonomy_vse_constant import (
+    MAX_CHANNEL,
+    MAX_FRAME,
+    MIN_CHANNEL,
+    MIN_FRAME,
+)
 from .taxonomy_vse_vo import (
     SequenceMutationVO,
     VseEffectRequestVO,
@@ -18,13 +24,6 @@ from .taxonomy_vse_vo import (
     VseTextRequestVO,
     VseTimelineRequestVO,
 )
-
-MIN_FRAME = -100000
-MAX_FRAME = 100000
-MIN_CHANNEL = 1
-MAX_CHANNEL = 128
-ALLOWED_STRIP_TYPES = {"COLOR", "IMAGE", "MOVIE", "SOUND", "SCENE", "MASK", "MOVIECLIP"}
-ALLOWED_PROXY_SIZES = {25, 50, 75, 100}
 
 
 def validate_limit(value: int) -> int:
@@ -55,7 +54,9 @@ def validate_strip_name(value: str, label: str = "strip_name") -> str:
     return name
 
 
-def validate_rgba(color: tuple[float, float, float, float] | None, label: str) -> tuple[float, float, float, float] | None:
+def validate_rgba(
+    color: tuple[float, float, float, float] | None, label: str
+) -> tuple[float, float, float, float] | None:
     if color is None:
         return None
     if len(color) != 4:
@@ -72,6 +73,8 @@ def validate_output_file_path(output_path: str, *, allowed_suffixes: tuple[str, 
     if not raw:
         raise ValueError("output_path is required")
     candidate = Path(raw).expanduser()
+    if ".." in candidate.parts:
+        raise ValueError("output_path cannot contain parent traversal ('..')")
     if candidate.exists() and candidate.is_dir():
         raise ValueError("output_path must be a file path")
     if allowed_suffixes and candidate.suffix.lower() not in allowed_suffixes:
@@ -146,7 +149,7 @@ def build_create_strip_code(
     filepath: str | None,
     channel: int,
     start: int,
-    end: int,
+    end: int | None,
     scene_name: str | None = None,
     mask_name: str | None = None,
 ) -> PythonCode:
@@ -168,30 +171,41 @@ elif strip_type == "IMAGE":
     if not Path(filepath).is_file():
         raise FileNotFoundError(filepath)
     strip = strips.new_image(name=name, filepath=filepath, channel=__CHANNEL__, frame_start=__FRAME__)
-    strip.frame_final_end = __END__
+    if __END__ is not None:
+        strip.frame_final_end = __END__
 elif strip_type == "MOVIE":
     if not Path(filepath).is_file():
         raise FileNotFoundError(filepath)
     strip = strips.new_movie(name=name, filepath=filepath, channel=__CHANNEL__, frame_start=__FRAME__)
+    if __END__ is not None:
+        strip.frame_final_end = __END__
 elif strip_type == "SOUND":
     if not Path(filepath).is_file():
         raise FileNotFoundError(filepath)
     strip = strips.new_sound(name=name, filepath=filepath, channel=__CHANNEL__, frame_start=__FRAME__)
+    if __END__ is not None:
+        strip.frame_final_end = __END__
 elif strip_type == "SCENE":
     target_scene = bpy.data.scenes.get(__SCENE_NAME__) if __SCENE_NAME__ else scene
     if target_scene is None:
         raise ValueError(f"Scene not found: {__SCENE_NAME__}")
     strip = strips.new_scene(name=name, scene=target_scene, channel=__CHANNEL__, frame_start=__FRAME__)
+    if __END__ is not None:
+        strip.frame_final_end = __END__
 elif strip_type == "MASK":
     target_mask = bpy.data.masks.get(__MASK_NAME__) if __MASK_NAME__ else None
     if target_mask is None:
         raise ValueError(f"Mask not found: {__MASK_NAME__}")
     strip = strips.new_mask(name=name, mask=target_mask, channel=__CHANNEL__, frame_start=__FRAME__)
+    if __END__ is not None:
+        strip.frame_final_end = __END__
 elif strip_type == "MOVIECLIP":
     if not Path(filepath).is_file():
         raise FileNotFoundError(filepath)
     clip = bpy.data.movieclips.load(filepath)
     strip = strips.new_clip(name=name, clip=clip, channel=__CHANNEL__, frame_start=__FRAME__)
+    if __END__ is not None:
+        strip.frame_final_end = __END__
 else:
     raise ValueError(f"Unsupported sequence strip type: {strip_type}")
 result = {"changed": True, "strip_name": strip.name, "strip_type": strip.type, "message": "Sequence strip created"}
@@ -445,6 +459,17 @@ if action == "add":
         strip.modifiers[-1].input_mask_id = mask
 elif action == "remove":
     bpy.ops.sequencer.strip_modifier_remove(name=__MODIFIER_NAME__)
+elif action == "reorder":
+    direction = str(__PARAMETERS__.get("direction", "UP")).upper()
+    bpy.ops.sequencer.strip_modifier_move(name=__MODIFIER_NAME__, direction=direction)
+elif action == "configure":
+    mod = strip.modifiers.get(__MODIFIER_NAME__)
+    if mod is None:
+        raise ValueError(f"Strip modifier not found: {__MODIFIER_NAME__}")
+    for key, val in __PARAMETERS__.items():
+        if not hasattr(mod, key):
+            raise ValueError(f"Unsupported modifier property: {key}")
+        setattr(mod, key, val)
 elif action == "duplicate":
     bpy.ops.sequencer.strip_modifier_copy(type="REPLACE")
 result = {"changed": True, "strip_name": strip.name, "message": f"Strip modifier {action} completed"}
@@ -456,6 +481,7 @@ result = {"changed": True, "strip_name": strip.name, "message": f"Strip modifier
             "__MODIFIER_NAME__": request.modifier_name,
             "__NODE_GROUP__": request.node_group_name,
             "__MASK_NAME__": request.mask_name,
+            "__PARAMETERS__": dict(request.parameters),
         },
     )
 
@@ -566,8 +592,8 @@ result = {"changed": True, "strip_name": strip.name, "strip_type": "TEXT", "mess
             "__CHANNEL__": request.channel,
             "__FRAME_START__": request.frame_start,
             "__FRAME_END__": request.frame_end,
-            "__TEXT__": request.text,
-            "__FONT_SIZE__": request.font_size,
+            "__TEXT__": request.text if request.text is not None else "",
+            "__FONT_SIZE__": request.font_size if request.font_size is not None else 64,
             "__COLOR__": list(request.color) if request.color is not None else None,
             "__SHADOW_COLOR__": list(request.shadow_color) if request.shadow_color is not None else None,
             "__BOX_COLOR__": list(request.box_color) if request.box_color is not None else None,
@@ -591,9 +617,10 @@ strips = getattr(editor, "strips", None) or getattr(editor, "sequences", None)
 strip = strips.get(__STRIP_NAME__) if strips else None
 if strip is None or strip.type != "TEXT":
     raise ValueError(f"Text strip not found: {__STRIP_NAME__}")
-if __TEXT__:
+if __TEXT__ is not None:
     strip.text = __TEXT__
-strip.font_size = __FONT_SIZE__
+if __FONT_SIZE__ is not None:
+    strip.font_size = __FONT_SIZE__
 if __COLOR__ is not None:
     strip.color = tuple(__COLOR__)
 if __SHADOW_COLOR__ is not None:
@@ -717,6 +744,8 @@ if editor is not None:
         editor.use_cache_composite = __USE_CACHE_COMP__
     if __USE_CACHE_FINAL__ is not None:
         editor.use_cache_final = __USE_CACHE_FINAL__
+if __CACHE_MEMORY_LIMIT_MB__ is not None:
+    bpy.context.preferences.system.memory_cache_limit = __CACHE_MEMORY_LIMIT_MB__
 bpy.ops.sequencer.refresh_all()
 result = {"changed": True, "message": "Sequencer refreshed"}
 """,
@@ -726,6 +755,7 @@ result = {"changed": True, "message": "Sequencer refreshed"}
             "__USE_CACHE_PRE__": request.use_cache_preprocessed if request else None,
             "__USE_CACHE_COMP__": request.use_cache_composite if request else None,
             "__USE_CACHE_FINAL__": request.use_cache_final if request else None,
+            "__CACHE_MEMORY_LIMIT_MB__": request.cache_memory_limit_mb if request else None,
         },
     )
 

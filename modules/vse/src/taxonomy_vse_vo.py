@@ -35,24 +35,6 @@ class SequenceMutationVO:
 
 
 @dataclass(frozen=True)
-class VseStripRequestVO:
-    """FR-Vse-001: Strip & channel inspection, creation, removal, and channel config."""
-
-    strip_type: str = "COLOR"
-    strip_name: str = ""
-    filepath: str | None = None
-    channel: int = 1
-    frame_start: int = 1
-    frame_end: int | None = None
-    lock: bool | None = None
-    mute: bool | None = None
-    channel_name: str | None = None
-    limit: int = 100
-    scene_name: str | None = None
-    mask_name: str | None = None
-
-
-@dataclass(frozen=True)
 class VseTimelineRequestVO:
     """FR-Vse-002: Timeline editing, cuts, slips, swaps, gaps, and meta-strips."""
 
@@ -99,11 +81,11 @@ class VseTextRequestVO:
     """FR-Vse-005: Text overlay strips, typography, alignment, and subtitle export."""
 
     strip_name: str = "Text"
-    text: str = ""
+    text: str | None = None
     channel: int = 1
     frame_start: int = 1
     frame_end: int = 100
-    font_size: int = 64
+    font_size: int | None = None
     color: tuple[float, float, float, float] | None = None
     shadow_color: tuple[float, float, float, float] | None = None
     box_color: tuple[float, float, float, float] | None = None
@@ -129,14 +111,3 @@ class VseProxyRequestVO:
     use_cache_composite: bool | None = None
     use_cache_final: bool | None = None
     cache_memory_limit_mb: int | None = None
-
-
-@dataclass(frozen=True)
-class VseRenderRequestVO:
-    """FR-Vse-007: VSE timeline rendering and render size matching."""
-
-    output_path: str = ""
-    frame_start: int | None = None
-    frame_end: int | None = None
-    match_render_size: bool = False
-    strip_name: str | None = None
