@@ -256,6 +256,20 @@ def test_fr_texturing_005_procedural_texture_and_bounds() -> None:
         )
 
 
+def test_fr_texturing_005_all_allowed_procedural_texture_types() -> None:
+    """Nit 22: every type in `ALLOWED_PROCEDURAL_TEXTURES` is accepted by `create_texture`."""
+    from modules.texturing.src.taxonomy_texturing_constant import ALLOWED_PROCEDURAL_TEXTURES
+
+    gateway = FakeGateway({"changed": True, "target_name": "T", "reference": "NOISE"})
+    texturing = create_texturing_feature(gateway)
+    for texture_type in ALLOWED_PROCEDURAL_TEXTURES:
+        res = asyncio.run(
+            texturing.create_texture(ProceduralTextureRequestVO(texture_name="T", texture_type=texture_type))
+        )
+        assert res.changed is True  # nosec B101
+    assert len(gateway.calls) == len(ALLOWED_PROCEDURAL_TEXTURES)  # nosec B101
+
+
 def test_fr_texturing_006_udim_and_render_slots() -> None:
     gateway = FakeGateway({"changed": True, "target_name": "UdimImg", "reference": "1001"})
     texturing = create_texturing_feature(gateway)
@@ -315,3 +329,163 @@ def test_cli_action_router_and_mcp_container_wiring() -> None:
                 {"action": "open_image", "args": {"name": "Bad", "filepath": "../../etc/passwd"}},
             )
         )
+
+
+# ─── Bug 2: `_execute` `RuntimeError` on non-Mapping gateway result ───────────────────
+# ─── Bug 3: `apply_weight_gradient` with 0 and 1 gradient points ────────────────────
+# ─── Nit 18: `transform_image` INVERT / FLIP_VERTICAL coverage ───────────────────────
+# ─── Nit 19: `project_image_paint` image_name=None fallback ───────────────────────────
+# ─── Nit 23: `parse_image_state` fallback defaults (width=0, channels=4) ─────────────
+# ─── Nit 24: `build_image_code` JPEG extension detection ─────────────────────────────
+# ─── Suggestion 6: `security_validator=None` path is a documented no-op ─────────────
+# ─── Suggestion 7: `validate_rgba` len(color) != 4 ───────────────────────────────────
+# ─── Suggestion 8: `adjust_vertex_color` with `operation="LEVELS"` ───────────────────
+
+
+class _StringGateway:
+    """Gateway returning a non-Mapping payload to exercise `_execute` `RuntimeError`."""
+
+    def __init__(self, value: object = "not-a-mapping") -> None:
+        self._value = value
+
+    async def execute_blender_code(self, code: str) -> object:
+        # `code` is intentionally unused: the gateway short-circuits before executing.
+        _ = code
+        return self._value
+
+
+def test_executor_execute_raises_on_non_mapping_gateway_result() -> None:
+    """Bug 2: every executor's `_execute` raises `RuntimeError` when gateway is non-Mapping."""
+    from modules.texturing.src.capabilities_texturing_image_executor import TexturingImageExecutor
+    from modules.texturing.src.capabilities_texturing_paint_executor import TexturingPaintExecutor
+    from modules.texturing.src.capabilities_texturing_procedural_executor import (
+        TexturingProceduralExecutor,
+    )
+    from modules.texturing.src.capabilities_texturing_udim_executor import TexturingUdimExecutor
+    from modules.texturing.src.capabilities_texturing_vertex_paint_executor import (
+        TexturingVertexPaintExecutor,
+    )
+    from modules.texturing.src.capabilities_texturing_weight_paint_executor import (
+        TexturingWeightPaintExecutor,
+    )
+
+    gateway = _StringGateway()
+    executors = {
+        "image": TexturingImageExecutor(code_executor=gateway),
+        "paint": TexturingPaintExecutor(code_executor=gateway),
+        "vertex_paint": TexturingVertexPaintExecutor(code_executor=gateway),
+        "weight_paint": TexturingWeightPaintExecutor(code_executor=gateway),
+        "procedural": TexturingProceduralExecutor(code_executor=gateway),
+        "udim": TexturingUdimExecutor(code_executor=gateway),
+    }
+    with pytest.raises(RuntimeError, match="non-object"):
+        asyncio.run(executors["image"].create_image(ImageManagementRequestVO(name="X", width=1024, height=1024)))
+    with pytest.raises(RuntimeError, match="non-object"):
+        asyncio.run(executors["paint"].add_paint_slot(TexturePaintRequestVO(object_name="Cube")))
+    with pytest.raises(RuntimeError, match="non-object"):
+        asyncio.run(executors["vertex_paint"].set_vertex_color(VertexPaintRequestVO(object_name="Cube")))
+    with pytest.raises(RuntimeError, match="non-object"):
+        asyncio.run(executors["weight_paint"].set_weight(WeightPaintRequestVO(object_name="Cube", vertex_group="G")))
+    with pytest.raises(RuntimeError, match="non-object"):
+        asyncio.run(executors["procedural"].create_texture(ProceduralTextureRequestVO(texture_name="T")))
+    with pytest.raises(RuntimeError, match="non-object"):
+        asyncio.run(executors["udim"].add_udim_tile(UdimTileRequestVO(image_name="I")))
+
+
+def test_apply_weight_gradient_fewer_than_two_points() -> None:
+    """Bug 3: `apply_weight_gradient` guards 0-point and 1-point inputs without IndexError."""
+    gateway = FakeGateway({"changed": True, "target_name": "Cube", "reference": "Spine"})
+    texturing = create_texturing_feature(gateway)
+
+    # 0 points: defaults xstart=0, ystart=0, xend=100, yend=0
+    res0 = asyncio.run(
+        texturing.apply_weight_gradient(
+            WeightPaintRequestVO(object_name="Cube", vertex_group="Spine", gradient_points=())
+        )
+    )
+    assert res0.changed is True  # nosec B101
+    code0 = gateway.calls[-1]
+    assert "pts = []" in code0 or "[]" in code0  # nosec B101
+    assert "xstart = int(pts[0][0]) if len(pts) >= 1 else 0" in code0  # nosec B101
+
+    # 1 point: xstart/ystart use pts[0], xend/yend fall back to 100/0
+    res1 = asyncio.run(
+        texturing.apply_weight_gradient(
+            WeightPaintRequestVO(object_name="Cube", vertex_group="Spine", gradient_points=((42.0, 7.0),))
+        )
+    )
+    assert res1.changed is True  # nosec B101
+    code1 = gateway.calls[-1]
+    assert "[[42.0, 7.0]]" in code1  # nosec B101
+    assert "xend = int(pts[1][0]) if len(pts) >= 2 else 100" in code1  # nosec B101
+
+
+def test_transform_image_all_valid_operations() -> None:
+    """Nit 18: parameterize `transform_image` over all three valid operations."""
+    gateway = FakeGateway({"changed": True, "name": "T", "width": 1024, "height": 1024, "channels": 4})
+    texturing = create_texturing_feature(gateway)
+    for op in ("FLIP_HORIZONTAL", "FLIP_VERTICAL", "INVERT"):
+        res = asyncio.run(texturing.transform_image(ImageManagementRequestVO(name="T", operation=op)))
+        assert res.changed is True  # nosec B101
+    assert len(gateway.calls) == 3  # nosec B101
+
+
+def test_project_image_paint_image_name_none_falls_back_to_slot_type() -> None:
+    """Nit 19: `project_image_paint` with `image_name=None` uses `slot_type` in code."""
+    gateway = FakeGateway({"changed": True, "target_name": "Cube", "reference": "NORMAL"})
+    texturing = create_texturing_feature(gateway)
+    res = asyncio.run(
+        texturing.project_image_paint(TexturePaintRequestVO(object_name="Cube", slot_type="NORMAL", image_name=None))
+    )
+    assert res.reference == "NORMAL"  # nosec B101
+    code = gateway.calls[-1]
+    assert '"NORMAL"' in code  # nosec B101
+
+
+def test_parse_image_state_missing_defaults() -> None:
+    """Nit 23: `parse_image_state` fallback values width=0, height=0, channels=4."""
+    from modules.texturing.src.utility_texturing_helper import parse_image_state
+
+    state = parse_image_state({"changed": True, "name": "X"}, "X")
+    assert state.width == 0  # nosec B101
+    assert state.height == 0  # nosec B101
+    assert state.channels == 4  # nosec B101
+
+
+def test_build_image_code_jpeg_extension_detection() -> None:
+    """Nit 24: `build_image_code` selects `JPEG` for `.jpg`/`.jpeg`, else `PNG`."""
+    from modules.texturing.src.utility_texturing_helper import build_image_code
+
+    for ext in (".jpg", ".jpeg"):
+        code = build_image_code("OPEN", name="J", filepath=f"/x{ext}", width=1024, height=1024)
+        assert '"JPEG"' in code  # nosec B101
+    code_png = build_image_code("OPEN", name="P", filepath="/x.png", width=1024, height=1024)
+    assert '"PNG"' in code_png  # nosec B101
+
+
+def test_security_validator_none_path_is_noop() -> None:
+    """Suggestion 6: when `security_validator=None`, `_validate_path` returns early."""
+    gateway = FakeGateway({"changed": True, "name": "NoVal", "width": 1024, "height": 1024})
+    texturing = create_texturing_feature(gateway, security_validator=None)
+    res = asyncio.run(texturing.open_image(ImageManagementRequestVO(name="NoVal", filepath="/tmp/abs.png")))
+    assert res.changed is True  # nosec B101
+
+
+def test_validate_rgba_wrong_tuple_length() -> None:
+    """Suggestion 7: `validate_rgba` rejects 3- and 5-tuples with a 4-tuple ValueError."""
+    from modules.texturing.src.utility_texturing_helper import validate_rgba
+
+    with pytest.raises(ValueError, match="4-tuple"):
+        validate_rgba((0.1, 0.2, 0.3))  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="4-tuple"):
+        validate_rgba((0.1, 0.2, 0.3, 0.4, 0.5))  # type: ignore[arg-type]
+
+
+def test_adjust_vertex_color_levels_operation() -> None:
+    """Suggestion 8: `adjust_vertex_color` with `operation="LEVELS"` succeeds."""
+    gateway = FakeGateway({"changed": True, "target_name": "Cube", "reference": "Col"})
+    texturing = create_texturing_feature(gateway)
+    res = asyncio.run(
+        texturing.adjust_vertex_color(VertexPaintRequestVO(object_name="Cube", layer_name="Col", operation="LEVELS"))
+    )
+    assert res.changed is True  # nosec B101

@@ -29,6 +29,7 @@ VALID_PAINT_SLOT_TYPES: Final[frozenset[str]] = frozenset(
     }
 )
 MAX_BRUSH_STROKE_POINTS: Final[int] = 1000
+MAX_WEIGHT_GRADIENT_POINTS: Final[int] = 2
 
 # ─── Vertex Paint (FR-Texturing-003) ──────────────────────────────────────────
 MIN_BLUR_STRENGTH: Final[float] = 0.0

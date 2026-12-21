@@ -16,7 +16,6 @@ from modules.config.src.root_config_container import ConfigContainer
 from modules.dispatcher.src.root_dispatcher_container import create_dispatcher_feature
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
 from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
-from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
 from modules.job.src.root_job_container import create_job_feature
 from modules.mcp.src.utility_response_formatter import (
     envelope_with_tracking,
@@ -114,10 +113,19 @@ class _McpSchemaAdapter:
 
 
 class _McpBridgeCodeExecutor:
-    """Gateway adapter executing Blender Python over the active socket bridge."""
+    """MCP-local code-execution bridge over the active Blender socket.
+
+    The port is resolved from the CLI `Registry` singleton so that the MCP
+    surface picks up the port configured by `blender-arwaky` without a
+    separate wiring step. This mirrors the CLI's `_CliBridgeCodeExecutor`.
+    """
 
     async def execute_blender_code(self, code: str) -> dict[str, object]:
-        with BlenderSocketClient() as client:
+        from modules.cli.src.surface_cli_store import Registry
+        from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+
+        port = Registry.get_instance().get_port()
+        with BlenderSocketClient(port=port) as client:
             response = client.send_command("execute_blender_code", {"code": code})
         if response.get("status") != "success":
             raise RuntimeError(str(response.get("message", "Blender execution failed")))
@@ -290,6 +298,10 @@ class McpContainer:
             code_executor=_McpBridgeCodeExecutor(),
             security_validator=security,
         )
+        # `_texturing` is intentionally exposed as a public property so that
+        # `McpContainer` consumers (e.g., the MCP tool surface) can call
+        # `texturing.execute(action, args)` directly without going through
+        # `routing.route_tool_call`. It is exercised by `unit_texturing_feature.py`.
         dispatcher = create_dispatcher_feature(job_lifecycle=create_job_feature())
 
         async def redact_text(text: str) -> str:
@@ -333,6 +345,12 @@ class McpContainer:
 
     @property
     def texturing(self) -> Any:
+        """Public texturing aggregate used by the MCP surface and by direct callers.
+
+        Kept public (not a private `_texturing` alias) because `unit_texturing_feature.py`
+        and the MCP tool surface access `.execute(...)` on it — a private name would be a
+        footgun for the documented `mcp.texturing.execute(action, args)` path.
+        """
         if not self._wired or self._texturing is None:
             raise RuntimeError("McpContainer not wired — call wire() first")
         return self._texturing

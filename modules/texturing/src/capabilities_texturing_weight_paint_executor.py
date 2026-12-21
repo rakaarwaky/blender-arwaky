@@ -13,8 +13,8 @@ from typing import Any
 
 from modules.texturing.src.contract_texturing_protocol import ITexturingWeightPaintProtocol
 from modules.texturing.src.taxonomy_texturing_constant import (
-    MAX_BRUSH_STROKE_POINTS,
     MAX_WEIGHT,
+    MAX_WEIGHT_GRADIENT_POINTS,
     MIN_WEIGHT,
     VALID_WEIGHT_MODES,
 )
@@ -70,8 +70,9 @@ result = {"changed": True, "target_name": obj.name, "reference": group.name, "me
         object_name = bounded_name(request.object_name, "object_name")
         vertex_group = bounded_name(request.vertex_group, "vertex_group")
         weight = bounded_float(request.weight, MIN_WEIGHT, MAX_WEIGHT, "weight")
-        if len(request.gradient_points) > MAX_BRUSH_STROKE_POINTS:
-            raise ValueError(f"gradient_points must be <= {MAX_BRUSH_STROKE_POINTS}")
+        # A weight gradient has at most two endpoints (start, end); cap accordingly.
+        if len(request.gradient_points) > MAX_WEIGHT_GRADIENT_POINTS:
+            raise ValueError(f"gradient_points must be <= {MAX_WEIGHT_GRADIENT_POINTS}")
         points = [[float(p[0]), float(p[1])] for p in request.gradient_points]
         code = """
 import bpy

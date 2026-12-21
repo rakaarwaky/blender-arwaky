@@ -92,6 +92,9 @@ result = {"changed": True, "target_name": obj.name, "reference": __LAYER_NAME__,
         object_name = bounded_name(request.object_name, "object_name")
         layer_name = bounded_name(request.layer_name, "layer_name")
         blur_strength = bounded_float(request.blur_strength, MIN_BLUR_STRENGTH, MAX_BLUR_STRENGTH, "blur_strength")
+        # `dirt_angle` is a degree value (0.0..180.0) matching the dispatcher schema's
+        # "Dirt angle in degrees (0.0..180.0)" description; convert to radians before
+        # calling `bpy.ops.paint.vertex_color_dirt`.
         dirt_angle = bounded_float(request.dirt_angle, MIN_DIRT_ANGLE, MAX_DIRT_ANGLE, "dirt_angle")
         code = """
 import bpy

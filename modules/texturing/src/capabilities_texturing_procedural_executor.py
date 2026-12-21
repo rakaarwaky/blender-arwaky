@@ -39,6 +39,30 @@ class TexturingProceduralExecutor(ITexturingProceduralProtocol):
         texture_type = str(request.texture_type).upper()
         if texture_type not in ALLOWED_PROCEDURAL_TEXTURES:
             raise ValueError(f"Unsupported procedural texture type: {request.texture_type}")
+        # Restrict attribute writes to a small allowlist of texture fields so callers cannot
+        # mutate unintended Blender properties (e.g., `name`, `type`, `use_nodes`).
+        allowed_texture_attrs = frozenset(
+            {
+                "noise_scale",
+                "noise_depth",
+                "intensity",
+                "brightness",
+                "contrast",
+                "turbulence",
+                "weight",
+                "stiffness",
+                "roughness",
+                "wave_scale",
+                "wave_distortion",
+                "wave_direction",
+                "wave_detail",
+                "hardness",
+                "octaves",
+                "color1",
+                "color2",
+            }
+        )
+        safe_params = {key: value for key, value in dict(request.parameters).items() if key in allowed_texture_attrs}
         code = """
 import bpy
 tex = bpy.data.textures.get(__TEXTURE_NAME__)
@@ -54,7 +78,7 @@ result = {"changed": True, "target_name": tex.name, "reference": tex.type, "mess
         for token, value in {
             "__TEXTURE_NAME__": texture_name,
             "__TEXTURE_TYPE__": texture_type,
-            "__PARAMETERS__": dict(request.parameters),
+            "__PARAMETERS__": safe_params,
         }.items():
             code = code.replace(token, json.dumps(value))
         result = await self._execute(code)

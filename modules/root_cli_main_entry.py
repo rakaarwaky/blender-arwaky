@@ -13,6 +13,7 @@ import json
 import logging
 import re
 import sys
+from typing import Any
 
 from modules.cli.src import (
     surface_action_command,
@@ -81,36 +82,46 @@ def _exit_code(result: dict[str, object]) -> int:
     return ERROR_CATEGORIES.get(str(result.get("category", "unexpected")), EXIT_UNEXPECTED)
 
 
+# ─── CLI flag deduplication ─────────────────────────────────────────────────────────
+# Registers common output flags on sub-parsers so that `--confirm`, `--json`,
+# `--color` etc. are accepted **after** the sub-command token. `default=SUPPRESS`
+# prevents the sub-parser from shadowing a value set on the root parser.
+# A per-parser `_option_string_actions` check replaces the old private-API
+# `parser._actions` introspection (stable public mapping in CPython).
+
+
 def _add_common_flags(parser: argparse.ArgumentParser) -> None:
-    """Add output flags to a parser without overriding root-level values."""
-    parser.add_argument("--json", action="store_true", default=argparse.SUPPRESS, help="Output as JSON")
-    parser.add_argument("--quiet", action="store_true", default=argparse.SUPPRESS, help="Suppress non-error output")
-    parser.add_argument(
+    """Register common output flags on a sub-parser (see module-level note)."""
+
+    def _add_option(parser: argparse.ArgumentParser, flag: str, **kwargs: Any) -> None:
+        if flag in parser._option_string_actions:
+            return
+        parser.add_argument(flag, **kwargs)
+
+    _add_option(parser, "--json", action="store_true", default=argparse.SUPPRESS, help="Output as JSON")
+    _add_option(parser, "--quiet", action="store_true", default=argparse.SUPPRESS, help="Suppress non-error output")
+    _add_option(
+        parser,
         "--verbose",
         action="store_true",
         default=argparse.SUPPRESS,
         help="Show masked structural diagnostics",
     )
-    if not any("--color" in action.option_strings for action in parser._actions):
-        parser.add_argument(
-            "--color",
-            choices=["auto", "always", "never"],
-            default=argparse.SUPPRESS,
-            help="Color policy for text output",
-        )
-    parser.add_argument(
-        "--no-progress",
+    _add_option(
+        parser,
+        "--color",
+        choices=["auto", "always", "never"],
+        default=argparse.SUPPRESS,
+        help="Color policy for text output",
+    )
+    _add_option(parser, "--no-progress", action="store_true", default=argparse.SUPPRESS, help="Disable progress hints")
+    _add_option(
+        parser,
+        "--confirm",
         action="store_true",
         default=argparse.SUPPRESS,
-        help="Disable progress hints",
+        help="Confirm destructive action",
     )
-    if not any("--confirm" in action.option_strings for action in parser._actions):
-        parser.add_argument(
-            "--confirm",
-            action="store_true",
-            default=argparse.SUPPRESS,
-            help="Confirm destructive action",
-        )
 
 
 def _example(parser: argparse.ArgumentParser, text: str) -> None:
@@ -409,8 +420,11 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
             from modules.texturing.src.root_texturing_container import create_texturing_feature
 
             class _CliBridgeCodeExecutor:
+                """Local code-execution bridge for the CLI composition root."""
+
                 async def execute_blender_code(self, code: str) -> dict[str, object]:
-                    with BlenderSocketClient(port=Registry.get_instance().get_port()) as client:
+                    port = Registry.get_instance().get_port()
+                    with BlenderSocketClient(port=port) as client:
                         response = client.send_command("execute_blender_code", {"code": code})
                     if response.get("status") != "success":
                         raise RuntimeError(str(response.get("message", "Blender execution failed")))

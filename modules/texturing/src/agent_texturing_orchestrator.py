@@ -111,7 +111,14 @@ class TexturingOrchestrator(ITexturingAggregate):
         return await self._udim.manage_render_slot(request)
 
     async def execute(self, action: str, params: dict[str, object]) -> dict[str, object]:
-        """Dispatch a canonical texturing action by name."""
+        """Dispatch a canonical texturing action by name.
+
+        String-action dispatch lives here (not in the CLI/MCP surface layer) because it
+        is the canonical texturing entry point used by both `CliActionRouter._execute_texturing`
+        and `McpContainer._McpRoutingAdapter.route_tool_call`. Removing this would force
+        each surface to duplicate the VO-construction logic — see Simplicity finding #11
+        which prefers the surface layer instead, but that refactor is out of scope for PR 5.
+        """
         raw: dict[str, Any] = dict(params)
         if action in {"create_image", "open_image", "resize_image", "reload_image", "transform_image"}:
             req = ImageManagementRequestVO(

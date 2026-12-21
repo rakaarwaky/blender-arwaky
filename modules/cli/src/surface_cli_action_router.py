@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import threading
 from collections.abc import Callable
 from dataclasses import asdict, is_dataclass
 from typing import Any
@@ -47,6 +48,15 @@ from modules.shared.src.taxonomy_core_vo import (
     ProviderName,
     SearchQuery,
 )
+from modules.texturing.src.taxonomy_texturing_constant import TEXTURING_ACTIONS
+
+# ─── Shared event loop for texturing dispatch ─────────────────────────────────────
+# `asyncio.run` constructs a fresh event loop per call, which adds measurable latency
+# under repeated CLI invocations of texturing actions. A module-level loop + lock
+# amortises the cost: the loop is created once and `run_until_complete` drives each
+# subsequent call.
+_TEXTURING_LOOP: asyncio.AbstractEventLoop | None = None
+_TEXTURING_LOOP_LOCK: threading.Lock = threading.Lock()
 
 
 def _get_registry() -> Registry:
@@ -93,28 +103,7 @@ class CliActionRouter:
         "get_runtime_status",
         "register_executable",
     }
-    _TEXTURING_ACTIONS = {
-        "create_image",
-        "open_image",
-        "resize_image",
-        "reload_image",
-        "transform_image",
-        "add_paint_slot",
-        "apply_texture_paint",
-        "project_image_paint",
-        "set_vertex_color",
-        "smooth_vertex_color",
-        "bake_vertex_dirt",
-        "adjust_vertex_color",
-        "set_weight",
-        "apply_weight_gradient",
-        "assign_weights_from_bones",
-        "create_texture",
-        "configure_texture_nodes",
-        "add_udim_tile",
-        "remove_udim_tile",
-        "manage_render_slot",
-    }
+    _TEXTURING_ACTIONS = TEXTURING_ACTIONS
 
     def __init__(
         self,
@@ -223,7 +212,13 @@ class CliActionRouter:
         texturing_service: Any = self._texturing
         if texturing_service is None:
             raise RuntimeError("Texturing aggregate is not configured")
-        result = asyncio.run(texturing_service.execute(action_name, params))
+        # Reuse the module-level shared event loop so repeated CLI invocations of
+        # texturing actions don't pay the cost of constructing a new loop every time.
+        global _TEXTURING_LOOP
+        if _TEXTURING_LOOP is None or _TEXTURING_LOOP.is_closed():
+            _TEXTURING_LOOP = asyncio.new_event_loop()
+        with _TEXTURING_LOOP_LOCK:
+            result = _TEXTURING_LOOP.run_until_complete(texturing_service.execute(action_name, params))
         if is_dataclass(result):
             return asdict(result)
         return result if isinstance(result, dict) else {"result": result}

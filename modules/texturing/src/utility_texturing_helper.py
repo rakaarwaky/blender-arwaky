@@ -112,6 +112,9 @@ if __COLOR_SPACE__:
     image.colorspace_settings.name = __COLOR_SPACE__
 """
     else:
+        # OPEN: create a placeholder image only when the data-block does not yet exist.
+        # When the image already exists, preserve its existing `source` and `file_format`
+        # so we don't clobber a non-file-backed image's state.
         body = """
 if not bpy.data.images.get(name):
     image = bpy.data.images.new(name, __WIDTH__ or 1024, __HEIGHT__ or 1024)
@@ -134,11 +137,15 @@ result = {"changed": True, "name": image.name, "width": image.size[0], "height":
           "message": "Image created"}
 """
     )
+    # Default to 1024 when width/height are omitted so generated code never embeds a null
+    # token that is truthy in Python (and therefore breaks the `__WIDTH__ or 1024` guard).
+    effective_width = width if width is not None else 1024
+    effective_height = height if height is not None else 1024
     file_format = "PNG" if not (filepath or "").lower().endswith((".jpg", ".jpeg")) else "JPEG"
     for token, value in {
         "__NAME__": name,
-        "__WIDTH__": width,
-        "__HEIGHT__": height,
+        "__WIDTH__": effective_width,
+        "__HEIGHT__": effective_height,
         "__COLOR_SPACE__": color_space,
         "__FILEPATH__": filepath,
         "__FILE_FORMAT__": file_format,

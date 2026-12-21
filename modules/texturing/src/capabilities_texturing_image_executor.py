@@ -60,13 +60,17 @@ class TexturingImageExecutor(ITexturingImageProtocol):
         if not filepath:
             raise ValueError("filepath is required to open an image")
         await self._validate_path(filepath, AccessMode.READ)
-        code = build_image_code("OPEN", name=name, filepath=filepath)
+        width, height = bounded_dims(request.width, request.height)
+        code = build_image_code("OPEN", name=name, filepath=filepath, width=width, height=height)
         result = await self._execute(code)
         return parse_image_state(result, name)
 
     async def resize_image(self, request: ImageManagementRequestVO) -> ImageStateVO:
         name = bounded_name(request.name, "image name")
         width, height = bounded_dims(request.width, request.height)
+        # Inline snippet tokens are substituted with json-serialized values; the `or 1024`
+        # fallback in the generated code is only reached when the caller explicitly omits
+        # width/height on a non-file image, in which case `null` (truthy) would be used.
         code = """
 import bpy
 image = bpy.data.images.get(__NAME__)

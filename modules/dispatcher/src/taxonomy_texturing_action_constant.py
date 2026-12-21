@@ -9,7 +9,11 @@ TEXTURING_ACTION_SCHEMAS: dict[str, dict[str, object]] = {
             "name": {"type": "string", "required": True, "description": "Image name"},
             "width": {"type": "integer", "required": False, "description": "Image width (1..16384)"},
             "height": {"type": "integer", "required": False, "description": "Image height (1..16384)"},
-            "color_space": {"type": "string", "required": False, "description": "Color space (sRGB, Non-Color, Linear, Raw)"},
+            "color_space": {
+                "type": "string",
+                "required": False,
+                "description": "Color space (sRGB, Non-Color, Linear, Raw)",
+            },
         },
     },
     "open_image": {
