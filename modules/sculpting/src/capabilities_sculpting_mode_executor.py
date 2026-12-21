@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import dataclasses
+from collections.abc import Callable, Coroutine
 from typing import Any
 
 from modules.shared.src.taxonomy_core_vo import PythonCode
@@ -26,7 +28,7 @@ class SculptingModeExecutor(ISculptingModeProtocol):
     def __init__(
         self,
         code_executor: Any,
-        event_emitter: Any = None,
+        event_emitter: Callable[[object], Coroutine[object, object, object]] | None = None,
     ) -> None:
         self._code_executor = code_executor
         self._event_emitter = event_emitter
@@ -77,24 +79,23 @@ class SculptingModeExecutor(ISculptingModeProtocol):
         *,
         object_name: str,
         operation: str,
-        correlation_id: str,
+        correlation_id: str | None,
     ) -> SculptingMutationVO:
         raw = await execute_gateway_code(self._code_executor, str(code), operation=operation)
         mutation = parse_sculpting_mutation_result(
             raw,
             default_object_name=object_name,
             default_operation=operation,
-            event_name="sculpting.mode.updated",
         )
         event = SculptingModeUpdatedEvent(
             object_name=mutation.object_name,
             operation=mutation.operation,
             sculpt_mode_active=mutation.sculpt_mode_active,
             symmetry_axes=mutation.symmetry_axes,
-            correlation_id=correlation_id,
+            correlation_id=correlation_id or "",
         )
         await emit_event_safely(self._event_emitter, event, operation)
-        return mutation
+        return dataclasses.replace(mutation, correlation_id=correlation_id)
 
     def __repr__(self) -> str:
         return "SculptingModeExecutor()"

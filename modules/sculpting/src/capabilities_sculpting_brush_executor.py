@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import dataclasses
 import math
+from collections.abc import Callable, Coroutine
 from typing import Any
 
 from modules.shared.src.taxonomy_core_vo import PythonCode
@@ -40,7 +42,7 @@ class SculptingBrushExecutor(ISculptingBrushProtocol):
     def __init__(
         self,
         code_executor: Any,
-        event_emitter: Any = None,
+        event_emitter: Callable[[object], Coroutine[object, object, object]] | None = None,
     ) -> None:
         self._code_executor = code_executor
         self._event_emitter = event_emitter
@@ -64,7 +66,9 @@ class SculptingBrushExecutor(ISculptingBrushProtocol):
                 raise ValueError("Each stroke point location must contain 3 finite coordinates")
             pressure = float(pt.pressure)
             if not math.isfinite(pressure) or not (MIN_STROKE_PRESSURE <= pressure <= MAX_STROKE_PRESSURE):
-                raise ValueError(f"stroke point pressure must be between {MIN_STROKE_PRESSURE} and {MAX_STROKE_PRESSURE}")
+                raise ValueError(
+                    f"stroke point pressure must be between {MIN_STROKE_PRESSURE} and {MAX_STROKE_PRESSURE}"
+                )
 
         return await self._run(
             build_brush_stroke_code(request),
@@ -115,23 +119,22 @@ class SculptingBrushExecutor(ISculptingBrushProtocol):
         *,
         object_name: str,
         operation: str,
-        correlation_id: str,
+        correlation_id: str | None,
     ) -> SculptingMutationVO:
         raw = await execute_gateway_code(self._code_executor, str(code), operation=operation)
         mutation = parse_sculpting_mutation_result(
             raw,
             default_object_name=object_name,
             default_operation=operation,
-            event_name="sculpting.stroke.applied",
         )
         event = SculptingStrokeAppliedEvent(
             object_name=mutation.object_name,
             operation=mutation.operation,
             changed=mutation.changed,
-            correlation_id=correlation_id,
+            correlation_id=correlation_id or "",
         )
         await emit_event_safely(self._event_emitter, event, operation)
-        return mutation
+        return dataclasses.replace(mutation, correlation_id=correlation_id)
 
     def __repr__(self) -> str:
         return "SculptingBrushExecutor()"

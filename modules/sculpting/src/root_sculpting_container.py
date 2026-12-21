@@ -6,19 +6,28 @@ Wires sculpting capabilities to the agent orchestrator.
 from __future__ import annotations
 
 import threading
-from typing import TYPE_CHECKING, Any
+from collections.abc import Callable, Coroutine
+from typing import Any
 
-if TYPE_CHECKING:
-    from .agent_sculpting_orchestrator import SculptingOrchestrator
+from .agent_sculpting_orchestrator import SculptingOrchestrator
+
+Emitter = Callable[[object], Coroutine[object, object, object]]
 
 
 class SculptingContainer:
-    """Dependency injection container for the sculpting feature."""
+    """Dependency injection container for the sculpting feature.
+
+    The synchronous ``threading.Lock``, ``get_orchestrator``, ``aggregate``
+    alias, and ``shutdown`` mirror the AES ``root_*_container`` convention
+    used by ``SceneContainer``/``RenderContainer``/``AssetContainer``.
+    ``aggregate`` and ``shutdown`` are consumed only by the sculpting
+    contract tests; no production caller resets the container.
+    """
 
     def __init__(
         self,
         code_executor: Any,
-        event_emitter: Any = None,
+        event_emitter: Emitter | None = None,
     ) -> None:
         self._code_executor = code_executor
         self._event_emitter = event_emitter
@@ -34,7 +43,6 @@ class SculptingContainer:
             if self._orchestrator is not None:
                 return self._orchestrator
 
-            from .agent_sculpting_orchestrator import SculptingOrchestrator
             from .capabilities_sculpting_brush_executor import SculptingBrushExecutor
             from .capabilities_sculpting_dyntopo_executor import SculptingDyntopoExecutor
             from .capabilities_sculpting_face_set_executor import SculptingFaceSetExecutor
@@ -55,11 +63,11 @@ class SculptingContainer:
 
     @property
     def aggregate(self) -> SculptingOrchestrator:
-        """Alias returning the wired SculptingOrchestrator."""
+        """Alias returning the wired SculptingOrchestrator (used by contract tests)."""
         return self.get_orchestrator()
 
     def shutdown(self) -> None:
-        """Reset container state."""
+        """Reset container state (used by contract tests)."""
         with self._lock:
             self._orchestrator = None
 
@@ -69,7 +77,7 @@ class SculptingContainer:
 
 def create_sculpting_container(
     code_executor: Any,
-    event_emitter: Any = None,
+    event_emitter: Emitter | None = None,
 ) -> SculptingContainer:
     """Factory for SculptingContainer."""
     return SculptingContainer(
@@ -80,7 +88,7 @@ def create_sculpting_container(
 
 def create_sculpting_feature(
     code_executor: Any,
-    event_emitter: Any = None,
+    event_emitter: Emitter | None = None,
 ) -> SculptingOrchestrator:
     """Create the fully wired Sculpting feature aggregate."""
     return create_sculpting_container(

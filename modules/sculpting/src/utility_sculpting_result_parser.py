@@ -17,7 +17,6 @@ def parse_sculpting_mutation_result(
     *,
     default_object_name: str,
     default_operation: str,
-    event_name: str,
 ) -> SculptingMutationVO:
     """Parse raw gateway response (dict or JSON string) into SculptingMutationVO."""
     payload: Mapping[str, object]
@@ -43,6 +42,15 @@ def parse_sculpting_mutation_result(
             raise ValueError(err_msg)
         raise RuntimeError(err_msg)
 
+    # A Mapping that lacks both "changed" and "operation" is not a valid
+    # mutation payload — reject it rather than silently returning changed=False.
+    if "changed" not in payload and "operation" not in payload:
+        raise RuntimeError(
+            "Sculpting result payload is missing 'changed'/'operation'; "
+            "likely a misrouted or addon-envelope dict: "
+            f"{{keys: {sorted(payload.keys())}}}"
+        )
+
     raw_axes = payload.get("symmetry_axes", (False, False, False))
     if isinstance(raw_axes, (list, tuple)) and len(raw_axes) == 3:
         symmetry_axes = SymmetryAxes((bool(raw_axes[0]), bool(raw_axes[1]), bool(raw_axes[2])))
@@ -64,6 +72,5 @@ def parse_sculpting_mutation_result(
         vertex_count=int(str(payload.get("vertex_count") or 0)),
         face_count=int(str(payload.get("face_count") or 0)),
         extracted_object_name=extracted_name,
-        event_name=event_name,
         message=str(payload.get("message", "")),
     )

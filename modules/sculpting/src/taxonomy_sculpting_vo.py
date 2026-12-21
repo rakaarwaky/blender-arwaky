@@ -28,7 +28,7 @@ class SculptModeRequestVO:
     direction: str = "POSITIVE_X"
     pivot_mode: str = "ORIGIN"
     optimize: bool = False
-    correlation_id: str = ""
+    correlation_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -41,7 +41,7 @@ class SculptStrokeRequestVO:
     strength: float = 0.5
     stroke_points: tuple[SculptStrokePointVO, ...] = field(default_factory=tuple)
     filter_type: str = "SMOOTH"
-    correlation_id: str = ""
+    correlation_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -54,7 +54,7 @@ class DyntopoRequestVO:
     refine_method: str = "SUBDIVIDE_COLLAPSE"
     type_method: str = "RELATIVE"
     flood_fill: bool = False
-    correlation_id: str = ""
+    correlation_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -69,7 +69,7 @@ class SculptRemeshRequestVO:
     voxel_size: float = 0.05
     target_faces: int = 5000
     preserve_volume: bool = True
-    correlation_id: str = ""
+    correlation_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -83,7 +83,7 @@ class SculptMaskRequestVO:
     iterations: int = 1
     threshold: float = 0.5
     extracted_name: str = ""
-    correlation_id: str = ""
+    correlation_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -91,12 +91,11 @@ class FaceSetRequestVO:
     """FR-Sculpting-006: Request for sculpt face set creation, initialization, editing, and extraction."""
 
     object_name: str
-    operation: str = "INIT"
     init_mode: str = "LOOSE_PARTS"
     edit_mode: str = "GROW"
     strength: float = 0.5
     extracted_name: str = ""
-    correlation_id: str = ""
+    correlation_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -112,5 +111,5 @@ class SculptingMutationVO:
     vertex_count: int = 0
     face_count: int = 0
     extracted_object_name: str | None = None
-    event_name: str = ""
+    correlation_id: str | None = None
     message: str = ""

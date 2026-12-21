@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import dataclasses
 import math
+from collections.abc import Callable, Coroutine
 from typing import Any
 
 from modules.shared.src.taxonomy_core_vo import PythonCode
@@ -31,7 +33,7 @@ class SculptingDyntopoExecutor(ISculptingDyntopoProtocol):
     def __init__(
         self,
         code_executor: Any,
-        event_emitter: Any = None,
+        event_emitter: Callable[[object], Coroutine[object, object, object]] | None = None,
     ) -> None:
         self._code_executor = code_executor
         self._event_emitter = event_emitter
@@ -61,9 +63,7 @@ class SculptingDyntopoExecutor(ISculptingDyntopoProtocol):
             raise ValueError("object_name must not be empty")
         detail_size = float(request.detail_size)
         if not math.isfinite(detail_size) or not (MIN_DYNTOPO_DETAIL_SIZE <= detail_size <= MAX_DYNTOPO_DETAIL_SIZE):
-            raise ValueError(
-                f"detail_size must be between {MIN_DYNTOPO_DETAIL_SIZE} and {MAX_DYNTOPO_DETAIL_SIZE}"
-            )
+            raise ValueError(f"detail_size must be between {MIN_DYNTOPO_DETAIL_SIZE} and {MAX_DYNTOPO_DETAIL_SIZE}")
         if request.refine_method not in VALID_DYNTOPO_REFINE_METHODS:
             raise ValueError(f"Invalid refine_method: {request.refine_method}")
         if request.type_method not in VALID_DYNTOPO_TYPE_METHODS:
@@ -76,21 +76,21 @@ class SculptingDyntopoExecutor(ISculptingDyntopoProtocol):
         request: DyntopoRequestVO,
         operation: str,
     ) -> SculptingMutationVO:
+        correlation_id: str | None = request.correlation_id
         raw = await execute_gateway_code(self._code_executor, str(code), operation=operation)
         mutation = parse_sculpting_mutation_result(
             raw,
             default_object_name=request.object_name,
             default_operation=operation,
-            event_name="sculpting.dyntopo.updated",
         )
         event = DyntopoUpdatedEvent(
             object_name=mutation.object_name,
             enabled=mutation.dyntopo_enabled,
             detail_size=float(request.detail_size),
-            correlation_id=request.correlation_id,
+            correlation_id=correlation_id or "",
         )
         await emit_event_safely(self._event_emitter, event, operation)
-        return mutation
+        return dataclasses.replace(mutation, correlation_id=correlation_id)
 
     def __repr__(self) -> str:
         return "SculptingDyntopoExecutor()"

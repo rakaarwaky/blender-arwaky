@@ -43,11 +43,11 @@ class _LegacyPythonGateway:
         return self.response
 
 
-@dataclass
 class _MockEventEmitter:
-    events: list[object] = field(default_factory=list)
+    def __init__(self) -> None:
+        self.events: list[object] = []
 
-    async def emit(self, event: object) -> None:
+    async def __call__(self, event: object) -> None:
         self.events.append(event)
 
 
@@ -60,7 +60,6 @@ async def test_fr_001_mode_symmetry_and_pivot() -> None:
             "changed": True,
             "sculpt_mode_active": True,
             "symmetry_axes": [True, False, True],
-            "event_name": "sculpting.mode.updated",
         }
     )
     emitter = _MockEventEmitter()
@@ -73,15 +72,11 @@ async def test_fr_001_mode_symmetry_and_pivot() -> None:
     assert res1.symmetry_axes == (True, False, True)
     assert len(emitter.events) == 1
 
-    res2 = await feature.symmetrize_sculpt(
-        SculptModeRequestVO(object_name="SculptMesh", direction="NEGATIVE_X")
-    )
+    res2 = await feature.symmetrize_sculpt(SculptModeRequestVO(object_name="SculptMesh", direction="NEGATIVE_X"))
     assert res2.changed is True
     assert "sculpt.symmetrize" in gateway.calls[-1]
 
-    res3 = await feature.set_pivot_position(
-        SculptModeRequestVO(object_name="SculptMesh", pivot_mode="UNMASKED")
-    )
+    res3 = await feature.set_pivot_position(SculptModeRequestVO(object_name="SculptMesh", pivot_mode="UNMASKED"))
     assert res3.changed is True
     assert "set_pivot_position" in gateway.calls[-1]
 
@@ -143,9 +138,7 @@ async def test_fr_003_dyntopo_with_execute_python_fallback() -> None:
 
 @pytest.mark.asyncio
 async def test_fr_004_multires_and_remesh() -> None:
-    gateway = _MockGateway(
-        response={"object_name": "Torso", "changed": True, "vertex_count": 2048, "face_count": 2046}
-    )
+    gateway = _MockGateway(response={"object_name": "Torso", "changed": True, "vertex_count": 2048, "face_count": 2046})
     feature = create_sculpting_feature(gateway)
 
     res1 = await feature.configure_multires(
@@ -169,9 +162,7 @@ async def test_fr_004_multires_and_remesh() -> None:
 
 @pytest.mark.asyncio
 async def test_fr_005_mask_operations() -> None:
-    gateway = _MockGateway(
-        response={"object_name": "Arm", "changed": True, "extracted_object_name": "Arm_Extracted"}
-    )
+    gateway = _MockGateway(response={"object_name": "Arm", "changed": True, "extracted_object_name": "Arm_Extracted"})
     feature = create_sculpting_feature(gateway)
 
     await feature.init_mask(SculptMaskRequestVO(object_name="Arm", init_mode="RANDOM_PER_VERTEX"))
@@ -190,9 +181,7 @@ async def test_fr_005_mask_operations() -> None:
 
 @pytest.mark.asyncio
 async def test_fr_006_face_set_operations() -> None:
-    gateway = _MockGateway(
-        response={"object_name": "Leg", "changed": True, "extracted_object_name": "Leg_Part"}
-    )
+    gateway = _MockGateway(response={"object_name": "Leg", "changed": True, "extracted_object_name": "Leg_Part"})
     feature = create_sculpting_feature(gateway)
 
     await feature.init_face_sets(FaceSetRequestVO(object_name="Leg", init_mode="LOOSE_PARTS"))
@@ -277,6 +266,43 @@ async def test_validation_and_gateway_errors() -> None:
     with pytest.raises(ValueError, match="Object not found: Missing"):
         await missing_feature.set_sculpt_mode(SculptModeRequestVO(object_name="Missing"))
 
+    # ── Additional validation branches ────────────────────────────────────────
+
+    with pytest.raises(ValueError, match="strength"):
+        await feature.apply_brush_stroke(
+            SculptStrokeRequestVO(
+                object_name="Cube",
+                strength=5.1,
+                stroke_points=(SculptStrokePointVO((0.0, 0.0, 0.0)),),
+            )
+        )
+
+    with pytest.raises(ValueError, match="pressure"):
+        await feature.apply_brush_stroke(
+            SculptStrokeRequestVO(
+                object_name="Cube",
+                stroke_points=(SculptStrokePointVO((0.0, 0.0, 0.0), pressure=1.5),),
+            )
+        )
+
+    with pytest.raises(ValueError, match="Invalid refine_method"):
+        await feature.configure_dyntopo(DyntopoRequestVO(object_name="Cube", refine_method="BAD"))
+
+    with pytest.raises(ValueError, match="Invalid type_method"):
+        await feature.configure_dyntopo(DyntopoRequestVO(object_name="Cube", type_method="BAD"))
+
+    with pytest.raises(ValueError, match="levels"):
+        await feature.subdivide_multires(SculptRemeshRequestVO(object_name="Cube", levels=7))
+
+    with pytest.raises(ValueError, match="init_mode"):
+        await feature.init_mask(SculptMaskRequestVO(object_name="Cube", init_mode="BAD"))
+
+    with pytest.raises(ValueError, match="filter_type"):
+        await feature.filter_mask(SculptMaskRequestVO(object_name="Cube", filter_type="BAD"))
+
+    with pytest.raises(ValueError, match="threshold"):
+        await feature.mask_from_cavity(SculptMaskRequestVO(object_name="Cube", threshold=1.5))
+
 
 @pytest.mark.asyncio
 async def test_gateway_precedence_and_emitter_failure_tolerance() -> None:
@@ -295,7 +321,7 @@ async def test_gateway_precedence_and_emitter_failure_tolerance() -> None:
 
     @dataclass
     class _FailingEmitter:
-        async def emit(self, _event: object) -> None:
+        async def __call__(self, _event: object) -> None:
             raise RuntimeError("emitter down")
 
     dual = _DualGateway()
@@ -308,9 +334,7 @@ async def test_gateway_precedence_and_emitter_failure_tolerance() -> None:
 
 @pytest.mark.asyncio
 async def test_extracted_name_and_orchestrator_execute() -> None:
-    gateway = _MockGateway(
-        response={"object_name": "Head", "changed": True, "extracted_object_name": "Head_Mask"}
-    )
+    gateway = _MockGateway(response={"object_name": "Head", "changed": True, "extracted_object_name": "Head_Mask"})
     feature = create_sculpting_feature(gateway)
     res = await feature.execute(
         "extract_masked_mesh",
@@ -339,13 +363,42 @@ def test_parse_sculpting_mutation_result_error_paths() -> None:
                 bad_raw,
                 default_object_name="Cube",
                 default_operation="set_sculpt_mode",
-                event_name="sculpting.mode.updated",
             )
+
+    # Generic (non-mesh) error-status payload → RuntimeError, not ValueError
+    with pytest.raises(RuntimeError, match="boom"):
+        parse_sculpting_mutation_result(
+            {"status": "error", "message": "boom"},
+            default_object_name="Cube",
+            default_operation="set_sculpt_mode",
+        )
+
+    # Mapping missing both "changed" and "operation" → RuntimeError
+    with pytest.raises(RuntimeError, match="missing"):
+        parse_sculpting_mutation_result(
+            {"foo": 1},
+            default_object_name="Cube",
+            default_operation="set_sculpt_mode",
+        )
+
+    # Malformed symmetry_axes falls back to all-False
+    parsed_axes = parse_sculpting_mutation_result(
+        {"changed": True, "symmetry_axes": [True]},
+        default_object_name="Cube",
+        default_operation="set_sculpt_mode",
+    )
+    assert parsed_axes.symmetry_axes == (False, False, False)
+
+    parsed_axes2 = parse_sculpting_mutation_result(
+        {"changed": True, "symmetry_axes": "weird"},
+        default_object_name="Cube",
+        default_operation="set_sculpt_mode",
+    )
+    assert parsed_axes2.symmetry_axes == (False, False, False)
 
     parsed = parse_sculpting_mutation_result(
         {"changed": True, "extracted_name": "AltExtracted"},
         default_object_name="Cube",
         default_operation="extract_masked_mesh",
-        event_name="sculpting.mask.updated",
     )
     assert parsed.extracted_object_name == "AltExtracted"

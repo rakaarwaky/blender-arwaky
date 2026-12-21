@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import uuid
 from collections.abc import Callable
 from dataclasses import asdict, is_dataclass
 from typing import Any
@@ -491,7 +492,7 @@ class CliActionRouter:
         )
 
         object_name = str(params.get("object_name", ""))
-        correlation_id = str(params.get("correlation_id", ""))
+        correlation_id = str(params.get("correlation_id") or "") or uuid.uuid4().hex
 
         def _as_float(val: object, default: float) -> float:
             return default if val is None else float(str(val))
@@ -574,6 +575,16 @@ class CliActionRouter:
                 extracted_name=str(params.get("extracted_name", "")),
                 correlation_id=correlation_id,
             )
+
+        # Keep the action → VO mapping consistent with the shared
+        # SCULPT_ACTION_VO_TYPES table in the sculpting taxonomy module.
+        from modules.sculpting.src.taxonomy_sculpting_code_builder_support import (
+            SCULPT_ACTION_VO_TYPES,
+        )
+
+        expected_type = SCULPT_ACTION_VO_TYPES.get(action_name)
+        if expected_type is not None and not isinstance(request, expected_type):
+            raise ValueError(f"Action {action_name} expects {expected_type.__name__}")
 
         coro = getattr(self._sculpting, action_name)(request)
         try:

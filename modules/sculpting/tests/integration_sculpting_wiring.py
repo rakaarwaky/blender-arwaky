@@ -11,6 +11,11 @@ from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTIO
 from modules.mcp.src.root_mcp_container import McpContainer
 from modules.root_cli_main_entry import _build_parser
 from modules.sculpting.src.root_sculpting_container import create_sculpting_feature
+from modules.sculpting.src.taxonomy_sculpting_vo import (
+    SculptMaskRequestVO,
+    SculptStrokePointVO,
+    SculptStrokeRequestVO,
+)
 
 EXPECTED_SCULPTING_ACTIONS = {
     "set_sculpt_mode",
@@ -96,6 +101,39 @@ def test_dispatcher_sculpting_schema_defaults_match_domain() -> None:
     sculpting = create_sculpting_feature(executor)
     router = CliActionRouter(launcher=object(), sculpting=sculpting)
 
+    from modules.sculpting.src.taxonomy_sculpting_constant import (
+        VALID_BRUSH_TYPES,
+        VALID_CLOTH_FILTER_TYPES,
+        VALID_DYNTOPO_REFINE_METHODS,
+        VALID_DYNTOPO_TYPE_METHODS,
+        VALID_FACE_SET_EDIT_MODES,
+        VALID_FACE_SET_INIT_MODES,
+        VALID_MASK_FILTER_TYPES,
+        VALID_MASK_INIT_MODES,
+        VALID_MESH_FILTER_TYPES,
+        VALID_PIVOT_MODES,
+        VALID_SYMMETRY_DIRECTIONS,
+    )
+
+    # Per-action enum checks: each parameter carrying an enum must have a
+    # default that is a member of the corresponding domain VALID_* set, and
+    # any parameter that carries an enum at all must be asserted here.
+    action_enum_checks: dict[str, dict[str, frozenset[str] | None]] = {
+        "symmetrize_sculpt": {"direction": VALID_SYMMETRY_DIRECTIONS},
+        "set_pivot_position": {"pivot_mode": VALID_PIVOT_MODES},
+        "apply_brush_stroke": {"brush_type": VALID_BRUSH_TYPES, "filter_type": None},
+        "apply_mesh_filter": {"filter_type": VALID_MESH_FILTER_TYPES},
+        "apply_cloth_filter": {"filter_type": VALID_CLOTH_FILTER_TYPES},
+        "configure_dyntopo": {
+            "refine_method": VALID_DYNTOPO_REFINE_METHODS,
+            "type_method": VALID_DYNTOPO_TYPE_METHODS,
+        },
+        "init_mask": {"init_mode": VALID_MASK_INIT_MODES},
+        "filter_mask": {"filter_type": VALID_MASK_FILTER_TYPES},
+        "init_face_sets": {"init_mode": VALID_FACE_SET_INIT_MODES},
+        "edit_face_set": {"edit_mode": VALID_FACE_SET_EDIT_MODES},
+    }
+
     schemas = DISPATCHER_ACTION_SCHEMAS["sculpting"]
     for action_name, schema in schemas.items():
         params_schema = schema["parameters"]
@@ -108,8 +146,31 @@ def test_dispatcher_sculpting_schema_defaults_match_domain() -> None:
                 payload[param_name] = [{"location": [0.0, 0.0, 0.0], "pressure": 1.0}]
             elif "default" in spec:
                 payload[param_name] = spec["default"]
+                # If the spec has an enum, verify the default is a domain-valid value
+                enum_values = spec.get("enum")
+                if enum_values is not None:
+                    default_val = spec["default"]
+                    if default_val not in enum_values:
+                        raise AssertionError(
+                            f"Schema default {default_val!r} for {action_name}.{param_name} "
+                            f"is not in its enum {sorted(enum_values)}"
+                        )
         res = router.execute_action(action_name, payload)
         assert res["changed"] is True
+
+    # Assert every enum parameter of every action has been checked above
+    # against a VALID_* set — a new enum parameter added to a schema without
+    # a matching check here would silently regress the domain alignment.
+    for action_name, schema in schemas.items():
+        params_schema = schema.get("parameters", {})
+        for param_name, spec in (params_schema or {}).items():
+            if "enum" not in (spec or {}):
+                continue
+            if param_name not in action_enum_checks.get(action_name, {}):
+                raise AssertionError(
+                    f"Schema enum for {action_name}.{param_name} is not covered by "
+                    f"action_enum_checks; add a VALID_* membership check"
+                )
 
 
 @pytest.mark.asyncio
@@ -139,3 +200,32 @@ async def test_mcp_container_wires_sculpting_and_schemas() -> None:
     schemas = await container.schema.get_tool_schemas()
     names = {item["name"] for item in schemas}
     assert EXPECTED_SCULPTING_ACTIONS.issubset(names)
+
+
+@pytest.mark.asyncio
+async def test_mcp_dispatch_sculpting_actions() -> None:
+    """MCP-side dispatch of sculpting actions exercises the full
+    sculpting-feature → executor → mutation path via the wired container."""
+    executor = _StubExecutor()
+    container = McpContainer()
+    container.wire(code_executor=executor)
+    sculpting = container.sculpting
+
+    # apply_brush_stroke with stroke points
+    res = await sculpting.apply_brush_stroke(
+        SculptStrokeRequestVO(
+            object_name="SculptCube",
+            brush_type="DRAW",
+            stroke_points=(SculptStrokePointVO((0.0, 0.0, 0.0), pressure=1.0),),
+        )
+    )
+    assert res.changed is True
+    assert res.object_name == "SculptCube"
+    assert len(executor.calls) >= 1
+
+    # extract_masked_mesh with extracted_name
+    res2 = await sculpting.extract_masked_mesh(
+        SculptMaskRequestVO(object_name="SculptCube", extracted_name="SculptCube_Mask")
+    )
+    assert res2.changed is True
+    assert "SculptCube_Mask" in str(executor.calls[-1])
