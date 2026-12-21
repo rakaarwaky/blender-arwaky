@@ -8,8 +8,11 @@ from __future__ import annotations
 import logging
 from dataclasses import replace
 
-from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
-from modules.render.src.contract_render_protocol import IRenderSettingsProtocol
+from modules.render.src.contract_render_protocol import (
+    IEventEmitterProtocol,
+    IPythonCodeExecutorProtocol,
+    IRenderSettingsProtocol,
+)
 from modules.render.src.taxonomy_render_constant import (
     DEFAULT_CYCLES_PRESET,
     MAX_QUALITY,
@@ -48,8 +51,8 @@ class RenderSettingsExecutor(IRenderSettingsProtocol):
     # ─── Block 1: Module Declaration ───
     def __init__(
         self,
-        code_executor: ICodeExecutionProtocol,
-        event_emitter: object | None = None,
+        code_executor: IPythonCodeExecutorProtocol,
+        event_emitter: IEventEmitterProtocol | None = None,
     ) -> None:
         self._code_executor = code_executor
         self._event_emitter = event_emitter
@@ -68,6 +71,15 @@ class RenderSettingsExecutor(IRenderSettingsProtocol):
             raw = await self._execute_blender_code(code)
             metrics = parse_render_settings_result(raw)
 
+            msg_text = "Render settings configured"
+            if normalized.preset_normalized:
+                valid_presets = ", ".join(sorted(VALID_CYCLES_PRESETS))
+                msg_text = (
+                    f"Render settings configured (warning: invalid cycles_preset normalized to "
+                    f"'{DEFAULT_CYCLES_PRESET}'; valid: {valid_presets})"
+                )
+            msg = Prompt(msg_text)
+
             event = RenderSettingsConfiguredEvent(
                 correlation_id=normalized.correlation_id,
                 success=SuccessFlag(True),
@@ -75,7 +87,7 @@ class RenderSettingsExecutor(IRenderSettingsProtocol):
                 applied_resolution_y=metrics.applied_resolution_y,
                 applied_format=metrics.applied_format,
                 preset_normalized=normalized.preset_normalized,
-                message=Prompt("Render settings configured"),
+                message=msg,
             )
 
             if self._event_emitter is not None:
@@ -92,7 +104,7 @@ class RenderSettingsExecutor(IRenderSettingsProtocol):
                 applied_resolution_x=metrics.applied_resolution_x,
                 applied_resolution_y=metrics.applied_resolution_y,
                 applied_format=metrics.applied_format,
-                message=Prompt("Render settings configured"),
+                message=msg,
             )
 
         except Exception:
@@ -106,6 +118,7 @@ class RenderSettingsExecutor(IRenderSettingsProtocol):
     async def _normalize(self, request: RenderSettingsVO) -> RenderSettingsVO:
         engine = RenderEngine(str(request.engine).upper())
         file_format = ImageFormat(str(request.file_format).upper())
+        ffmpeg_format = request.ffmpeg_format.upper() if request.ffmpeg_format is not None else None
         cycles_preset = request.cycles_preset
         preset_normalized = request.preset_normalized
         if cycles_preset is not None and cycles_preset not in VALID_CYCLES_PRESETS:
@@ -115,15 +128,17 @@ class RenderSettingsExecutor(IRenderSettingsProtocol):
             request,
             engine=engine,
             file_format=file_format,
+            ffmpeg_format=ffmpeg_format,
             cycles_preset=cycles_preset,
             preset_normalized=preset_normalized,
         )
 
     async def _validate(self, request: RenderSettingsVO) -> RenderError | None:
         if str(request.engine) not in VALID_RENDER_SETTINGS_ENGINES:
+            valid = ", ".join(sorted(VALID_RENDER_SETTINGS_ENGINES))
             return RenderError(
                 category=RenderErrorCategory.VALIDATION,
-                message=Prompt(f"Unsupported render engine: {request.engine}"),
+                message=Prompt(f"Unsupported render engine: {request.engine}. Valid: {valid}"),
             )
 
         rx, ry = int(request.resolution_x), int(request.resolution_y)
@@ -142,9 +157,10 @@ class RenderSettingsExecutor(IRenderSettingsProtocol):
             )
 
         if str(request.file_format) not in VALID_SETTINGS_FILE_FORMATS:
+            valid = ", ".join(sorted(VALID_SETTINGS_FILE_FORMATS))
             return RenderError(
                 category=RenderErrorCategory.VALIDATION,
-                message=Prompt(f"Unsupported file_format: {request.file_format}"),
+                message=Prompt(f"Unsupported file_format: {request.file_format}. Valid: {valid}"),
             )
 
         if not (MIN_QUALITY <= int(request.quality) <= MAX_QUALITY):
@@ -153,27 +169,26 @@ class RenderSettingsExecutor(IRenderSettingsProtocol):
                 message=Prompt(f"quality must be between {MIN_QUALITY} and {MAX_QUALITY}"),
             )
 
-        if (
-            request.ffmpeg_video_codec is not None
-            and str(request.file_format) != "FFMPEG"
-            and request.ffmpeg_format != "FFMPEG"
-        ):
+        if (request.ffmpeg_video_codec is not None or request.ffmpeg_format is not None) and str(
+            request.file_format
+        ) != "FFMPEG":
             return RenderError(
                 category=RenderErrorCategory.VALIDATION,
-                message=Prompt("ffmpeg_video_codec requires ffmpeg_format='FFMPEG' or file_format='FFMPEG'"),
+                message=Prompt("ffmpeg_format and ffmpeg_video_codec require file_format='FFMPEG'"),
             )
 
-        if request.ffmpeg_format is not None:
-            if request.ffmpeg_format == "FFMPEG" and request.ffmpeg_video_codec is None:
-                return RenderError(
-                    category=RenderErrorCategory.VALIDATION,
-                    message=Prompt("ffmpeg_video_codec is required when ffmpeg_format='FFMPEG'"),
-                )
-            if request.ffmpeg_format != "FFMPEG" and request.ffmpeg_format not in VALID_FFMPEG_FORMATS:
-                return RenderError(
-                    category=RenderErrorCategory.VALIDATION,
-                    message=Prompt(f"Unsupported ffmpeg_format: {request.ffmpeg_format}"),
-                )
+        if str(request.file_format) == "FFMPEG" and request.ffmpeg_video_codec is None:
+            return RenderError(
+                category=RenderErrorCategory.VALIDATION,
+                message=Prompt("ffmpeg_video_codec is required when file_format='FFMPEG'"),
+            )
+
+        if request.ffmpeg_format is not None and request.ffmpeg_format not in VALID_FFMPEG_FORMATS:
+            valid = ", ".join(sorted(VALID_FFMPEG_FORMATS))
+            return RenderError(
+                category=RenderErrorCategory.VALIDATION,
+                message=Prompt(f"Unsupported ffmpeg_format: {request.ffmpeg_format}. Valid: {valid}"),
+            )
 
         return None
 

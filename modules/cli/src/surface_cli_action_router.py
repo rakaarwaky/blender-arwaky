@@ -95,10 +95,14 @@ class CliActionRouter:
     }
     _RENDER_ACTIONS = {
         "capture_viewport",
+        "get_viewport_screenshot",
         "render_scene",
+        "render",
         "configure_camera",
         "configure_hdri",
+        "setup_environment",
         "configure_render_settings",
+        "set_render_settings",
         "configure_view_layer",
         "configure_color_management",
         "bake_objects",
@@ -469,35 +473,6 @@ class CliActionRouter:
         return result if isinstance(result, dict) else {"result": result}
 
     def _execute_render(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
-        from modules.render.src.taxonomy_render_vo import (
-            BakeVO,
-            CameraConfigVO,
-            ColorManagementVO,
-            FreestyleVO,
-            HdriConfigVO,
-            RenderSceneVO,
-            RenderSettingsVO,
-            ViewLayerVO,
-            ViewportCaptureVO,
-        )
+        from modules.render.src.utility_render_action_dispatch import dispatch_render_action_sync
 
-        vo_map: dict[str, type[Any]] = {
-            "capture_viewport": ViewportCaptureVO,
-            "render_scene": RenderSceneVO,
-            "configure_camera": CameraConfigVO,
-            "configure_hdri": HdriConfigVO,
-            "configure_render_settings": RenderSettingsVO,
-            "configure_view_layer": ViewLayerVO,
-            "configure_color_management": ColorManagementVO,
-            "bake_objects": BakeVO,
-            "configure_freestyle": FreestyleVO,
-        }
-        vo_cls = vo_map.get(action_name)
-        if vo_cls is None:
-            return {"status": "error", "error": f"render action not supported: {action_name}"}
-        request = vo_cls(**params)
-        method = getattr(self._render, action_name)
-        result = asyncio.run(method(request))
-        if is_dataclass(result):
-            return asdict(result)
-        return result if isinstance(result, dict) else {"result": result}
+        return dispatch_render_action_sync(self._render, action_name, params)

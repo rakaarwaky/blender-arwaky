@@ -8,8 +8,11 @@ from __future__ import annotations
 import logging
 from dataclasses import replace
 
-from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
-from modules.render.src.contract_render_protocol import IRenderFreestyleProtocol
+from modules.render.src.contract_render_protocol import (
+    IEventEmitterProtocol,
+    IPythonCodeExecutorProtocol,
+    IRenderFreestyleProtocol,
+)
 from modules.render.src.taxonomy_render_constant import (
     MAX_LINE_WIDTH,
     MAX_MODULE_VISIBILITY,
@@ -42,8 +45,8 @@ class RenderFreestyleExecutor(IRenderFreestyleProtocol):
     # ─── Block 1: Module Declaration ───
     def __init__(
         self,
-        code_executor: ICodeExecutionProtocol,
-        event_emitter: object | None = None,
+        code_executor: IPythonCodeExecutorProtocol,
+        event_emitter: IEventEmitterProtocol | None = None,
     ) -> None:
         self._code_executor = code_executor
         self._event_emitter = event_emitter
@@ -51,17 +54,26 @@ class RenderFreestyleExecutor(IRenderFreestyleProtocol):
     # ─── Block 2: Module Contract ───
     async def configure_freestyle(self, request: FreestyleVO) -> FreestyleVO:
         """Configure Freestyle line-art output modules and line styles."""
-        validation_error = await self._validate(request)
+        normalized = await self._normalize(request)
+        validation_error = await self._validate(normalized)
         if validation_error is not None:
-            return await self._failure(request, validation_error.to_prompt())
+            return await self._failure(normalized, validation_error.to_prompt())
 
         try:
-            code = build_freestyle_code(request)
+            code = build_freestyle_code(normalized)
             raw = await self._execute_blender_code(code)
             metrics = parse_freestyle_result(raw)
 
+            if not metrics.view_layer_found:
+                return await self._failure(
+                    normalized,
+                    Prompt(
+                        f"[{RenderErrorCategory.SCENE_STATE.value}] View layer '{normalized.view_layer_name}' not found"
+                    ),
+                )
+
             event = FreestyleConfiguredEvent(
-                correlation_id=request.correlation_id,
+                correlation_id=normalized.correlation_id,
                 success=SuccessFlag(True),
                 applied_modules=metrics.applied_modules,
                 message=Prompt("Freestyle configured"),
@@ -76,7 +88,7 @@ class RenderFreestyleExecutor(IRenderFreestyleProtocol):
             logger.info("freestyle_configured event=%s", event)
 
             return replace(
-                request,
+                normalized,
                 success=SuccessFlag(True),
                 applied_modules=metrics.applied_modules,
                 message=Prompt("Freestyle configured"),
@@ -85,11 +97,14 @@ class RenderFreestyleExecutor(IRenderFreestyleProtocol):
         except Exception:
             logger.exception("Freestyle configuration failed")
             return await self._failure(
-                request,
+                normalized,
                 Prompt(f"[{RenderErrorCategory.EXECUTION.value}] Freestyle configuration failed"),
             )
 
     # ─── Block 3: Module Helpers ───
+    async def _normalize(self, request: FreestyleVO) -> FreestyleVO:
+        return replace(request, modules=tuple(str(m).upper() for m in request.modules))
+
     async def _validate(self, request: FreestyleVO) -> RenderError | None:
         if not str(request.view_layer_name).strip():
             return RenderError(
@@ -118,14 +133,17 @@ class RenderFreestyleExecutor(IRenderFreestyleProtocol):
         if not (MIN_MODULE_VISIBILITY <= float(request.module_visibility) <= MAX_MODULE_VISIBILITY):
             return RenderError(
                 category=RenderErrorCategory.VALIDATION,
-                message=Prompt(f"module_visibility must be between {MIN_MODULE_VISIBILITY} and {MAX_MODULE_VISIBILITY}"),
+                message=Prompt(
+                    f"module_visibility must be between {MIN_MODULE_VISIBILITY} and {MAX_MODULE_VISIBILITY}"
+                ),
             )
 
         for mod in request.modules:
             if mod not in VALID_FREESTYLE_MODULES:
+                valid = ", ".join(sorted(VALID_FREESTYLE_MODULES))
                 return RenderError(
                     category=RenderErrorCategory.VALIDATION,
-                    message=Prompt(f"Unsupported Freestyle module: {mod}"),
+                    message=Prompt(f"Unsupported Freestyle module: {mod}. Valid: {valid}"),
                 )
 
         return None

@@ -454,6 +454,50 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
                 },
             },
         },
+        "configure_view_layer": {
+            "description": "Configure view layer render passes and EEVEE properties",
+            "parameters": {
+                "view_layer_name": {"type": "string", "required": False, "default": "ViewLayer"},
+                "passes": {"type": "array[string]", "required": False},
+                "exposure": {"type": "number", "required": False, "default": 0.0},
+                "look": {"type": "string", "required": False},
+                "render_engine": {"type": "string", "required": False},
+            },
+        },
+        "configure_color_management": {
+            "description": "Configure scene color management view transform, look, and display device",
+            "parameters": {
+                "view_transform": {"type": "string", "required": False, "default": "AgX"},
+                "look": {"type": "string", "required": False},
+                "display_device": {"type": "string", "required": False, "default": "sRGB"},
+                "sequencer_colorspace": {"type": "string", "required": False},
+            },
+        },
+        "bake_objects": {
+            "description": "Bake selected objects into a target image texture",
+            "parameters": {
+                "target_objects": {"type": "array[string]", "required": True},
+                "bake_type": {"type": "string", "required": False, "default": "COMBINED"},
+                "margin": {"type": "integer", "required": False, "default": 16},
+                "image_name": {"type": "string", "required": True},
+                "image_resolution_x": {"type": "integer", "required": False, "default": 1024},
+                "image_resolution_y": {"type": "integer", "required": False, "default": 1024},
+                "color_mode": {"type": "string", "required": False, "default": "BYTE"},
+                "use_selected_to_active": {"type": "boolean", "required": False, "default": False},
+            },
+        },
+        "configure_freestyle": {
+            "description": "Configure Freestyle line-art rendering modules and line styles",
+            "parameters": {
+                "view_layer_name": {"type": "string", "required": False, "default": "ViewLayer"},
+                "use_freestyle": {"type": "boolean", "required": False, "default": True},
+                "modules": {"type": "array[string]", "required": False},
+                "line_width": {"type": "number", "required": False, "default": 1.0},
+                "color": {"type": "array[number]", "required": False},
+                "stroke_length": {"type": "number", "required": False, "default": 0.0},
+                "module_visibility": {"type": "number", "required": False, "default": 100.0},
+            },
+        },
     },
     "compositor": {
         "inspect_compositor_nodes": {

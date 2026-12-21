@@ -8,8 +8,11 @@ from __future__ import annotations
 import logging
 from dataclasses import replace
 
-from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
-from modules.render.src.contract_render_protocol import IRenderColorManagementProtocol
+from modules.render.src.contract_render_protocol import (
+    IEventEmitterProtocol,
+    IPythonCodeExecutorProtocol,
+    IRenderColorManagementProtocol,
+)
 from modules.render.src.taxonomy_render_constant import (
     MAX_LOOK_LENGTH,
     VALID_DISPLAY_DEVICES,
@@ -38,8 +41,8 @@ class RenderColorManagementExecutor(IRenderColorManagementProtocol):
     # ─── Block 1: Module Declaration ───
     def __init__(
         self,
-        code_executor: ICodeExecutionProtocol,
-        event_emitter: object | None = None,
+        code_executor: IPythonCodeExecutorProtocol,
+        event_emitter: IEventEmitterProtocol | None = None,
     ) -> None:
         self._code_executor = code_executor
         self._event_emitter = event_emitter
@@ -97,9 +100,10 @@ class RenderColorManagementExecutor(IRenderColorManagementProtocol):
             )
 
         if request.display_device not in VALID_DISPLAY_DEVICES:
+            valid_list = ", ".join(sorted(VALID_DISPLAY_DEVICES))
             return RenderError(
                 category=RenderErrorCategory.VALIDATION,
-                message=Prompt(f"Unsupported display_device: {request.display_device}"),
+                message=Prompt(f"Unsupported display_device: {request.display_device}. Valid: {valid_list}"),
             )
 
         if request.look is not None and len(request.look) > MAX_LOOK_LENGTH:

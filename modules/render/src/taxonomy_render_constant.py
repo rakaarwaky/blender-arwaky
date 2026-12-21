@@ -171,7 +171,6 @@ VALID_RENDER_PASSES: Final[frozenset[str]] = frozenset(
         "POSITION",
         "NORMAL",
         "VECTOR",
-        "CYN",
         "MIST",
         "OBJECT_INDEX",
         "MATERIAL_INDEX",

@@ -205,3 +205,60 @@ async def test_render_orchestrator_exposes_all_nine_subsystems() -> None:
         "configure_freestyle",
     ):
         assert callable(getattr(orchestrator, method_name))  # nosec B101
+
+
+@pytest.mark.asyncio
+async def test_fr_rnd_005_cycles_preset_warning_ffmpeg_and_quality_guards() -> None:
+    executor = _StubCodeExecutor({"applied_resolution_x": 1920, "applied_resolution_y": 1080, "applied_format": "PNG"})
+    orchestrator = create_render_container(code_executor=executor).get_orchestrator()
+
+    # Invalid cycles_preset normalizes to BALANCED and emits warning in message
+    res = await orchestrator.configure_render_settings(
+        RenderSettingsVO(
+            engine=RenderEngine("CYCLES"),
+            cycles_preset="ULTRA_TURBO",
+            file_format=ImageFormat("PNG"),
+        )
+    )
+    assert res.success is True  # nosec B101
+    assert res.preset_normalized is True  # nosec B101
+    assert res.cycles_preset == "Default"  # nosec B101
+    assert "warning" in str(res.message).lower()  # nosec B101
+    # Quality is only set when file_format in ('JPEG', 'WEBP')
+    assert (
+        "if file_format in ('JPEG', 'WEBP'):\n    scene.render.image_settings.quality = quality" in executor.calls[-1]
+    )  # nosec B101
+    # Cycles preset emits _cycles_presets application
+    assert "_cycles_presets" in executor.calls[-1]  # nosec B101
+
+    # FFMPEG validation: ffmpeg_format without file_format='FFMPEG' fails
+    bad_ffmpeg = await orchestrator.configure_render_settings(
+        RenderSettingsVO(file_format=ImageFormat("PNG"), ffmpeg_format="MPEG4")
+    )
+    assert bad_ffmpeg.success is False  # nosec B101
+
+    # FFMPEG without ffmpeg_video_codec fails
+    missing_codec = await orchestrator.configure_render_settings(RenderSettingsVO(file_format=ImageFormat("FFMPEG")))
+    assert missing_codec.success is False  # nosec B101
+
+
+@pytest.mark.asyncio
+async def test_fr_rnd_009_freestyle_missing_view_layer_fails_and_emits_params() -> None:
+    executor = _StubCodeExecutor({"view_layer_found": False, "applied_modules": []})
+    orchestrator = create_render_container(code_executor=executor).get_orchestrator()
+
+    res = await orchestrator.configure_freestyle(
+        FreestyleVO(
+            view_layer_name="MissingLayer",
+            modules=("LINES",),
+            line_width=2.0,
+            color=(0.1, 0.2, 0.3, 1.0),
+            stroke_length=5.0,
+            module_visibility=80.0,
+        )
+    )
+    assert res.success is False  # nosec B101
+    assert "MissingLayer" in str(res.message)  # nosec B101
+    assert "use_freestyle" in executor.calls[-1]  # nosec B101
+    assert "5.0" in executor.calls[-1]  # nosec B101
+    assert "80.0" in executor.calls[-1]  # nosec B101

@@ -40,6 +40,7 @@ from .taxonomy_render_constant import (
     DEFAULT_HDRI_STRENGTH,
     DEFAULT_LINE_WIDTH,
     DEFAULT_MAX_IMAGE_SIZE,
+    DEFAULT_QUALITY,
     DEFAULT_RESOLUTION_PERCENTAGE,
     DEFAULT_RESOLUTION_X,
     DEFAULT_RESOLUTION_Y,
@@ -211,7 +212,7 @@ class RenderSettingsVO:
     resolution_y: ResolutionY = field(default_factory=lambda: ResolutionY(DEFAULT_RESOLUTION_Y))
     resolution_percentage: int = DEFAULT_RESOLUTION_PERCENTAGE
     file_format: ImageFormat = field(default_factory=lambda: ImageFormat(IMAGE_FORMAT_PNG))
-    quality: int = 90
+    quality: int = DEFAULT_QUALITY
     color_mode: str = "RGBA"
     ffmpeg_format: str | None = None
     ffmpeg_video_codec: str | None = None
@@ -292,9 +293,6 @@ class ColorManagementVO:
     view_transform: str = DEFAULT_VIEW_TRANSFORM
     look: str | None = None
     display_device: str = DEFAULT_DISPLAY_DEVICE
-    display_colorspace: str | None = None
-    display_aspect: tuple[float, float] | None = None
-    input_colorspace: str | None = None
     sequencer_colorspace: str | None = None
     correlation_id: RequestId = field(default_factory=lambda: RequestId(""))
 
@@ -371,3 +369,4 @@ class FreestyleMetricsVO:
     """Parsed freestyle configuration metrics."""
 
     applied_modules: tuple[str, ...] = ()
+    view_layer_found: bool = True

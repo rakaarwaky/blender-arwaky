@@ -8,8 +8,11 @@ from __future__ import annotations
 import logging
 from dataclasses import replace
 
-from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
-from modules.render.src.contract_render_protocol import IRenderBakeProtocol
+from modules.render.src.contract_render_protocol import (
+    IEventEmitterProtocol,
+    IPythonCodeExecutorProtocol,
+    IRenderBakeProtocol,
+)
 from modules.render.src.taxonomy_render_constant import (
     MAX_BAKE_MARGIN,
     MAX_RESOLUTION,
@@ -41,8 +44,8 @@ class RenderBakeExecutor(IRenderBakeProtocol):
     # ─── Block 1: Module Declaration ───
     def __init__(
         self,
-        code_executor: ICodeExecutionProtocol,
-        event_emitter: object | None = None,
+        code_executor: IPythonCodeExecutorProtocol,
+        event_emitter: IEventEmitterProtocol | None = None,
     ) -> None:
         self._code_executor = code_executor
         self._event_emitter = event_emitter
@@ -50,23 +53,24 @@ class RenderBakeExecutor(IRenderBakeProtocol):
     # ─── Block 2: Module Contract ───
     async def bake_objects(self, request: BakeVO) -> BakeVO:
         """Bake selected objects into target image texture."""
-        validation_error = await self._validate(request)
+        normalized = await self._normalize(request)
+        validation_error = await self._validate(normalized)
         if validation_error is not None:
-            return await self._failure(request, validation_error.to_prompt())
+            return await self._failure(normalized, validation_error.to_prompt())
 
         try:
-            code = build_bake_code(request)
+            code = build_bake_code(normalized)
             raw = await self._execute_blender_code(code)
             metrics = parse_bake_result(raw)
 
             if not metrics.baked_image_ref.strip():
                 return await self._failure(
-                    request,
+                    normalized,
                     Prompt(f"[{RenderErrorCategory.RENDER_OUTPUT.value}] Bake failed: target image not resolved"),
                 )
 
             event = BakeCompletedEvent(
-                correlation_id=request.correlation_id,
+                correlation_id=normalized.correlation_id,
                 success=SuccessFlag(True),
                 baked_image_ref=metrics.baked_image_ref,
                 message=Prompt("Bake completed"),
@@ -81,7 +85,7 @@ class RenderBakeExecutor(IRenderBakeProtocol):
             logger.info("bake_completed event=%s", event)
 
             return replace(
-                request,
+                normalized,
                 success=SuccessFlag(True),
                 baked_image_ref=metrics.baked_image_ref,
                 message=Prompt("Bake completed"),
@@ -90,11 +94,18 @@ class RenderBakeExecutor(IRenderBakeProtocol):
         except Exception:
             logger.exception("Bake operation failed")
             return await self._failure(
-                request,
+                normalized,
                 Prompt(f"[{RenderErrorCategory.EXECUTION.value}] Bake operation failed"),
             )
 
     # ─── Block 3: Module Helpers ───
+    async def _normalize(self, request: BakeVO) -> BakeVO:
+        return replace(
+            request,
+            bake_type=str(request.bake_type).upper(),
+            color_mode=str(request.color_mode).upper(),
+        )
+
     async def _validate(self, request: BakeVO) -> RenderError | None:
         if not request.target_objects:
             return RenderError(
@@ -102,10 +113,11 @@ class RenderBakeExecutor(IRenderBakeProtocol):
                 message=Prompt("At least one target object is required for baking"),
             )
 
-        if str(request.bake_type).upper() not in VALID_BAKE_TYPES:
+        if request.bake_type not in VALID_BAKE_TYPES:
+            valid = ", ".join(sorted(VALID_BAKE_TYPES))
             return RenderError(
                 category=RenderErrorCategory.VALIDATION,
-                message=Prompt(f"Unsupported bake_type: {request.bake_type}"),
+                message=Prompt(f"Unsupported bake_type: {request.bake_type}. Valid: {valid}"),
             )
 
         if not (MIN_BAKE_MARGIN <= int(request.margin) <= MAX_BAKE_MARGIN):
@@ -122,10 +134,11 @@ class RenderBakeExecutor(IRenderBakeProtocol):
                 message=Prompt(f"Image resolution must be between {MIN_RESOLUTION} and {MAX_RESOLUTION}"),
             )
 
-        if str(request.color_mode).upper() not in VALID_IMAGE_COLOR_MODES:
+        if request.color_mode not in VALID_IMAGE_COLOR_MODES:
+            valid = ", ".join(sorted(VALID_IMAGE_COLOR_MODES))
             return RenderError(
                 category=RenderErrorCategory.VALIDATION,
-                message=Prompt(f"Unsupported color_mode: {request.color_mode}"),
+                message=Prompt(f"Unsupported color_mode: {request.color_mode}. Valid: {valid}"),
             )
 
         if not str(request.image_name).strip():

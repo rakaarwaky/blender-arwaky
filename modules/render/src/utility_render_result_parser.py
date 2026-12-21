@@ -224,4 +224,5 @@ def parse_freestyle_result(raw: Prompt | None) -> FreestyleMetricsVO:
     applied_modules = tuple(str(m) for m in modules) if isinstance(modules, (list, tuple)) else ()
     return FreestyleMetricsVO(
         applied_modules=applied_modules,
+        view_layer_found=bool(data.get("view_layer_found", True)),
     )

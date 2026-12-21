@@ -16,6 +16,7 @@ from modules.config.src.root_config_container import ConfigContainer
 from modules.dispatcher.src.root_dispatcher_container import create_dispatcher_feature
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
 from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
+from modules.gateway.src.capabilities_socket_client import SocketCodeExecutor
 from modules.job.src.root_job_container import create_job_feature
 from modules.mcp.src.utility_response_formatter import (
     envelope_with_tracking,
@@ -28,7 +29,12 @@ from modules.mcp.src.utility_routing_proxy import (
     build_help_result,
     validate_execute_command_input,
 )
+from modules.render.src.contract_render_aggregate import IRenderAggregate
 from modules.render.src.root_render_container import create_render_container
+from modules.render.src.utility_render_action_dispatch import (
+    RENDER_ACTION_SPECS,
+    dispatch_render_action_async,
+)
 from modules.security.src.root_security_container import create_security_feature
 from modules.shared.src.taxonomy_core_vo import RequestId, ToolName
 
@@ -120,11 +126,13 @@ class _McpRoutingAdapter:
         dispatcher: Any = None,
         config: Any = None,
         diagnostics: Any = None,
+        _render: IRenderAggregate | None = None,
     ) -> None:
         self._schema = schema
         self._dispatcher = dispatcher
         self._config = config
         self._diagnostics = diagnostics
+        self._render = _render
 
     async def route_tool_call(
         self,
@@ -133,12 +141,15 @@ class _McpRoutingAdapter:
         _tracking_id: RequestId | None = None,
     ) -> dict[str, Any]:
         if tool_name == "execute_command":
-            action = payload.get("action", "")
+            action = str(payload.get("action", ""))
             args = payload.get("args", {})
+            params = args if isinstance(args, dict) else {}
+            if self._render is not None and action in RENDER_ACTION_SPECS:
+                return await dispatch_render_action_async(self._render, action, params)
             if self._dispatcher is not None:
                 request = ActionCommandVO(
-                    action_name=str(action),
-                    parameters=args if isinstance(args, dict) else {},
+                    action_name=action,
+                    parameters=params,
                 )
                 return self._dispatcher.execute_action(request)
             raise RuntimeError("Dispatcher aggregate not configured — check container wiring")
@@ -250,7 +261,7 @@ class McpContainer:
         self._schema: _McpSchemaAdapter | None = None
         self._response: _McpResponseAdapter | None = None
         self._asset: Any = None
-        self._render: Any = None
+        self._render: IRenderAggregate | None = None
         self._wired: bool = False
 
     def wire(self) -> None:
@@ -269,16 +280,8 @@ class McpContainer:
             config_getter=config,
         ).get_orchestrator()
 
-        class _McpSocketCodeExecutor:
-            async def execute_python(self, code: object) -> str:
-                from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
-
-                with BlenderSocketClient() as client:
-                    resp = client.send_command("execute_blender_code", {"code": str(code)})
-                return json.dumps(resp.get("result", resp))
-
         render = create_render_container(
-            code_executor=_McpSocketCodeExecutor(),
+            code_executor=SocketCodeExecutor(),
             security_validator=security,
         ).get_orchestrator()
         dispatcher = create_dispatcher_feature(job_lifecycle=create_job_feature())
@@ -291,7 +294,7 @@ class McpContainer:
 
         catalog_version = schema.catalog_version()
         self._schema = schema
-        self._routing = _McpRoutingAdapter(schema=schema, dispatcher=dispatcher, config=config)
+        self._routing = _McpRoutingAdapter(schema=schema, dispatcher=dispatcher, config=config, _render=render)
         self._response = _McpResponseAdapter(catalog_version=catalog_version, redaction_policy=redact_text)
         self._asset = asset
         self._render = render
@@ -318,7 +321,7 @@ class McpContainer:
         return self._asset
 
     @property
-    def render(self) -> Any:
+    def render(self) -> IRenderAggregate:
         if not self._wired or self._render is None:
             raise RuntimeError("McpContainer not wired — call wire() first")
         return self._render

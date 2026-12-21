@@ -8,8 +8,11 @@ from __future__ import annotations
 import logging
 from dataclasses import replace
 
-from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
-from modules.render.src.contract_render_protocol import IRenderViewLayerProtocol
+from modules.render.src.contract_render_protocol import (
+    IEventEmitterProtocol,
+    IPythonCodeExecutorProtocol,
+    IRenderViewLayerProtocol,
+)
 from modules.render.src.taxonomy_render_constant import (
     MAX_EXPOSURE,
     MAX_LOOK_LENGTH,
@@ -41,8 +44,8 @@ class RenderViewLayerExecutor(IRenderViewLayerProtocol):
     # ─── Block 1: Module Declaration ───
     def __init__(
         self,
-        code_executor: ICodeExecutionProtocol,
-        event_emitter: object | None = None,
+        code_executor: IPythonCodeExecutorProtocol,
+        event_emitter: IEventEmitterProtocol | None = None,
     ) -> None:
         self._code_executor = code_executor
         self._event_emitter = event_emitter
@@ -50,23 +53,24 @@ class RenderViewLayerExecutor(IRenderViewLayerProtocol):
     # ─── Block 2: Module Contract ───
     async def configure_view_layer(self, request: ViewLayerVO) -> ViewLayerVO:
         """Create and manage per-view-layer render passes and EEVEE behavior."""
-        validation_error = await self._validate(request)
+        normalized = await self._normalize(request)
+        validation_error = await self._validate(normalized)
         if validation_error is not None:
-            return await self._failure(request, validation_error.to_prompt())
+            return await self._failure(normalized, validation_error.to_prompt())
 
         try:
-            code = build_view_layer_code(request)
+            code = build_view_layer_code(normalized)
             raw = await self._execute_blender_code(code)
             metrics = parse_view_layer_result(raw)
 
             if not metrics.resolved_layer_ref.strip():
                 return await self._failure(
-                    request,
+                    normalized,
                     Prompt(f"[{RenderErrorCategory.SCENE_STATE.value}] View layer could not be resolved"),
                 )
 
             event = ViewLayerConfiguredEvent(
-                correlation_id=request.correlation_id,
+                correlation_id=normalized.correlation_id,
                 success=SuccessFlag(True),
                 resolved_layer_ref=metrics.resolved_layer_ref,
                 applied_passes=metrics.applied_passes,
@@ -82,7 +86,7 @@ class RenderViewLayerExecutor(IRenderViewLayerProtocol):
             logger.info("view_layer_configured event=%s", event)
 
             return replace(
-                request,
+                normalized,
                 success=SuccessFlag(True),
                 resolved_layer_ref=metrics.resolved_layer_ref,
                 applied_passes=metrics.applied_passes,
@@ -92,11 +96,16 @@ class RenderViewLayerExecutor(IRenderViewLayerProtocol):
         except Exception:
             logger.exception("View layer configuration failed")
             return await self._failure(
-                request,
+                normalized,
                 Prompt(f"[{RenderErrorCategory.SCENE_STATE.value}] View layer configuration failed"),
             )
 
     # ─── Block 3: Module Helpers ───
+    async def _normalize(self, request: ViewLayerVO) -> ViewLayerVO:
+        passes = tuple(str(p).upper() for p in request.passes)
+        render_engine = request.render_engine.upper() if request.render_engine is not None else None
+        return replace(request, passes=passes, render_engine=render_engine)
+
     async def _validate(self, request: ViewLayerVO) -> RenderError | None:
         name = str(request.view_layer_name).strip()
         if not name or len(name) > MAX_VIEW_LAYER_NAME_LENGTH:
@@ -113,9 +122,10 @@ class RenderViewLayerExecutor(IRenderViewLayerProtocol):
 
         for pass_name in request.passes:
             if pass_name not in VALID_RENDER_PASSES:
+                valid = ", ".join(sorted(VALID_RENDER_PASSES))
                 return RenderError(
                     category=RenderErrorCategory.VALIDATION,
-                    message=Prompt(f"Unsupported render pass: {pass_name}"),
+                    message=Prompt(f"Unsupported render pass: {pass_name}. Valid: {valid}"),
                 )
 
         if not (MIN_EXPOSURE <= float(request.exposure) <= MAX_EXPOSURE):

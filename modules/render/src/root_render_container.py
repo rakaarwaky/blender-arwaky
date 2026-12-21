@@ -12,6 +12,11 @@ from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
 from modules.job.src.contract_job_protocol import (
     IJobCapacity,
 )
+from modules.render.src.contract_render_protocol import (
+    IEventEmitterProtocol,
+    IPathValidatorProtocol,
+    IPythonCodeExecutorProtocol,
+)
 from modules.security.src.contract_security_protocol import (
     IValidatePathProtocol,
 )
@@ -25,10 +30,10 @@ class RenderContainer:
 
     def __init__(
         self,
-        code_executor: ICodeExecutionProtocol,
-        security_validator: IValidatePathProtocol | None = None,
+        code_executor: IPythonCodeExecutorProtocol | ICodeExecutionProtocol,
+        security_validator: IPathValidatorProtocol | IValidatePathProtocol | None = None,
         job_capacity: IJobCapacity | None = None,
-        event_emitter: object | None = None,
+        event_emitter: IEventEmitterProtocol | None = None,
     ) -> None:
         self._code_executor = code_executor
         self._security_validator = security_validator
@@ -73,6 +78,8 @@ class RenderContainer:
                 RenderViewportCaptureExecutor,
             )
 
+            # Only filesystem-path-bearing executors (viewport capture, scene render, HDRI)
+            # require security_validator; the remaining 6 operate purely on in-memory Blender datablocks.
             viewport_capture = RenderViewportCaptureExecutor(
                 self._code_executor,
                 self._security_validator,
@@ -138,10 +145,10 @@ class RenderContainer:
 
 
 def create_render_container(
-    code_executor: ICodeExecutionProtocol,
-    security_validator: IValidatePathProtocol | None = None,
+    code_executor: IPythonCodeExecutorProtocol | ICodeExecutionProtocol,
+    security_validator: IPathValidatorProtocol | IValidatePathProtocol | None = None,
     job_capacity: IJobCapacity | None = None,
-    event_emitter: object | None = None,
+    event_emitter: IEventEmitterProtocol | None = None,
 ) -> RenderContainer:
     """Factory for RenderContainer."""
     return RenderContainer(

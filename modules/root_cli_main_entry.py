@@ -91,12 +91,13 @@ def _add_common_flags(parser: argparse.ArgumentParser) -> None:
         default=argparse.SUPPRESS,
         help="Show masked structural diagnostics",
     )
-    parser.add_argument(
-        "--color",
-        choices=["auto", "always", "never"],
-        default=argparse.SUPPRESS,
-        help="Color policy for text output",
-    )
+    if not any("--color" in action.option_strings for action in parser._actions):
+        parser.add_argument(
+            "--color",
+            choices=["auto", "always", "never"],
+            default=argparse.SUPPRESS,
+            help="Color policy for text output",
+        )
     parser.add_argument(
         "--no-progress",
         action="store_true",
@@ -399,7 +400,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
             from modules.cli.src.surface_cli_action_router import CliActionRouter
             from modules.config.src.root_config_container import ConfigContainer
             from modules.dispatcher.src.root_dispatcher_container import DispatcherContainer
-            from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+            from modules.gateway.src.capabilities_socket_client import SocketCodeExecutor
             from modules.job.src.root_job_container import create_job_feature
             from modules.launcher.src.root_launcher_container import LauncherConfigVO, LauncherContainer
             from modules.plugin.src.root_plugin_container import PluginContainer
@@ -416,17 +417,10 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 config_getter=config,
             ).get_orchestrator()
 
-            class _SocketCodeExecutor:
-                async def execute_python(self, code: object) -> str:
-                    from modules.cli.src.surface_cli_store import Registry
-
-                    port = Registry.get_instance().get_port()
-                    with BlenderSocketClient(port=port) as client:
-                        resp = client.send_command("execute_blender_code", {"code": str(code)})
-                    return json.dumps(resp.get("result", resp))
+            from modules.cli.src.surface_cli_store import Registry
 
             render = create_render_container(
-                code_executor=_SocketCodeExecutor(),
+                code_executor=SocketCodeExecutor(port_getter=lambda: Registry.get_instance().get_port()),
                 security_validator=security,
             ).get_orchestrator()
             plugin_container = PluginContainer()
