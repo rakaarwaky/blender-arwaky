@@ -1,0 +1,67 @@
+"""Capability: Mesh cleanup executor (FR-Modeling-004)."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+from modules.modeling.src.contract_modeling_protocol import (
+    IBlenderCodeExecutorProtocol,
+    IModelingCleanupProtocol,
+)
+from modules.modeling.src.taxonomy_modeling_vo import MeshCleanupRequestVO, ModelingCleanupVO
+from modules.modeling.src.utility_modeling_code_builder import (
+    build_mesh_cleanup_code,
+    execute_gateway_code,
+    parse_int,
+)
+from modules.modeling.src.utility_modeling_validation import validate_cleanup_request
+
+
+# ─── Block 1: Module Declaration ────────────────────────────────────────────
+class ModelingCleanupExecutor(IModelingCleanupProtocol):
+    """Capability for FR-Modeling-004: bounded mesh cleanup operations."""
+
+    def __init__(self, code_executor: IBlenderCodeExecutorProtocol) -> None:
+        if code_executor is None:
+            raise ValueError("code_executor must be provided")
+        self._code_executor = code_executor
+
+    # ─── Block 2: Module Contract ────────────────────────────────────────────
+    async def merge_by_distance(self, request: MeshCleanupRequestVO) -> ModelingCleanupVO:
+        """Merge duplicate vertices within merge distance."""
+        return await self._run_cleanup(request, expected_op="merge_by_distance")
+
+    async def dissolve_degenerate(self, request: MeshCleanupRequestVO) -> ModelingCleanupVO:
+        """Dissolve degenerate edges and faces."""
+        return await self._run_cleanup(request, expected_op="dissolve_degenerate")
+
+    async def fill_holes(self, request: MeshCleanupRequestVO) -> ModelingCleanupVO:
+        """Fill holes in mesh geometry."""
+        return await self._run_cleanup(request, expected_op="fill_holes")
+
+    async def convert_tris_quads(self, request: MeshCleanupRequestVO) -> ModelingCleanupVO:
+        """Convert triangles to quads or quads to triangles."""
+        return await self._run_cleanup(request, expected_op="convert_tris_quads")
+
+    # ─── Block 3: Module Helpers ─────────────────────────────────────────────
+    async def _run_cleanup(self, request: MeshCleanupRequestVO, expected_op: str) -> ModelingCleanupVO:
+        effective = request if request.operation else replace(request, operation=expected_op)
+        object_name, operation, merge_distance, sides = validate_cleanup_request(effective)
+        if operation != expected_op:
+            raise ValueError(f"Expected operation '{expected_op}', got '{operation}'")
+        code = build_mesh_cleanup_code(
+            object_name=object_name,
+            operation=operation,
+            merge_distance=merge_distance,
+            sides=sides,
+        )
+        data = await execute_gateway_code(self._code_executor, code)
+        return ModelingCleanupVO(
+            object_name=str(data.get("object_name", object_name)),
+            operation=str(data.get("operation", operation)),
+            changed=bool(data.get("changed", False)),
+            removed_vertices=parse_int(data, "removed_vertices"),
+            removed_faces=parse_int(data, "removed_faces"),
+            converted_faces=parse_int(data, "converted_faces"),
+            message=str(data.get("message", f"Mesh cleanup {operation} completed")),
+        )
