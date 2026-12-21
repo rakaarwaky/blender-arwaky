@@ -99,7 +99,8 @@ if mat_name is not None:
     mat = bpy.data.materials.get(mat_name)
     if mat is None:
         raise ValueError(f"Material not found: {mat_name}")
-__SLOT_BOUND_CHECK__
+if len(obj.material_slots) >= __MAX_SLOT_COUNT__:
+    raise ValueError("Maximum material slot count exceeded")
 obj.data.materials.append(mat)
 new_idx = len(obj.material_slots) - 1
 result = {"target_name": obj.name, "material_name": mat.name if mat else None, "operation": "add_material_slot", "changed": True, "slot_index": new_idx, "details": {"slot_count": len(obj.material_slots)}, "message": "Material slot added"}
@@ -109,7 +110,7 @@ print(json.dumps(result))
             code.replace("__OBJECT_NAME__", json.dumps(obj_name))
             .replace("__MATERIAL_NAME__", json.dumps(mat_name) if mat_name is not None else "None")
             .replace("__SUPPORTED_TYPES__", supported_types)
-            .replace("__SLOT_BOUND_CHECK__", self._bound_slot_check_code())
+            .replace("__MAX_SLOT_COUNT__", str(MAX_SLOT_INDEX + 1))
         )
         payload = await self._execute(code)
         return ShadingMutationVO(
@@ -186,14 +187,6 @@ print(json.dumps(result))
         )
 
     # ─── Block 3: Module Helpers ───
-    def _bound_slot_check_code(self) -> str:
-        """Return the generated-code guard capping the slot count at MAX_SLOT_INDEX + 1.
-
-        Issue 34: the guard is `>= MAX_SLOT_INDEX + 1` so at most 1025 slots
-        (indices 0..1024) exist, matching the FRD bounded slot_index contract.
-        """
-        return f'if len(obj.material_slots) >= {MAX_SLOT_INDEX + 1}:\n    raise ValueError("Maximum material slot count exceeded")'
-
     async def _execute(self, code: str) -> Mapping[str, object]:
         raw = await self._code_executor.execute_blender_code(code)
         return parse_gateway_mapping(raw)
