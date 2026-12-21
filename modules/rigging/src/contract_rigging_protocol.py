@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from typing import Protocol, runtime_checkable
 
 from .taxonomy_rigging_vo import (
     ArmatureStateVO,
@@ -15,6 +16,20 @@ from .taxonomy_rigging_vo import (
     RiggingPoseRequestVO,
     RiggingShapeKeyRequestVO,
 )
+
+
+@runtime_checkable
+class RiggingCodeExecutorProtocol(Protocol):
+    """Executor seam: run bounded Blender Python code through an active bridge."""
+
+    async def execute_blender_code(self, code: str) -> dict[str, object]: ...
+
+
+@runtime_checkable
+class RiggingEventEmitterProtocol(Protocol):
+    """Emitter seam: publish rigging domain events after successful mutations."""
+
+    async def emit(self, event: object) -> None: ...
 
 
 class IRiggingArmatureProtocol(ABC):

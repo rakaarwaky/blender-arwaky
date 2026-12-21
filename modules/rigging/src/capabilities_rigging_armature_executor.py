@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from modules.rigging.src.contract_rigging_protocol import IRiggingArmatureProtocol
+from modules.rigging.src.contract_rigging_protocol import (
+    IRiggingArmatureProtocol,
+    RiggingCodeExecutorProtocol,
+    RiggingEventEmitterProtocol,
+)
 from modules.rigging.src.taxonomy_rigging_event import RIGGING_ARMATURE_MUTATED, RiggingDomainEvent
 from modules.rigging.src.taxonomy_rigging_vo import (
     ArmatureStateVO,
@@ -23,7 +27,11 @@ from modules.rigging.src.utility_rigging_code_builder import (
 class RiggingArmatureExecutor(IRiggingArmatureProtocol):
     """Execute bounded armature inspection, creation, and edit-bone operations."""
 
-    def __init__(self, code_executor: object, event_emitter: object | None = None) -> None:
+    def __init__(
+        self,
+        code_executor: RiggingCodeExecutorProtocol,
+        event_emitter: RiggingEventEmitterProtocol | None = None,
+    ) -> None:
         self._code_executor = code_executor
         self._event_emitter = event_emitter
 
@@ -31,10 +39,17 @@ class RiggingArmatureExecutor(IRiggingArmatureProtocol):
     async def inspect_armature(self, object_name: str, limit: int = 100) -> ArmatureStateVO:
         code = build_inspect_armature_code(object_name, limit)
         result = await self._execute(str(code))
-        bones = tuple(dict(item) for item in result.get("bones", []) if isinstance(item, Mapping))
+        raw_bones = result.get("bones", [])
+        bones = (
+            tuple(dict(item) for item in raw_bones if isinstance(item, Mapping))
+            if isinstance(raw_bones, (list, tuple))
+            else ()
+        )
+        raw_count = result.get("bone_count")
+        bone_count = int(raw_count) if isinstance(raw_count, (int, float, str)) else len(bones)
         return ArmatureStateVO(
             object_name=str(result.get("object_name", object_name)),
-            bone_count=int(result.get("bone_count", len(bones))),
+            bone_count=bone_count,
             bones=bones,
         )
 
@@ -70,7 +85,7 @@ class RiggingArmatureExecutor(IRiggingArmatureProtocol):
         return parse_rigging_gateway_result(raw)
 
     async def _emit_event(self, mutation: RiggingMutationVO) -> None:
-        if self._event_emitter is not None and hasattr(self._event_emitter, "emit"):
+        if self._event_emitter is not None:
             await self._event_emitter.emit(
                 RiggingDomainEvent(
                     event_name=RIGGING_ARMATURE_MUTATED,

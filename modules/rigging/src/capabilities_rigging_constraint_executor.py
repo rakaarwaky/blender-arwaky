@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from modules.rigging.src.contract_rigging_protocol import IRiggingConstraintProtocol
+from modules.rigging.src.contract_rigging_protocol import (
+    IRiggingConstraintProtocol,
+    RiggingCodeExecutorProtocol,
+    RiggingEventEmitterProtocol,
+)
 from modules.rigging.src.taxonomy_rigging_event import RIGGING_CONSTRAINT_CONFIGURED, RiggingDomainEvent
 from modules.rigging.src.taxonomy_rigging_vo import (
     RiggingConstraintRequestVO,
@@ -20,7 +24,11 @@ from modules.rigging.src.utility_rigging_code_builder import (
 class RiggingConstraintExecutor(IRiggingConstraintProtocol):
     """Execute bounded bone constraint configuration operations."""
 
-    def __init__(self, code_executor: object, event_emitter: object | None = None) -> None:
+    def __init__(
+        self,
+        code_executor: RiggingCodeExecutorProtocol,
+        event_emitter: RiggingEventEmitterProtocol | None = None,
+    ) -> None:
         self._code_executor = code_executor
         self._event_emitter = event_emitter
 
@@ -45,7 +53,7 @@ class RiggingConstraintExecutor(IRiggingConstraintProtocol):
         return parse_rigging_gateway_result(raw)
 
     async def _emit_event(self, mutation: RiggingMutationVO) -> None:
-        if self._event_emitter is not None and hasattr(self._event_emitter, "emit"):
+        if self._event_emitter is not None:
             await self._event_emitter.emit(
                 RiggingDomainEvent(
                     event_name=RIGGING_CONSTRAINT_CONFIGURED,

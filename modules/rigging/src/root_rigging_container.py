@@ -7,12 +7,20 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .agent_rigging_orchestrator import RiggingOrchestrator
+    from .contract_rigging_protocol import (
+        RiggingCodeExecutorProtocol,
+        RiggingEventEmitterProtocol,
+    )
 
 
 class RiggingContainer:
     """Wire the six rigging subsystem executors to the Rigging agent."""
 
-    def __init__(self, code_executor: object, event_emitter: object | None = None) -> None:
+    def __init__(
+        self,
+        code_executor: RiggingCodeExecutorProtocol,
+        event_emitter: RiggingEventEmitterProtocol | None = None,
+    ) -> None:
         self._code_executor = code_executor
         self._event_emitter = event_emitter
         self._lock = threading.Lock()
@@ -51,11 +59,9 @@ class RiggingContainer:
         return self.get_orchestrator()
 
 
-def create_rigging_container(code_executor: object, event_emitter: object | None = None) -> RiggingContainer:
-    """Factory for RiggingContainer."""
-    return RiggingContainer(code_executor=code_executor, event_emitter=event_emitter)
-
-
-def create_rigging_feature(code_executor: object, event_emitter: object | None = None) -> RiggingOrchestrator:
+def create_rigging_feature(
+    code_executor: RiggingCodeExecutorProtocol,
+    event_emitter: RiggingEventEmitterProtocol | None = None,
+) -> RiggingOrchestrator:
     """Create the fully wired Rigging feature aggregate."""
     return RiggingContainer(code_executor=code_executor, event_emitter=event_emitter).aggregate

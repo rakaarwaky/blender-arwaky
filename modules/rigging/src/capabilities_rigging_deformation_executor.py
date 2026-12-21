@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from modules.rigging.src.contract_rigging_protocol import IRiggingDeformationProtocol
+from modules.rigging.src.contract_rigging_protocol import (
+    IRiggingDeformationProtocol,
+    RiggingCodeExecutorProtocol,
+    RiggingEventEmitterProtocol,
+)
 from modules.rigging.src.taxonomy_rigging_event import RIGGING_DEFORMATION_UPDATED, RiggingDomainEvent
 from modules.rigging.src.taxonomy_rigging_vo import (
     DeformationStateVO,
@@ -22,7 +26,11 @@ from modules.rigging.src.utility_rigging_code_builder import (
 class RiggingDeformationExecutor(IRiggingDeformationProtocol):
     """Execute bounded deformation inspection and explicit armature modifier binding."""
 
-    def __init__(self, code_executor: object, event_emitter: object | None = None) -> None:
+    def __init__(
+        self,
+        code_executor: RiggingCodeExecutorProtocol,
+        event_emitter: RiggingEventEmitterProtocol | None = None,
+    ) -> None:
         self._code_executor = code_executor
         self._event_emitter = event_emitter
 
@@ -30,13 +38,26 @@ class RiggingDeformationExecutor(IRiggingDeformationProtocol):
     async def get_deformation_state(self, object_name: str) -> DeformationStateVO:
         code = build_get_deformation_state_code(object_name)
         result = await self._execute(str(code))
+        raw_mods = result.get("armature_modifiers", [])
+        raw_constraints = result.get("constraints", [])
+        raw_shape_keys = result.get("shape_keys", [])
         return DeformationStateVO(
             object_name=str(result.get("object_name", object_name)),
-            armature_modifiers=tuple(
-                dict(item) for item in result.get("armature_modifiers", []) if isinstance(item, Mapping)
+            armature_modifiers=(
+                tuple(dict(item) for item in raw_mods if isinstance(item, Mapping))
+                if isinstance(raw_mods, (list, tuple))
+                else ()
             ),
-            constraints=tuple(dict(item) for item in result.get("constraints", []) if isinstance(item, Mapping)),
-            shape_keys=tuple(dict(item) for item in result.get("shape_keys", []) if isinstance(item, Mapping)),
+            constraints=(
+                tuple(dict(item) for item in raw_constraints if isinstance(item, Mapping))
+                if isinstance(raw_constraints, (list, tuple))
+                else ()
+            ),
+            shape_keys=(
+                tuple(dict(item) for item in raw_shape_keys if isinstance(item, Mapping))
+                if isinstance(raw_shape_keys, (list, tuple))
+                else ()
+            ),
         )
 
     async def bind_armature_modifier(self, request: RiggingDeformationRequestVO) -> RiggingMutationVO:
@@ -58,7 +79,7 @@ class RiggingDeformationExecutor(IRiggingDeformationProtocol):
         return parse_rigging_gateway_result(raw)
 
     async def _emit_event(self, mutation: RiggingMutationVO) -> None:
-        if self._event_emitter is not None and hasattr(self._event_emitter, "emit"):
+        if self._event_emitter is not None:
             await self._event_emitter.emit(
                 RiggingDomainEvent(
                     event_name=RIGGING_DEFORMATION_UPDATED,

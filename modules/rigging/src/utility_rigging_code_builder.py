@@ -93,8 +93,8 @@ def parse_rigging_gateway_result(raw: object) -> Mapping[str, object]:
         return parsed
     if not isinstance(raw, Mapping):
         raise RuntimeError("Gateway returned a non-object rigging result")
-    if raw.get("executed") is False and raw.get("error"):
-        raise RuntimeError(str(raw["error"]))
+    if raw.get("executed") is False:
+        raise RuntimeError(str(raw.get("error") or "Gateway execution failed"))
     if "result" in raw and isinstance(raw["result"], str) and raw["result"].strip():
         parsed = json.loads(raw["result"])
         if not isinstance(parsed, Mapping):
@@ -412,7 +412,7 @@ def build_assign_bone_to_collection_code(request: RiggingBoneCollectionRequestVO
         request.collection_name, "collection_name", max_length=MAX_COLLECTION_NAME_LENGTH
     )
     raw_names = list(request.bone_names)
-    if request.bone_name:
+    if request.bone_name and request.bone_name not in raw_names:
         raw_names.append(request.bone_name)
     if not raw_names:
         raise ValueError("At least one bone_name or bone_names entry is required")

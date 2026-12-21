@@ -94,4 +94,4 @@ class RiggingOrchestrator(IRiggingAggregate):
 
     # ─── Block 3: Module Helpers ───
     def __repr__(self) -> str:
-        return "RiggingOrchestrator()"
+        return f"{self.__class__.__name__}()"

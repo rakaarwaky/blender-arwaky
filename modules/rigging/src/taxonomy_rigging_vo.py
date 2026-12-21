@@ -72,7 +72,6 @@ class RiggingPoseRequestVO:
     rotation_axis_angle: tuple[float, float, float, float] | list[float] | None = None
     scale: tuple[float, float, float] | list[float] | None = None
     rotation_mode: str | None = None
-    reset: bool = False
     pose_asset_name: str | None = None
     blend_factor: float = 1.0
 
@@ -101,6 +100,12 @@ class RiggingShapeKeyRequestVO:
     slider_min: float = 0.0
     slider_max: float = 1.0
 
+    def __post_init__(self) -> None:
+        if self.slider_min > self.slider_max:
+            raise ValueError("slider_min must be less than or equal to slider_max")
+        if not self.slider_min <= self.value <= self.slider_max:
+            raise ValueError("value must be within slider limits")
+
 
 @dataclass(frozen=True)
 class RiggingDeformationRequestVO:
@@ -113,15 +118,3 @@ class RiggingDeformationRequestVO:
     use_deform_preserve_volume: bool = False
     vertex_group: str | None = None
     invert_vertex_group: bool = False
-
-
-RiggingOperationRequest = (
-    RiggingArmatureRequestVO
-    | RiggingBoneCollectionRequestVO
-    | RiggingPoseRequestVO
-    | RiggingConstraintRequestVO
-    | RiggingShapeKeyRequestVO
-    | RiggingDeformationRequestVO
-)
-
-RiggingOperationResult = ArmatureStateVO | DeformationStateVO | RiggingMutationVO

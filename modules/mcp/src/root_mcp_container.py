@@ -119,11 +119,13 @@ class _McpRoutingAdapter:
         dispatcher: Any = None,
         config: Any = None,
         diagnostics: Any = None,
+        rigging: Any = None,
     ) -> None:
         self._schema = schema
         self._dispatcher = dispatcher
         self._config = config
         self._diagnostics = diagnostics
+        self._rigging = rigging
 
     async def route_tool_call(
         self,
@@ -132,12 +134,18 @@ class _McpRoutingAdapter:
         _tracking_id: RequestId | None = None,
     ) -> dict[str, Any]:
         if tool_name == "execute_command":
-            action = payload.get("action", "")
+            action = str(payload.get("action", ""))
             args = payload.get("args", {})
+            params = args if isinstance(args, dict) else {}
+            if self._rigging is not None:
+                from modules.cli.src.utility_cli_rigging import dispatch_rigging_action_async, is_rigging_action
+
+                if is_rigging_action(action):
+                    return await dispatch_rigging_action_async(self._rigging, action, params)
             if self._dispatcher is not None:
                 request = ActionCommandVO(
-                    action_name=str(action),
-                    parameters=args if isinstance(args, dict) else {},
+                    action_name=action,
+                    parameters=params,
                 )
                 return self._dispatcher.execute_action(request)
             raise RuntimeError("Dispatcher aggregate not configured — check container wiring")
@@ -295,7 +303,7 @@ class McpContainer:
 
         catalog_version = schema.catalog_version()
         self._schema = schema
-        self._routing = _McpRoutingAdapter(schema=schema, dispatcher=dispatcher, config=config)
+        self._routing = _McpRoutingAdapter(schema=schema, dispatcher=dispatcher, config=config, rigging=rigging)
         self._response = _McpResponseAdapter(catalog_version=catalog_version, redaction_policy=redact_text)
         self._asset = asset
         self._rigging = rigging

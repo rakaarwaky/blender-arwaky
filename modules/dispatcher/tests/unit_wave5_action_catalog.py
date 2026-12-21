@@ -51,4 +51,7 @@ def test_wave5_constraints_and_shape_keys_have_bounded_contracts() -> None:
     shape_key = rigging["configure_shape_key"]["parameters"]
     assert shape_key["object_name"]["required"] is True  # nosec B101
     assert shape_key["shape_key_name"]["required"] is True  # nosec B101
-    assert shape_key["enabled"]["required"] is True  # nosec B101
+    assert shape_key["enabled"]["required"] is False  # nosec B101
+    assert shape_key["enabled"]["default"] is True  # nosec B101
+    assert constraint["enabled"]["required"] is False  # nosec B101
+    assert constraint["enabled"]["default"] is True  # nosec B101

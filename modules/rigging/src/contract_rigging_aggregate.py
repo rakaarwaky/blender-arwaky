@@ -21,17 +21,9 @@ from .contract_rigging_protocol import (
     IRiggingPoseProtocol,
     IRiggingShapeKeyProtocol,
 )
-from .taxonomy_rigging_vo import (
-    ArmatureStateVO,
-    DeformationStateVO,
-    RiggingArmatureRequestVO,
-    RiggingBoneCollectionRequestVO,
-    RiggingConstraintRequestVO,
-    RiggingDeformationRequestVO,
-    RiggingMutationVO,
-    RiggingPoseRequestVO,
-    RiggingShapeKeyRequestVO,
-)
+from .taxonomy_rigging_vo import ArmatureStateVO, DeformationStateVO, RiggingMutationVO
+
+RiggingAggregateResult = ArmatureStateVO | DeformationStateVO | RiggingMutationVO
 
 
 class IRiggingAggregate(
@@ -43,14 +35,3 @@ class IRiggingAggregate(
     IRiggingDeformationProtocol,
 ):
     """Facade for rigging feature behavior across all six subsystems."""
-
-
-RiggingArmatureRequest = RiggingArmatureRequestVO
-RiggingBoneCollectionRequest = RiggingBoneCollectionRequestVO
-RiggingConstraintRequest = RiggingConstraintRequestVO
-RiggingDeformationRequest = RiggingDeformationRequestVO
-RiggingPoseRequest = RiggingPoseRequestVO
-RiggingShapeKeyRequest = RiggingShapeKeyRequestVO
-RiggingArmatureResult = ArmatureStateVO
-RiggingDeformationResult = DeformationStateVO
-RiggingMutationResult = RiggingMutationVO
