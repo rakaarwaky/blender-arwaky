@@ -10,8 +10,8 @@ FR-Physics-007: particle systems & boids
 FR-Physics-008: dynamic paint canvas & brush
 FR-Physics-009: physics baking, cache & timeline sync
 
-Agent implements this aggregate.
-Surface layers depend on this facade."""
+Coordinates the 9 subsystem executors under the IPhysicsAggregate facade."""
+# ─── Block 1: Module Declaration ───
 
 from __future__ import annotations
 
@@ -36,8 +36,6 @@ from modules.physics.src.taxonomy_physics_vo import (
     SimulationMutationVO,
     SimulationStateVO,
 )
-
-# ─── Block 1: Module Declaration ───
 
 
 class PhysicsOrchestrator(IPhysicsAggregate):

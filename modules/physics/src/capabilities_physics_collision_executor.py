@@ -3,10 +3,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from typing import Any
-
-from modules.physics.src.contract_physics_protocol import IPhysicsCollisionProtocol
+from modules.physics.src.contract_physics_protocol import IGatewayCodeExecutor, IPhysicsCollisionProtocol
 from modules.physics.src.taxonomy_physics_constant import (
     MAX_CLOTH_FRICTION,
     MAX_COLLISION_THICKNESS,
@@ -16,6 +13,11 @@ from modules.physics.src.taxonomy_physics_vo import (
     PhysicsCollisionRequestVO,
     PhysicsCollisionStateVO,
     PhysicsMutationVO,
+)
+from modules.physics.src.utility_physics_executor_helper import (
+    execute_gateway_code,
+    non_empty_str,
+    require_finite_float,
 )
 from modules.physics.src.utility_physics_rigid_cloth_builder import (
     build_collision_configure_code,
@@ -28,12 +30,12 @@ class PhysicsCollisionExecutor(IPhysicsCollisionProtocol):
 
     # ─── Block 2: Module Contract ───
 
-    def __init__(self, code_executor: Any) -> None:
+    def __init__(self, code_executor: IGatewayCodeExecutor) -> None:
         self._code_executor = code_executor
 
     async def get_collision_state(self, object_name: str) -> PhysicsCollisionStateVO:
         request = PhysicsCollisionRequestVO(object_name=str(object_name))
-        result = await self._execute(build_collision_state_code(request))
+        result = await execute_gateway_code(self._code_executor, build_collision_state_code(request))
         return PhysicsCollisionStateVO(
             object_name=str(result.get("object_name", object_name)),
             collision_enabled=bool(result.get("collision_enabled", False)),
@@ -66,38 +68,32 @@ class PhysicsCollisionExecutor(IPhysicsCollisionProtocol):
         use_culling: bool = True,
         use_normal: bool = False,
     ) -> PhysicsMutationVO:
-        t_outer = float(thickness_outer)
-        t_inner = float(thickness_inner)
+        t_outer = require_finite_float(thickness_outer, "thickness_outer")
+        t_inner = require_finite_float(thickness_inner, "thickness_inner")
         if not MIN_COLLISION_THICKNESS <= t_outer <= MAX_COLLISION_THICKNESS:
             raise ValueError(f"thickness_outer must be between {MIN_COLLISION_THICKNESS} and {MAX_COLLISION_THICKNESS}")
         if not MIN_COLLISION_THICKNESS <= t_inner <= MAX_COLLISION_THICKNESS:
             raise ValueError(f"thickness_inner must be between {MIN_COLLISION_THICKNESS} and {MAX_COLLISION_THICKNESS}")
-        friction = float(cloth_friction)
+        friction = require_finite_float(cloth_friction, "cloth_friction")
         if not 0.0 <= friction <= MAX_CLOTH_FRICTION:
             raise ValueError(f"cloth_friction must be between 0.0 and {MAX_CLOTH_FRICTION}")
         request = PhysicsCollisionRequestVO(
             object_name=str(object_name),
             enabled=bool(enabled),
-            damping=float(damping),
+            damping=require_finite_float(damping, "damping"),
             thickness_outer=t_outer,
             thickness_inner=t_inner,
-            cloth_friction=float(cloth_friction),
-            absorption=float(absorption),
+            cloth_friction=friction,
+            absorption=require_finite_float(absorption, "absorption"),
             use_culling=bool(use_culling),
             use_normal=bool(use_normal),
         )
-        result = await self._execute(build_collision_configure_code(request))
+        result = await execute_gateway_code(self._code_executor, build_collision_configure_code(request))
         return PhysicsMutationVO(
-            object_name=str(result.get("object_name")) if result.get("object_name") else None,
+            object_name=non_empty_str(result.get("object_name")),
             changed=bool(result.get("changed", False)),
             operation=str(result.get("operation", "configure_collision")),
             message=str(result.get("message", "")),
         )
 
     # ─── Block 3: Module Helpers ───
-
-    async def _execute(self, code: str) -> Mapping[str, Any]:
-        result = await self._code_executor.execute_blender_code(code)
-        if not isinstance(result, Mapping):
-            raise RuntimeError("Gateway returned a non-object physics result")
-        return result

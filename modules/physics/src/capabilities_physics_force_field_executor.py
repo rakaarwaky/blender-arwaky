@@ -3,18 +3,22 @@
 
 from __future__ import annotations
 
-import math
-from collections.abc import Mapping
-from typing import Any
-
-from modules.physics.src.contract_physics_protocol import IPhysicsForceFieldProtocol
+from modules.physics.src.contract_physics_protocol import IGatewayCodeExecutor, IPhysicsForceFieldProtocol
 from modules.physics.src.taxonomy_physics_constant import (
     ALLOWED_FORCE_FIELD_TYPES,
+    MAX_FORCE_NOISE,
+    MAX_FORCE_STRENGTH,
+    MIN_FORCE_STRENGTH,
 )
 from modules.physics.src.taxonomy_physics_vo import (
     PhysicsForceFieldRequestVO,
     SimulationMutationVO,
     SimulationStateVO,
+)
+from modules.physics.src.utility_physics_executor_helper import (
+    execute_gateway_code,
+    non_empty_str,
+    require_finite_float,
 )
 from modules.physics.src.utility_physics_rigid_cloth_builder import (
     build_force_field_configure_code,
@@ -27,18 +31,18 @@ class PhysicsForceFieldExecutor(IPhysicsForceFieldProtocol):
 
     # ─── Block 2: Module Contract ───
 
-    def __init__(self, code_executor: Any) -> None:
+    def __init__(self, code_executor: IGatewayCodeExecutor) -> None:
         self._code_executor = code_executor
 
     async def get_force_field_state(self, object_name: str) -> SimulationStateVO:
         request = PhysicsForceFieldRequestVO(object_name=str(object_name))
-        result = await self._execute(build_force_field_state_code(request))
+        result = await execute_gateway_code(self._code_executor, build_force_field_state_code(request))
         return SimulationStateVO(
             object_name=str(result.get("object_name", object_name)),
             particle_system_count=0,
             particle_systems=(),
             force_field_enabled=bool(result.get("force_field_enabled", False)),
-            force_field_type=str(result["force_field_type"]) if result.get("force_field_type") else None,
+            force_field_type=non_empty_str(result.get("force_field_type")),
             force_field_strength=float(result["force_field_strength"])
             if result.get("force_field_strength") is not None
             else None,
@@ -62,35 +66,34 @@ class PhysicsForceFieldExecutor(IPhysicsForceFieldProtocol):
         normalized_type = str(field_type).upper()
         if normalized_type not in ALLOWED_FORCE_FIELD_TYPES:
             raise ValueError(f"Unsupported force field type: {normalized_type}")
-        normalized_strength = float(strength)
-        if not math.isfinite(normalized_strength) or not -1.0e6 <= normalized_strength <= 1.0e6:
-            raise ValueError("strength must be between -1000000 and 1000000")
-        normalized_noise = float(noise)
-        if not math.isfinite(normalized_noise) or not 0.0 <= normalized_noise <= 1.0e6:
-            raise ValueError("noise must be between 0.0 and 1000000")
+        normalized_strength = require_finite_float(strength, "strength")
+        if not MIN_FORCE_STRENGTH <= normalized_strength <= MAX_FORCE_STRENGTH:
+            raise ValueError(f"strength must be between {MIN_FORCE_STRENGTH} and {MAX_FORCE_STRENGTH}")
+        normalized_noise = require_finite_float(noise, "noise")
+        if not 0.0 <= normalized_noise <= MAX_FORCE_NOISE:
+            raise ValueError(f"noise must be between 0.0 and {MAX_FORCE_NOISE}")
+        norm_flow = require_finite_float(flow, "flow")
+        norm_d_min = require_finite_float(distance_min, "distance_min")
+        norm_d_max = require_finite_float(distance_max, "distance_max")
+        if norm_d_min < 0.0 or norm_d_max < 0.0:
+            raise ValueError("distance_min and distance_max must be non-negative")
         request = PhysicsForceFieldRequestVO(
             object_name=str(object_name),
             enabled=bool(enabled),
             field_type=normalized_type,
             strength=normalized_strength,
             noise=normalized_noise,
-            flow=float(flow),
-            distance_min=float(distance_min),
-            distance_max=float(distance_max),
+            flow=norm_flow,
+            distance_min=norm_d_min,
+            distance_max=norm_d_max,
         )
-        result = await self._execute(build_force_field_configure_code(request))
+        result = await execute_gateway_code(self._code_executor, build_force_field_configure_code(request))
         return SimulationMutationVO(
-            object_name=str(result.get("object_name")) if result.get("object_name") else None,
+            object_name=non_empty_str(result.get("object_name")),
             changed=bool(result.get("changed", False)),
             operation=str(result.get("operation", "configure_force_field")),
-            force_field_type=str(result["force_field_type"]) if result.get("force_field_type") else None,
+            force_field_type=non_empty_str(result.get("force_field_type")),
             message=str(result.get("message", "")),
         )
 
     # ─── Block 3: Module Helpers ───
-
-    async def _execute(self, code: str) -> Mapping[str, Any]:
-        result = await self._code_executor.execute_blender_code(code)
-        if not isinstance(result, Mapping):
-            raise RuntimeError("Gateway returned a non-object physics result")
-        return result

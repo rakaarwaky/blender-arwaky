@@ -3,10 +3,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from typing import Any
-
-from modules.physics.src.contract_physics_protocol import IPhysicsDynamicPaintProtocol
+from modules.physics.src.contract_physics_protocol import IGatewayCodeExecutor, IPhysicsDynamicPaintProtocol
 from modules.physics.src.taxonomy_physics_constant import (
     ALLOWED_DYNAMIC_PAINT_FORMATS,
     ALLOWED_DYNAMIC_PAINT_SURFACE_TYPES,
@@ -16,6 +13,11 @@ from modules.physics.src.taxonomy_physics_constant import (
 from modules.physics.src.taxonomy_physics_vo import (
     PhysicsDynamicPaintRequestVO,
     PhysicsMutationVO,
+)
+from modules.physics.src.utility_physics_executor_helper import (
+    execute_gateway_code,
+    non_empty_str,
+    require_finite_float,
 )
 from modules.physics.src.utility_physics_sim_cache_builder import (
     build_dynamic_paint_bake_code,
@@ -29,7 +31,7 @@ class PhysicsDynamicPaintExecutor(IPhysicsDynamicPaintProtocol):
 
     # ─── Block 2: Module Contract ───
 
-    def __init__(self, code_executor: Any) -> None:
+    def __init__(self, code_executor: IGatewayCodeExecutor) -> None:
         self._code_executor = code_executor
 
     async def configure_dynamic_paint_canvas(
@@ -62,9 +64,9 @@ class PhysicsDynamicPaintExecutor(IPhysicsDynamicPaintProtocol):
             frame_start=f_start,
             frame_end=f_end,
         )
-        result = await self._execute(build_dynamic_paint_canvas_code(request))
+        result = await execute_gateway_code(self._code_executor, build_dynamic_paint_canvas_code(request))
         return PhysicsMutationVO(
-            object_name=str(result.get("object_name")) if result.get("object_name") else None,
+            object_name=non_empty_str(result.get("object_name")),
             changed=bool(result.get("changed", False)),
             operation=str(result.get("operation", "configure_dynamic_paint_canvas")),
             message=str(result.get("message", "")),
@@ -77,10 +79,10 @@ class PhysicsDynamicPaintExecutor(IPhysicsDynamicPaintProtocol):
         paint_alpha: float = 1.0,
         paint_distance: float = 0.5,
     ) -> PhysicsMutationVO:
-        alpha = float(paint_alpha)
+        alpha = require_finite_float(paint_alpha, "paint_alpha")
         if not 0.0 <= alpha <= 1.0:
             raise ValueError("paint_alpha must be between 0.0 and 1.0")
-        distance = float(paint_distance)
+        distance = require_finite_float(paint_distance, "paint_distance")
         if distance < 0.0:
             raise ValueError("paint_distance must be non-negative")
         request = PhysicsDynamicPaintRequestVO(
@@ -90,9 +92,9 @@ class PhysicsDynamicPaintExecutor(IPhysicsDynamicPaintProtocol):
             paint_alpha=alpha,
             paint_distance=distance,
         )
-        result = await self._execute(build_dynamic_paint_brush_code(request))
+        result = await execute_gateway_code(self._code_executor, build_dynamic_paint_brush_code(request))
         return PhysicsMutationVO(
-            object_name=str(result.get("object_name")) if result.get("object_name") else None,
+            object_name=non_empty_str(result.get("object_name")),
             changed=bool(result.get("changed", False)),
             operation=str(result.get("operation", "configure_dynamic_paint_brush")),
             message=str(result.get("message", "")),
@@ -115,9 +117,9 @@ class PhysicsDynamicPaintExecutor(IPhysicsDynamicPaintProtocol):
             frame_start=f_start,
             frame_end=f_end,
         )
-        result = await self._execute(build_dynamic_paint_bake_code(request))
+        result = await execute_gateway_code(self._code_executor, build_dynamic_paint_bake_code(request))
         return PhysicsMutationVO(
-            object_name=str(result.get("object_name")) if result.get("object_name") else None,
+            object_name=non_empty_str(result.get("object_name")),
             changed=bool(result.get("changed", True)),
             operation=str(result.get("operation", "bake_dynamic_paint")),
             frame_start=f_start,
@@ -126,9 +128,3 @@ class PhysicsDynamicPaintExecutor(IPhysicsDynamicPaintProtocol):
         )
 
     # ─── Block 3: Module Helpers ───
-
-    async def _execute(self, code: str) -> Mapping[str, Any]:
-        result = await self._code_executor.execute_blender_code(code)
-        if not isinstance(result, Mapping):
-            raise RuntimeError("Gateway returned a non-object physics result")
-        return result

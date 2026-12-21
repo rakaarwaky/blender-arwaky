@@ -14,12 +14,23 @@ from modules.physics.src.taxonomy_physics_vo import (
 # --- Fluid ---
 
 
+_FLUID_BAKE_OPERATOR_MAP: dict[str, str] = {
+    "bake_all": "bake_all",
+    "bake_data": "bake_data",
+    "bake_mesh": "bake_mesh",
+    "bake_noise": "bake_noise",
+    "bake_particles": "bake_particles",
+    "free_all": "free_all",
+    "pause_bake": "pause_bake",
+}
+
+
 def build_fluid_domain_code(request: PhysicsFluidRequestVO) -> str:
     code = """
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 if obj.type != "MESH":
     raise ValueError("Fluid domain requires a mesh object")
 modifier = next((m for m in obj.modifiers if m.type == "FLUID"), None)
@@ -73,7 +84,7 @@ def build_fluid_flow_code(request: PhysicsFluidRequestVO) -> str:
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 if obj.type != "MESH":
     raise ValueError("Fluid flow requires a mesh object")
 modifier = next((m for m in obj.modifiers if m.type == "FLUID"), None)
@@ -86,8 +97,6 @@ if flow is None:
     raise RuntimeError("Blender did not initialize fluid flow settings")
 flow.flow_type = __FLOW_TYPE__
 flow.flow_behavior = __FLOW_BEHAVIOR__
-if __RESOLUTION__ > 0:
-    flow.resolution_max = __RESOLUTION__
 result = {
     "object_name": obj.name,
     "changed": True,
@@ -100,7 +109,6 @@ result = {
         ("__OBJECT_NAME__", request.object_name),
         ("__FLOW_TYPE__", request.flow_type),
         ("__FLOW_BEHAVIOR__", request.flow_behavior),
-        ("__RESOLUTION__", request.resolution),
     ]:
         code = code.replace(token, json.dumps(value))
     return code
@@ -111,7 +119,7 @@ def build_fluid_effector_code(request: PhysicsFluidRequestVO) -> str:
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 if obj.type != "MESH":
     raise ValueError("Fluid effector requires a mesh object")
 modifier = next((m for m in obj.modifiers if m.type == "FLUID"), None)
@@ -141,17 +149,20 @@ result = {
 
 def build_fluid_bake_code(request: PhysicsFluidRequestVO) -> str:
     bake_target = request.bake_target
+    op_name = _FLUID_BAKE_OPERATOR_MAP.get(bake_target)
+    if op_name is None:
+        raise ValueError(f"Unsupported fluid bake target: {bake_target}")
     obj_literal = json.dumps(str(request.object_name))
     code = f"""
 import bpy
 obj = bpy.data.objects.get({obj_literal})
 if obj is None:
-    raise ValueError(f"Object not found: {{{obj_literal}}}")
+    raise ValueError("Object not found: " + {obj_literal})
 modifier = next((m for m in obj.modifiers if m.type == "FLUID"), None)
 if modifier is None:
     raise ValueError("Fluid bake requires a fluid modifier")
 bpy.context.view_layer.objects.active = obj
-getattr(bpy.ops.fluid, {json.dumps(bake_target)})()
+bpy.ops.fluid.{op_name}()
 result = {{
     "object_name": obj.name,
     "changed": True,
@@ -171,7 +182,7 @@ def build_simulation_state_code(object_name: str) -> str:
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {__OBJECT_NAME__}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 particles = []
 for particle_system in list(obj.particle_systems)[:16]:
     settings = particle_system.settings
@@ -209,7 +220,7 @@ def build_particle_configure_code(request: PhysicsParticleRequestVO) -> str:
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 if obj.type != "MESH":
     raise ValueError("Particle systems require a mesh object")
 changed = False
@@ -277,7 +288,7 @@ def build_boid_rules_code(request: PhysicsParticleRequestVO) -> str:
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 particle_system = next(iter(obj.particle_systems), None)
 if particle_system is None:
     raise ValueError("Boid rules require an existing particle system")
@@ -287,15 +298,27 @@ if settings.physics_type != "BOIDS":
 boid_settings = settings.boid_settings
 if boid_settings is None:
     raise ValueError("Boid settings are not available")
+if not boid_settings.states:
+    raise ValueError("Boid settings have no active state")
+state = boid_settings.active_boid_state or boid_settings.states[0]
+allowed_rules = {"GOAL", "AVOID", "AVOID_COLLISION", "FOLLOW_LEADER", "AVERAGE_SPEED", "FIGHT"}
 rules = __BOID_RULES__
+existing_types = {r.type for r in state.rules}
+changed = False
 for rule_type in rules:
-    boid_settings.enable_rule = True
-    rule = getattr(boid_settings, "boid_rule_" + rule_type.lower(), None)
-    if rule is not None:
-        rule.enabled = True
+    if rule_type not in allowed_rules:
+        raise ValueError(f"Unsupported boid rule type: {rule_type}")
+    if rule_type not in existing_types:
+        if hasattr(state.rules, "new"):
+            state.rules.new(type=rule_type)
+        else:
+            bpy.context.view_layer.objects.active = obj
+            bpy.ops.boid.rule_add(type=rule_type)
+        existing_types.add(rule_type)
+        changed = True
 result = {
     "object_name": obj.name,
-    "changed": True,
+    "changed": changed,
     "operation": "configure_boid_rules",
     "particle_system_name": particle_system.name,
     "message": "Boid rules configured"
@@ -317,7 +340,7 @@ def build_dynamic_paint_canvas_code(request: PhysicsDynamicPaintRequestVO) -> st
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 if obj.type != "MESH":
     raise ValueError("Dynamic paint canvas requires a mesh object")
 paint = next((m for m in obj.modifiers if m.type == "DYNAMIC_PAINT"), None)
@@ -326,11 +349,30 @@ if __ENABLED__:
     if paint is None:
         paint = obj.modifiers.new(name="DynamicPaint", type="DYNAMIC_PAINT")
         changed = True
-    settings = paint.settings
-    settings.role = "CANVAS"
-    settings.surface_type = __SURFACE_TYPE__
-    settings.paint_alpha = __PAINT_ALPHA__
-    settings.paint_distance = __PAINT_DISTANCE__
+    if paint.ui_type != "CANVAS":
+        paint.ui_type = "CANVAS"
+        changed = True
+    if paint.canvas_settings is None:
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.dpaint.type_toggle(type="CANVAS")
+        changed = True
+    surfaces = paint.canvas_settings.canvas_surfaces
+    if len(surfaces) == 0:
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.dpaint.surface_slot_add()
+        changed = True
+    surface = surfaces.active or surfaces[0]
+    if (
+        surface.surface_type != __SURFACE_TYPE__
+        or surface.surface_format != __SURFACE_FORMAT__
+        or surface.frame_start != __FRAME_START__
+        or surface.frame_end != __FRAME_END__
+    ):
+        changed = True
+    surface.surface_type = __SURFACE_TYPE__
+    surface.surface_format = __SURFACE_FORMAT__
+    surface.frame_start = __FRAME_START__
+    surface.frame_end = __FRAME_END__
     result = {
         "object_name": obj.name,
         "changed": changed,
@@ -352,8 +394,9 @@ else:
         ("__OBJECT_NAME__", request.object_name),
         ("__ENABLED__", request.enabled),
         ("__SURFACE_TYPE__", request.surface_type),
-        ("__PAINT_ALPHA__", request.paint_alpha),
-        ("__PAINT_DISTANCE__", request.paint_distance),
+        ("__SURFACE_FORMAT__", request.surface_format),
+        ("__FRAME_START__", request.frame_start),
+        ("__FRAME_END__", request.frame_end),
     ]:
         code = code.replace(token, json.dumps(value))
     return code
@@ -364,7 +407,7 @@ def build_dynamic_paint_brush_code(request: PhysicsDynamicPaintRequestVO) -> str
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 if obj.type != "MESH":
     raise ValueError("Dynamic paint brush requires a mesh object")
 paint = next((m for m in obj.modifiers if m.type == "DYNAMIC_PAINT"), None)
@@ -373,10 +416,18 @@ if __ENABLED__:
     if paint is None:
         paint = obj.modifiers.new(name="DynamicPaint", type="DYNAMIC_PAINT")
         changed = True
-    settings = paint.settings
-    settings.role = "BRUSH"
-    settings.paint_alpha = __PAINT_ALPHA__
-    settings.paint_distance = __PAINT_DISTANCE__
+    if paint.ui_type != "BRUSH":
+        paint.ui_type = "BRUSH"
+        changed = True
+    if paint.brush_settings is None:
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.dpaint.type_toggle(type="BRUSH")
+        changed = True
+    brush = paint.brush_settings
+    if brush.paint_alpha != __PAINT_ALPHA__ or brush.paint_distance != __PAINT_DISTANCE__:
+        changed = True
+    brush.paint_alpha = __PAINT_ALPHA__
+    brush.paint_distance = __PAINT_DISTANCE__
     result = {
         "object_name": obj.name,
         "changed": changed,
@@ -412,11 +463,11 @@ def build_dynamic_paint_bake_code(request: PhysicsDynamicPaintRequestVO) -> str:
 import bpy
 obj = bpy.data.objects.get({obj_literal})
 if obj is None:
-    raise ValueError(f"Object not found: {{{obj_literal}}}")
+    raise ValueError("Object not found: " + {obj_literal})
 paint = next((m for m in obj.modifiers if m.type == "DYNAMIC_PAINT"), None)
 if paint is None:
     raise ValueError("Dynamic paint bake requires a canvas modifier")
-if paint.settings.role != "CANVAS":
+if paint.ui_type != "CANVAS" or paint.canvas_settings is None:
     raise ValueError("Dynamic paint bake requires a canvas role")
 bpy.context.view_layer.objects.active = obj
 bpy.ops.dpaint.bake(bake=True, frame_start={start}, frame_end={end})
@@ -472,26 +523,27 @@ def build_cache_bake_code(request: PhysicsCacheRequestVO) -> str:
     target_object = request.object_name
     target_modifier = request.modifier_name
     if target_object and target_modifier:
-        target_clause = f"""
-target_obj = bpy.data.objects.get({json.dumps(target_object)})
-if target_obj is None:
-    raise ValueError("Target object not found")
-target_mod = next((m for m in target_obj.modifiers if m.name == {json.dumps(target_modifier)}), None)
-if target_mod is None:
-    raise ValueError("Target modifier not found")
-"""
+        target_clause = (
+            f"target_obj = bpy.data.objects.get({json.dumps(target_object)})\n"
+            f"if target_obj is None:\n"
+            f'    raise ValueError("Target object not found")\n'
+            f"target_mod = next((m for m in target_obj.modifiers if m.name == {json.dumps(target_modifier)}), None)\n"
+            f"if target_mod is None:\n"
+            f'    raise ValueError("Target modifier not found")'
+        )
     else:
         target_clause = "target_obj = None\ntarget_mod = None"
     code = f"""
 import bpy
 scene = bpy.context.scene
+{target_clause}
 previous = (scene.frame_start, scene.frame_end)
 try:
     scene.frame_start = {start}
     scene.frame_end = {end}
-    {target_clause}
     if target_obj is not None:
-        bpy.ops.ptcache.bake(target_mod.point_cache, bake=True)
+        with bpy.context.temp_override(point_cache=target_mod.point_cache):
+            bpy.ops.ptcache.bake(bake=True)
     else:
         bpy.ops.ptcache.bake_all(bake=True)
     result = {{
@@ -508,8 +560,52 @@ finally:
     return code
 
 
-def build_cache_clear_code() -> str:
-    code = """
+def build_cache_clear_code(request: PhysicsCacheRequestVO | None = None) -> str:
+    target_object = request.object_name if request is not None else None
+    target_modifier = request.modifier_name if request is not None else None
+    if target_object and target_modifier:
+        code = f"""
+import bpy
+target_obj = bpy.data.objects.get({json.dumps(target_object)})
+if target_obj is None:
+    raise ValueError("Object not found: " + {json.dumps(target_object)})
+target_mod = next((m for m in target_obj.modifiers if m.name == {json.dumps(target_modifier)}), None)
+if target_mod is None:
+    raise ValueError("Target modifier not found: " + {json.dumps(target_modifier)})
+point_cache = getattr(target_mod, "point_cache", None)
+if point_cache is None:
+    raise ValueError("Modifier has no point cache: " + {json.dumps(target_modifier)})
+with bpy.context.temp_override(point_cache=point_cache):
+    bpy.ops.ptcache.free_bake()
+result = {{
+    "object_name": target_obj.name,
+    "changed": True,
+    "operation": "clear_physics_bake",
+    "message": "Physics bake cleared for modifier"
+}}
+""".strip()
+    elif target_object:
+        code = f"""
+import bpy
+target_obj = bpy.data.objects.get({json.dumps(target_object)})
+if target_obj is None:
+    raise ValueError("Object not found: " + {json.dumps(target_object)})
+cleared = False
+for mod in target_obj.modifiers:
+    point_cache = getattr(mod, "point_cache", None)
+    if point_cache is not None:
+        with bpy.context.temp_override(point_cache=point_cache):
+            bpy.ops.ptcache.free_bake()
+        cleared = True
+result = {{
+    "object_name": target_obj.name,
+    "changed": cleared,
+    "operation": "clear_physics_bake",
+    "message": "Physics bake cleared for object" if cleared else "No point caches found on object"
+}}
+""".strip()
+    else:
+        code = """
 import bpy
 bpy.ops.ptcache.free_bake_all()
 result = {

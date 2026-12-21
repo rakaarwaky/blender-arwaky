@@ -3,11 +3,9 @@
 
 from __future__ import annotations
 
-import math
 from collections.abc import Mapping
-from typing import Any
 
-from modules.physics.src.contract_physics_protocol import IPhysicsParticlesProtocol
+from modules.physics.src.contract_physics_protocol import IGatewayCodeExecutor, IPhysicsParticlesProtocol
 from modules.physics.src.taxonomy_physics_constant import (
     ALLOWED_BOID_RULE_TYPES,
     ALLOWED_PARTICLE_PHYSICS_TYPES,
@@ -24,6 +22,11 @@ from modules.physics.src.taxonomy_physics_vo import (
     SimulationMutationVO,
     SimulationStateVO,
 )
+from modules.physics.src.utility_physics_executor_helper import (
+    execute_gateway_code,
+    non_empty_str,
+    require_finite_float,
+)
 from modules.physics.src.utility_physics_sim_cache_builder import (
     build_boid_rules_code,
     build_particle_configure_code,
@@ -36,25 +39,25 @@ class PhysicsParticlesExecutor(IPhysicsParticlesProtocol):
 
     # ─── Block 2: Module Contract ───
 
-    def __init__(self, code_executor: Any) -> None:
+    def __init__(self, code_executor: IGatewayCodeExecutor) -> None:
         self._code_executor = code_executor
 
     async def get_simulation_state(self, object_name: str) -> SimulationStateVO:
-        result = await self._execute(build_simulation_state_code(str(object_name)))
+        result = await execute_gateway_code(self._code_executor, build_simulation_state_code(str(object_name)))
         particles = tuple(dict(item) for item in result.get("particle_systems", []) if isinstance(item, Mapping))
         return SimulationStateVO(
             object_name=str(result.get("object_name", object_name)),
             particle_system_count=len(particles),
             particle_systems=particles,
             force_field_enabled=bool(result.get("force_field_enabled", False)),
-            force_field_type=str(result["force_field_type"]) if result.get("force_field_type") else None,
+            force_field_type=non_empty_str(result.get("force_field_type")),
             force_field_strength=float(result["force_field_strength"])
             if result.get("force_field_strength") is not None
             else None,
             fluid_domain_enabled=bool(result.get("fluid_domain_enabled", False)),
-            fluid_domain_type=str(result["fluid_domain_type"]) if result.get("fluid_domain_type") else None,
+            fluid_domain_type=non_empty_str(result.get("fluid_domain_type")),
             fluid_resolution=int(result["fluid_resolution"]) if result.get("fluid_resolution") is not None else None,
-            fluid_cache_type=str(result["fluid_cache_type"]) if result.get("fluid_cache_type") else None,
+            fluid_cache_type=non_empty_str(result.get("fluid_cache_type")),
         )
 
     async def configure_particle_system(
@@ -77,11 +80,8 @@ class PhysicsParticlesExecutor(IPhysicsParticlesProtocol):
             raise ValueError(f"frame must be between {MIN_FRAME} and {MAX_FRAME}")
         if f_end <= f_start:
             raise ValueError("frame_end must be greater than frame_start")
-        normalized_lifetime = float(lifetime)
-        if (
-            not math.isfinite(normalized_lifetime)
-            or not MIN_PARTICLE_LIFETIME <= normalized_lifetime <= MAX_PARTICLE_LIFETIME
-        ):
+        normalized_lifetime = require_finite_float(lifetime, "lifetime")
+        if not MIN_PARTICLE_LIFETIME <= normalized_lifetime <= MAX_PARTICLE_LIFETIME:
             raise ValueError(f"lifetime must be between {MIN_PARTICLE_LIFETIME} and {MAX_PARTICLE_LIFETIME}")
         normalized_physics = str(physics_type).upper()
         if normalized_physics not in ALLOWED_PARTICLE_PHYSICS_TYPES:
@@ -99,12 +99,12 @@ class PhysicsParticlesExecutor(IPhysicsParticlesProtocol):
             lifetime=normalized_lifetime,
             physics_type=normalized_physics,
         )
-        result = await self._execute(build_particle_configure_code(request))
+        result = await execute_gateway_code(self._code_executor, build_particle_configure_code(request))
         return SimulationMutationVO(
-            object_name=str(result.get("object_name")) if result.get("object_name") else None,
+            object_name=non_empty_str(result.get("object_name")),
             changed=bool(result.get("changed", False)),
             operation=str(result.get("operation", "configure_particle_system")),
-            particle_system_name=str(result["particle_system_name"]) if result.get("particle_system_name") else None,
+            particle_system_name=non_empty_str(result.get("particle_system_name")),
             message=str(result.get("message", "")),
         )
 
@@ -125,19 +125,13 @@ class PhysicsParticlesExecutor(IPhysicsParticlesProtocol):
             object_name=str(object_name),
             boid_rules=tuple(normalized_rules),
         )
-        result = await self._execute(build_boid_rules_code(request))
+        result = await execute_gateway_code(self._code_executor, build_boid_rules_code(request))
         return SimulationMutationVO(
-            object_name=str(result.get("object_name")) if result.get("object_name") else None,
+            object_name=non_empty_str(result.get("object_name")),
             changed=bool(result.get("changed", True)),
             operation=str(result.get("operation", "configure_boid_rules")),
-            particle_system_name=str(result["particle_system_name"]) if result.get("particle_system_name") else None,
+            particle_system_name=non_empty_str(result.get("particle_system_name")),
             message=str(result.get("message", "")),
         )
 
     # ─── Block 3: Module Helpers ───
-
-    async def _execute(self, code: str) -> Mapping[str, Any]:
-        result = await self._code_executor.execute_blender_code(code)
-        if not isinstance(result, Mapping):
-            raise RuntimeError("Gateway returned a non-object physics result")
-        return result

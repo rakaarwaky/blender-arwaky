@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from typing import Protocol, runtime_checkable
 
 from modules.physics.src.taxonomy_physics_vo import (
     PhysicsCollisionStateVO,
@@ -15,11 +16,20 @@ from modules.physics.src.taxonomy_physics_vo import (
 )
 
 
+@runtime_checkable
+class IGatewayCodeExecutor(Protocol):
+    """Protocol for Blender code execution gateways."""
+
+    async def execute_blender_code(self, code: str) -> object: ...
+
+
 class IPhysicsRigidBodyProtocol(ABC):
     """FR-Physics-001: Rigid Body Dynamics & Constraints."""
 
     @abstractmethod
-    async def get_state(self, object_name: str) -> PhysicsStateVO: ...
+    async def get_state(self, object_name: str) -> PhysicsStateVO:
+        """Backward-compatible alias for get_rigid_body_state(object_name)."""
+        ...
 
     @abstractmethod
     async def get_rigid_body_state(self, object_name: str) -> PhysicsStateVO: ...

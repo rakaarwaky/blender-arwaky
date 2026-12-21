@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from abc import abstractmethod
-
 from modules.physics.src.contract_physics_protocol import (
     IPhysicsCacheProtocol,
     IPhysicsClothProtocol,
@@ -19,8 +17,10 @@ from modules.physics.src.taxonomy_physics_vo import PhysicsMutationVO
 
 __all__ = [
     "IPhysicsAggregate",
-    "PhysicsMutationVO",
+    "PhysicsAggregateMutation",
 ]
+
+PhysicsAggregateMutation = PhysicsMutationVO
 
 
 class IPhysicsAggregate(
@@ -43,10 +43,5 @@ class IPhysicsAggregate(
     # ─── Block 1: Module Declaration ───
 
     # ─── Block 2: Module Contract ───
-
-    @abstractmethod
-    async def execute(self) -> PhysicsMutationVO:
-        """Single entry point over all 9 physics subsystems."""
-        ...
 
     # ─── Block 3: Module Helpers ───

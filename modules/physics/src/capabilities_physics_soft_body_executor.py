@@ -1,23 +1,9 @@
-"""Soft body physics capability executor (FR-Physics-003).
-
-FR-Physics-003: soft body simulation
-FR-Physics-004: collision deflector surfaces
-FR-Physics-005: force fields & wind/vortices
-FR-Physics-005: fluid & smoke (mantaflow)
-FR-Physics-005: particle systems & boids
-FR-Physics-006: dynamic paint canvas & brush
-FR-Physics-007: physics baking, cache & timeline sync
-
-Agent implements this aggregate.
-Surface layers depend on this facade."""
+"""Soft body physics capability executor (FR-Physics-003)."""
 # ─── Block 1: Module Declaration ───
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from typing import Any
-
-from modules.physics.src.contract_physics_protocol import IPhysicsSoftBodyProtocol
+from modules.physics.src.contract_physics_protocol import IGatewayCodeExecutor, IPhysicsSoftBodyProtocol
 from modules.physics.src.taxonomy_physics_constant import (
     MAX_SOFT_BODY_MASS,
     MAX_SOFT_BODY_STEPS,
@@ -28,6 +14,11 @@ from modules.physics.src.taxonomy_physics_vo import (
     PhysicsMutationVO,
     PhysicsSoftBodyRequestVO,
     PhysicsSoftBodyStateVO,
+)
+from modules.physics.src.utility_physics_executor_helper import (
+    execute_gateway_code,
+    non_empty_str,
+    require_finite_float,
 )
 from modules.physics.src.utility_physics_rigid_cloth_builder import (
     build_soft_body_configure_code,
@@ -40,12 +31,12 @@ class PhysicsSoftBodyExecutor(IPhysicsSoftBodyProtocol):
 
     # ─── Block 2: Module Contract ───
 
-    def __init__(self, code_executor: Any) -> None:
+    def __init__(self, code_executor: IGatewayCodeExecutor) -> None:
         self._code_executor = code_executor
 
     async def get_soft_body_state(self, object_name: str) -> PhysicsSoftBodyStateVO:
         request = PhysicsSoftBodyRequestVO(object_name=str(object_name))
-        result = await self._execute(build_soft_body_state_code(request))
+        result = await execute_gateway_code(self._code_executor, build_soft_body_state_code(request))
         return PhysicsSoftBodyStateVO(
             object_name=str(result.get("object_name", object_name)),
             soft_body_enabled=bool(result.get("soft_body_enabled", False)),
@@ -73,7 +64,7 @@ class PhysicsSoftBodyExecutor(IPhysicsSoftBodyProtocol):
         step_max: int = 300,
         vertex_group_goal: str | None = None,
     ) -> PhysicsMutationVO:
-        normalized_mass = float(mass)
+        normalized_mass = require_finite_float(mass, "mass")
         if not MIN_SOFT_BODY_MASS <= normalized_mass <= MAX_SOFT_BODY_MASS:
             raise ValueError(f"mass must be between {MIN_SOFT_BODY_MASS} and {MAX_SOFT_BODY_MASS}")
         s_min = int(step_min)
@@ -86,19 +77,19 @@ class PhysicsSoftBodyExecutor(IPhysicsSoftBodyProtocol):
             object_name=str(object_name),
             enabled=bool(enabled),
             mass=normalized_mass,
-            friction=float(friction),
-            speed=float(speed),
-            goal_default=float(goal_default),
-            pull=float(pull),
-            push=float(push),
-            damping=float(damping),
+            friction=require_finite_float(friction, "friction"),
+            speed=require_finite_float(speed, "speed"),
+            goal_default=require_finite_float(goal_default, "goal_default"),
+            pull=require_finite_float(pull, "pull"),
+            push=require_finite_float(push, "push"),
+            damping=require_finite_float(damping, "damping"),
             step_min=s_min,
             step_max=s_max,
             vertex_group_goal=vertex_group_goal,
         )
-        result = await self._execute(build_soft_body_configure_code(request))
+        result = await execute_gateway_code(self._code_executor, build_soft_body_configure_code(request))
         return PhysicsMutationVO(
-            object_name=str(result.get("object_name")) if result.get("object_name") else None,
+            object_name=non_empty_str(result.get("object_name")),
             changed=bool(result.get("changed", False)),
             operation=str(result.get("operation", "configure_soft_body")),
             mass=float(result["mass"]) if result.get("mass") is not None else None,
@@ -106,9 +97,3 @@ class PhysicsSoftBodyExecutor(IPhysicsSoftBodyProtocol):
         )
 
     # ─── Block 3: Module Helpers ───
-
-    async def _execute(self, code: str) -> Mapping[str, Any]:
-        result = await self._code_executor.execute_blender_code(code)
-        if not isinstance(result, Mapping):
-            raise RuntimeError("Gateway returned a non-object physics result")
-        return result

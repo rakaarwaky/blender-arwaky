@@ -4,14 +4,17 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any
 
-from modules.physics.src.contract_physics_protocol import IPhysicsCacheProtocol
+from modules.physics.src.contract_physics_protocol import IGatewayCodeExecutor, IPhysicsCacheProtocol
 from modules.physics.src.taxonomy_physics_constant import MAX_FRAME, MIN_FRAME
 from modules.physics.src.taxonomy_physics_vo import (
     PhysicsCacheRequestVO,
     PhysicsMutationVO,
     SimulationCacheStatusVO,
+)
+from modules.physics.src.utility_physics_executor_helper import (
+    execute_gateway_code,
+    non_empty_str,
 )
 from modules.physics.src.utility_physics_sim_cache_builder import (
     build_cache_bake_code,
@@ -25,11 +28,11 @@ class PhysicsCacheExecutor(IPhysicsCacheProtocol):
 
     # ─── Block 2: Module Contract ───
 
-    def __init__(self, code_executor: Any) -> None:
+    def __init__(self, code_executor: IGatewayCodeExecutor) -> None:
         self._code_executor = code_executor
 
     async def get_simulation_cache_status(self) -> SimulationCacheStatusVO:
-        result = await self._execute(build_cache_status_code())
+        result = await execute_gateway_code(self._code_executor, build_cache_status_code())
         return SimulationCacheStatusVO(
             frame_start=int(result.get("frame_start", 1)),
             frame_end=int(result.get("frame_end", 250)),
@@ -44,6 +47,8 @@ class PhysicsCacheExecutor(IPhysicsCacheProtocol):
         object_name: str | None = None,
         modifier_name: str | None = None,
     ) -> PhysicsMutationVO:
+        if (frame_start is None) != (frame_end is None):
+            raise ValueError("frame_start and frame_end must be provided together")
         start = None if frame_start is None else self._bounded_frame(frame_start)
         end = None if frame_end is None else self._bounded_frame(frame_end)
         if start is not None and end is not None and end < start:
@@ -54,9 +59,9 @@ class PhysicsCacheExecutor(IPhysicsCacheProtocol):
             object_name=object_name,
             modifier_name=modifier_name,
         )
-        result = await self._execute(build_cache_bake_code(request))
+        result = await execute_gateway_code(self._code_executor, build_cache_bake_code(request))
         return PhysicsMutationVO(
-            object_name=str(result.get("object_name")) if result.get("object_name") else None,
+            object_name=non_empty_str(result.get("object_name")),
             changed=bool(result.get("changed", True)),
             operation=str(result.get("operation", "bake_physics_simulation")),
             frame_start=int(result["frame_start"]) if result.get("frame_start") is not None else start,
@@ -73,9 +78,9 @@ class PhysicsCacheExecutor(IPhysicsCacheProtocol):
             object_name=object_name,
             modifier_name=modifier_name,
         )
-        result = await self._execute(build_cache_clear_code(request))
+        result = await execute_gateway_code(self._code_executor, build_cache_clear_code(request))
         return PhysicsMutationVO(
-            object_name=str(result.get("object_name")) if result.get("object_name") else None,
+            object_name=non_empty_str(result.get("object_name")),
             changed=bool(result.get("changed", True)),
             operation=str(result.get("operation", "clear_physics_bake")),
             message=str(result.get("message", "")),
@@ -89,9 +94,3 @@ class PhysicsCacheExecutor(IPhysicsCacheProtocol):
         return frame
 
     # ─── Block 3: Module Helpers ───
-
-    async def _execute(self, code: str) -> Mapping[str, Any]:
-        result = await self._code_executor.execute_blender_code(code)
-        if not isinstance(result, Mapping):
-            raise RuntimeError("Gateway returned a non-object physics result")
-        return result

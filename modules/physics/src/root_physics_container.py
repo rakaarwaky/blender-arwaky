@@ -15,12 +15,13 @@ from modules.physics.src.capabilities_physics_particles_executor import PhysicsP
 from modules.physics.src.capabilities_physics_rigid_body_executor import PhysicsRigidBodyExecutor
 from modules.physics.src.capabilities_physics_soft_body_executor import PhysicsSoftBodyExecutor
 from modules.physics.src.contract_physics_aggregate import IPhysicsAggregate
+from modules.physics.src.contract_physics_protocol import IGatewayCodeExecutor
 
 
 class PhysicsContainer:
     """Dependency container wiring all 9 physics subsystem executors into PhysicsOrchestrator."""
 
-    def __init__(self, code_executor: object) -> None:
+    def __init__(self, code_executor: IGatewayCodeExecutor) -> None:
         self._code_executor = code_executor
 
     def wire(self) -> PhysicsOrchestrator:
@@ -37,6 +38,6 @@ class PhysicsContainer:
         )
 
 
-def create_physics_feature(code_executor: object) -> IPhysicsAggregate:
+def create_physics_feature(code_executor: IGatewayCodeExecutor) -> IPhysicsAggregate:
     """Assemble the physics feature aggregate with all 9 subsystem executors."""
     return PhysicsContainer(code_executor).wire()

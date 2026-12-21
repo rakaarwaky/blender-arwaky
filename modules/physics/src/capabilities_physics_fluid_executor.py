@@ -3,10 +3,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from typing import Any
-
-from modules.physics.src.contract_physics_protocol import IPhysicsFluidProtocol
+from modules.physics.src.contract_physics_protocol import IGatewayCodeExecutor, IPhysicsFluidProtocol
 from modules.physics.src.taxonomy_physics_constant import (
     ALLOWED_FLUID_BAKE_TARGETS,
     ALLOWED_FLUID_CACHE_TYPES,
@@ -21,6 +18,10 @@ from modules.physics.src.taxonomy_physics_vo import (
     PhysicsFluidRequestVO,
     SimulationMutationVO,
 )
+from modules.physics.src.utility_physics_executor_helper import (
+    execute_gateway_code,
+    non_empty_str,
+)
 from modules.physics.src.utility_physics_sim_cache_builder import (
     build_fluid_bake_code,
     build_fluid_domain_code,
@@ -34,7 +35,7 @@ class PhysicsFluidExecutor(IPhysicsFluidProtocol):
 
     # ─── Block 2: Module Contract ───
 
-    def __init__(self, code_executor: Any) -> None:
+    def __init__(self, code_executor: IGatewayCodeExecutor) -> None:
         self._code_executor = code_executor
 
     async def configure_fluid_domain(
@@ -62,12 +63,12 @@ class PhysicsFluidExecutor(IPhysicsFluidProtocol):
             resolution=normalized_res,
             cache_type=normalized_cache,
         )
-        result = await self._execute(build_fluid_domain_code(request))
+        result = await execute_gateway_code(self._code_executor, build_fluid_domain_code(request))
         return SimulationMutationVO(
-            object_name=str(result.get("object_name")) if result.get("object_name") else None,
+            object_name=non_empty_str(result.get("object_name")),
             changed=bool(result.get("changed", False)),
             operation=str(result.get("operation", "configure_fluid_domain")),
-            fluid_domain_type=str(result["fluid_domain_type"]) if result.get("fluid_domain_type") else None,
+            fluid_domain_type=non_empty_str(result.get("fluid_domain_type")),
             message=str(result.get("message", "")),
         )
 
@@ -91,12 +92,12 @@ class PhysicsFluidExecutor(IPhysicsFluidProtocol):
             flow_type=normalized_flow,
             flow_behavior=normalized_behavior,
         )
-        result = await self._execute(build_fluid_flow_code(request))
+        result = await execute_gateway_code(self._code_executor, build_fluid_flow_code(request))
         return SimulationMutationVO(
-            object_name=str(result.get("object_name")) if result.get("object_name") else None,
+            object_name=non_empty_str(result.get("object_name")),
             changed=bool(result.get("changed", True)),
             operation=str(result.get("operation", "configure_fluid_flow")),
-            fluid_domain_type=str(result["fluid_domain_type"]) if result.get("fluid_domain_type") else None,
+            fluid_domain_type=non_empty_str(result.get("fluid_domain_type")),
             message=str(result.get("message", "")),
         )
 
@@ -115,12 +116,12 @@ class PhysicsFluidExecutor(IPhysicsFluidProtocol):
             role="EFFECTOR",
             effector_type=normalized_effector,
         )
-        result = await self._execute(build_fluid_effector_code(request))
+        result = await execute_gateway_code(self._code_executor, build_fluid_effector_code(request))
         return SimulationMutationVO(
-            object_name=str(result.get("object_name")) if result.get("object_name") else None,
+            object_name=non_empty_str(result.get("object_name")),
             changed=bool(result.get("changed", True)),
             operation=str(result.get("operation", "configure_fluid_effector")),
-            fluid_domain_type=str(result["fluid_domain_type"]) if result.get("fluid_domain_type") else None,
+            fluid_domain_type=non_empty_str(result.get("fluid_domain_type")),
             message=str(result.get("message", "")),
         )
 
@@ -136,19 +137,13 @@ class PhysicsFluidExecutor(IPhysicsFluidProtocol):
             object_name=str(object_name),
             bake_target=normalized_target,
         )
-        result = await self._execute(build_fluid_bake_code(request))
+        result = await execute_gateway_code(self._code_executor, build_fluid_bake_code(request))
         return SimulationMutationVO(
-            object_name=str(result.get("object_name")) if result.get("object_name") else None,
+            object_name=non_empty_str(result.get("object_name")),
             changed=bool(result.get("changed", True)),
             operation=str(result.get("operation", "bake_fluid")),
-            fluid_domain_type=str(result["fluid_domain_type"]) if result.get("fluid_domain_type") else None,
+            fluid_domain_type=non_empty_str(result.get("fluid_domain_type")),
             message=str(result.get("message", "")),
         )
 
     # ─── Block 3: Module Helpers ───
-
-    async def _execute(self, code: str) -> Mapping[str, Any]:
-        result = await self._code_executor.execute_blender_code(code)
-        if not isinstance(result, Mapping):
-            raise RuntimeError("Gateway returned a non-object physics result")
-        return result

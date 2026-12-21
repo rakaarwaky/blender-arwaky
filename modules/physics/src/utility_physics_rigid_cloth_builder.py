@@ -21,11 +21,11 @@ def build_rigid_body_state_code(request: PhysicsRigidBodyRequestVO) -> str:
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 rigid = obj.rigid_body
 collision_shape = None
 if rigid is not None:
-    collision_shape = getattr(rigid, "collision_margin", None)
+    collision_shape = getattr(rigid, "collision_shape", None)
 result = {
     "object_name": obj.name,
     "rigid_body_enabled": rigid is not None,
@@ -46,7 +46,7 @@ def build_rigid_body_configure_code(request: PhysicsRigidBodyRequestVO) -> str:
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 changed = False
 if __ENABLED__:
     bpy.context.view_layer.objects.active = obj
@@ -107,31 +107,67 @@ if target_a is None or target_b is None:
     raise ValueError(f"Object not found: {missing}")
 if target_a.name == target_b.name:
     raise ValueError("Constraint source and target must be different objects")
-bpy.context.view_layer.objects.active = target_a
-bpy.context.view_layer.update()
-if target_a.rigid_body is None:
-    bpy.ops.rigidbody.object_add()
-if target_b.rigid_body is None:
-    target_b.select_set(True)
-    bpy.context.view_layer.objects.active = target_b
-    bpy.ops.rigidbody.object_add()
-constraint = bpy.ops.rigidbody.constraint_add()
-rigid_constraint = target_a.rigid_body_constraint
-rigid_constraint.type = __CONSTRAINT_TYPE__
-rigid_constraint.object2 = target_b
-result = {
-    "object_name": target_a.name,
-    "changed": True,
-    "operation": "configure_rigid_body_constraint",
-    "body_type": rigid_constraint.type,
-    "mass": None,
-    "message": "Rigid body constraint configured"
-}
+changed = False
+if __ENABLED__:
+    bpy.ops.object.select_all(action="DESELECT")
+    target_a.select_set(True)
+    bpy.context.view_layer.objects.active = target_a
+    if target_a.rigid_body is None:
+        bpy.ops.rigidbody.object_add()
+        changed = True
+    if target_b.rigid_body is None:
+        bpy.ops.object.select_all(action="DESELECT")
+        target_b.select_set(True)
+        bpy.context.view_layer.objects.active = target_b
+        bpy.ops.rigidbody.object_add()
+        changed = True
+    bpy.ops.object.select_all(action="DESELECT")
+    target_a.select_set(True)
+    bpy.context.view_layer.objects.active = target_a
+    if target_a.rigid_body_constraint is None:
+        bpy.ops.rigidbody.constraint_add()
+        changed = True
+    rigid_constraint = target_a.rigid_body_constraint
+    if (
+        rigid_constraint.type != __CONSTRAINT_TYPE__
+        or rigid_constraint.object1 != target_a
+        or rigid_constraint.object2 != target_b
+        or not rigid_constraint.enabled
+    ):
+        changed = True
+    rigid_constraint.type = __CONSTRAINT_TYPE__
+    rigid_constraint.object1 = target_a
+    rigid_constraint.object2 = target_b
+    rigid_constraint.enabled = True
+    result = {
+        "object_name": target_a.name,
+        "changed": changed,
+        "operation": "configure_rigid_body_constraint",
+        "body_type": rigid_constraint.type,
+        "mass": None,
+        "message": "Rigid body constraint configured"
+    }
+else:
+    if target_a.rigid_body_constraint is not None:
+        bpy.ops.object.select_all(action="DESELECT")
+        target_a.select_set(True)
+        bpy.context.view_layer.objects.active = target_a
+        bpy.ops.rigidbody.constraint_remove()
+        changed = True
+    result = {
+        "object_name": target_a.name,
+        "changed": changed,
+        "operation": "configure_rigid_body_constraint",
+        "body_type": None,
+        "mass": None,
+        "message": "Rigid body constraint disabled"
+    }
 """.strip()
     for token, value in [
         ("__SOURCE_OBJECT__", request.object_name),
         ("__TARGET_OBJECT__", request.target_object or request.object_name),
         ("__CONSTRAINT_TYPE__", request.constraint_type or "FIXED"),
+        ("__ENABLED__", request.enabled),
     ]:
         code = code.replace(token, json.dumps(value))
     return code
@@ -170,7 +206,7 @@ def build_cloth_state_code(request: PhysicsClothRequestVO) -> str:
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 cloth = next((m for m in obj.modifiers if m.type == "CLOTH"), None)
 settings = cloth.settings if cloth else None
 result = {
@@ -190,28 +226,36 @@ def build_cloth_configure_code(request: PhysicsClothRequestVO) -> str:
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 cloth = next((m for m in obj.modifiers if m.type == "CLOTH"), None)
 changed = False
 if __ENABLED__:
     if cloth is None:
         cloth = obj.modifiers.new(name="Cloth", type="CLOTH")
         changed = True
+    if cloth.settings.quality != __QUALITY__:
+        changed = True
     cloth.settings.quality = __QUALITY__
     if __PIN_GROUP__ is not None:
+        if cloth.settings.vertex_group_mass != __PIN_GROUP__:
+            changed = True
         cloth.settings.vertex_group_mass = __PIN_GROUP__
     if __MASS__ is not None:
+        if cloth.settings.mass != __MASS__:
+            changed = True
         cloth.settings.mass = __MASS__
     if __TENSION_STIFFNESS__ is not None:
+        if cloth.settings.tension_stiffness != __TENSION_STIFFNESS__:
+            changed = True
         cloth.settings.tension_stiffness = __TENSION_STIFFNESS__
     if __BENDING_STIFFNESS__ is not None:
+        if cloth.settings.bending_stiffness != __BENDING_STIFFNESS__:
+            changed = True
         cloth.settings.bending_stiffness = __BENDING_STIFFNESS__
     if __DAMPING__ is not None:
+        if cloth.settings.tension_damping != __DAMPING__:
+            changed = True
         cloth.settings.tension_damping = __DAMPING__
-    cloth.settings.collision_settings.use_collision = __USE_COLLISION__
-    cloth.settings.collision_settings.use_self_collision = __USE_SELF_COLLISION__
-    cloth.settings.collision_settings.distance_min = __DISTANCE_MIN__
-    cloth.settings.collision_settings.self_distance_min = __SELF_DISTANCE_MIN__
     result = {
         "object_name": obj.name,
         "changed": changed,
@@ -240,10 +284,6 @@ else:
         ("__TENSION_STIFFNESS__", request.tension_stiffness),
         ("__BENDING_STIFFNESS__", request.bending_stiffness),
         ("__DAMPING__", request.damping),
-        ("__USE_COLLISION__", request.use_collision),
-        ("__USE_SELF_COLLISION__", request.use_self_collision),
-        ("__DISTANCE_MIN__", request.distance_min),
-        ("__SELF_DISTANCE_MIN__", request.self_distance_min),
     ]:
         code = code.replace(token, json.dumps(value))
     return code
@@ -254,7 +294,7 @@ def build_cloth_collision_code(request: PhysicsClothRequestVO) -> str:
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 cloth = next((m for m in obj.modifiers if m.type == "CLOTH"), None)
 if cloth is None:
     cloth = obj.modifiers.new(name="Cloth", type="CLOTH")
@@ -289,7 +329,7 @@ def build_soft_body_state_code(request: PhysicsSoftBodyRequestVO) -> str:
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 soft_body = next((m for m in obj.modifiers if m.type == "SOFT_BODY"), None)
 settings = soft_body.settings if soft_body else None
 result = {
@@ -308,7 +348,7 @@ def build_soft_body_configure_code(request: PhysicsSoftBodyRequestVO) -> str:
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 if obj.type not in {"MESH", "CURVE", "SURFACE", "LATTICE"}:
     raise ValueError("Soft body requires a mesh, curve, surface, or lattice object")
 soft_body = next((m for m in obj.modifiers if m.type == "SOFT_BODY"), None)
@@ -386,7 +426,7 @@ def build_collision_state_code(request: PhysicsCollisionRequestVO) -> str:
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 collision = next((m for m in obj.modifiers if m.type == "COLLISION"), None)
 settings = collision.settings if collision else None
 result = {
@@ -407,7 +447,7 @@ def build_collision_configure_code(request: PhysicsCollisionRequestVO) -> str:
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 if obj.type != "MESH":
     raise ValueError("Collision deflector requires a mesh object")
 collision = next((m for m in obj.modifiers if m.type == "COLLISION"), None)
@@ -474,7 +514,7 @@ def build_force_field_state_code(request: PhysicsForceFieldRequestVO) -> str:
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 effector = obj if obj.field is not None else next(
     (item for item in bpy.data.objects if item.get("arwaky_force_target") == obj.name), None
 )
@@ -494,7 +534,7 @@ def build_force_field_configure_code(request: PhysicsForceFieldRequestVO) -> str
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {obj.name}")
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
 effector = obj if obj.field is not None else next(
     (item for item in bpy.data.objects if item.get("arwaky_force_target") == obj.name), None
 )
@@ -507,13 +547,37 @@ if __ENABLED__:
         effector["arwaky_force_target"] = obj.name
         changed = True
     field = effector.field
-    previous = (field.type, field.strength, field.noise)
+    previous = (
+        field.type,
+        field.strength,
+        field.noise,
+        field.flow,
+        field.use_min_distance,
+        field.distance_min,
+        field.use_max_distance,
+        field.distance_max,
+    )
     field.type = __FIELD_TYPE__
     field.strength = __STRENGTH__
     field.noise = __NOISE__
+    field.flow = __FLOW__
+    field.use_min_distance = __DISTANCE_MIN__ > 0
+    if __DISTANCE_MIN__ > 0:
+        field.distance_min = __DISTANCE_MIN__
+    field.use_max_distance = __DISTANCE_MAX__ > 0
     if __DISTANCE_MAX__ > 0:
-        field.distance = __DISTANCE_MAX__
-    changed = changed or previous != (field.type, field.strength, field.noise)
+        field.distance_max = __DISTANCE_MAX__
+    current = (
+        field.type,
+        field.strength,
+        field.noise,
+        field.flow,
+        field.use_min_distance,
+        field.distance_min,
+        field.use_max_distance,
+        field.distance_max,
+    )
+    changed = changed or previous != current
     result = {
         "object_name": obj.name,
         "changed": changed,
@@ -543,6 +607,8 @@ else:
         ("__FIELD_TYPE__", request.field_type),
         ("__STRENGTH__", request.strength),
         ("__NOISE__", request.noise),
+        ("__FLOW__", request.flow),
+        ("__DISTANCE_MIN__", request.distance_min),
         ("__DISTANCE_MAX__", request.distance_max),
     ]:
         code = code.replace(token, json.dumps(value))

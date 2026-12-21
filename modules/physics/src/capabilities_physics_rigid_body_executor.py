@@ -1,24 +1,9 @@
-"""Rigid body physics capability executor (FR-Physics-001).
-
-FR-Physics-001: rigid body dynamics & constraints
-FR-Physics-002: cloth simulation & self-collision
-FR-Physics-003: soft body simulation
-FR-Physics-004: collision deflector surfaces
-FR-Physics-004: force fields & wind/vortices
-FR-Physics-005: fluid & smoke (mantaflow)
-FR-Physics-005: particle systems & boids
-FR-Physics-006: dynamic paint canvas & brush
-FR-Physics-007: physics baking, cache & timeline sync
-
-Agent implements this aggregate.
-Surface layers depend on this facade."""
+"""Rigid body physics capability executor (FR-Physics-001)."""
+# ─── Block 1: Module Declaration ───
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from typing import Any
-
-from modules.physics.src.contract_physics_protocol import IPhysicsRigidBodyProtocol
+from modules.physics.src.contract_physics_protocol import IGatewayCodeExecutor, IPhysicsRigidBodyProtocol
 from modules.physics.src.taxonomy_physics_constant import (
     ALLOWED_BODY_TYPES,
     ALLOWED_COLLISION_SHAPES,
@@ -34,6 +19,11 @@ from modules.physics.src.taxonomy_physics_vo import (
     PhysicsRigidBodyRequestVO,
     PhysicsStateVO,
 )
+from modules.physics.src.utility_physics_executor_helper import (
+    execute_gateway_code,
+    non_empty_str,
+    require_finite_float,
+)
 from modules.physics.src.utility_physics_rigid_cloth_builder import (
     build_rigid_body_bake_code,
     build_rigid_body_configure_code,
@@ -41,15 +31,13 @@ from modules.physics.src.utility_physics_rigid_cloth_builder import (
     build_rigid_body_state_code,
 )
 
-# ─── Block 1: Module Declaration ───
-
 
 class PhysicsRigidBodyExecutor(IPhysicsRigidBodyProtocol):
     """Execute rigid body dynamics & constraint operations via the Blender gateway."""
 
     # ─── Block 2: Module Contract ───
 
-    def __init__(self, code_executor: Any) -> None:
+    def __init__(self, code_executor: IGatewayCodeExecutor) -> None:
         self._code_executor = code_executor
 
     async def get_state(self, object_name: str) -> PhysicsStateVO:
@@ -57,21 +45,19 @@ class PhysicsRigidBodyExecutor(IPhysicsRigidBodyProtocol):
 
     async def get_rigid_body_state(self, object_name: str) -> PhysicsStateVO:
         request = PhysicsRigidBodyRequestVO(object_name=str(object_name))
-        result = await self._execute(build_rigid_body_state_code(request))
+        result = await execute_gateway_code(self._code_executor, build_rigid_body_state_code(request))
         return PhysicsStateVO(
             object_name=str(result.get("object_name", object_name)),
             rigid_body_enabled=bool(result.get("rigid_body_enabled", False)),
-            rigid_body_type=str(result["rigid_body_type"]) if result.get("rigid_body_type") else None,
+            rigid_body_type=non_empty_str(result.get("rigid_body_type")),
             rigid_body_mass=float(result["rigid_body_mass"]) if result.get("rigid_body_mass") is not None else None,
             rigid_body_kinematic=bool(result["rigid_body_kinematic"])
             if result.get("rigid_body_kinematic") is not None
             else None,
             cloth_enabled=bool(result.get("cloth_enabled", False)),
             cloth_quality=int(result["cloth_quality"]) if result.get("cloth_quality") is not None else None,
-            cloth_pin_group=str(result["cloth_pin_group"]) if result.get("cloth_pin_group") else None,
-            rigid_body_collision_shape=str(result["rigid_body_collision_shape"])
-            if result.get("rigid_body_collision_shape") is not None
-            else None,
+            cloth_pin_group=non_empty_str(result.get("cloth_pin_group")),
+            rigid_body_collision_shape=non_empty_str(result.get("rigid_body_collision_shape")),
         )
 
     async def configure_rigid_body(
@@ -86,7 +72,7 @@ class PhysicsRigidBodyExecutor(IPhysicsRigidBodyProtocol):
         normalized_type = str(body_type).upper()
         if normalized_type not in ALLOWED_BODY_TYPES:
             raise ValueError(f"Unsupported rigid body type: {normalized_type}")
-        normalized_mass = float(mass)
+        normalized_mass = require_finite_float(mass, "mass")
         if not MIN_RIGID_BODY_MASS <= normalized_mass <= MAX_RIGID_BODY_MASS:
             raise ValueError(f"mass must be between {MIN_RIGID_BODY_MASS} and {MAX_RIGID_BODY_MASS}")
         normalized_shape = str(collision_shape).upper()
@@ -100,12 +86,12 @@ class PhysicsRigidBodyExecutor(IPhysicsRigidBodyProtocol):
             kinematic=bool(kinematic),
             collision_shape=normalized_shape,
         )
-        result = await self._execute(build_rigid_body_configure_code(request))
+        result = await execute_gateway_code(self._code_executor, build_rigid_body_configure_code(request))
         return PhysicsMutationVO(
-            object_name=str(result.get("object_name")) if result.get("object_name") else None,
+            object_name=non_empty_str(result.get("object_name")),
             changed=bool(result.get("changed", False)),
             operation=str(result.get("operation", "configure_rigid_body")),
-            body_type=str(result["body_type"]) if result.get("body_type") else None,
+            body_type=non_empty_str(result.get("body_type")),
             mass=float(result["mass"]) if result.get("mass") is not None else None,
             message=str(result.get("message", "")),
         )
@@ -128,12 +114,12 @@ class PhysicsRigidBodyExecutor(IPhysicsRigidBodyProtocol):
             constraint_type=normalized_constraint,
             target_object=str(target_object),
         )
-        result = await self._execute(build_rigid_body_constraint_code(request))
+        result = await execute_gateway_code(self._code_executor, build_rigid_body_constraint_code(request))
         return PhysicsMutationVO(
-            object_name=str(result.get("object_name")) if result.get("object_name") else None,
+            object_name=non_empty_str(result.get("object_name")),
             changed=bool(result.get("changed", True)),
             operation=str(result.get("operation", "configure_rigid_body_constraint")),
-            body_type=str(result["body_type"]) if result.get("body_type") else None,
+            body_type=non_empty_str(result.get("body_type")),
             message=str(result.get("message", "")),
         )
 
@@ -149,7 +135,7 @@ class PhysicsRigidBodyExecutor(IPhysicsRigidBodyProtocol):
         if end < start:
             raise ValueError("frame_end must be greater than or equal to frame_start")
         request = PhysicsCacheRequestVO(frame_start=start, frame_end=end)
-        result = await self._execute(build_rigid_body_bake_code(request))
+        result = await execute_gateway_code(self._code_executor, build_rigid_body_bake_code(request))
         return PhysicsMutationVO(
             object_name=None,
             changed=bool(result.get("changed", True)),
@@ -158,11 +144,5 @@ class PhysicsRigidBodyExecutor(IPhysicsRigidBodyProtocol):
             frame_end=int(result["frame_end"]) if result.get("frame_end") is not None else end,
             message=str(result.get("message", "")),
         )
-
-    async def _execute(self, code: str) -> Mapping[str, Any]:
-        result = await self._code_executor.execute_blender_code(code)
-        if not isinstance(result, Mapping):
-            raise RuntimeError("Gateway returned a non-object physics result")
-        return result
 
     # ─── Block 3: Module Helpers ───
