@@ -11,12 +11,17 @@ from .capabilities_compositor_mask_executor import CompositorMaskExecutor
 from .capabilities_compositor_output_executor import CompositorOutputExecutor
 from .capabilities_compositor_routing_executor import CompositorRoutingExecutor
 from .capabilities_compositor_transform_executor import CompositorTransformExecutor
+from .contract_compositor_protocol import ICompositorCodeExecutor, ICompositorEventEmitter
 
 
 class CompositorContainer:
     """Wire all 8 compositor subsystem executors to the Compositor orchestrator."""
 
-    def __init__(self, code_executor: object, event_emitter: object | None = None) -> None:
+    def __init__(
+        self,
+        code_executor: ICompositorCodeExecutor,
+        event_emitter: ICompositorEventEmitter | None = None,
+    ) -> None:
         self._orchestrator = CompositorOrchestrator(
             input_protocol=CompositorInputExecutor(code_executor, event_emitter),
             output_protocol=CompositorOutputExecutor(code_executor, event_emitter),
@@ -34,8 +39,8 @@ class CompositorContainer:
 
 
 def create_compositor_feature(
-    code_executor: object,
-    event_emitter: object | None = None,
+    code_executor: ICompositorCodeExecutor,
+    event_emitter: ICompositorEventEmitter | None = None,
 ) -> CompositorOrchestrator:
     """Create the fully wired Compositor feature aggregate."""
     return CompositorContainer(code_executor, event_emitter=event_emitter).aggregate

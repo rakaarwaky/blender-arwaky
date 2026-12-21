@@ -15,6 +15,7 @@ MAX_EXPOSURE: float = 32.0
 MIN_EXPOSURE: float = -32.0
 MIN_GAMMA: float = 0.01
 MAX_GAMMA: float = 10.0
+COMPOSITOR_EVENT_PREFIX: str = "compositor"
 
 ALLOWED_INPUT_NODE_TYPES: frozenset[str] = frozenset(
     {
@@ -53,6 +54,7 @@ ALLOWED_OUTPUT_FORMATS: frozenset[str] = frozenset(
 )
 
 ALLOWED_COLOR_MODES: frozenset[str] = frozenset({"BW", "RGB", "RGBA"})
+ALLOWED_PREMUL_MODES: frozenset[str] = frozenset({"KEY_TO_PREMUL", "PREMUL_TO_KEY"})
 
 ALLOWED_COLOR_NODE_TYPES: frozenset[str] = frozenset(
     {

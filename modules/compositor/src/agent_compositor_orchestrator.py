@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
+
 from .contract_compositor_aggregate import ICompositorAggregate
 from .contract_compositor_protocol import (
     ICompositorColorProtocol,
@@ -154,54 +156,103 @@ class CompositorOrchestrator(ICompositorAggregate):
 
     async def execute(self, request: CompositorRequestVO) -> CompositorResponseVO:
         """Dispatch a typed compositor request VO to its owning subsystem."""
-        if isinstance(request, CompositorInputRequestVO):
-            if request.operation == "inspect_metadata":
-                return await self.inspect_input_metadata(request)
-            if request.operation == "configure":
-                return await self.configure_input_node(request)
-            return await self.create_input_node(request)
-        if isinstance(request, CompositorOutputRequestVO):
-            if request.operation == "configure_viewer":
-                return await self.configure_viewer(request)
-            if request.operation == "set_frames_cache":
-                return await self.set_frames_cache(request)
-            return await self.configure_output_file(request)
-        if isinstance(request, CompositorColorRequestVO):
-            if request.operation == "configure":
-                return await self.configure_color_node(request)
-            return await self.create_color_node(request)
-        if isinstance(request, CompositorFxRequestVO):
-            if request.operation == "configure":
-                return await self.configure_fx_node(request)
-            return await self.create_fx_node(request)
-        if isinstance(request, CompositorMaskRequestVO):
-            if request.operation == "create_mask_data":
-                return await self.create_mask_data(request)
-            if request.operation == "configure":
-                return await self.configure_matte_node(request)
-            return await self.create_matte_node(request)
-        if isinstance(request, CompositorTransformRequestVO):
-            if request.operation == "configure":
-                return await self.configure_transform_node(request)
-            return await self.create_transform_node(request)
-        if isinstance(request, CompositorGraphRequestVO):
-            if request.operation == "configure":
-                return await self.configure(request)
-            if request.operation == "set_link":
-                return await self.set_link(request)
-            if request.operation == "manage_effect":
-                return await self.manage_compositor_effect(request)
-            if request.operation == "instantiate_group":
-                return await self.instantiate_node_group(request)
-            if request.operation == "create_node":
-                return await self.create_node(str(request.node_type or ""), request.node_name)
-            return await self.inspect_nodes(request)
-        if isinstance(request, CompositorRoutingRequestVO):
-            if request.operation == "configure":
-                return await self.configure_routing_node(request)
-            return await self.create_routing_node(request)
-        raise ValueError(f"Unsupported compositor request type: {type(request).__name__}")
+        handlers: dict[type[object], Callable[[object], Awaitable[CompositorResponseVO]]] = {
+            CompositorInputRequestVO: self._execute_input,
+            CompositorOutputRequestVO: self._execute_output,
+            CompositorColorRequestVO: self._execute_color,
+            CompositorFxRequestVO: self._execute_fx,
+            CompositorMaskRequestVO: self._execute_mask,
+            CompositorTransformRequestVO: self._execute_transform,
+            CompositorGraphRequestVO: self._execute_graph,
+            CompositorRoutingRequestVO: self._execute_routing,
+        }
+        handler = handlers.get(type(request))
+        if handler is None:
+            raise ValueError(f"Unsupported compositor request type: {type(request).__name__}")
+        return await handler(request)
 
     # ─── Block 3: Module Helpers ───
-    def __repr__(self) -> str:
-        return "CompositorOrchestrator()"
+    async def _execute_input(self, request: object) -> CompositorResponseVO:
+        if not isinstance(request, CompositorInputRequestVO):
+            raise ValueError(f"Unsupported compositor request type: {type(request).__name__}")
+        if request.operation == "inspect_metadata":
+            return await self.inspect_input_metadata(request)
+        if request.operation == "configure":
+            return await self.configure_input_node(request)
+        if request.operation == "create":
+            return await self.create_input_node(request)
+        raise ValueError(f"Unsupported CompositorInputRequestVO operation: {request.operation}")
+
+    async def _execute_output(self, request: object) -> CompositorResponseVO:
+        if not isinstance(request, CompositorOutputRequestVO):
+            raise ValueError(f"Unsupported compositor request type: {type(request).__name__}")
+        if request.operation == "configure_viewer":
+            return await self.configure_viewer(request)
+        if request.operation == "set_frames_cache":
+            return await self.set_frames_cache(request)
+        if request.operation == "configure_output_file":
+            return await self.configure_output_file(request)
+        raise ValueError(f"Unsupported CompositorOutputRequestVO operation: {request.operation}")
+
+    async def _execute_color(self, request: object) -> CompositorResponseVO:
+        if not isinstance(request, CompositorColorRequestVO):
+            raise ValueError(f"Unsupported compositor request type: {type(request).__name__}")
+        if request.operation == "configure":
+            return await self.configure_color_node(request)
+        if request.operation == "create":
+            return await self.create_color_node(request)
+        raise ValueError(f"Unsupported CompositorColorRequestVO operation: {request.operation}")
+
+    async def _execute_fx(self, request: object) -> CompositorResponseVO:
+        if not isinstance(request, CompositorFxRequestVO):
+            raise ValueError(f"Unsupported compositor request type: {type(request).__name__}")
+        if request.operation == "configure":
+            return await self.configure_fx_node(request)
+        if request.operation == "create":
+            return await self.create_fx_node(request)
+        raise ValueError(f"Unsupported CompositorFxRequestVO operation: {request.operation}")
+
+    async def _execute_mask(self, request: object) -> CompositorResponseVO:
+        if not isinstance(request, CompositorMaskRequestVO):
+            raise ValueError(f"Unsupported compositor request type: {type(request).__name__}")
+        if request.operation == "create_mask_data":
+            return await self.create_mask_data(request)
+        if request.operation == "configure":
+            return await self.configure_matte_node(request)
+        if request.operation == "create_matte_node":
+            return await self.create_matte_node(request)
+        raise ValueError(f"Unsupported CompositorMaskRequestVO operation: {request.operation}")
+
+    async def _execute_transform(self, request: object) -> CompositorResponseVO:
+        if not isinstance(request, CompositorTransformRequestVO):
+            raise ValueError(f"Unsupported compositor request type: {type(request).__name__}")
+        if request.operation == "configure":
+            return await self.configure_transform_node(request)
+        if request.operation == "create":
+            return await self.create_transform_node(request)
+        raise ValueError(f"Unsupported CompositorTransformRequestVO operation: {request.operation}")
+
+    async def _execute_graph(self, request: object) -> CompositorResponseVO:
+        if not isinstance(request, CompositorGraphRequestVO):
+            raise ValueError(f"Unsupported compositor request type: {type(request).__name__}")
+        dispatch: dict[str, Callable[[], Awaitable[CompositorResponseVO]]] = {
+            "inspect": lambda: self.inspect_nodes(request),
+            "configure": lambda: self.configure(request),
+            "set_link": lambda: self.set_link(request),
+            "manage_effect": lambda: self.manage_compositor_effect(request),
+            "instantiate_group": lambda: self.instantiate_node_group(request),
+            "create_node": lambda: self.create_node(str(request.node_type or ""), request.node_name),
+        }
+        fn = dispatch.get(request.operation)
+        if fn is None:
+            raise ValueError(f"Unsupported CompositorGraphRequestVO operation: {request.operation}")
+        return await fn()
+
+    async def _execute_routing(self, request: object) -> CompositorResponseVO:
+        if not isinstance(request, CompositorRoutingRequestVO):
+            raise ValueError(f"Unsupported compositor request type: {type(request).__name__}")
+        if request.operation == "configure":
+            return await self.configure_routing_node(request)
+        if request.operation == "create":
+            return await self.create_routing_node(request)
+        raise ValueError(f"Unsupported CompositorRoutingRequestVO operation: {request.operation}")

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Mapping
 
 from .taxonomy_compositor_constant import (
     MAX_GRAPH_LIMIT,
@@ -47,17 +48,35 @@ def validate_node_type(node_type: str, allowed: frozenset[str], subsystem: str) 
     """Validate that a node type belongs to the bounded subsystem allowlist."""
     resolved = str(node_type)
     if resolved not in allowed:
-        raise ValueError(f"Unsupported compositor {subsystem} node type: {resolved}")
+        raise ValueError(f"Unsupported compositor {subsystem} node type: {resolved}. Allowed: {sorted(allowed)}")
     return resolved
 
 
-def _payload_line(payload: dict[str, object]) -> str:
+def _payload_line(payload: Mapping[str, object]) -> str:
     return f"_payload = json.loads({json.dumps(json.dumps(payload))})"
 
 
-def build_input_create_code(request: CompositorInputRequestVO) -> str:
-    """Build Blender script for FR-Compositor-001 create_input_node."""
+def _node_lookup_lines(not_found_label: str) -> list[str]:
+    return [
+        "if _payload['create']:",
+        "    scene.use_nodes = True",
+        "    node = scene.node_tree.nodes.new(_payload['node_type'])",
+        "    if _payload.get('node_name'): node.name = _payload['node_name']",
+        "else:",
+        "    if not scene.use_nodes or scene.node_tree is None: raise ValueError('Compositor nodes are disabled')",
+        "    node = scene.node_tree.nodes.get(_payload['node_name'])",
+        f"    if node is None: raise ValueError(f\"{not_found_label} node not found: {{_payload['node_name']}}\")",
+    ]
+
+
+def _socket_metadata_expr() -> str:
+    return "{'inputs': [s.name for s in node.inputs], 'outputs': [s.name for s in node.outputs]}"
+
+
+def build_input_code(request: CompositorInputRequestVO, *, create: bool) -> str:
+    """Build Blender script for FR-Compositor-001 create/configure input node."""
     payload = {
+        "create": create,
         "node_type": request.node_type,
         "node_name": request.node_name,
         "asset_path": request.asset_path,
@@ -71,11 +90,7 @@ def build_input_create_code(request: CompositorInputRequestVO) -> str:
             "import bpy, json, os",
             _payload_line(payload),
             "scene = bpy.context.scene",
-            "scene.use_nodes = True",
-            "tree = scene.node_tree",
-            "node = tree.nodes.new(_payload['node_type'])",
-            "if _payload.get('node_name'):",
-            "    node.name = _payload['node_name']",
+            *_node_lookup_lines("Input"),
             "if _payload.get('asset_path'):",
             "    path = _payload['asset_path']",
             "    if not os.path.exists(path):",
@@ -84,51 +99,6 @@ def build_input_create_code(request: CompositorInputRequestVO) -> str:
             "        node.image = bpy.data.images.load(path, check_existing=True)",
             "    elif hasattr(node, 'clip'):",
             "        node.clip = bpy.data.movieclips.load(path, check_existing=True)",
-            "if _payload.get('datablock_name'):",
-            "    db = _payload['datablock_name']",
-            "    if _payload['node_type'] == 'CompositorNodeMask':",
-            "        mask = bpy.data.masks.get(db)",
-            "        if mask is None: raise ValueError(f'Mask data block not found: {db}')",
-            "        node.mask = mask",
-            "    elif hasattr(node, 'image'):",
-            "        img = bpy.data.images.get(db)",
-            "        if img is None: raise ValueError(f'Image data block not found: {db}')",
-            "        node.image = img",
-            "if _payload.get('color') is not None and 'Color' in node.outputs:",
-            "    node.outputs['Color'].default_value = tuple(_payload['color'])",
-            "if _payload.get('frame_start') is not None and hasattr(node, 'frame_start'):",
-            "    node.frame_start = int(_payload['frame_start'])",
-            "if _payload.get('frame_end') is not None and hasattr(node, 'frame_end'):",
-            "    node.frame_end = int(_payload['frame_end'])",
-            "result = {'changed': True, 'node_name': node.name, 'use_nodes': bool(scene.use_nodes), 'message': 'Input node created'}",
-        ]
-    )
-
-
-def build_input_configure_code(request: CompositorInputRequestVO) -> str:
-    """Build Blender script for FR-Compositor-001 configure_input_node."""
-    payload = {
-        "node_name": request.node_name,
-        "asset_path": request.asset_path,
-        "datablock_name": request.datablock_name,
-        "frame_start": request.frame_start,
-        "frame_end": request.frame_end,
-        "color": list(request.color) if request.color is not None else None,
-    }
-    return "\n".join(
-        [
-            "import bpy, json, os",
-            _payload_line(payload),
-            "scene = bpy.context.scene",
-            "if not scene.use_nodes or scene.node_tree is None:",
-            "    raise ValueError('Compositor nodes are disabled')",
-            "node = scene.node_tree.nodes.get(_payload['node_name'])",
-            "if node is None: raise ValueError(f\"Input node not found: {_payload['node_name']}\")",
-            "if _payload.get('asset_path'):",
-            "    path = _payload['asset_path']",
-            "    if not os.path.exists(path): raise ValueError(f'Input asset path not found: {path}')",
-            "    if hasattr(node, 'image'): node.image = bpy.data.images.load(path, check_existing=True)",
-            "    elif hasattr(node, 'clip'): node.clip = bpy.data.movieclips.load(path, check_existing=True)",
             "if _payload.get('datablock_name'):",
             "    db = _payload['datablock_name']",
             "    if hasattr(node, 'mask'):",
@@ -145,7 +115,8 @@ def build_input_configure_code(request: CompositorInputRequestVO) -> str:
             "    node.frame_start = int(_payload['frame_start'])",
             "if _payload.get('frame_end') is not None and hasattr(node, 'frame_end'):",
             "    node.frame_end = int(_payload['frame_end'])",
-            "result = {'changed': True, 'node_name': node.name, 'use_nodes': bool(scene.use_nodes), 'message': 'Input node configured'}",
+            "msg = 'Input node created' if _payload['create'] else 'Input node configured'",
+            f"result = {{'changed': True, 'node_name': node.name, 'use_nodes': bool(scene.use_nodes), 'message': msg, 'metadata': {_socket_metadata_expr()}}}",
         ]
     )
 
@@ -280,14 +251,7 @@ def build_color_code(request: CompositorColorRequestVO, *, create: bool) -> str:
             "import bpy, json",
             _payload_line(payload),
             "scene = bpy.context.scene",
-            "if _payload['create']:",
-            "    scene.use_nodes = True",
-            "    node = scene.node_tree.nodes.new(_payload['node_type'])",
-            "    if _payload.get('node_name'): node.name = _payload['node_name']",
-            "else:",
-            "    if not scene.use_nodes or scene.node_tree is None: raise ValueError('Compositor nodes are disabled')",
-            "    node = scene.node_tree.nodes.get(_payload['node_name'])",
-            "    if node is None: raise ValueError(f\"Color node not found: {_payload['node_name']}\")",
+            *_node_lookup_lines("Color"),
             "for attr in ('from_interop_id', 'to_interop_id', 'color_mode', 'premul_mode'):",
             "    if _payload.get(attr) is not None and hasattr(node, attr): setattr(node, attr, _payload[attr])",
             "for attr in ('lift', 'gamma_rgb', 'gain'):",
@@ -295,7 +259,7 @@ def build_color_code(request: CompositorColorRequestVO, *, create: bool) -> str:
             "    if _payload.get(attr) is not None and hasattr(node, target): setattr(node, target, tuple(_payload[attr]))",
             "for sock_name, key in (('Exposure', 'exposure'), ('Gamma', 'gamma'), ('Bright', 'bright'), ('Contrast', 'contrast'), ('Fac', 'factor')):",
             "    if _payload.get(key) is not None and sock_name in node.inputs: node.inputs[sock_name].default_value = float(_payload[key])",
-            "result = {'changed': True, 'node_name': node.name, 'use_nodes': bool(scene.use_nodes), 'message': 'Color node configured'}",
+            f"result = {{'changed': True, 'node_name': node.name, 'use_nodes': bool(scene.use_nodes), 'message': 'Color node configured', 'metadata': {_socket_metadata_expr()}}}",
         ]
     )
 
@@ -322,20 +286,13 @@ def build_fx_code(request: CompositorFxRequestVO, *, create: bool) -> str:
             "import bpy, json",
             _payload_line(payload),
             "scene = bpy.context.scene",
-            "if _payload['create']:",
-            "    scene.use_nodes = True",
-            "    node = scene.node_tree.nodes.new(_payload['node_type'])",
-            "    if _payload.get('node_name'): node.name = _payload['node_name']",
-            "else:",
-            "    if not scene.use_nodes or scene.node_tree is None: raise ValueError('Compositor nodes are disabled')",
-            "    node = scene.node_tree.nodes.get(_payload['node_name'])",
-            "    if node is None: raise ValueError(f\"FX node not found: {_payload['node_name']}\")",
+            *_node_lookup_lines("FX"),
             "for attr in ('size_x', 'size_y', 'iterations', 'filter_type', 'glare_type', 'quality', 'threshold', 'mix', 'f_stop', 'z_scale'):",
             "    if _payload.get(attr) is not None and hasattr(node, attr): setattr(node, attr, _payload[attr])",
             "warnings = []",
             "if node.bl_idname in ('CompositorNodeVecBlur', 'CompositorNodeDefocus') and 'Z' in node.inputs and not node.inputs['Z'].is_linked:",
             '    warnings.append(f"{node.bl_idname} created without Z pass linked")',
-            "result = {'changed': True, 'node_name': node.name, 'use_nodes': bool(scene.use_nodes), 'warnings': warnings, 'message': 'FX node configured'}",
+            f"result = {{'changed': True, 'node_name': node.name, 'use_nodes': bool(scene.use_nodes), 'warnings': warnings, 'message': 'FX node configured', 'metadata': {_socket_metadata_expr()}}}",
         ]
     )
 
@@ -343,7 +300,7 @@ def build_fx_code(request: CompositorFxRequestVO, *, create: bool) -> str:
 def build_mask_data_code(request: CompositorMaskRequestVO) -> str:
     """Build Blender script for FR-Compositor-005 create_mask_data."""
     payload = {
-        "mask_name": request.mask_name,
+        "mask_name": request.mask_name or "Mask",
         "layer_name": request.layer_name,
         "points": [list(pt) for pt in request.points],
     }
@@ -383,19 +340,16 @@ def build_matte_code(request: CompositorMaskRequestVO, *, create: bool) -> str:
             "import bpy, json",
             _payload_line(payload),
             "scene = bpy.context.scene",
-            "if _payload['create']:",
-            "    scene.use_nodes = True",
-            "    node = scene.node_tree.nodes.new(_payload['node_type'])",
-            "    if _payload.get('node_name'): node.name = _payload['node_name']",
-            "else:",
-            "    if not scene.use_nodes or scene.node_tree is None: raise ValueError('Compositor nodes are disabled')",
-            "    node = scene.node_tree.nodes.get(_payload['node_name'])",
-            "    if node is None: raise ValueError(f\"Matte node not found: {_payload['node_name']}\")",
+            *_node_lookup_lines("Matte"),
             "for attr in ('index', 'matte_id', 'layer', 'view', 'threshold'):",
             "    if _payload.get(attr) is not None and hasattr(node, attr): setattr(node, attr, _payload[attr])",
             "if _payload.get('key_color') is not None and 'Key Color' in node.inputs:",
             "    node.inputs['Key Color'].default_value = tuple(_payload['key_color'])",
-            "result = {'changed': True, 'node_name': node.name, 'use_nodes': bool(scene.use_nodes), 'message': 'Matte node configured'}",
+            "if _payload.get('mask_name'):",
+            "    mask = bpy.data.masks.get(_payload['mask_name'])",
+            "    if mask is None: raise ValueError(f\"Mask data block not found: {_payload['mask_name']}\")",
+            "    if hasattr(node, 'mask'): node.mask = mask",
+            f"result = {{'changed': True, 'node_name': node.name, 'use_nodes': bool(scene.use_nodes), 'message': 'Matte node configured', 'metadata': {_socket_metadata_expr()}}}",
         ]
     )
 
@@ -426,14 +380,7 @@ def build_transform_code(request: CompositorTransformRequestVO, *, create: bool)
             "import bpy, json",
             _payload_line(payload),
             "scene = bpy.context.scene",
-            "if _payload['create']:",
-            "    scene.use_nodes = True",
-            "    node = scene.node_tree.nodes.new(_payload['node_type'])",
-            "    if _payload.get('node_name'): node.name = _payload['node_name']",
-            "else:",
-            "    if not scene.use_nodes or scene.node_tree is None: raise ValueError('Compositor nodes are disabled')",
-            "    node = scene.node_tree.nodes.get(_payload['node_name'])",
-            "    if node is None: raise ValueError(f\"Transform node not found: {_payload['node_name']}\")",
+            *_node_lookup_lines("Transform"),
             "if _payload.get('clip_name'):",
             "    clip = bpy.data.movieclips.get(_payload['clip_name'])",
             "    if clip is None: raise ValueError(f\"MovieClip not found: {_payload['clip_name']}\")",
@@ -444,9 +391,23 @@ def build_transform_code(request: CompositorTransformRequestVO, *, create: bool)
             "        node.plane_track_name = _payload['plane_track_name']",
             "for attr in ('filter_type', 'min_x', 'max_x', 'min_y', 'max_y', 'data_type', 'reference_dimension'):",
             "    if _payload.get(attr) is not None and hasattr(node, attr): setattr(node, attr, _payload[attr])",
-            "for sock, key in (('X', 'translate_x'), ('Y', 'translate_y'), ('Angle', 'angle'), ('Scale', 'scale_x')):",
-            "    if _payload.get(key) is not None and sock in node.inputs: node.inputs[sock].default_value = float(_payload[key])",
-            "result = {'changed': True, 'node_name': node.name, 'use_nodes': bool(scene.use_nodes), 'message': 'Transform node configured'}",
+            "if _payload.get('translate_x') is not None and node.bl_idname != 'CompositorNodeScale' and 'X' in node.inputs:",
+            "    node.inputs['X'].default_value = float(_payload['translate_x'])",
+            "if _payload.get('translate_y') is not None and node.bl_idname != 'CompositorNodeScale' and 'Y' in node.inputs:",
+            "    node.inputs['Y'].default_value = float(_payload['translate_y'])",
+            "if _payload.get('angle') is not None and 'Angle' in node.inputs:",
+            "    node.inputs['Angle'].default_value = float(_payload['angle'])",
+            "if _payload.get('scale_x') is not None:",
+            "    if node.bl_idname == 'CompositorNodeScale' and 'X' in node.inputs:",
+            "        node.inputs['X'].default_value = float(_payload['scale_x'])",
+            "    elif 'Scale' in node.inputs:",
+            "        node.inputs['Scale'].default_value = float(_payload['scale_x'])",
+            "if _payload.get('scale_y') is not None:",
+            "    if node.bl_idname != 'CompositorNodeScale':",
+            "        raise ValueError(f'scale_y is only supported on CompositorNodeScale, got {node.bl_idname}')",
+            "    if 'Y' in node.inputs:",
+            "        node.inputs['Y'].default_value = float(_payload['scale_y'])",
+            f"result = {{'changed': True, 'node_name': node.name, 'use_nodes': bool(scene.use_nodes), 'message': 'Transform node configured', 'metadata': {_socket_metadata_expr()}}}",
         ]
     )
 
@@ -546,7 +507,12 @@ def build_manage_effect_code(request: CompositorGraphRequestVO) -> str:
             "elif op == 'duplicate':",
             "    eff = effects.get(_payload.get('effect_name'))",
             "    if eff is None: raise ValueError('Compositor effect not found')",
-            "    msg = f'Duplicated compositor effect {eff.name}'",
+            "    dup = effects.new(name=_payload.get('node_tree_name') or f'{eff.name}_copy')",
+            "    if hasattr(eff, 'node_tree') and hasattr(dup, 'node_tree'):",
+            "        dup.node_tree = eff.node_tree",
+            "    if hasattr(eff, 'mute') and hasattr(dup, 'mute'):",
+            "        dup.mute = eff.mute",
+            "    msg = f'Duplicated compositor effect {eff.name} as {dup.name}'",
             "elif op == 'remove':",
             "    eff = effects.get(_payload.get('effect_name'))",
             "    if eff is None: raise ValueError('Compositor effect not found')",
@@ -557,10 +523,18 @@ def build_manage_effect_code(request: CompositorGraphRequestVO) -> str:
             "    if eff is None: raise ValueError('Compositor effect not found')",
             "    effects.active = eff",
             "    msg = f'Activated compositor effect {eff.name}'",
+            "elif op == 'move_to_index':",
+            "    eff = effects.get(_payload.get('effect_name'))",
+            "    if eff is None: raise ValueError('Compositor effect not found')",
+            "    from_idx = list(effects).index(eff)",
+            "    target_idx = int(_payload.get('target_index') or 0)",
+            "    if target_idx < 0 or target_idx >= len(effects):",
+            "        raise ValueError(f'target_index out of range: {target_idx}')",
+            "    effects.move(from_idx, target_idx)",
+            "    msg = f'Moved compositor effect {eff.name} to {target_idx}'",
             "else:",
-            "    effects.move(int(_payload.get('target_index') or 0), 0)",
-            "    msg = 'Moved compositor effect'",
-            "result = {'changed': True, 'node_name': _payload.get('effect_name'), 'message': msg}",
+            "    raise ValueError(f'Unsupported compositor effect operation: {op}')",
+            "result = {'changed': True, 'node_name': dup.name if op == 'duplicate' else _payload.get('effect_name'), 'message': msg}",
         ]
     )
 
@@ -587,7 +561,7 @@ def build_instantiate_node_group_code(request: CompositorGraphRequestVO) -> str:
             "node = scene.node_tree.nodes.new(bl_id)",
             "node.node_tree = group_tree",
             "if _payload.get('node_name'): node.name = _payload['node_name']",
-            "result = {'changed': True, 'node_name': node.name, 'use_nodes': True, 'message': 'Node group instantiated'}",
+            f"result = {{'changed': True, 'node_name': node.name, 'use_nodes': True, 'message': 'Node group instantiated', 'metadata': {_socket_metadata_expr()}}}",
         ]
     )
 
@@ -604,13 +578,18 @@ def build_create_generic_node_code(node_type: str, node_name: str | None) -> str
             "node = scene.node_tree.nodes.new(_payload['node_type'])",
             "if _payload.get('node_name'):",
             "    node.name = _payload['node_name']",
-            "result = {'changed': True, 'node_name': node.name, 'use_nodes': scene.use_nodes, 'message': 'Compositor node created'}",
+            f"result = {{'changed': True, 'node_name': node.name, 'use_nodes': scene.use_nodes, 'message': 'Compositor node created', 'metadata': {_socket_metadata_expr()}}}",
         ]
     )
 
 
 def build_routing_code(request: CompositorRoutingRequestVO, *, create: bool) -> str:
     """Build Blender script for FR-Compositor-008 routing nodes."""
+    normalized_normal: list[float] | None = None
+    if request.normal is not None:
+        nx, ny, nz = (float(v) for v in request.normal)
+        mag = math.sqrt(nx * nx + ny * ny + nz * nz)
+        normalized_normal = [nx / mag, ny / mag, nz / mag] if mag > 0.0 else [nx, ny, nz]
     payload = {
         "create": create,
         "node_type": request.node_type,
@@ -619,7 +598,7 @@ def build_routing_code(request: CompositorRoutingRequestVO, *, create: bool) -> 
         "axis": request.axis,
         "factor": request.factor,
         "view_name": request.view_name,
-        "normal": list(request.normal) if request.normal is not None else None,
+        "normal": normalized_normal,
         "clip_name": request.clip_name,
         "track_name": request.track_name,
     }
@@ -628,14 +607,7 @@ def build_routing_code(request: CompositorRoutingRequestVO, *, create: bool) -> 
             "import bpy, json",
             _payload_line(payload),
             "scene = bpy.context.scene",
-            "if _payload['create']:",
-            "    scene.use_nodes = True",
-            "    node = scene.node_tree.nodes.new(_payload['node_type'])",
-            "    if _payload.get('node_name'): node.name = _payload['node_name']",
-            "else:",
-            "    if not scene.use_nodes or scene.node_tree is None: raise ValueError('Compositor nodes are disabled')",
-            "    node = scene.node_tree.nodes.get(_payload['node_name'])",
-            "    if node is None: raise ValueError(f\"Routing node not found: {_payload['node_name']}\")",
+            *_node_lookup_lines("Routing"),
             "if _payload.get('check') is not None and hasattr(node, 'check'): node.check = bool(_payload['check'])",
             "if _payload.get('axis') is not None and hasattr(node, 'axis'): node.axis = _payload['axis']",
             "if _payload.get('factor') is not None and hasattr(node, 'factor'): node.factor = int(_payload['factor'] * 100)",
@@ -643,7 +615,10 @@ def build_routing_code(request: CompositorRoutingRequestVO, *, create: bool) -> 
             "    views = [v.name for v in getattr(scene.render, 'views', [])]",
             "    if views and _payload['view_name'] not in views: raise ValueError(f\"Render view not found: {_payload['view_name']}\")",
             "if _payload.get('normal') is not None and 'Normal' in node.outputs:",
-            "    node.outputs['Normal'].default_value = tuple(_payload['normal'])",
+            "    nx, ny, nz = (float(v) for v in _payload['normal'])",
+            "    mag = (nx * nx + ny * ny + nz * nz) ** 0.5",
+            "    if mag == 0.0: raise ValueError('Normal vector must be non-zero')",
+            "    node.outputs['Normal'].default_value = (nx / mag, ny / mag, nz / mag)",
             "if _payload.get('clip_name'):",
             "    clip = bpy.data.movieclips.get(_payload['clip_name'])",
             "    if clip is None: raise ValueError(f\"MovieClip not found: {_payload['clip_name']}\")",
@@ -652,6 +627,6 @@ def build_routing_code(request: CompositorRoutingRequestVO, *, create: bool) -> 
             "        if _payload['track_name'] not in clip.tracking.tracks:",
             "            raise ValueError(f\"Track not found: {_payload['track_name']}\")",
             "        node.track_name = _payload['track_name']",
-            "result = {'changed': True, 'node_name': node.name, 'use_nodes': bool(scene.use_nodes), 'message': 'Routing node configured'}",
+            f"result = {{'changed': True, 'node_name': node.name, 'use_nodes': bool(scene.use_nodes), 'message': 'Routing node configured', 'metadata': {_socket_metadata_expr()}}}",
         ]
     )

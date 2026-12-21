@@ -40,8 +40,3 @@ class ICompositorAggregate(
     async def execute(self, request: CompositorRequestVO) -> CompositorResponseVO:
         """Dispatch a compositor operation by request type."""
         ...
-
-
-# Aggregate-level aliases: canonical request/response VOs exposed at the facade.
-CompositorRequest = CompositorRequestVO
-CompositorResponse = CompositorResponseVO

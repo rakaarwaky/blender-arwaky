@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
-import logging
-from typing import Any
+from dataclasses import replace
 
-from .contract_compositor_protocol import ICompositorTransformProtocol
+from .contract_compositor_protocol import (
+    ICompositorCodeExecutor,
+    ICompositorEventEmitter,
+    ICompositorTransformProtocol,
+)
 from .taxonomy_compositor_constant import (
     ALLOWED_FILTER_MODES,
     ALLOWED_RELATIVE_TO_PIXEL_DATA_TYPES,
     ALLOWED_RELATIVE_TO_PIXEL_REF_DIMS,
     ALLOWED_TRANSFORM_NODE_TYPES,
 )
-from .taxonomy_compositor_event import COMPOSITOR_TRANSFORM_CONFIGURED, CompositorDomainEvent
+from .taxonomy_compositor_event import COMPOSITOR_TRANSFORM_CONFIGURED
 from .taxonomy_compositor_vo import CompositorMutationVO, CompositorTransformRequestVO
 from .utility_compositor_code_builder import (
     build_transform_code,
@@ -20,43 +23,58 @@ from .utility_compositor_code_builder import (
     validate_node_type,
 )
 from .utility_compositor_result_parser import (
-    parse_compositor_gateway_result,
+    emit_compositor_event,
+    execute_compositor_code,
     parse_compositor_mutation_vo,
 )
-
-logger = logging.getLogger("BlenderMCPServer")
 
 
 # ─── Block 1: Module Declaration ───
 class CompositorTransformExecutor(ICompositorTransformProtocol):
     """Execute FR-Compositor-006 transform, crop, lens distortion, and tracking operations."""
 
-    def __init__(self, code_executor: Any, event_emitter: Any | None = None) -> None:
+    def __init__(
+        self,
+        code_executor: ICompositorCodeExecutor,
+        event_emitter: ICompositorEventEmitter | None = None,
+    ) -> None:
         self._code_executor = code_executor
         self._event_emitter = event_emitter
 
     # ─── Block 2: Module Contract ───
     async def create_transform_node(self, request: CompositorTransformRequestVO) -> CompositorMutationVO:
         validate_node_type(request.node_type, ALLOWED_TRANSFORM_NODE_TYPES, "transform")
-        self._validate_params(request)
-        code = build_transform_code(request, create=True)
-        raw = await self._execute(code)
+        normalized = self._validate_and_normalize(request)
+        if normalized.scale_y is not None and normalized.node_type != "CompositorNodeScale":
+            raise ValueError(f"scale_y is only supported on CompositorNodeScale, got {normalized.node_type}")
+        code = build_transform_code(normalized, create=True)
+        raw = await execute_compositor_code(self._code_executor.execute_blender_code, code)
         mutation = parse_compositor_mutation_vo(raw)
-        await self._emit(mutation)
+        await emit_compositor_event(
+            self._event_emitter.emit if self._event_emitter else None,
+            COMPOSITOR_TRANSFORM_CONFIGURED,
+            "transform",
+            mutation,
+        )
         return mutation
 
     async def configure_transform_node(self, request: CompositorTransformRequestVO) -> CompositorMutationVO:
         if not request.node_name:
             raise ValueError("node_name is required to configure a transform node")
-        self._validate_params(request)
-        code = build_transform_code(request, create=False)
-        raw = await self._execute(code)
+        normalized = self._validate_and_normalize(request)
+        code = build_transform_code(normalized, create=False)
+        raw = await execute_compositor_code(self._code_executor.execute_blender_code, code)
         mutation = parse_compositor_mutation_vo(raw)
-        await self._emit(mutation)
+        await emit_compositor_event(
+            self._event_emitter.emit if self._event_emitter else None,
+            COMPOSITOR_TRANSFORM_CONFIGURED,
+            "transform",
+            mutation,
+        )
         return mutation
 
     # ─── Block 3: Module Helpers ───
-    def _validate_params(self, request: CompositorTransformRequestVO) -> None:
+    def _validate_and_normalize(self, request: CompositorTransformRequestVO) -> CompositorTransformRequestVO:
         for field_name, val in (
             ("translate_x", request.translate_x),
             ("translate_y", request.translate_y),
@@ -78,31 +96,30 @@ class CompositorTransformExecutor(ICompositorTransformProtocol):
             raise ValueError("Crop bounds require min_x < max_x")
         if request.min_y is not None and request.max_y is not None and request.min_y >= request.max_y:
             raise ValueError("Crop bounds require min_y < max_y")
-        if request.filter_type is not None and request.filter_type not in ALLOWED_FILTER_MODES:
-            raise ValueError(f"Unsupported filter_type: {request.filter_type}")
-        if request.data_type is not None and request.data_type not in ALLOWED_RELATIVE_TO_PIXEL_DATA_TYPES:
-            raise ValueError(f"Unsupported data_type: {request.data_type}")
-        if (
-            request.reference_dimension is not None
-            and request.reference_dimension not in ALLOWED_RELATIVE_TO_PIXEL_REF_DIMS
-        ):
-            raise ValueError(f"Unsupported reference_dimension: {request.reference_dimension}")
-
-    async def _execute(self, code: str):
-        raw = await self._code_executor.execute_blender_code(code)
-        return parse_compositor_gateway_result(raw)
-
-    async def _emit(self, mutation: CompositorMutationVO) -> None:
-        if self._event_emitter is None:
-            return
-        event = CompositorDomainEvent(
-            event_name=COMPOSITOR_TRANSFORM_CONFIGURED,
-            subsystem="transform",
-            changed=mutation.changed,
-            node_name=mutation.node_name,
-            message=mutation.message,
+        filter_type = request.filter_type
+        if filter_type is not None:
+            filter_type = str(filter_type).upper()
+            if filter_type not in ALLOWED_FILTER_MODES:
+                raise ValueError(
+                    f"Unsupported filter_type: {request.filter_type}. Allowed: {sorted(ALLOWED_FILTER_MODES)}"
+                )
+        data_type = request.data_type
+        if data_type is not None:
+            data_type = str(data_type).upper()
+            if data_type not in ALLOWED_RELATIVE_TO_PIXEL_DATA_TYPES:
+                raise ValueError(
+                    f"Unsupported data_type: {request.data_type}. Allowed: {sorted(ALLOWED_RELATIVE_TO_PIXEL_DATA_TYPES)}"
+                )
+        reference_dimension = request.reference_dimension
+        if reference_dimension is not None:
+            reference_dimension = str(reference_dimension).upper()
+            if reference_dimension not in ALLOWED_RELATIVE_TO_PIXEL_REF_DIMS:
+                raise ValueError(
+                    f"Unsupported reference_dimension: {request.reference_dimension}. Allowed: {sorted(ALLOWED_RELATIVE_TO_PIXEL_REF_DIMS)}"
+                )
+        return replace(
+            request,
+            filter_type=filter_type,
+            data_type=data_type,
+            reference_dimension=reference_dimension,
         )
-        try:
-            await self._event_emitter.emit(event)
-        except Exception:
-            logger.warning("Failed to emit %s", COMPOSITOR_TRANSFORM_CONFIGURED)

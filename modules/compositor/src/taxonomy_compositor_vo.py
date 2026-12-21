@@ -121,7 +121,7 @@ class CompositorMaskRequestVO:
     operation: str = "create_matte_node"
     node_type: str = "CompositorNodeBoxMask"
     node_name: str | None = None
-    mask_name: str = "Mask"
+    mask_name: str | None = None
     layer_name: str = "MaskLayer"
     points: tuple[tuple[float, float], ...] = field(default_factory=tuple)
     index: int | None = None

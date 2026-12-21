@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import math
 
 import pytest
@@ -17,6 +18,10 @@ from modules.compositor.src.taxonomy_compositor_vo import (
     CompositorRoutingRequestVO,
     CompositorTransformRequestVO,
 )
+from modules.compositor.src.utility_compositor_result_parser import (
+    parse_compositor_gateway_result,
+    parse_compositor_mutation_vo,
+)
 
 
 class FakeGateway:
@@ -25,15 +30,19 @@ class FakeGateway:
         self.codes: list[str] = []
 
     async def execute_blender_code(self, code: str) -> object:
+        ast.parse(code)
         self.codes.append(code)
         return self.result
 
 
 class FakeEventBus:
-    def __init__(self) -> None:
+    def __init__(self, fail: bool = False) -> None:
         self.events: list[object] = []
+        self.fail = fail
 
     async def emit(self, event: object) -> None:
+        if self.fail:
+            raise RuntimeError("bus down")
         self.events.append(event)
 
 
@@ -114,7 +123,7 @@ async def test_fr002_output_file_viewer_and_frames_cache() -> None:
 
     res = await agg.execute(
         CompositorOutputRequestVO(
-            operation="configure_output",
+            operation="configure_output_file",
             node_name="Out1",
             base_path="/tmp/out",
             file_format="OPEN_EXR_MULTILAYER",
@@ -125,6 +134,12 @@ async def test_fr002_output_file_viewer_and_frames_cache() -> None:
     assert res.active_format == "OPEN_EXR_MULTILAYER"
     assert res.item_count == 2
 
+    viewer_res = await agg.configure_viewer(
+        CompositorOutputRequestVO(node_name="Out1", set_active=True, use_alpha=False)
+    )
+    assert viewer_res.changed is True
+    assert "CompositorNodeViewer" in gateway.codes[-1]
+
     with pytest.raises(ValueError, match="Unsupported compositor output format"):
         await agg.configure_output_file(CompositorOutputRequestVO(file_format="BOGUS"))
 
@@ -132,6 +147,9 @@ async def test_fr002_output_file_viewer_and_frames_cache() -> None:
         CompositorOutputRequestVO(operation="set_frames_cache", use_compositor_frames_cache=True)
     )
     assert cache_res.changed is True
+
+    with pytest.raises(ValueError, match="use_compositor_frames_cache must be specified"):
+        await agg.set_frames_cache(CompositorOutputRequestVO())
 
 
 @pytest.mark.asyncio
@@ -285,3 +303,120 @@ async def test_fr008_routing_split_and_normal_validation() -> None:
         await agg.create_routing_node(
             CompositorRoutingRequestVO(node_type="CompositorNodeNormal", normal=(0.0, 0.0, 0.0))
         )
+
+
+@pytest.mark.asyncio
+async def test_configure_paths_and_missing_node_name_validation() -> None:
+    gateway = FakeGateway({"changed": True, "node_name": "N1", "use_nodes": True, "message": "ok"})
+    agg = create_compositor_feature(gateway)
+
+    await agg.execute(CompositorInputRequestVO(operation="configure", node_name="N1", color=(1.0, 0.0, 0.0, 1.0)))
+    await agg.execute(
+        CompositorColorRequestVO(operation="configure", node_name="N1", exposure=0.5, premul_mode="key_to_premul")
+    )
+    await agg.execute(CompositorFxRequestVO(operation="configure", node_name="N1", size_x=4.0, filter_type="gauss"))
+    await agg.execute(CompositorMaskRequestVO(operation="configure", node_name="N1", mask_name="MaskA"))
+    await agg.execute(CompositorTransformRequestVO(operation="configure", node_name="N1", scale_x=2.0, scale_y=3.0))
+    await agg.execute(CompositorRoutingRequestVO(operation="configure", node_name="N1", normal=(3.0, 4.0, 0.0)))
+
+    assert "bpy.data.masks.get" in gateway.codes[3]
+    assert '\\"scale_y\\": 3.0' in gateway.codes[4]
+    assert '\\"normal\\": [0.6, 0.8, 0.0]' in gateway.codes[5]
+
+    for bad_call in (
+        agg.configure_input_node(CompositorInputRequestVO()),
+        agg.configure_color_node(CompositorColorRequestVO()),
+        agg.configure_fx_node(CompositorFxRequestVO()),
+        agg.configure_matte_node(CompositorMaskRequestVO()),
+        agg.configure_transform_node(CompositorTransformRequestVO()),
+        agg.configure_routing_node(CompositorRoutingRequestVO()),
+    ):
+        with pytest.raises(ValueError, match="node_name is required"):
+            await bad_call
+
+
+@pytest.mark.asyncio
+async def test_manage_effect_duplicate_move_and_validation() -> None:
+    gateway = FakeGateway({"changed": True, "node_name": "Eff1", "message": "ok"})
+    agg = create_compositor_feature(gateway)
+
+    await agg.execute(
+        CompositorGraphRequestVO(
+            operation="manage_effect",
+            effect_operation="duplicate",
+            effect_name="Eff1",
+            node_name="Eff1_copy",
+        )
+    )
+    assert "effects.new(" in gateway.codes[-1]
+
+    await agg.execute(
+        CompositorGraphRequestVO(
+            operation="manage_effect",
+            effect_operation="move_to_index",
+            effect_name="Eff1",
+            target_index=0,
+        )
+    )
+    assert "effects.move(from_idx, target_idx)" in gateway.codes[-1]
+
+    with pytest.raises(ValueError, match="target_index"):
+        await agg.manage_compositor_effect(
+            CompositorGraphRequestVO(operation="manage_effect", effect_operation="move_to_index", effect_name="Eff1")
+        )
+
+    with pytest.raises(ValueError, match="effect_name is required"):
+        await agg.manage_compositor_effect(
+            CompositorGraphRequestVO(operation="manage_effect", effect_operation="remove")
+        )
+
+
+@pytest.mark.asyncio
+async def test_scale_y_rejected_on_non_scale_node() -> None:
+    gateway = FakeGateway({"changed": True, "node_name": "S1", "message": "ok"})
+    agg = create_compositor_feature(gateway)
+
+    await agg.create_transform_node(
+        CompositorTransformRequestVO(node_type="CompositorNodeScale", scale_x=1.5, scale_y=2.0)
+    )
+    assert "node.bl_idname == 'CompositorNodeScale'" in gateway.codes[-1]
+
+    with pytest.raises(ValueError, match="scale_y is only supported on CompositorNodeScale"):
+        await agg.create_transform_node(CompositorTransformRequestVO(node_type="CompositorNodeTransform", scale_y=2.0))
+
+
+@pytest.mark.asyncio
+async def test_execute_rejects_unknown_operations_and_swallows_emitter_errors() -> None:
+    bus = FakeEventBus(fail=True)
+    gateway = FakeGateway({"changed": True, "node_name": "N1", "use_nodes": True, "message": "ok"})
+    agg = create_compositor_feature(gateway, event_emitter=bus)
+
+    # Emitter failure should be swallowed, not propagated
+    res = await agg.create_node("CompositorNodeRGB", "N1")
+    assert res.changed is True
+    assert bus.events == []
+
+    with pytest.raises(ValueError, match="Unsupported CompositorOutputRequestVO operation"):
+        await agg.execute(CompositorOutputRequestVO(operation="configure_output"))
+
+    with pytest.raises(ValueError, match="Unsupported CompositorGraphRequestVO operation"):
+        await agg.execute(CompositorGraphRequestVO(operation="bogus"))
+
+    with pytest.raises(ValueError, match="Unsupported compositor request type"):
+        await agg.execute("not_a_vo")  # type: ignore[arg-type]
+
+
+def test_result_parser_handles_bool_nan_and_nested_results() -> None:
+    vo = parse_compositor_mutation_vo({"changed": True, "item_count": True, "node_name": "X"})
+    assert vo.item_count == 0
+
+    vo_nan = parse_compositor_mutation_vo({"changed": True, "item_count": math.nan})
+    assert vo_nan.item_count == 0
+
+    parsed = parse_compositor_gateway_result({"result": '{"changed": false, "message": "ok", "item_count": 4}'})
+    vo_nested = parse_compositor_mutation_vo(parsed)
+    assert vo_nested.changed is False
+    assert vo_nested.item_count == 4
+
+    with pytest.raises(RuntimeError, match="non-object compositor result"):
+        parse_compositor_gateway_result("{bad json")

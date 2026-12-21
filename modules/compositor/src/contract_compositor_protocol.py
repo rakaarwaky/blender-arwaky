@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from typing import Protocol
 
 from .taxonomy_compositor_vo import (
     CompositorColorRequestVO,
@@ -19,6 +20,18 @@ from .taxonomy_compositor_vo import (
     CompositorRoutingRequestVO,
     CompositorTransformRequestVO,
 )
+
+
+class ICompositorCodeExecutor(Protocol):
+    """Structural protocol for executing Blender Python code."""
+
+    async def execute_blender_code(self, code: str) -> object: ...
+
+
+class ICompositorEventEmitter(Protocol):
+    """Structural protocol for emitting compositor domain events."""
+
+    async def emit(self, event: object) -> None: ...
 
 
 class ICompositorInputProtocol(ABC):

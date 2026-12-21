@@ -3,14 +3,50 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+import logging
+import math
+from collections.abc import Awaitable, Callable, Mapping
 
+from .taxonomy_compositor_event import CompositorDomainEvent
 from .taxonomy_compositor_vo import (
     CompositorGraphVO,
     CompositorLinkVO,
     CompositorMutationVO,
     CompositorNodeVO,
 )
+
+logger = logging.getLogger("BlenderMCPServer")
+
+
+async def execute_compositor_code(
+    execute_fn: Callable[[str], Awaitable[object]],
+    code: str,
+) -> Mapping[str, object]:
+    """Execute Blender code via the injected gateway callable and parse the result mapping."""
+    raw = await execute_fn(code)
+    return parse_compositor_gateway_result(raw)
+
+
+async def emit_compositor_event(
+    emit_fn: Callable[[object], Awaitable[None]] | None,
+    event_name: str,
+    subsystem: str,
+    mutation: CompositorMutationVO,
+) -> None:
+    """Emit a compositor domain event, logging and swallowing emitter failures."""
+    if emit_fn is None:
+        return
+    event = CompositorDomainEvent(
+        event_name=event_name,
+        subsystem=subsystem,
+        changed=mutation.changed,
+        node_name=mutation.node_name,
+        message=mutation.message,
+    )
+    try:
+        await emit_fn(event)
+    except Exception:
+        logger.warning("Failed to emit %s", event_name)
 
 
 def parse_compositor_gateway_result(raw: object) -> Mapping[str, object]:
@@ -91,7 +127,13 @@ def parse_compositor_mutation_vo(
     raw_meta = result.get("metadata")
     metadata = dict(raw_meta) if isinstance(raw_meta, Mapping) else {}
     raw_item_count = result.get("item_count")
-    item_count = int(raw_item_count) if isinstance(raw_item_count, (int, float)) else 0
+    item_count = (
+        int(raw_item_count)
+        if isinstance(raw_item_count, (int, float))
+        and not isinstance(raw_item_count, bool)
+        and math.isfinite(raw_item_count)
+        else 0
+    )
     return CompositorMutationVO(
         changed=bool(result.get("changed", default_changed)),
         node_name=str(result["node_name"]) if result.get("node_name") else None,
