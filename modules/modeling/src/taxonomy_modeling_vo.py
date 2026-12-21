@@ -170,7 +170,6 @@ class ModelingMutationVO:
     changed: bool
     vertex_count: int | None = None
     face_count: int | None = None
-    details: dict[str, Any] = field(default_factory=dict)
     message: Prompt | str = ""
 
 

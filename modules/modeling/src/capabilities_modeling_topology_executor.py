@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from modules.modeling.src.contract_modeling_protocol import (
     IBlenderCodeExecutorProtocol,
     IModelingTopologyProtocol,
@@ -47,18 +49,7 @@ class ModelingTopologyExecutor(IModelingTopologyProtocol):
 
     # ─── Block 3: Module Helpers ─────────────────────────────────────────────
     async def _run_topology_op(self, request: TopologyEditRequestVO, expected_op: str) -> ModelingMutationVO:
-        effective = (
-            request
-            if request.operation
-            else TopologyEditRequestVO(
-                object_name=request.object_name,
-                operation=expected_op,
-                selection_indices=request.selection_indices,
-                offset=request.offset,
-                cuts=request.cuts,
-                segments=request.segments,
-            )
-        )
+        effective = request if request.operation else replace(request, operation=expected_op)
         object_name, operation, indices, offset, cuts, segments = validate_topology_request(effective)
         if operation != expected_op:
             raise ValueError(f"Expected operation '{expected_op}', got '{operation}'")

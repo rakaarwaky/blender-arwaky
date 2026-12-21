@@ -181,12 +181,3 @@ MAX_VERTEX_WEIGHT: Final[float] = 1.0
 
 # ─── Domain Event Names ──────────────────────────────────────────────────────
 EVENT_MESH_INSPECTED: Final[str] = "modeling.mesh.inspected"
-EVENT_PRIMITIVE_CREATED: Final[str] = "modeling.primitive.created"
-EVENT_TOPOLOGY_UPDATED: Final[str] = "modeling.topology.updated"
-EVENT_MESH_CLEANED: Final[str] = "modeling.mesh.cleaned"
-EVENT_NORMALS_UPDATED: Final[str] = "modeling.normals.updated"
-EVENT_MESH_TRANSFORM_UPDATED: Final[str] = "modeling.mesh_transform.updated"
-EVENT_OBJECT_TRANSFORM_UPDATED: Final[str] = "modeling.object_transform.updated"
-EVENT_MODIFIER_UPDATED: Final[str] = "modeling.modifier.updated"
-EVENT_UV_UPDATED: Final[str] = "modeling.uv.updated"
-EVENT_VERTEX_ATTRIBUTE_UPDATED: Final[str] = "modeling.vertex_attribute.updated"

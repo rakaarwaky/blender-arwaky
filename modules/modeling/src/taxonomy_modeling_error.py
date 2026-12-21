@@ -19,12 +19,15 @@ class ModelingErrorCategory(str, Enum):
 
 
 @dataclass(frozen=True)
-class ModelingError:
+class ModelingError(RuntimeError):
     """Immutable modeling domain error."""
 
     category: ModelingErrorCategory
     message: Prompt | str
     event_context: str = ""
+
+    def __post_init__(self) -> None:
+        super().__init__(self.to_prompt())
 
     def to_prompt(self) -> Prompt:
         """Render error as a formatted prompt string."""

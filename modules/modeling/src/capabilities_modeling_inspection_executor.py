@@ -6,6 +6,7 @@ from modules.modeling.src.contract_modeling_protocol import (
     IBlenderCodeExecutorProtocol,
     IModelingInspectionProtocol,
 )
+from modules.modeling.src.taxonomy_modeling_error import ModelingError, ModelingErrorCategory
 from modules.modeling.src.taxonomy_modeling_vo import MeshInspectionRequestVO, MeshInspectionVO
 from modules.modeling.src.utility_modeling_code_builder import (
     build_mesh_inspection_code,
@@ -45,7 +46,10 @@ class ModelingInspectionExecutor(IModelingInspectionProtocol):
         data = await execute_gateway_code(self._code_executor, code)
         raw_issues = data.get("issues", ())
         if not isinstance(raw_issues, (list, tuple)):
-            raise RuntimeError(f"Malformed gateway payload: 'issues' must be a sequence, got {raw_issues!r}")
+            raise ModelingError(
+                category=ModelingErrorCategory.GATEWAY_FAILURE,
+                message=f"Malformed gateway payload: 'issues' must be a sequence, got {raw_issues!r}",
+            )
         return MeshInspectionVO(
             object_name=str(data.get("object_name", object_name)),
             vertex_count=parse_int(data, "vertex_count"),

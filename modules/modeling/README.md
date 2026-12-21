@@ -14,7 +14,7 @@ Bounded mesh inspection, primitive creation, topology editing, mesh cleanup, and
 ## Prerequisites
 
 - Python 3.10+
-- An `IBlenderCodeExecutorProtocol`-compatible async gateway executor (such as `CodeExecutionAdapter` from `modules/gateway`)
+- An `IBlenderCodeExecutorProtocol`-compatible async gateway executor (such as `CodeExecutionAdapter` from `modules/gateway`; `parse_gateway_result` unwraps `ExecutionResult.data`/`.error`, `output`-attribute objects, JSON strings, and mappings)
 
 ## Quick Start
 

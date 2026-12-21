@@ -9,6 +9,16 @@ import json
 from collections.abc import Mapping
 from typing import Any
 
+from .taxonomy_modeling_error import ModelingError, ModelingErrorCategory
+
+
+def _malformed(key: str, detail: str) -> ModelingError:
+    """Build a GATEWAY_FAILURE domain error for a malformed gateway payload."""
+    return ModelingError(
+        category=ModelingErrorCategory.GATEWAY_FAILURE,
+        message=f"Malformed gateway payload: '{key}' {detail}",
+    )
+
 
 async def execute_gateway_code(code_executor: Any, code: str) -> dict[str, Any]:
     """Execute Blender Python code via the gateway and normalize the result."""
@@ -17,7 +27,10 @@ async def execute_gateway_code(code_executor: Any, code: str) -> dict[str, Any]:
     except ValueError:
         raise
     except Exception as exc:
-        raise RuntimeError(f"Gateway execution failed: {exc}") from exc
+        raise ModelingError(
+            category=ModelingErrorCategory.GATEWAY_FAILURE,
+            message=f"Gateway execution failed: {exc}",
+        ) from exc
     return parse_gateway_result(raw)
 
 
@@ -27,11 +40,11 @@ def parse_int(data: Mapping[str, Any], key: str, default: int = 0) -> int:
         return default
     value = data[key]
     if value is None or isinstance(value, bool):
-        raise RuntimeError(f"Malformed gateway payload: '{key}' must be an integer, got {value!r}")
+        raise _malformed(key, f"must be an integer, got {value!r}")
     try:
         return int(value)
     except (TypeError, ValueError) as exc:
-        raise RuntimeError(f"Malformed gateway payload: '{key}' is not an integer: {value!r}") from exc
+        raise _malformed(key, f"is not an integer: {value!r}") from exc
 
 
 def parse_optional_int(data: Mapping[str, Any], key: str) -> int | None:
@@ -40,11 +53,11 @@ def parse_optional_int(data: Mapping[str, Any], key: str) -> int | None:
     if value is None:
         return None
     if isinstance(value, bool):
-        raise RuntimeError(f"Malformed gateway payload: '{key}' must be an integer, got {value!r}")
+        raise _malformed(key, f"must be an integer, got {value!r}")
     try:
         return int(value)
     except (TypeError, ValueError) as exc:
-        raise RuntimeError(f"Malformed gateway payload: '{key}' is not an integer: {value!r}") from exc
+        raise _malformed(key, f"is not an integer: {value!r}") from exc
 
 
 def parse_vector3(
@@ -57,45 +70,80 @@ def parse_vector3(
         return default
     value = data[key]
     if not isinstance(value, (list, tuple)) or len(value) != 3:
-        raise RuntimeError(f"Malformed gateway payload: '{key}' must be a 3-element sequence, got {value!r}")
+        raise _malformed(key, f"must be a 3-element sequence, got {value!r}")
     try:
         return (float(value[0]), float(value[1]), float(value[2]))
     except (TypeError, ValueError) as exc:
-        raise RuntimeError(f"Malformed gateway payload: '{key}' has non-numeric element: {value!r}") from exc
+        raise _malformed(key, f"has non-numeric element: {value!r}") from exc
 
 
 def parse_gateway_result(raw: object) -> dict[str, Any]:
     """Normalize a gateway execution result into a dictionary.
 
-    Raises ValueError when Blender reports a domain validation error (missing or
-    non-mesh object) and RuntimeError when the gateway returns an invalid payload.
+    Unwraps a frozen ``ExecutionResult`` gateway payload (``data``/``error``)
+    and any ``output``-attribute carrier. Raises ``ModelingError`` (categorized
+    GATEWAY_FAILURE) when the gateway returns an invalid payload, and ValueError
+    when Blender reports a domain validation error (missing or non-mesh object).
     """
     payload: object = raw
-    if hasattr(raw, "output") and not isinstance(raw, Mapping):
-        payload = raw.output
+    if not isinstance(payload, Mapping) and hasattr(payload, "data") and hasattr(payload, "error"):
+        # Structural check for the gateway's frozen ExecutionResult
+        # (modules/gateway .../taxonomy_gateway_vo.ExecutionResult).
+        if payload.error:
+            raise ModelingError(
+                category=ModelingErrorCategory.GATEWAY_FAILURE,
+                message=f"Gateway execution error: {payload.error}",
+            )
+        payload = payload.data
+    elif hasattr(payload, "output"):
+        payload = payload.output
 
     if isinstance(payload, str):
         try:
             payload = json.loads(payload)
         except json.JSONDecodeError as exc:
-            raise RuntimeError(f"Gateway returned invalid JSON payload: {exc}") from exc
+            raise ModelingError(
+                category=ModelingErrorCategory.GATEWAY_FAILURE,
+                message=f"Gateway returned invalid JSON payload: {exc}",
+            ) from exc
 
     if not isinstance(payload, Mapping):
-        raise RuntimeError("Gateway returned a non-mapping modeling result")
+        raise ModelingError(
+            category=ModelingErrorCategory.GATEWAY_FAILURE,
+            message="Gateway returned a non-mapping modeling result",
+        )
 
     data = dict(payload)
+    if data.get("executed") is True and "result" in data:
+        inner = data["result"]
+        if isinstance(inner, str):
+            try:
+                inner = json.loads(inner)
+            except json.JSONDecodeError as exc:
+                raise ModelingError(
+                    category=ModelingErrorCategory.GATEWAY_FAILURE,
+                    message=f"Gateway returned invalid JSON payload: {exc}",
+                ) from exc
+        if not isinstance(inner, Mapping):
+            raise ModelingError(
+                category=ModelingErrorCategory.GATEWAY_FAILURE,
+                message="Gateway returned a non-mapping modeling result",
+            )
+        data = dict(inner)
+
     if "error" in data and data["error"]:
         error_type = str(data.get("error_type", ""))
         message = str(data["error"])
         if error_type == "ValueError":
             raise ValueError(message)
-        raise RuntimeError(message)
+        raise ModelingError(category=ModelingErrorCategory.GATEWAY_FAILURE, message=message)
     return data
 
 
 def build_mesh_inspection_code(object_name: str, limit: int, validate: bool) -> str:
     """Build Blender Python code for FR-Modeling-001 mesh inspection."""
     return (
+        "import json\n"
         "import bpy\n"
         f"obj_name = {json.dumps(object_name)}\n"
         f"limit = {int(limit)}\n"
@@ -134,6 +182,7 @@ def build_mesh_inspection_code(object_name: str, limit: int, validate: bool) -> 
         "    'valid': valid,\n"
         "    'issues': issues,\n"
         "}\n"
+        "print(json.dumps(result))\n"
     )
 
 
@@ -146,6 +195,7 @@ def build_primitive_creation_code(
 ) -> str:
     """Build Blender Python code for FR-Modeling-002 primitive creation."""
     return (
+        "import json\n"
         "import bpy\n"
         f"ptype = {json.dumps(primitive_type)}\n"
         f"target_name = {json.dumps(name)}\n"
@@ -179,6 +229,7 @@ def build_primitive_creation_code(
         "    'vertex_count': vcount,\n"
         "    'face_count': fcount,\n"
         "}\n"
+        "print(json.dumps(result))\n"
     )
 
 
@@ -192,6 +243,7 @@ def build_topology_edit_code(
 ) -> str:
     """Build Blender Python code for FR-Modeling-003 topology editing."""
     return (
+        "import json\n"
         "import bpy\n"
         f"obj_name = {json.dumps(object_name)}\n"
         f"op = {json.dumps(operation)}\n"
@@ -234,6 +286,7 @@ def build_topology_edit_code(
         "    'vertex_count': len(obj.data.vertices),\n"
         "    'face_count': len(obj.data.polygons),\n"
         "}\n"
+        "print(json.dumps(result))\n"
     )
 
 
@@ -245,6 +298,7 @@ def build_mesh_cleanup_code(
 ) -> str:
     """Build Blender Python code for FR-Modeling-004 mesh cleanup."""
     return (
+        "import json\n"
         "import bpy\n"
         f"obj_name = {json.dumps(object_name)}\n"
         f"op = {json.dumps(operation)}\n"
@@ -288,6 +342,7 @@ def build_mesh_cleanup_code(
         "    'removed_faces': removed_f,\n"
         "    'converted_faces': converted_f,\n"
         "}\n"
+        "print(json.dumps(result))\n"
     )
 
 
@@ -300,8 +355,9 @@ def build_normals_code(
 ) -> str:
     """Build Blender Python code for FR-Modeling-005 normal control."""
     return (
-        "import bpy\n"
+        "import json\n"
         "import math\n"
+        "import bpy\n"
         f"obj_name = {json.dumps(object_name)}\n"
         f"op = {json.dumps(operation)}\n"
         f"inside = {bool(inside)}\n"
@@ -329,11 +385,12 @@ def build_normals_code(
         "        bpy.ops.object.shade_smooth()\n"
         "    else:\n"
         "        bpy.ops.object.shade_flat()\n"
-        "    if angle_degrees is not None and hasattr(obj.data, 'auto_smooth_angle'):\n"
-        "        obj.data.auto_smooth_angle = math.radians(angle_degrees)\n"
+        "    if angle_degrees is not None and smooth:\n"
+        "        bpy.ops.object.shade_auto_smooth(angle=math.radians(angle_degrees))\n"
         "result = {\n"
         "    'object_name': obj.name,\n"
         "    'operation': op,\n"
         "    'changed': True,\n"
         "}\n"
+        "print(json.dumps(result))\n"
     )

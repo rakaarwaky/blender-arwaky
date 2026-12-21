@@ -15,11 +15,16 @@ from modules.modeling.src.capabilities_modeling_normals_executor import Modeling
 from modules.modeling.src.capabilities_modeling_primitive_executor import ModelingPrimitiveExecutor
 from modules.modeling.src.capabilities_modeling_topology_executor import ModelingTopologyExecutor
 from modules.modeling.src.taxonomy_modeling_constant import (
+    MAX_AUTO_SMOOTH_ANGLE,
+    MAX_MERGE_DISTANCE,
     MAX_PRIMITIVE_SEGMENTS,
     MAX_PRIMITIVE_SIZE,
+    MIN_AUTO_SMOOTH_ANGLE,
+    MIN_MERGE_DISTANCE,
     MIN_PRIMITIVE_SEGMENTS,
     MIN_PRIMITIVE_SIZE,
 )
+from modules.modeling.src.taxonomy_modeling_error import ModelingError, ModelingErrorCategory
 from modules.modeling.src.taxonomy_modeling_vo import (
     MeshCleanupRequestVO,
     MeshInspectionRequestVO,
@@ -127,11 +132,12 @@ async def test_fr_001_rejects_invalid_object_name(bad_name: Any) -> None:
         {"issues": "not_a_sequence"},
     ],
 )
-async def test_fr_001_malformed_gateway_payload_raises_runtime_error(bad_payload: dict[str, Any]) -> None:
+async def test_fr_001_malformed_gateway_payload_raises_modeling_error(bad_payload: dict[str, Any]) -> None:
     ex = FakeBlenderExecutor([bad_payload])
     cap = ModelingInspectionExecutor(ex)
-    with pytest.raises(RuntimeError, match="Malformed gateway payload"):
+    with pytest.raises(ModelingError, match="Malformed gateway payload") as exc_info:
         await cap.get_statistics(MeshInspectionRequestVO(object_name="Cube"))
+    assert exc_info.value.category == ModelingErrorCategory.GATEWAY_FAILURE
 
 
 async def test_fr_001_non_mesh_or_missing_raises_value_error() -> None:
@@ -141,11 +147,12 @@ async def test_fr_001_non_mesh_or_missing_raises_value_error() -> None:
         await cap.get_statistics(MeshInspectionRequestVO(object_name="Cam"))
 
 
-async def test_fr_001_gateway_failure_raises_runtime_error() -> None:
+async def test_fr_001_gateway_failure_raises_modeling_error() -> None:
     ex = FakeBlenderExecutor([ConnectionError("socket closed")])
     cap = ModelingInspectionExecutor(ex)
-    with pytest.raises(RuntimeError, match="Gateway execution failed"):
+    with pytest.raises(ModelingError, match="Gateway execution failed") as exc_info:
         await cap.get_statistics(MeshInspectionRequestVO(object_name="Cube"))
+    assert exc_info.value.category == ModelingErrorCategory.GATEWAY_FAILURE
 
 
 # ─── FR-Modeling-002: Primitive Creation ─────────────────────────────────────
@@ -349,6 +356,20 @@ async def test_fr_004_rejects_negative_merge_distance() -> None:
     ex.assert_not_called()
 
 
+@pytest.mark.parametrize("merge_distance", [MIN_MERGE_DISTANCE, MAX_MERGE_DISTANCE])
+async def test_fr_004_accepts_merge_distance_boundaries(merge_distance: float) -> None:
+    ex = FakeBlenderExecutor(
+        [{"object_name": "Cube", "operation": "merge_by_distance", "changed": True, "removed_vertices": 2}]
+    )
+    cap = ModelingCleanupExecutor(ex)
+    res = await cap.merge_by_distance(
+        MeshCleanupRequestVO(object_name="Cube", operation="merge_by_distance", merge_distance=merge_distance)
+    )
+    assert res.changed is True
+    assert res.removed_vertices == 2
+    ex.assert_code(f"merge_distance = {merge_distance}")
+
+
 # ─── FR-Modeling-005: Normals ────────────────────────────────────────────────
 
 
@@ -366,10 +387,24 @@ async def test_fr_005_set_shading_and_normals_ops() -> None:
     )
     assert res.changed is True
     assert res.vertex_count is None
+    ex.assert_code("bpy.ops.object.shade_auto_smooth(angle=math.radians(angle_degrees))")
+    assert "auto_smooth_angle" not in ex.calls[0]
     assert (await cap.recalculate_normals(MeshNormalsRequestVO(object_name="Sphere", operation=""))).changed is True
     assert (
         await cap.flip_normals(MeshNormalsRequestVO(object_name="Sphere", operation="flip_normals"))
     ).changed is True
+
+
+@pytest.mark.parametrize("angle_degrees", [MIN_AUTO_SMOOTH_ANGLE, MAX_AUTO_SMOOTH_ANGLE])
+async def test_fr_005_accepts_angle_boundaries(angle_degrees: float) -> None:
+    ex = FakeBlenderExecutor([{"object_name": "Sphere", "operation": "set_shading", "changed": True}])
+    cap = ModelingNormalsExecutor(ex)
+    res = await cap.set_shading(
+        MeshNormalsRequestVO(object_name="Sphere", operation="set_shading", smooth=True, angle_degrees=angle_degrees)
+    )
+    assert res.changed is True
+    ex.assert_code(f"angle_degrees = {angle_degrees!r}")
+    ex.assert_code("bpy.ops.object.shade_auto_smooth(angle=math.radians(angle_degrees))")
 
 
 async def test_fr_005_rejects_operation_mismatch() -> None:
@@ -398,44 +433,58 @@ def test_code_builders_emit_valid_python_with_expected_parameters() -> None:
     insp = build_mesh_inspection_code("Cube", limit=25, validate=True)
     compile(insp, "<insp>", "exec")
     assert 'obj_name = "Cube"\nlimit = 25\nrun_validate = True\n' in insp
+    assert "print(json.dumps(result))" in insp
 
     prim = build_primitive_creation_code("EMPTY", "MyEmpty", (1.0, 2.0, 3.0), size=4.0, segments=16)
     compile(prim, "<prim>", "exec")
     assert "loc = (1.0, 2.0, 3.0)\nsize = 4.0\nsegments = 16\n" in prim
+    assert "print(json.dumps(result))" in prim
 
     topo = build_topology_edit_code("Cube", "bevel", (0, 2), offset=0.25, cuts=2, segments=3)
     compile(topo, "<topo>", "exec")
     assert "indices = (0, 2)\n" in topo
     assert "finally:\n    bpy.ops.object.mode_set(mode=prev_mode" in topo
+    assert "print(json.dumps(result))" in topo
 
     clean = build_mesh_cleanup_code("Cube", "dissolve_degenerate", merge_distance=0.005, sides=4)
     compile(clean, "<clean>", "exec")
     assert "bpy.ops.mesh.dissolve_degenerate(threshold=merge_distance)" in clean
     assert "finally:\n    bpy.ops.object.mode_set(mode=prev_mode" in clean
+    assert "print(json.dumps(result))" in clean
 
     norm = build_normals_code("Cube", "set_shading", inside=False, smooth=True, angle_degrees=None)
     compile(norm, "<norm>", "exec")
     assert "angle_degrees = None\n" in norm
     assert "null" not in norm
     assert "finally:\n        bpy.ops.object.mode_set(mode=prev_mode" in norm
+    assert "print(json.dumps(result))" in norm
 
 
 def test_parse_gateway_result_all_branches() -> None:
     with pytest.raises(ValueError, match="Object not found"):
         parse_gateway_result({"error": "Object not found: Ghost", "error_type": "ValueError"})
 
-    with pytest.raises(RuntimeError, match="Unexpected Blender failure"):
+    with pytest.raises(ModelingError, match="Unexpected Blender failure") as exc_info:
         parse_gateway_result({"error": "Unexpected Blender failure"})
+    assert exc_info.value.category == ModelingErrorCategory.GATEWAY_FAILURE
 
-    with pytest.raises(RuntimeError, match="non-mapping"):
+    with pytest.raises(ModelingError, match="non-mapping"):
         parse_gateway_result(SimpleNamespace(output=[1, 2, 3]))
 
-    with pytest.raises(RuntimeError, match="invalid JSON"):
+    with pytest.raises(ModelingError, match="invalid JSON"):
         parse_gateway_result("{not-json")
 
     assert parse_gateway_result('{"ok": true}') == {"ok": True}
 
-    with pytest.raises(RuntimeError, match="non-mapping"):
+    # Real addon gateway shape: {"executed": True, "result": stdout}
+    assert parse_gateway_result({"executed": True, "result": '{"vertex_count": 8}'}) == {"vertex_count": 8}
+
+    # CodeExecutionAdapter shape: ExecutionResult(data=..., error=...)
+    assert parse_gateway_result(SimpleNamespace(data='{"vertex_count": 8}', error=None)) == {"vertex_count": 8}
+    with pytest.raises(ModelingError, match="Gateway execution error"):
+        parse_gateway_result(SimpleNamespace(data=None, error="timeout"))
+
+    with pytest.raises(ModelingError, match="non-mapping"):
         parse_gateway_result([1, 2, 3])
 
 
@@ -481,4 +530,24 @@ def test_validators_direct_edge_cases() -> None:
     with pytest.raises(ValueError, match="angle_degrees must be numeric"):
         validate_normals_request(
             MeshNormalsRequestVO(object_name="Cube", operation="set_shading", angle_degrees=True)  # type: ignore[arg-type]
+        )
+
+
+@pytest.mark.parametrize("bad_limit", [True, False, 50.0, "50", None])
+def test_validate_inspection_limit_rejects_bad_types(bad_limit: Any) -> None:
+    with pytest.raises(ValueError, match="limit must be an integer"):
+        validate_inspection_limit(bad_limit)
+
+
+@pytest.mark.parametrize("bad_limit", [0, 1001])
+def test_validate_inspection_limit_rejects_out_of_range(bad_limit: int) -> None:
+    with pytest.raises(ValueError, match="limit must be between 1 and 1000"):
+        validate_inspection_limit(bad_limit)
+
+
+@pytest.mark.parametrize("bad_idx", [1.5, "1", None])
+def test_validate_topology_rejects_non_int_selection_indices(bad_idx: Any) -> None:
+    with pytest.raises(ValueError, match="selection index must be a non-negative integer"):
+        validate_topology_request(
+            TopologyEditRequestVO(object_name="Cube", operation="subdivide", selection_indices=(bad_idx,))
         )

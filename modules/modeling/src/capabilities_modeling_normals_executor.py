@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from modules.modeling.src.contract_modeling_protocol import (
     IBlenderCodeExecutorProtocol,
     IModelingNormalsProtocol,
@@ -39,17 +41,7 @@ class ModelingNormalsExecutor(IModelingNormalsProtocol):
 
     # ─── Block 3: Module Helpers ─────────────────────────────────────────────
     async def _run_normals(self, request: MeshNormalsRequestVO, expected_op: str) -> ModelingMutationVO:
-        effective = (
-            request
-            if request.operation
-            else MeshNormalsRequestVO(
-                object_name=request.object_name,
-                operation=expected_op,
-                inside=request.inside,
-                smooth=request.smooth,
-                angle_degrees=request.angle_degrees,
-            )
-        )
+        effective = request if request.operation else replace(request, operation=expected_op)
         object_name, operation, angle = validate_normals_request(effective)
         if operation != expected_op:
             raise ValueError(f"Expected operation '{expected_op}', got '{operation}'")

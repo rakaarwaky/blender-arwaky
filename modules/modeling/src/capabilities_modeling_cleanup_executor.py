@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from modules.modeling.src.contract_modeling_protocol import (
     IBlenderCodeExecutorProtocol,
     IModelingCleanupProtocol,
@@ -43,16 +45,7 @@ class ModelingCleanupExecutor(IModelingCleanupProtocol):
 
     # ─── Block 3: Module Helpers ─────────────────────────────────────────────
     async def _run_cleanup(self, request: MeshCleanupRequestVO, expected_op: str) -> ModelingCleanupVO:
-        effective = (
-            request
-            if request.operation
-            else MeshCleanupRequestVO(
-                object_name=request.object_name,
-                operation=expected_op,
-                merge_distance=request.merge_distance,
-                sides=request.sides,
-            )
-        )
+        effective = request if request.operation else replace(request, operation=expected_op)
         object_name, operation, merge_distance, sides = validate_cleanup_request(effective)
         if operation != expected_op:
             raise ValueError(f"Expected operation '{expected_op}', got '{operation}'")
