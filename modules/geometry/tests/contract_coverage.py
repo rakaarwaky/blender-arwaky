@@ -30,4 +30,10 @@ def test_all_15_subsystem_protocols_are_declared() -> None:
     ]
     for name in expected:
         assert hasattr(protocols, name), f"Missing protocol: {name}"
+        proto = getattr(protocols, name)
+        assert isinstance(proto, type), f"Protocol {name} must be a class"
+        assert getattr(proto, "__abstractmethods__", frozenset()), f"Protocol {name} must declare abstract methods"
+        assert not issubclass(GeometryNodesOrchestrator, proto), (
+            f"Orchestrator must compose {name}, not inherit from it"
+        )
     assert issubclass(GeometryNodesOrchestrator, IGeometryNodesAggregate)

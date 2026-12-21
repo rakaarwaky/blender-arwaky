@@ -3,6 +3,32 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Literal
+
+from .taxonomy_geometry_nodes_constant import DEFAULT_INSPECT_LIMIT
+
+GraphAction = Literal[
+    "inspect_group",
+    "create_group",
+    "set_link",
+    "bind_modifier",
+    "bake_modifier",
+    "instantiate_node_group",
+]
+MeshAction = Literal["create_mesh_primitive", "configure_mesh_topology"]
+MeshConversionAction = Literal["create_conversion_node", "configure_conversion_node"]
+CurveAction = Literal["create_curve_primitive", "configure_curve_spline"]
+CurveConversionAction = Literal["create_curve_conversion", "configure_curve_conversion"]
+PointsAction = Literal["create_points_node", "configure_points_node", "distribute_points"]
+InstanceAction = Literal["create_instance_transform", "configure_instance_transform"]
+FieldAction = Literal["create_field_node", "configure_field_node", "query_attribute_metadata"]
+TransformAction = Literal["apply_transform", "join_geometry", "separate_geometry", "set_position"]
+UVAction = Literal["create_uv_node", "configure_uv_node", "assign_material"]
+VolumeAction = Literal["create_volume_node", "configure_volume_node", "solve_grid"]
+ImportAction = Literal["create_import_node", "configure_import_node"]
+SceneAction = Literal["create_scene_reference", "configure_scene_reference"]
+GreasePencilAction = Literal["create_grease_pencil_node", "configure_grease_pencil_node"]
+RoutingAction = Literal["create_routing_node", "configure_routing_node"]
 
 
 @dataclass(frozen=True)
@@ -42,7 +68,7 @@ class GeometryNodeMutationVO:
 @dataclass(frozen=True)
 class GeometryGraphRequestVO:
     group_name: str
-    action: str = "inspect_group"
+    action: GraphAction = "inspect_group"
     object_name: str | None = None
     from_node: str | None = None
     from_socket: str | None = None
@@ -55,7 +81,7 @@ class GeometryGraphRequestVO:
     node_name: str | None = None
     target_group_name: str | None = None
     enabled: bool | None = None
-    limit: int = 256
+    limit: int = DEFAULT_INSPECT_LIMIT
 
 
 @dataclass(frozen=True)
@@ -63,7 +89,7 @@ class GeometryMeshRequestVO:
     group_name: str
     node_type: str
     node_name: str | None = None
-    action: str = "create_mesh_primitive"
+    action: MeshAction = "create_mesh_primitive"
     dimensions: tuple[float, float, float] | None = None
     radius: float | None = None
     vertices: int | None = None
@@ -81,7 +107,7 @@ class GeometryMeshConversionRequestVO:
     group_name: str
     node_type: str
     node_name: str | None = None
-    action: str = "create_conversion_node"
+    action: MeshConversionAction = "create_conversion_node"
     resolution: int | None = None
     sampling_mode: str | None = None
     boundary_mode: str | None = None
@@ -93,7 +119,7 @@ class GeometryCurveRequestVO:
     group_name: str
     node_type: str
     node_name: str | None = None
-    action: str = "create_curve_primitive"
+    action: CurveAction = "create_curve_primitive"
     radius: float | None = None
     resolution: int | None = None
     spline_type: str | None = None
@@ -109,7 +135,7 @@ class GeometryCurveConversionRequestVO:
     group_name: str
     node_type: str
     node_name: str | None = None
-    action: str = "create_curve_conversion"
+    action: CurveConversionAction = "create_curve_conversion"
     profile_point_count: int | None = None
     profile_node: str | None = None
     grease_pencil_object: str | None = None
@@ -122,7 +148,7 @@ class GeometryPointsRequestVO:
     group_name: str
     node_type: str
     node_name: str | None = None
-    action: str = "create_points_node"
+    action: PointsAction = "create_points_node"
     count: int | None = None
     density: float | None = None
     seed: int = 0
@@ -136,7 +162,7 @@ class GeometryInstanceRequestVO:
     group_name: str
     node_type: str
     node_name: str | None = None
-    action: str = "create_instance_transform"
+    action: InstanceAction = "create_instance_transform"
     translation: tuple[float, float, float] | None = None
     rotation: tuple[float, float, float] | None = None
     scale: tuple[float, float, float] | None = None
@@ -150,7 +176,7 @@ class GeometryFieldRequestVO:
     group_name: str
     node_type: str
     node_name: str | None = None
-    action: str = "create_field_node"
+    action: FieldAction = "create_field_node"
     attribute_name: str | None = None
     new_attribute_name: str | None = None
     domain: str | None = None
@@ -164,7 +190,7 @@ class GeometryTransformRequestVO:
     group_name: str
     node_type: str
     node_name: str | None = None
-    action: str = "apply_transform"
+    action: TransformAction = "apply_transform"
     translation: tuple[float, float, float] | None = None
     rotation: tuple[float, float, float] | None = None
     scale: tuple[float, float, float] | None = None
@@ -177,7 +203,7 @@ class GeometryUVRequestVO:
     group_name: str
     node_type: str
     node_name: str | None = None
-    action: str = "create_uv_node"
+    action: UVAction = "create_uv_node"
     material_name: str | None = None
     margin: float | None = None
     scale_factor: float | None = None
@@ -188,7 +214,7 @@ class GeometryVolumeRequestVO:
     group_name: str
     node_type: str
     node_name: str | None = None
-    action: str = "create_volume_node"
+    action: VolumeAction = "create_volume_node"
     dimensions: tuple[float, float, float] | None = None
     resolution: tuple[int, int, int] | None = None
     iterations: int | None = None
@@ -202,7 +228,7 @@ class GeometryImportRequestVO:
     group_name: str
     node_type: str
     node_name: str | None = None
-    action: str = "create_import_node"
+    action: ImportAction = "create_import_node"
     file_path: str | None = None
     csv_columns: tuple[str, ...] = field(default_factory=tuple)
     font_size: float | None = None
@@ -214,7 +240,7 @@ class GeometrySceneRequestVO:
     group_name: str
     node_type: str
     node_name: str | None = None
-    action: str = "create_scene_reference"
+    action: SceneAction = "create_scene_reference"
     object_name: str | None = None
     camera_name: str | None = None
     collection_name: str | None = None
@@ -226,7 +252,7 @@ class GeometryGreasePencilRequestVO:
     group_name: str
     node_type: str
     node_name: str | None = None
-    action: str = "create_grease_pencil_node"
+    action: GreasePencilAction = "create_grease_pencil_node"
     layer_name: str | None = None
     color: tuple[float, float, float] | None = None
     opacity: float | None = None
@@ -239,7 +265,7 @@ class GeometryRoutingRequestVO:
     group_name: str
     node_type: str
     node_name: str | None = None
-    action: str = "create_routing_node"
+    action: RoutingAction = "create_routing_node"
     index: int | None = None
     menu_selection: str | None = None
     tag_value: str | None = None

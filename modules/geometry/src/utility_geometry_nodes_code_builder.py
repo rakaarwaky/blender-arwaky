@@ -44,6 +44,36 @@ from .taxonomy_geometry_nodes_vo import (
 _ATTR_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.:-]*$")
 
 
+def _py_literal(value: Any) -> str:
+    """Render ``value`` as a Python-safe literal for splicing into generated Blender code.
+
+    Generated code is executed inside Blender's Python interpreter. Unlike ``json.dumps``,
+    which emits ``null``/``true``/``false``, this recursively formats Python literals
+    (``None``/``True``/``False``, ``json.dumps`` for strings, ``repr`` for numbers,
+    and recursive lists/tuples/dicts) so every substituted token is valid Python syntax.
+    """
+    if value is None:
+        return "None"
+    if isinstance(value, bool):
+        return "True" if value else "False"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    if isinstance(value, str):
+        return json.dumps(value)
+    if isinstance(value, (list, tuple)):
+        return "[" + ", ".join(_py_literal(item) for item in value) + "]"
+    if isinstance(value, Mapping):
+        items = ", ".join(f"{_py_literal(str(k))}: {_py_literal(v)}" for k, v in value.items())
+        return "{" + items + "}"
+    raise TypeError(f"Unsupported literal type for generated code: {type(value).__name__}")
+
+
+def _substitute_tokens(template: str, replacements: Mapping[str, str]) -> str:
+    """Replace placeholder tokens in a single pass so substituted values never collide with later tokens."""
+    pattern = re.compile("|".join(re.escape(token) for token in replacements))
+    return pattern.sub(lambda match: replacements[match.group(0)], template)
+
+
 def validate_finite_positive(value: float, label: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{label} must be a finite number")
@@ -93,6 +123,11 @@ def validate_attribute_name(name: str | None, label: str = "attribute_name") -> 
 
 
 def build_inspect_group_code(group_name: str, limit: int) -> str:
+    """Build Blender code to inspect a Geometry Nodes group.
+
+    Intentionally omits ``attribute_names``; FR-008 ``query_attribute_metadata`` is
+    responsible for querying named attributes.
+    """
     if isinstance(limit, bool) or not isinstance(limit, int) or not (MIN_INSPECT_LIMIT <= limit <= MAX_INSPECT_LIMIT):
         raise ValueError(f"limit must be an integer between {MIN_INSPECT_LIMIT} and {MAX_INSPECT_LIMIT}")
     return """
@@ -114,7 +149,7 @@ if interface is not None and hasattr(interface, "items_tree"):
             sockets.append({"name": item.name, "socket_type": item.socket_type,
                             "is_output": bool(getattr(item, "in_out", "INPUT") == "OUTPUT")})
 result = {"name": group.name, "node_count": len(group.nodes), "links": links, "sockets": sockets}
-""".replace("__GROUP_NAME__", json.dumps(str(group_name))).replace("__LIMIT__", str(limit))
+""".replace("__GROUP_NAME__", _py_literal(group_name)).replace("__LIMIT__", _py_literal(limit))
 
 
 def build_create_group_code(group_name: str, object_name: str | None) -> str:
@@ -148,7 +183,7 @@ if obj_name:
     modifier_name = modifier.name
 result = {"group_name": group.name, "changed": created, "object_name": obj_name or None,
           "modifier_name": modifier_name, "message": "Geometry Nodes group ready"}
-""".replace("__GROUP_NAME__", json.dumps(str(group_name))).replace("__OBJECT_NAME__", json.dumps(object_name))
+""".replace("__GROUP_NAME__", _py_literal(group_name)).replace("__OBJECT_NAME__", _py_literal(object_name))
 
 
 def build_set_link_code(group_name: str, from_node: str, from_socket: str, to_node: str, to_socket: str) -> str:
@@ -165,7 +200,7 @@ source_socket = source.outputs.get(__FROM_SOCKET__)
 target_socket = target.inputs.get(__TO_SOCKET__)
 if source_socket is None or target_socket is None:
     raise ValueError("Geometry Nodes source or target socket not found")
-for link in list(group.links):
+for link in group.links:
     if link.from_socket == source_socket and link.to_socket == target_socket:
         result = {"group_name": group.name, "changed": False, "message": "Link already exists"}
         break
@@ -173,15 +208,14 @@ else:
     group.links.new(source_socket, target_socket)
     result = {"group_name": group.name, "changed": True, "message": "Link created"}
 """
-    for token, value in {
-        "__GROUP_NAME__": group_name,
-        "__FROM_NODE__": from_node,
-        "__FROM_SOCKET__": from_socket,
-        "__TO_NODE__": to_node,
-        "__TO_SOCKET__": to_socket,
-    }.items():
-        code = code.replace(token, json.dumps(str(value)))
-    return code
+    replacements = {
+        "__GROUP_NAME__": _py_literal(group_name),
+        "__FROM_NODE__": _py_literal(from_node),
+        "__FROM_SOCKET__": _py_literal(from_socket),
+        "__TO_NODE__": _py_literal(to_node),
+        "__TO_SOCKET__": _py_literal(to_socket),
+    }
+    return _substitute_tokens(code, replacements)
 
 
 def build_bind_modifier_code(object_name: str, group_name: str, enabled: bool | None) -> str:
@@ -206,9 +240,9 @@ if enabled_val is not None and modifier.show_viewport != bool(enabled_val):
     changed = True
 result = {"group_name": group.name, "changed": changed, "object_name": obj.name,
           "modifier_name": modifier.name, "message": "Modifier bound"}
-""".replace("__OBJECT_NAME__", json.dumps(str(object_name)))
-        .replace("__GROUP_NAME__", json.dumps(str(group_name)))
-        .replace("__ENABLED__", json.dumps(enabled))
+""".replace("__OBJECT_NAME__", _py_literal(object_name))
+        .replace("__GROUP_NAME__", _py_literal(group_name))
+        .replace("__ENABLED__", _py_literal(enabled))
     )
 
 
@@ -218,6 +252,7 @@ def build_bake_modifier_code(request: GeometryGraphRequestVO) -> str:
     if request.bake_operation not in VALID_BAKE_OPERATIONS:
         raise ValueError(f"Unsupported bake operation: {request.bake_operation}")
     validate_int_min(request.bake_index, 0, "bake_index")
+    bake_op_literal = _py_literal(request.bake_operation)
     return (
         """
 import bpy
@@ -232,16 +267,25 @@ bakes = getattr(modifier, "bakes", [])
 idx = __BAKE_INDEX__
 if idx < 0 or idx >= len(bakes):
     raise ValueError(f"Bake index out of range: {idx}")
-op = getattr(bpy.ops.object, f"geometry_node_bake_{__BAKE_OP__}", None)
+bake_op = __BAKE_OP__
+op_name = "geometry_node_bake_" + bake_op
+op = getattr(bpy.ops.object, op_name, None)
+warnings = []
 if callable(op):
     op(session_uid=modifier.bakes[idx].bake_id)
-result = {"group_name": __GROUP_NAME__, "changed": True, "object_name": obj.name,
-          "modifier_name": modifier.name, "message": f"Bake operation {__BAKE_OP__} completed"}
-""".replace("__OBJECT_NAME__", json.dumps(request.object_name))
-        .replace("__MODIFIER_NAME__", json.dumps(request.modifier_name))
-        .replace("__BAKE_INDEX__", str(request.bake_index))
-        .replace("__BAKE_OP__", json.dumps(request.bake_operation))
-        .replace("__GROUP_NAME__", json.dumps(request.group_name))
+    changed = True
+    message = f"Bake operation {bake_op} completed"
+else:
+    changed = False
+    warnings.append(f"Bake operator {op_name} is unavailable in this Blender runtime")
+    message = f"Bake operation {bake_op} skipped: operator unavailable"
+result = {"group_name": __GROUP_NAME__, "changed": changed, "object_name": obj.name,
+          "modifier_name": modifier.name, "message": message, "warnings": warnings}
+""".replace("__OBJECT_NAME__", _py_literal(request.object_name))
+        .replace("__MODIFIER_NAME__", _py_literal(request.modifier_name))
+        .replace("__BAKE_INDEX__", _py_literal(request.bake_index))
+        .replace("__BAKE_OP__", bake_op_literal)
+        .replace("__GROUP_NAME__", _py_literal(request.group_name))
     )
 
 
@@ -270,10 +314,10 @@ if target_group is not None and hasattr(node, "node_tree"):
     node.node_tree = target_group
 result = {"group_name": group.name, "changed": created or target_group is not None,
           "message": f"Graph node ready: {node.name}"}
-""".replace("__GROUP_NAME__", json.dumps(request.group_name))
-        .replace("__TARGET_GROUP_NAME__", json.dumps(request.target_group_name))
-        .replace("__NODE_NAME__", json.dumps(request.node_name))
-        .replace("__NODE_TYPE__", json.dumps(request.node_type))
+""".replace("__GROUP_NAME__", _py_literal(request.group_name))
+        .replace("__TARGET_GROUP_NAME__", _py_literal(request.target_group_name))
+        .replace("__NODE_NAME__", _py_literal(request.node_name))
+        .replace("__NODE_TYPE__", _py_literal(request.node_type))
     )
 
 
@@ -471,7 +515,7 @@ if group is None:
     raise ValueError(f"Geometry Nodes group not found: {__GROUP_NAME__}")
 attr_names = [getattr(node, "attribute_name", "") for node in group.nodes if hasattr(node, "attribute_name") and getattr(node, "attribute_name", "")]
 result = {"name": group.name, "node_count": len(group.nodes), "links": [], "sockets": [], "attribute_names": attr_names}
-""".replace("__GROUP_NAME__", json.dumps(request.group_name))
+""".replace("__GROUP_NAME__", _py_literal(request.group_name))
 
 
 def _build_generic_node_code(
@@ -481,6 +525,10 @@ def _build_generic_node_code(
     params: Mapping[str, Any],
     subsystem: str,
 ) -> str:
+    # Serialize params with _py_literal so every None becomes Python `None` — never the
+    # JSON token `null`, which would raise NameError in the generated source.
+    params_literal = _py_literal(dict(params))
+    subsystem_literal = _py_literal(subsystem)
     return (
         """
 import bpy
@@ -494,17 +542,21 @@ if node is None:
     node = group.nodes.new(__NODE_TYPE__)
     node.name = target_name
 params = __PARAMS__
+changed = created
 for key, value in params.items():
     if value is None:
         continue
     if hasattr(node, key):
         setattr(node, key, value)
+        changed = True
     elif key in node.inputs:
         node.inputs[key].default_value = value
-result = {"group_name": group.name, "changed": True, "message": f"{__SUBSYSTEM__} node ready: {node.name}", "warnings": []}
-""".replace("__GROUP_NAME__", json.dumps(group_name))
-        .replace("__NODE_TYPE__", json.dumps(node_type))
-        .replace("__NODE_NAME__", json.dumps(node_name))
-        .replace("__PARAMS__", json.dumps(params))
-        .replace("__SUBSYSTEM__", json.dumps(subsystem))
+        changed = True
+subsystem = __SUBSYSTEM__
+result = {"group_name": group.name, "changed": changed, "message": f"{subsystem} node ready: {node.name}", "warnings": []}
+""".replace("__GROUP_NAME__", _py_literal(group_name))
+        .replace("__NODE_TYPE__", _py_literal(node_type))
+        .replace("__NODE_NAME__", _py_literal(node_name))
+        .replace("__PARAMS__", params_literal)
+        .replace("__SUBSYSTEM__", subsystem_literal)
     )

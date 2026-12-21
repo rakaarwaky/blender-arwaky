@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from typing import Any
 
 from modules.geometry.src.contract_geometry_nodes_protocol import IGeometryMeshProtocol
@@ -15,6 +14,7 @@ from modules.geometry.src.taxonomy_geometry_nodes_vo import (
     GeometryNodeMutationVO,
 )
 from modules.geometry.src.utility_geometry_nodes_code_builder import build_mesh_node_code
+from modules.geometry.src.utility_geometry_nodes_gateway import execute_geometry_code
 from modules.geometry.src.utility_geometry_nodes_result_parser import parse_mutation_result
 
 
@@ -30,19 +30,14 @@ class GeometryMeshExecutor(IGeometryMeshProtocol):
         if request.node_type not in VALID_MESH_PRIMITIVE_TYPES:
             raise ValueError(f"Unsupported mesh primitive node type: {request.node_type}")
         code = build_mesh_node_code(request)
-        result = await self._execute(code)
+        result = await execute_geometry_code(self._code_executor, code)
         return parse_mutation_result(result, request.group_name)
 
     async def configure_mesh_topology(self, request: GeometryMeshRequestVO) -> GeometryNodeMutationVO:
         if request.node_type not in VALID_MESH_TOPOLOGY_TYPES:
             raise ValueError(f"Unsupported mesh topology node type: {request.node_type}")
         code = build_mesh_node_code(request)
-        result = await self._execute(code)
+        result = await execute_geometry_code(self._code_executor, code)
         return parse_mutation_result(result, request.group_name)
 
     # ─── Block 3: Module Helpers ───
-    async def _execute(self, code: str) -> Mapping[str, Any]:
-        result = await self._code_executor.execute_blender_code(code)
-        if not isinstance(result, Mapping):
-            raise RuntimeError("Gateway returned a non-object Geometry Nodes result")
-        return result

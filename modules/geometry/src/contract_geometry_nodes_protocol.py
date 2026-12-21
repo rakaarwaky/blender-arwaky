@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
+from .taxonomy_geometry_nodes_constant import DEFAULT_INSPECT_LIMIT
 from .taxonomy_geometry_nodes_vo import (
     GeometryCurveConversionRequestVO,
     GeometryCurveRequestVO,
@@ -29,7 +30,7 @@ class IGeometryGraphProtocol(ABC):
     """FR-Geometry-001: Manage Geometry Nodes tree lifecycle, linking, modifier binding, and baking."""
 
     @abstractmethod
-    async def inspect_group(self, group_name: str, limit: int = 256) -> GeometryNodeGroupVO: ...
+    async def inspect_group(self, group_name: str, limit: int = DEFAULT_INSPECT_LIMIT) -> GeometryNodeGroupVO: ...
 
     @abstractmethod
     async def create_group(self, group_name: str, object_name: str | None = None) -> GeometryNodeMutationVO: ...
