@@ -11,80 +11,80 @@ Progress tracking for the animation module. Entries mirror the twelve domain-ali
 | Aspect | Detail |
 | --- | --- |
 | State | In Progress |
-| Done | None |
-| In Progress | `get_state`, `list_keyframes`, and `list_actions` exist in `AnimationExecutor`; bounded curve/keyframe inspection pending `IAnimationStateProtocol` split |
+| Done | `AnimationExecutor.get_state`, `list_keyframes`, and `list_actions` execute bounded state/action queries through `IAnimationStateProtocol` |
+| In Progress | N/A |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ### FR-Animation-002: Keyframe Insertion
 
 | Aspect | Detail |
 | --- | --- |
 | State | In Progress |
-| Done | None |
-| In Progress | `insert_keyframe`, `insert_pose_bone_keyframe`, and `set_shape_key_keyframe` exist in `AnimationExecutor`; allowlisted data-path validation pending `IAnimationKeyframeProtocol` |
+| Done | `AnimationKeyframeExecutor.insert_keyframe`, `insert_pose_bone_keyframe`, and `set_shape_key_keyframe` execute allowlisted data-path, frame, and value bounds through `IAnimationKeyframeProtocol` |
+| In Progress | N/A |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ### FR-Animation-003: Timeline
 
 | Aspect | Detail |
 | --- | --- |
 | State | In Progress |
-| Done | None |
-| In Progress | `set_timeline` (frame start/end/current) exists in `AnimationExecutor`; bounded frame-range validation pending `IAnimationTimelineProtocol` |
+| Done | `AnimationTimelineExecutor.set_timeline` executes bounded scene frame-range updates through `IAnimationTimelineProtocol` |
+| In Progress | N/A |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ### FR-Animation-004: NLA Track & Strip
 
 | Aspect | Detail |
 | --- | --- |
 | State | In Progress |
-| Done | None |
-| In Progress | `create_nla_track`, `add_nla_strip`, `set_nla_strip`, and `remove_nla_strip` exist in `AnimationNlaExecutor`; NLA strip property bounds pending `INlaTrackStripProtocol` |
-| Risk | `AnimationOrchestrator` currently injects single `IWaveFeatureProtocol` for both executors until NLA subsystem is split |
-| Updated | 2026-12-20 |
+| Done | `AnimationNlaExecutor.create_nla_track`, `add_nla_strip`, `set_nla_strip`, and `remove_nla_strip` execute bounded NLA operations through `INlaTrackStripProtocol` |
+| In Progress | N/A |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ### FR-Animation-005: NLA Layer & Mask
 
 | Aspect | Detail |
 | --- | --- |
 | State | In Progress |
-| Done | None |
-| In Progress | `set_animation_layer` and `set_animation_mask` exist in `AnimationNlaExecutor`; layer index and bone-name bounds pending `INlaLayerMaskProtocol` |
+| Done | `AnimationNlaLayerExecutor.set_animation_layer` and `set_animation_mask` execute bounded NLA layer/mask operations through `INlaLayerMaskProtocol` |
+| In Progress | N/A |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ### FR-Animation-006: NLA Bake & Validation
 
 | Aspect | Detail |
 | --- | --- |
 | State | In Progress |
-| Done | None |
-| In Progress | `bake_nla_assembly` and `validate_nla_assembly` exist in `AnimationNlaExecutor`; bake-range and validation-limit bounds pending `INlaBakeValidationProtocol` |
+| Done | `AnimationNlaBakeExecutor.bake_nla_assembly` and `validate_nla_assembly` execute bounded bake/validation operations through `INlaBakeValidationProtocol` |
+| In Progress | N/A |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ### FR-Animation-007: Pose Asset
 
 | Aspect | Detail |
 | --- | --- |
 | State | In Progress |
-| Done | None |
-| In Progress | `list_pose_assets`, `create_pose_asset`, `apply_pose_asset`, and `blend_pose_asset` exist in `AnimationExecutor`; pose-asset name and blend-factor bounds pending `IAnimationPoseAssetProtocol` |
+| Done | `AnimationPoseExecutor.list_pose_assets`, `create_pose_asset`, `apply_pose_asset`, and `blend_pose_asset` execute bounded pose-asset operations through `IAnimationPoseAssetProtocol` |
+| In Progress | N/A |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ### FR-Animation-008: Animation Import & Link
 
 | Aspect | Detail |
 | --- | --- |
 | State | In Progress |
-| Done | None |
-| In Progress | `import_animation_file` and `link_action_to_armature` exist in `AnimationExecutor`; importer allowlist and action-existence checks pending `IAnimationImportLinkProtocol` |
+| Done | `AnimationImportExecutor.import_animation_file` (FBX/BVH allowlist) and `link_action_to_armature` execute bounded import/link operations through `IAnimationImportLinkProtocol` |
+| In Progress | N/A |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ### FR-Animation-009: Driver
 
@@ -94,7 +94,7 @@ Progress tracking for the animation module. Entries mirror the twelve domain-ali
 | Done | None |
 | In Progress | None |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ### FR-Animation-010: Keying Set
 
@@ -104,7 +104,7 @@ Progress tracking for the animation module. Entries mirror the twelve domain-ali
 | Done | None |
 | In Progress | None |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ### FR-Animation-011: Action Layer & Slot
 
@@ -114,7 +114,7 @@ Progress tracking for the animation module. Entries mirror the twelve domain-ali
 | Done | None |
 | In Progress | None |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ### FR-Animation-012: F-Curve Editing
 
@@ -124,7 +124,7 @@ Progress tracking for the animation module. Entries mirror the twelve domain-ali
 | Done | None |
 | In Progress | None |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ## Reference
 

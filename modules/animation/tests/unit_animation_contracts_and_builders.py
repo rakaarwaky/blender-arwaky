@@ -74,6 +74,9 @@ def test_code_builders_escape_names_and_emit_expected_bpy_calls() -> None:
     val_code = build_validate_nla_assembly_code("Rig", 50)
     assert "[:50]" in val_code
 
+    for snippet in (state_code, kf_code, tl_code, track_code, strip_code, bake_code, val_code):
+        compile(snippet, "generated", "exec")
+
 
 def test_taxonomy_error_and_event_construction() -> None:
     err = AnimationError(
@@ -83,6 +86,17 @@ def test_taxonomy_error_and_event_construction() -> None:
     )
     assert "Bad frame" in str(err)
     assert err.category is AnimationErrorCategory.VALIDATION
+    assert "Bad frame" in str(err.to_prompt())
+
+    from modules.animation.src.taxonomy_animation_event import AnimationFailedEvent
+
+    failed = AnimationFailedEvent(
+        correlation_id=RequestId("req-fail"),
+        error_category=AnimationErrorCategory.GATEWAY,
+        message=Prompt("Gateway failed"),
+    )
+    assert failed.error_category is AnimationErrorCategory.GATEWAY
+    assert failed.success == SuccessFlag(False)
 
     ev1 = AnimationStateInspectedEvent(
         correlation_id=RequestId("req-1"), object_name="Cube", curve_count=3, success=SuccessFlag(True)
@@ -112,14 +126,17 @@ async def test_orchestrator_execute_dispatches_core_requests() -> None:
     state = await feature.execute(AnimationStateRequestVO(object_name="Cube", limit=10))
     assert state.object_name == "Cube"
     assert state.action_name == "Idle"
+    assert '"Cube"' in gateway.codes[0]
 
     gateway.result = {"object_name": "Cube", "data_path": "location", "frame": 5, "changed": True}
     kf = await feature.execute(AnimationKeyframeRequestVO(object_name="Cube", frame=5, data_path="location"))
     assert kf.frame == 5
+    assert "frame_set(5)" in gateway.codes[1]
 
     gateway.result = {"frame_start": 1, "frame_end": 50, "current_frame": 25}
     tl = await feature.execute(AnimationTimelineRequestVO(frame_start=1, frame_end=50, current_frame=25))
     assert tl.frame_end == 50
+    assert "scene.frame_start = 1" in gateway.codes[2]
 
     gateway.result = {
         "armature_name": "Rig",
@@ -145,3 +162,42 @@ async def test_orchestrator_execute_unwired_part_b_raises_value_error() -> None:
         await feature.execute(AnimationActionLayerRequestVO(action_name="Act", layer_name="L1"))
     with pytest.raises(ValueError, match="F-curve edit capability is not wired"):
         await feature.execute(AnimationFCurveEditRequestVO(action_name="Act"))
+
+
+def test_list_actions_builder_includes_nla_strip_actions_and_bake_restores_mode() -> None:
+    from modules.animation.src.utility_animation_code_builder import (
+        build_apply_pose_asset_code,
+        build_create_pose_asset_code,
+        build_import_animation_code,
+        build_link_action_code,
+        build_list_actions_code,
+        build_list_pose_assets_code,
+    )
+
+    actions_code = build_list_actions_code("Rig", 25)
+    assert "nla_tracks" in actions_code
+    assert "strip.action" in actions_code
+
+    bake_code = build_bake_nla_assembly_code("Rig", 1, 24, 1, "Baked_NLA_Assembly", False, False)
+    assert "prior_mode" in bake_code
+    assert "prior_selection" in bake_code
+
+    assert "asset_data" in build_list_pose_assets_code(10)
+    assert "create_pose_asset" in build_create_pose_asset_code("Rig", "Idle", "Locomotion")
+    assert "blend_pose_asset" in build_apply_pose_asset_code("Rig", "Idle", 0.5, False, True)
+    assert "import_scene.fbx" in build_import_animation_code("/tmp/walk.fbx", "fbx")
+    assert "animation_data.action = action" in build_link_action_code("Rig", "Walk")
+
+    all_actions_code = build_list_actions_code(None, 5)
+    assert "[:5]" in all_actions_code
+    for snippet in (
+        actions_code,
+        all_actions_code,
+        bake_code,
+        build_list_pose_assets_code(10),
+        build_create_pose_asset_code("Rig", "Idle", "Locomotion"),
+        build_apply_pose_asset_code("Rig", "Idle", 0.5, False, True),
+        build_import_animation_code("/tmp/walk.fbx", "fbx"),
+        build_link_action_code("Rig", "Walk"),
+    ):
+        compile(snippet, "generated", "exec")

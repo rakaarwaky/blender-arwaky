@@ -11,12 +11,13 @@ from modules.animation.src.capabilities_animation_nla_executor import AnimationN
 from modules.animation.src.capabilities_animation_nla_layer_executor import AnimationNlaLayerExecutor
 from modules.animation.src.capabilities_animation_pose_executor import AnimationPoseExecutor
 from modules.animation.src.capabilities_animation_timeline_executor import AnimationTimelineExecutor
+from modules.animation.src.contract_animation_protocol import IAnimationEventEmitter, IBlenderCodeGateway
 
 
 class AnimationContainer:
     """Wire the injected gateway executor to the Animation agent."""
 
-    def __init__(self, code_executor: object) -> None:
+    def __init__(self, code_executor: IBlenderCodeGateway, event_emitter: IAnimationEventEmitter | None = None) -> None:
         self._orchestrator = AnimationOrchestrator(
             state=AnimationExecutor(code_executor),
             keyframe=AnimationKeyframeExecutor(code_executor),
@@ -26,6 +27,7 @@ class AnimationContainer:
             nla_bake_validation=AnimationNlaBakeExecutor(code_executor),
             pose_asset=AnimationPoseExecutor(code_executor),
             import_link=AnimationImportExecutor(code_executor),
+            event_emitter=event_emitter,
         )
 
     @property
@@ -33,6 +35,8 @@ class AnimationContainer:
         return self._orchestrator
 
 
-def create_animation_feature(code_executor: object) -> AnimationOrchestrator:
+def create_animation_feature(
+    code_executor: IBlenderCodeGateway, event_emitter: IAnimationEventEmitter | None = None
+) -> AnimationOrchestrator:
     """Create the fully wired Animation feature aggregate."""
-    return AnimationContainer(code_executor).aggregate
+    return AnimationContainer(code_executor, event_emitter=event_emitter).aggregate

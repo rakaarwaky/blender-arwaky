@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from uuid import uuid4
+
 from modules.animation.src.contract_animation_aggregate import IAnimationAggregate
 from modules.animation.src.contract_animation_protocol import (
     IAnimationActionLayerProtocol,
     IAnimationDriverProtocol,
+    IAnimationEventEmitter,
     IAnimationFCurveEditProtocol,
     IAnimationImportLinkProtocol,
     IAnimationKeyframeProtocol,
@@ -16,6 +19,15 @@ from modules.animation.src.contract_animation_protocol import (
     INlaBakeValidationProtocol,
     INlaLayerMaskProtocol,
     INlaTrackStripProtocol,
+)
+from modules.animation.src.taxonomy_animation_constant import DEFAULT_BAKED_ACTION_NAME
+from modules.animation.src.taxonomy_animation_event import (
+    AnimationKeyframeInsertedEvent,
+    AnimationStateInspectedEvent,
+    AnimationTimelineUpdatedEvent,
+    NlaBakedEvent,
+    NlaLayerUpdatedEvent,
+    NlaUpdatedEvent,
 )
 from modules.animation.src.taxonomy_animation_vo import (
     AnimationActionLayerRequestVO,
@@ -68,6 +80,7 @@ class AnimationOrchestrator(IAnimationAggregate):
         keying_set: IAnimationKeyingSetProtocol | None = None,
         action_layer: IAnimationActionLayerProtocol | None = None,
         fcurve_edit: IAnimationFCurveEditProtocol | None = None,
+        event_emitter: IAnimationEventEmitter | None = None,
     ) -> None:
         self._state = state
         self._keyframe = keyframe
@@ -81,48 +94,74 @@ class AnimationOrchestrator(IAnimationAggregate):
         self._keying_set = keying_set
         self._action_layer = action_layer
         self._fcurve_edit = fcurve_edit
+        self._event_emitter = event_emitter
 
     # ─── Block 2: Module Contract ───
     async def execute(self, request: AnimationOperationRequest) -> AnimationOperationResult:
         """Dispatch an animation operation by request VO type."""
-        if isinstance(request, AnimationStateRequestVO):
-            return await self.get_state(ObjectName(request.object_name), request.limit)
-        if isinstance(request, AnimationKeyframeRequestVO):
-            return await self._dispatch_keyframe(request)
-        if isinstance(request, AnimationTimelineRequestVO):
-            return await self.set_timeline(request.frame_start, request.frame_end, request.current_frame)
-        if isinstance(request, NlaValidationRequestVO):
-            return await self.validate_nla_assembly(request.armature_name, request.limit)
-        if isinstance(request, AnimationPoseAssetRequestVO):
-            return await self.apply_pose_asset(
-                request.armature_name, request.pose_name, request.blend_factor, request.flipped
-            )
-        if isinstance(request, AnimationImportRequestVO):
-            return await self.import_animation_file(request.source_path, request.importer)
-        if isinstance(request, AnimationActionLinkRequestVO):
-            return await self.link_action_to_armature(request.armature_name, request.action_name)
-        if isinstance(request, AnimationDriverRequestVO):
-            return await self._dispatch_driver(request)
-        if isinstance(request, AnimationKeyingSetRequestVO):
-            return await self._dispatch_keying_set(request)
-        if isinstance(request, AnimationActionLayerRequestVO):
-            return await self._dispatch_action_layer(request)
-        if isinstance(request, AnimationFCurveEditRequestVO):
-            return await self._dispatch_fcurve_edit(request)
-        raise ValueError(f"Unsupported animation request type: {type(request).__name__}")
+        handlers = {
+            AnimationStateRequestVO: lambda req: self.get_state(ObjectName(req.object_name), req.limit),
+            AnimationKeyframeRequestVO: self._dispatch_keyframe,
+            AnimationTimelineRequestVO: lambda req: self.set_timeline(
+                req.frame_start, req.frame_end, req.current_frame
+            ),
+            NlaValidationRequestVO: lambda req: self.validate_nla_assembly(req.armature_name, req.limit),
+            AnimationPoseAssetRequestVO: lambda req: self.apply_pose_asset(
+                req.armature_name, req.pose_name, req.blend_factor, req.flipped
+            ),
+            AnimationImportRequestVO: lambda req: self.import_animation_file(req.source_path, req.importer),
+            AnimationActionLinkRequestVO: lambda req: self.link_action_to_armature(req.armature_name, req.action_name),
+            AnimationDriverRequestVO: self._dispatch_driver,
+            AnimationKeyingSetRequestVO: self._dispatch_keying_set,
+            AnimationActionLayerRequestVO: self._dispatch_action_layer,
+            AnimationFCurveEditRequestVO: self._dispatch_fcurve_edit,
+        }
+        handler = handlers.get(type(request))
+        if handler is None:
+            raise ValueError(f"Unsupported animation request type: {type(request).__name__}")
+        return await handler(request)
 
     async def get_state(self, object_name: ObjectName | str, limit: int = 100) -> AnimationStateVO:
-        return await self._state.get_state(str(object_name), limit)
+        result = await self._state.get_state(str(object_name), limit)
+        await self._emit(
+            AnimationStateInspectedEvent(
+                correlation_id=str(uuid4()),
+                object_name=result.object_name,
+                curve_count=len(result.curves),
+                success=True,
+            )
+        )
+        return result
 
     async def insert_keyframe(
         self, object_name: ObjectName | str, frame: int, data_path: str, index: int | None = None
     ) -> AnimationMutationVO:
-        return await self._keyframe.insert_keyframe(str(object_name), frame, data_path, index)
+        result = await self._keyframe.insert_keyframe(str(object_name), frame, data_path, index)
+        await self._emit(
+            AnimationKeyframeInsertedEvent(
+                correlation_id=str(uuid4()),
+                object_name=result.object_name,
+                data_path=result.data_path or data_path,
+                frame=result.frame or frame,
+                success=True,
+            )
+        )
+        return result
 
     async def set_timeline(
         self, frame_start: int, frame_end: int, current_frame: int | None = None
     ) -> AnimationMutationVO:
-        return await self._timeline.set_timeline(frame_start, frame_end, current_frame)
+        result = await self._timeline.set_timeline(frame_start, frame_end, current_frame)
+        await self._emit(
+            AnimationTimelineUpdatedEvent(
+                correlation_id=str(uuid4()),
+                frame_start=result.frame_start or frame_start,
+                frame_end=result.frame_end or frame_end,
+                current_frame=result.current_frame or (frame_end if current_frame is None else current_frame),
+                success=True,
+            )
+        )
+        return result
 
     async def insert_pose_bone_keyframe(
         self,
@@ -172,7 +211,17 @@ class AnimationOrchestrator(IAnimationAggregate):
     async def create_nla_track(
         self, armature_name: str, track_name: str, is_solo: bool = False, is_muted: bool = False
     ) -> NlaTrackVO:
-        return await self._nla_track_strip.create_nla_track(armature_name, track_name, is_solo, is_muted)
+        result = await self._nla_track_strip.create_nla_track(armature_name, track_name, is_solo, is_muted)
+        await self._emit(
+            NlaUpdatedEvent(
+                correlation_id=str(uuid4()),
+                armature_name=result.armature_name,
+                track_name=result.track_name,
+                strip_name=None,
+                success=True,
+            )
+        )
+        return result
 
     async def add_nla_strip(
         self,
@@ -190,7 +239,7 @@ class AnimationOrchestrator(IAnimationAggregate):
         extrapolation: str = "HOLD",
         reverse: bool = False,
     ) -> NlaStripVO:
-        return await self._nla_track_strip.add_nla_strip(
+        result = await self._nla_track_strip.add_nla_strip(
             armature_name,
             track_name,
             action_name,
@@ -205,6 +254,16 @@ class AnimationOrchestrator(IAnimationAggregate):
             extrapolation,
             reverse,
         )
+        await self._emit(
+            NlaUpdatedEvent(
+                correlation_id=str(uuid4()),
+                armature_name=result.armature_name,
+                track_name=result.track_name,
+                strip_name=result.strip_name,
+                success=True,
+            )
+        )
+        return result
 
     async def set_nla_strip(
         self,
@@ -245,14 +304,32 @@ class AnimationOrchestrator(IAnimationAggregate):
         is_solo: bool | None = None,
         is_muted: bool | None = None,
     ) -> NlaLayerVO:
-        return await self._nla_layer_mask.set_animation_layer(
+        result = await self._nla_layer_mask.set_animation_layer(
             armature_name, track_name, blend_type, influence, is_solo, is_muted
         )
+        await self._emit(
+            NlaLayerUpdatedEvent(
+                correlation_id=str(uuid4()),
+                armature_name=result.armature_name,
+                track_name=result.track_name,
+                success=True,
+            )
+        )
+        return result
 
     async def set_animation_mask(
         self, armature_name: str, track_name: str, strip_name: str, bone_names: list[str]
     ) -> NlaMaskVO:
-        return await self._nla_layer_mask.set_animation_mask(armature_name, track_name, strip_name, bone_names)
+        result = await self._nla_layer_mask.set_animation_mask(armature_name, track_name, strip_name, bone_names)
+        await self._emit(
+            NlaLayerUpdatedEvent(
+                correlation_id=str(uuid4()),
+                armature_name=result.armature_name,
+                track_name=result.track_name,
+                success=True,
+            )
+        )
+        return result
 
     async def remove_nla_strip(self, armature_name: str, track_name: str, strip_name: str) -> NlaMutationVO:
         return await self._nla_track_strip.remove_nla_strip(armature_name, track_name, strip_name)
@@ -263,18 +340,31 @@ class AnimationOrchestrator(IAnimationAggregate):
         frame_start: int,
         frame_end: int,
         step: int = 1,
-        output_action: str = "Wave5_Baked_Action",
+        output_action: str = DEFAULT_BAKED_ACTION_NAME,
         clear_constraints: bool = False,
         clear_nla: bool = False,
     ) -> NlaBakeVO:
-        return await self._nla_bake_validation.bake_nla_assembly(
+        result = await self._nla_bake_validation.bake_nla_assembly(
             armature_name, frame_start, frame_end, step, output_action, clear_constraints, clear_nla
         )
+        await self._emit(
+            NlaBakedEvent(
+                correlation_id=str(uuid4()),
+                armature_name=result.armature_name,
+                output_action=result.output_action,
+                success=True,
+            )
+        )
+        return result
 
     async def validate_nla_assembly(self, armature_name: str, limit: int = 100) -> NlaValidationVO:
         return await self._nla_bake_validation.validate_nla_assembly(armature_name, limit)
 
     # ─── Block 3: Module Helpers ───
+    async def _emit(self, event: object) -> None:
+        if self._event_emitter is not None:
+            await self._event_emitter.emit(event)
+
     async def _dispatch_keyframe(self, request: AnimationKeyframeRequestVO) -> AnimationMutationVO | ShapeKeyKeyframeVO:
         if request.shape_key_name is not None:
             return await self.set_shape_key_keyframe(
@@ -289,9 +379,9 @@ class AnimationOrchestrator(IAnimationAggregate):
             )
         return await self.insert_keyframe(request.object_name, request.frame, request.data_path, request.index)
 
-    async def _dispatch_driver(self, request: AnimationDriverRequestVO) -> AnimationMutationVO:
+    async def _dispatch_driver(self, request: AnimationDriverRequestVO) -> AnimationOperationResult:
         if self._driver is None:
-            raise ValueError("Driver capability is not wired")
+            raise ValueError("Driver capability is not wired (Part B pending PR 10)")
         if request.operation == "copy":
             return await self._driver.copy_driver(request.object_name, request.source_data_path, request.data_path)
         if request.operation == "remove":
@@ -304,9 +394,9 @@ class AnimationOrchestrator(IAnimationAggregate):
             request.target_property,
         )
 
-    async def _dispatch_keying_set(self, request: AnimationKeyingSetRequestVO) -> AnimationMutationVO:
+    async def _dispatch_keying_set(self, request: AnimationKeyingSetRequestVO) -> AnimationOperationResult:
         if self._keying_set is None:
-            raise ValueError("Keying set capability is not wired")
+            raise ValueError("Keying set capability is not wired (Part B pending PR 10)")
         if request.operation == "add_path":
             return await self._keying_set.add_keying_set_path(
                 request.armature_name, request.keying_set_name, request.path
@@ -319,9 +409,9 @@ class AnimationOrchestrator(IAnimationAggregate):
             )
         return await self._keying_set.create_keying_set(request.armature_name, request.keying_set_name)
 
-    async def _dispatch_action_layer(self, request: AnimationActionLayerRequestVO) -> AnimationMutationVO:
+    async def _dispatch_action_layer(self, request: AnimationActionLayerRequestVO) -> AnimationOperationResult:
         if self._action_layer is None:
-            raise ValueError("Action layer capability is not wired")
+            raise ValueError("Action layer capability is not wired (Part B pending PR 10)")
         if request.operation == "stash":
             return await self._action_layer.stash_action(request.action_name, request.new_action_name)
         if request.operation == "create_slot":
@@ -332,9 +422,9 @@ class AnimationOrchestrator(IAnimationAggregate):
             )
         return await self._action_layer.create_action_layer(request.action_name, request.layer_name)
 
-    async def _dispatch_fcurve_edit(self, request: AnimationFCurveEditRequestVO) -> AnimationMutationVO:
+    async def _dispatch_fcurve_edit(self, request: AnimationFCurveEditRequestVO) -> AnimationOperationResult:
         if self._fcurve_edit is None:
-            raise ValueError("F-curve edit capability is not wired")
+            raise ValueError("F-curve edit capability is not wired (Part B pending PR 10)")
         curves = list(request.curve_names)
         if request.operation == "decimate":
             return await self._fcurve_edit.decimate_curves(request.action_name, curves, request.factor)

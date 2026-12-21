@@ -18,7 +18,10 @@ Subsystem protocols (FR-Animation-001..012):
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Mapping
+from typing import Any, Protocol, runtime_checkable
 
+from .taxonomy_animation_constant import DEFAULT_BAKED_ACTION_NAME
 from .taxonomy_animation_vo import (
     AnimationActionLinkVO,
     AnimationActionVO,
@@ -36,6 +39,24 @@ from .taxonomy_animation_vo import (
     NlaValidationVO,
     ShapeKeyKeyframeVO,
 )
+
+
+@runtime_checkable
+class IBlenderCodeGateway(Protocol):
+    """Duck-typed gateway: execute Blender Python code and return a Mapping result."""
+
+    async def execute_blender_code(self, code: str) -> Mapping[str, Any]:
+        """Execute Blender Python code and return a Mapping result."""
+        ...
+
+
+@runtime_checkable
+class IAnimationEventEmitter(Protocol):
+    """Duck-typed event emitter used by AnimationOrchestrator."""
+
+    async def emit(self, event: object) -> None:
+        """Emit an animation domain event."""
+        ...
 
 
 class IAnimationStateProtocol(ABC):
@@ -187,7 +208,7 @@ class INlaBakeValidationProtocol(ABC):
         frame_start: int,
         frame_end: int,
         step: int = 1,
-        output_action: str = "Wave5_Baked_Action",
+        output_action: str = DEFAULT_BAKED_ACTION_NAME,
         clear_constraints: bool = False,
         clear_nla: bool = False,
     ) -> NlaBakeVO:

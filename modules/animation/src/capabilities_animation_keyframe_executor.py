@@ -2,19 +2,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-
-from modules.animation.src.contract_animation_protocol import IAnimationKeyframeProtocol
+from modules.animation.src.contract_animation_protocol import IAnimationKeyframeProtocol, IBlenderCodeGateway
 from modules.animation.src.taxonomy_animation_constant import (
     ALLOWED_OBJECT_KEYFRAME_PATHS,
     ALLOWED_POSE_BONE_PATHS,
-    MAX_FRAME,
-    MAX_INDEX,
-    MAX_NAME_LENGTH,
     MAX_SHAPE_KEY_VALUE,
-    MIN_FRAME,
+    MAX_VECTOR_INDEX,
     MIN_INDEX,
     MIN_SHAPE_KEY_VALUE,
+    VECTOR_KEYFRAME_PATHS,
 )
 from modules.animation.src.taxonomy_animation_vo import AnimationMutationVO, ShapeKeyKeyframeVO
 from modules.animation.src.utility_animation_code_builder import (
@@ -22,13 +18,19 @@ from modules.animation.src.utility_animation_code_builder import (
     build_insert_pose_bone_keyframe_code,
     build_shape_key_keyframe_code,
 )
+from modules.animation.src.utility_animation_validation import (
+    bounded_float,
+    bounded_frame,
+    bounded_name,
+    ensure_mapping_result,
+)
 
 
 # ─── Block 1: Module Declaration ───
 class AnimationKeyframeExecutor(IAnimationKeyframeProtocol):
     """Execute bounded object, pose bone, and shape key keyframe insertions."""
 
-    def __init__(self, code_executor: object) -> None:
+    def __init__(self, code_executor: IBlenderCodeGateway) -> None:
         self._code_executor = code_executor
 
     # ─── Block 2: Module Contract ───
@@ -38,10 +40,10 @@ class AnimationKeyframeExecutor(IAnimationKeyframeProtocol):
         path = str(data_path)
         if path not in ALLOWED_OBJECT_KEYFRAME_PATHS:
             raise ValueError(f"Unsupported animation data path: {path}")
-        frame = await self._bounded_frame(frame)
-        bounded_index = None if index is None else await self._bounded_index(index)
+        frame = bounded_frame(frame)
+        bounded_index = None if index is None else self._bounded_index(index, path)
         code = build_insert_keyframe_code(str(object_name), frame, path, bounded_index)
-        result = await self._execute(code)
+        result = ensure_mapping_result(await self._code_executor.execute_blender_code(code))
         return AnimationMutationVO(
             object_name=str(result["object_name"]),
             data_path=str(result["data_path"]),
@@ -57,15 +59,15 @@ class AnimationKeyframeExecutor(IAnimationKeyframeProtocol):
         data_path: str,
         index: int | None = None,
     ) -> AnimationMutationVO:
-        armature_name = await self._bounded_name(armature_name, "armature_name")
-        bone_name = await self._bounded_name(bone_name, "bone_name")
-        frame = await self._bounded_frame(frame)
+        armature_name = bounded_name(armature_name, "armature_name")
+        bone_name = bounded_name(bone_name, "bone_name")
+        frame = bounded_frame(frame)
         path = str(data_path)
         if path not in ALLOWED_POSE_BONE_PATHS:
             raise ValueError(f"Unsupported pose bone animation data path: {path}")
-        bounded_index = None if index is None else await self._bounded_index(index)
+        bounded_index = None if index is None else self._bounded_index(index, path)
         code = build_insert_pose_bone_keyframe_code(armature_name, bone_name, frame, path, bounded_index)
-        result = await self._execute(code)
+        result = ensure_mapping_result(await self._code_executor.execute_blender_code(code))
         return AnimationMutationVO(
             object_name=str(result.get("armature_name", armature_name)),
             data_path=f"pose_bones[{result.get('bone_name', bone_name)!r}].{path}",
@@ -76,14 +78,12 @@ class AnimationKeyframeExecutor(IAnimationKeyframeProtocol):
     async def set_shape_key_keyframe(
         self, mesh_name: str, shape_key_name: str, value: float, frame: int
     ) -> ShapeKeyKeyframeVO:
-        mesh_name = await self._bounded_name(mesh_name, "mesh_name")
-        shape_key_name = await self._bounded_name(shape_key_name, "shape_key_name")
-        value = float(value)
-        if not MIN_SHAPE_KEY_VALUE <= value <= MAX_SHAPE_KEY_VALUE:
-            raise ValueError("value must be between 0.0 and 1.0")
-        frame = await self._bounded_frame(frame)
+        mesh_name = bounded_name(mesh_name, "mesh_name")
+        shape_key_name = bounded_name(shape_key_name, "shape_key_name")
+        value = bounded_float(value, "value", MIN_SHAPE_KEY_VALUE, MAX_SHAPE_KEY_VALUE)
+        frame = bounded_frame(frame)
         code = build_shape_key_keyframe_code(mesh_name, shape_key_name, value, frame)
-        result = await self._execute(code)
+        result = ensure_mapping_result(await self._code_executor.execute_blender_code(code))
         return ShapeKeyKeyframeVO(
             mesh_name=str(result.get("mesh_name", mesh_name)),
             shape_key_name=str(result.get("shape_key_name", shape_key_name)),
@@ -93,29 +93,16 @@ class AnimationKeyframeExecutor(IAnimationKeyframeProtocol):
         )
 
     # ─── Block 3: Module Helpers ───
-    async def _execute(self, code: str) -> Mapping[str, object]:
-        result = await self._code_executor.execute_blender_code(code)
-        if not isinstance(result, Mapping):
-            raise RuntimeError("Gateway returned a non-object animation result")
-        return result
-
     @staticmethod
-    async def _bounded_name(value: str, label: str) -> str:
-        name = str(value).strip()
-        if not name or len(name) > MAX_NAME_LENGTH:
-            raise ValueError(f"{label} must be 1-256 characters")
-        return name
+    def _bounded_index(value: int, data_path: str) -> int:
+        """Validate an F-curve array index.
 
-    @staticmethod
-    async def _bounded_frame(value: int) -> int:
-        frame = int(value)
-        if not MIN_FRAME <= frame <= MAX_FRAME:
-            raise ValueError("frame must be between -100000 and 100000")
-        return frame
-
-    @staticmethod
-    async def _bounded_index(value: int) -> int:
+        Vector-valued data paths (location, rotation_quaternion, scale,
+        visibility) accept index 0..255 per FR-Animation-002; other channels
+        are limited to index 0..3.
+        """
         index = int(value)
-        if not MIN_INDEX <= index <= MAX_INDEX:
-            raise ValueError("index must be between 0 and 3")
+        maximum = MAX_VECTOR_INDEX if data_path in VECTOR_KEYFRAME_PATHS else 3
+        if not MIN_INDEX <= index <= maximum:
+            raise ValueError(f"index must be between {MIN_INDEX} and {maximum} for data path {data_path!r}")
         return index

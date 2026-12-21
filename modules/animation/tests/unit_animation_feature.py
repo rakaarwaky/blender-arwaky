@@ -89,7 +89,6 @@ async def test_animation_lists_actions_with_typed_result() -> None:
 
 
 @pytest.mark.asyncio
-@pytest.mark.asyncio
 async def test_animation_import_rejects_unsupported_format_before_gateway(tmp_path) -> None:
     gateway = FakeGateway({})
     source_path = tmp_path / "animation.glb"
@@ -175,12 +174,6 @@ async def test_animation_rejects_pose_blend_outside_bounds() -> None:
 
 
 @pytest.mark.asyncio
-@pytest.mark.asyncio
-@pytest.mark.asyncio
-@pytest.mark.asyncio
-@pytest.mark.asyncio
-@pytest.mark.asyncio
-@pytest.mark.asyncio
 async def test_animation_sets_shape_key_keyframe() -> None:
     gateway = FakeGateway({"mesh_name": "Body", "shape_key_name": "Smile", "value": 0.8, "frame": 12, "changed": True})
 
@@ -191,7 +184,6 @@ async def test_animation_sets_shape_key_keyframe() -> None:
 
 
 @pytest.mark.asyncio
-@pytest.mark.asyncio
 async def test_animation_rejects_shape_key_value_outside_bounds() -> None:
     gateway = FakeGateway({})
 
@@ -201,13 +193,6 @@ async def test_animation_rejects_shape_key_value_outside_bounds() -> None:
     _require(gateway.codes == [], "test assertion failed")
 
 
-@pytest.mark.asyncio
-@pytest.mark.asyncio
-@pytest.mark.asyncio
-@pytest.mark.asyncio
-@pytest.mark.asyncio
-@pytest.mark.asyncio
-@pytest.mark.asyncio
 @pytest.mark.asyncio
 async def test_animation_creates_nla_track() -> None:
     gateway = FakeGateway(
@@ -402,3 +387,157 @@ async def test_animation_pose_bone_keyframe_rejects_unsupported_path() -> None:
         await create_animation_feature(gateway).insert_pose_bone_keyframe("Armature", "Bone", 1, "location.x")
 
     _require(gateway.codes == [], "test assertion failed")
+
+
+class _RecordingEmitter:
+    def __init__(self) -> None:
+        self.events: list[object] = []
+
+    async def emit(self, event: object) -> None:
+        self.events.append(event)
+
+
+@pytest.mark.asyncio
+async def test_animation_list_keyframes_delegates_bounded_state() -> None:
+    gateway = FakeGateway(
+        {
+            "object_name": "Cube",
+            "action_name": "CubeAction",
+            "frame_start": 1,
+            "frame_end": 120,
+            "current_frame": 12,
+            "curves": [{"data_path": "location", "array_index": 0, "keyframes": [{"frame": 1.0, "value": 0.0}]}],
+        }
+    )
+
+    state = await create_animation_feature(gateway).list_keyframes("Cube", limit=5)
+
+    _require(state.object_name == "Cube", "test assertion failed")
+    _require(len(state.curves) == 1, "test assertion failed")
+    _require("Cube" in gateway.codes[0], "test assertion failed")
+
+
+@pytest.mark.asyncio
+async def test_animation_vector_index_allows_up_to_255_and_rejects_scalar_over_3() -> None:
+    gateway = FakeGateway({"object_name": "Cube", "data_path": "location", "frame": 1, "changed": True})
+    feature = create_animation_feature(gateway)
+
+    result = await feature.insert_keyframe("Cube", 1, "location", 10)
+    _require(result.changed is True, "test assertion failed")
+
+    with pytest.raises(ValueError, match="index must be between 0 and 3"):
+        await feature.insert_keyframe("Cube", 1, "rotation_euler", 4)
+
+
+@pytest.mark.asyncio
+async def test_animation_orchestrator_emits_taxonomy_events() -> None:
+    emitter = _RecordingEmitter()
+    gateway = FakeGateway(
+        {
+            "object_name": "Cube",
+            "frame_start": 1,
+            "frame_end": 50,
+            "current_frame": 10,
+            "curves": [],
+            "data_path": "location",
+            "frame": 5,
+            "armature_name": "Rig",
+            "track_name": "Base",
+            "output_action": "Baked_NLA_Assembly",
+        }
+    )
+    feature = create_animation_feature(gateway, event_emitter=emitter)
+
+    await feature.get_state("Cube")
+    await feature.insert_keyframe("Cube", 5, "location")
+    await feature.set_timeline(1, 50, 10)
+    await feature.create_nla_track("Rig", "Base")
+    await feature.set_animation_layer("Rig", "Base", influence=0.5)
+    await feature.bake_nla_assembly("Rig", 1, 50)
+
+    event_types = [type(event).__name__ for event in emitter.events]
+    _require(
+        event_types
+        == [
+            "AnimationStateInspectedEvent",
+            "AnimationKeyframeInsertedEvent",
+            "AnimationTimelineUpdatedEvent",
+            "NlaUpdatedEvent",
+            "NlaLayerUpdatedEvent",
+            "NlaBakedEvent",
+        ],
+        f"unexpected events: {event_types}",
+    )
+
+
+@pytest.mark.asyncio
+async def test_gateway_non_mapping_raises_runtime_error() -> None:
+    gateway = FakeGateway("not a dict")
+    feature = create_animation_feature(gateway)
+
+    with pytest.raises(RuntimeError, match="Gateway returned a non-object"):
+        await feature.get_state("Cube")
+    with pytest.raises(RuntimeError, match="Gateway returned a non-object"):
+        await feature.insert_keyframe("Cube", 1, "location")
+    with pytest.raises(RuntimeError, match="Gateway returned a non-object"):
+        await feature.set_timeline(1, 50, 10)
+    with pytest.raises(RuntimeError, match="Gateway returned a non-object"):
+        await feature.create_nla_track("Rig", "Base")
+    with pytest.raises(RuntimeError, match="Gateway returned a non-object"):
+        await feature.set_animation_layer("Rig", "Base", influence=0.5)
+    with pytest.raises(RuntimeError, match="Gateway returned a non-object"):
+        await feature.bake_nla_assembly("Rig", 1, 50)
+    with pytest.raises(RuntimeError, match="Gateway returned a non-object"):
+        await feature.list_pose_assets(limit=10)
+    with pytest.raises(RuntimeError, match="Gateway returned a non-object"):
+        await feature.import_animation_file("walk.fbx")
+
+
+@pytest.mark.asyncio
+async def test_nla_strip_and_layer_validation_bounds_and_enums() -> None:
+    gateway = FakeGateway({})
+    feature = create_animation_feature(gateway)
+
+    with pytest.raises(ValueError, match="influence must be between"):
+        await feature.add_nla_strip("Rig", "Base", "Walk", "Strip1", 1, influence=1.5)
+    with pytest.raises(ValueError, match="unsupported NLA blend_type"):
+        await feature.add_nla_strip("Rig", "Base", "Walk", "Strip1", 1, blend_type="OVERLAY")
+    with pytest.raises(ValueError, match="unsupported NLA extrapolation"):
+        await feature.add_nla_strip("Rig", "Base", "Walk", "Strip1", 1, extrapolation="CYCLED")
+    with pytest.raises(ValueError, match="at least one of"):
+        await feature.set_nla_strip("Rig", "Base", "Strip1")
+    with pytest.raises(ValueError, match="influence must be between"):
+        await feature.set_nla_strip("Rig", "Base", "Strip1", influence=1.5)
+    with pytest.raises(ValueError, match="at least one of"):
+        await feature.set_animation_layer("Rig", "Base")
+    with pytest.raises(ValueError, match="unsupported NLA blend_type"):
+        await feature.set_animation_layer("Rig", "Base", blend_type="OVERLAY")
+    _require(gateway.codes == [], "validation should fail before gateway call")
+
+
+@pytest.mark.asyncio
+async def test_nla_bake_and_import_edge_cases() -> None:
+    gateway = FakeGateway(
+        {
+            "source_path": "walk.bvh",
+            "importer": "bvh",
+            "imported_objects": ["Armature"],
+            "action_names": ["Walk"],
+            "warnings": [],
+        }
+    )
+    feature = create_animation_feature(gateway)
+
+    with pytest.raises(ValueError, match="invalid NLA bake frame range or step"):
+        await feature.bake_nla_assembly("Rig", 24, 1)
+    with pytest.raises(ValueError, match="invalid NLA bake frame range or step"):
+        await feature.bake_nla_assembly("Rig", 1, 24, step=0)
+    with pytest.raises(ValueError, match="source_path must be 1-4096"):
+        await feature.import_animation_file("   ")
+    with pytest.raises(ValueError, match="source_path must be 1-4096"):
+        await feature.import_animation_file("x" * 4097)
+    _require(gateway.codes == [], "invalid bake/import args should not call gateway")
+
+    imported = await feature.import_animation_file("walk.bvh")
+    _require(imported.importer == "bvh", "test assertion failed")
+    _require(imported.action_names == ("Walk",), "test assertion failed")

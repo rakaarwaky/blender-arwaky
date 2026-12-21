@@ -1,12 +1,16 @@
 """Animation utility: stateless Blender Python code builders.
 
-Provides pure, standalone code-generation functions for FR-Animation-001..006
+Provides pure, standalone code-generation functions for FR-Animation-001..008
 (and shared animation helpers) without classes or gateway I/O.
 """
 
 from __future__ import annotations
 
 import json
+
+from modules.animation.src.taxonomy_animation_constant import (
+    SCENE_OBJECT_SENTINEL,
+)
 
 
 def build_get_state_code(object_name: str, limit: int) -> str:
@@ -38,9 +42,18 @@ import bpy
 armature = bpy.data.objects.get(__ARMATURE_NAME__) if __ARMATURE_NAME__ else None
 if __ARMATURE_NAME__ and (armature is None or armature.type != "ARMATURE"):
     raise ValueError("Armature object not found: " + __ARMATURE_NAME__)
+referenced = set()
+if armature is not None and armature.animation_data:
+    active = armature.animation_data.action
+    if active is not None:
+        referenced.add(active.name)
+    for track in armature.animation_data.nla_tracks:
+        for strip in track.strips:
+            if strip.action is not None:
+                referenced.add(strip.action.name)
 items = []
 for action in list(bpy.data.actions)[:__LIMIT__]:
-    if armature is not None and armature.animation_data and armature.animation_data.action != action:
+    if armature is not None and action.name not in referenced:
         continue
     items.append({"name": action.name, "frame_start": float(action.frame_range[0]),
                   "frame_end": float(action.frame_range[1]), "curve_count": len(action.fcurves),
@@ -125,11 +138,12 @@ scene = bpy.context.scene
 scene.frame_start = __START__
 scene.frame_end = __END__
 scene.frame_set(__CURRENT__)
-result = {"object_name": "__scene__", "frame_start": scene.frame_start,
+result = {"object_name": __SCENE_SENTINEL__, "frame_start": scene.frame_start,
           "frame_end": scene.frame_end, "current_frame": scene.frame_current}
 """.replace("__START__", str(frame_start))
         .replace("__END__", str(frame_end))
         .replace("__CURRENT__", str(current_frame))
+        .replace("__SCENE_SENTINEL__", json.dumps(SCENE_OBJECT_SENTINEL))
     )
 
 
@@ -310,7 +324,7 @@ def build_set_animation_mask_code(
     """Build Blender Python code for FR-Animation-005 NLA bone mask configuration."""
     return (
         """
-import bpy, json
+import bpy, json  # keep `json` unshadowed inside generated snippet
 obj = bpy.data.objects.get(__ARMATURE_NAME__)
 if obj is None or obj.type != "ARMATURE":
     raise ValueError("Armature object not found: " + __ARMATURE_NAME__)
@@ -357,8 +371,10 @@ for candidate in list(bpy.context.selected_objects):
     candidate.select_set(False)
 obj.select_set(True)
 bpy.context.view_layer.objects.active = obj
-if obj.mode != "POSE":
+prior_mode = obj.mode
+if prior_mode != "POSE":
     bpy.ops.object.mode_set(mode="POSE")
+prior_selection = [bone.name for bone in obj.pose.bones if bone.selected]
 bpy.ops.pose.select_all(action="SELECT")
 obj.animation_data.action = None
 before_actions = set(bpy.data.actions.keys())
@@ -372,6 +388,13 @@ obj.animation_data.action = baked
 if __CLEAR_NLA__:
     for track in list(obj.animation_data.nla_tracks):
         obj.animation_data.nla_tracks.remove(track)
+restored = [name for name in prior_selection if obj.pose.bones.get(name) is not None]
+if restored:
+    bpy.ops.pose.select_all(action="DESELECT")
+    for name in restored:
+        obj.pose.bones[name].select = True
+if prior_mode != "POSE":
+    bpy.ops.object.mode_set(mode=prior_mode)
 curves = list(baked.fcurves) if hasattr(baked, "fcurves") else [curve for layer in baked.layers for strip in layer.strips for bag in getattr(strip, "channelbags", []) for curve in bag.fcurves]
 result = {"armature_name": obj.name, "output_action": baked.name, "frame_start": __FRAME_START__, "frame_end": __FRAME_END__, "step": __STEP__, "keyframe_count": sum(len(curve.keyframe_points) for curve in curves), "cleared_constraints": __CLEAR_CONSTRAINTS__, "cleared_nla": __CLEAR_NLA__, "changed": True}
 """.replace("__ARMATURE_NAME__", json.dumps(armature_name))
@@ -407,3 +430,128 @@ for track in tracks:
 frame_values = [value for strip in strips for value in (float(strip.frame_start), float(strip.frame_end))]
 result = {"armature_name": obj.name, "track_count": len(tracks), "strip_count": len(strips), "frame_start": min(frame_values) if frame_values else None, "frame_end": max(frame_values) if frame_values else None, "approved": bool(strips) and not warnings, "warnings": warnings}
 """.replace("__ARMATURE_NAME__", json.dumps(armature_name)).replace("__LIMIT__", str(limit))
+
+
+def build_list_pose_assets_code(limit: int) -> str:
+    """Build Blender Python code for FR-Animation-007 pose asset listing."""
+    return """
+import bpy
+items = []
+for action in list(bpy.data.actions)[:__LIMIT__]:
+    if action.asset_data is None:
+        continue
+    items.append({"name": action.name, "is_pose_asset": True,
+                  "frame_start": float(action.frame_range[0]),
+                  "frame_end": float(action.frame_range[1]),
+                  "catalog_id": getattr(action.asset_data, "catalog_id", None)})
+result = {"assets": items}
+""".replace("__LIMIT__", str(limit))
+
+
+def build_create_pose_asset_code(armature_name: str, pose_name: str, catalog_path: str) -> str:
+    """Build Blender Python code for FR-Animation-007 pose asset creation."""
+    return (
+        """
+import bpy
+obj = bpy.data.objects.get(__ARMATURE_NAME__)
+if obj is None or obj.type != "ARMATURE":
+    raise ValueError("Armature object not found: " + __ARMATURE_NAME__)
+if not hasattr(bpy.ops, "poselib") or not hasattr(bpy.ops.poselib, "create_pose_asset"):
+    raise RuntimeError("poselib operators unavailable")
+for candidate in list(bpy.context.selected_objects):
+    candidate.select_set(False)
+obj.select_set(True)
+bpy.context.view_layer.objects.active = obj
+prior_mode = obj.mode
+if prior_mode != "POSE":
+    bpy.ops.object.mode_set(mode="POSE")
+bpy.ops.poselib.create_pose_asset(pose_name=__POSE_NAME__, catalog_path=__CATALOG_PATH__)
+action = bpy.data.actions.get(__POSE_NAME__)
+if action is None:
+    action = obj.animation_data.action if obj.animation_data else None
+if action is None:
+    raise RuntimeError("Pose asset creation did not produce an Action")
+if prior_mode != "POSE":
+    bpy.ops.object.mode_set(mode=prior_mode)
+result = {"name": action.name, "is_pose_asset": action.asset_data is not None,
+          "frame_start": float(action.frame_range[0]), "frame_end": float(action.frame_range[1]),
+          "catalog_id": getattr(action.asset_data, "catalog_id", None)}
+""".replace("__ARMATURE_NAME__", json.dumps(armature_name))
+        .replace("__POSE_NAME__", json.dumps(pose_name))
+        .replace("__CATALOG_PATH__", json.dumps(catalog_path))
+    )
+
+
+def build_apply_pose_asset_code(
+    armature_name: str, asset_name: str, blend_factor: float, flipped: bool, blended: bool
+) -> str:
+    """Build Blender Python code for FR-Animation-007 pose asset apply/blend."""
+    operator = "bpy.ops.poselib.blend_pose_asset" if blended else "bpy.ops.poselib.apply_pose_asset"
+    return (
+        """
+import bpy
+obj = bpy.data.objects.get(__ARMATURE_NAME__)
+asset = bpy.data.actions.get(__ASSET_NAME__)
+if obj is None or obj.type != "ARMATURE":
+    raise ValueError("Armature object not found: " + __ARMATURE_NAME__)
+if asset is None or asset.asset_data is None:
+    raise ValueError("Pose asset not found: " + __ASSET_NAME__)
+if not hasattr(bpy.ops, "poselib") or not hasattr(bpy.ops.poselib, "apply_pose_asset"):
+    raise RuntimeError("poselib operators unavailable")
+for candidate in list(bpy.context.selected_objects):
+    candidate.select_set(False)
+obj.select_set(True)
+bpy.context.view_layer.objects.active = obj
+prior_mode = obj.mode
+if prior_mode != "POSE":
+    bpy.ops.object.mode_set(mode="POSE")
+__OPERATOR__(asset_library_type="LOCAL", relative_asset_identifier=asset.name,
+             blend_factor=__BLEND_FACTOR__, flipped=__FLIPPED__)
+if prior_mode != "POSE":
+    bpy.ops.object.mode_set(mode=prior_mode)
+result = {"armature_name": obj.name, "asset_name": asset.name,
+          "blend_factor": __BLEND_FACTOR__, "flipped": __FLIPPED__, "changed": True}
+""".replace("__ARMATURE_NAME__", json.dumps(armature_name))
+        .replace("__ASSET_NAME__", json.dumps(asset_name))
+        .replace("__OPERATOR__", operator)
+        .replace("__BLEND_FACTOR__", str(blend_factor))
+        .replace("__FLIPPED__", "True" if flipped else "False")
+    )
+
+
+def build_import_animation_code(source_path: str, selected_importer: str) -> str:
+    """Build Blender Python code for FR-Animation-008 animation file import."""
+    operator = "bpy.ops.import_scene.fbx" if selected_importer == "fbx" else "bpy.ops.import_anim.bvh"
+    return (
+        """
+import bpy
+before_objects = set(bpy.data.objects.keys())
+before_actions = set(bpy.data.actions.keys())
+__OPERATOR__(filepath=__SOURCE_PATH__)
+after_objects = [name for name in bpy.data.objects.keys() if name not in before_objects]
+after_actions = [name for name in bpy.data.actions.keys() if name not in before_actions]
+result = {"source_path": __SOURCE_PATH__, "importer": __IMPORTER__,
+          "imported_objects": after_objects, "action_names": after_actions, "warnings": []}
+""".replace("__OPERATOR__", operator)
+        .replace("__SOURCE_PATH__", json.dumps(source_path))
+        .replace("__IMPORTER__", json.dumps(selected_importer))
+    )
+
+
+def build_link_action_code(armature_name: str, action_name: str) -> str:
+    """Build Blender Python code for FR-Animation-008 action-to-armature linking."""
+    return """
+import bpy
+obj = bpy.data.objects.get(__ARMATURE_NAME__)
+if obj is None or obj.type != "ARMATURE":
+    raise ValueError(f"Armature object not found: {__ARMATURE_NAME__}")
+action = bpy.data.actions.get(__ACTION_NAME__)
+if action is None:
+    raise ValueError(f"Action not found: {__ACTION_NAME__}")
+obj.animation_data_create()
+previous = obj.animation_data.action.name if obj.animation_data.action else None
+changed = previous != action.name
+obj.animation_data.action = action
+result = {"armature_name": obj.name, "action_name": action.name,
+          "previous_action_name": previous, "changed": changed}
+""".replace("__ARMATURE_NAME__", json.dumps(armature_name)).replace("__ACTION_NAME__", json.dumps(action_name))

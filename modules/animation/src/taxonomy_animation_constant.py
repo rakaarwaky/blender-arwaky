@@ -7,6 +7,15 @@ from __future__ import annotations
 
 from typing import Final
 
+# ─── Scene Sentinel & Default Frame Range ─────────────────────
+#: Sentinel value for `AnimationMutationVO.object_name` marking a scene-level
+#: (timeline) mutation rather than a named object.
+SCENE_OBJECT_SENTINEL: Final[str] = "__scene__"
+DEFAULT_BAKED_ACTION_NAME: Final[str] = "Baked_NLA_Assembly"
+DEFAULT_FRAME_START: Final[int] = 1
+DEFAULT_FRAME_END: Final[int] = 250
+DEFAULT_FRAME_CURRENT: Final[int] = 1
+
 # ─── Bounds & Limits ──────────────────────────────────────────
 MIN_LIMIT: Final[int] = 1
 MAX_LIMIT: Final[int] = 1000
@@ -16,14 +25,12 @@ MIN_FRAME: Final[int] = -100000
 MAX_FRAME: Final[int] = 100000
 
 MAX_NAME_LENGTH: Final[int] = 256
-MAX_SHORT_NAME_LENGTH: Final[int] = 128
 MAX_PATH_LENGTH: Final[int] = 4096
 MAX_CATALOG_PATH_LENGTH: Final[int] = 1024
-MAX_LIST_ITEMS: Final[int] = 256
-MAX_LAYER_INDEX: Final[int] = 64
 
 MIN_INDEX: Final[int] = 0
 MAX_INDEX: Final[int] = 3
+#: FR-Animation-002: rotation_quaternion and vector data paths accept index 0..255.
 MAX_VECTOR_INDEX: Final[int] = 255
 
 MIN_SHAPE_KEY_VALUE: Final[float] = 0.0
@@ -43,22 +50,19 @@ MAX_NLA_INFLUENCE: Final[float] = 1.0
 MIN_NLA_STEP: Final[int] = 1
 MAX_NLA_STEP: Final[int] = 100
 
+# Part B (FR-Animation-009..012): F-Curve editing constants.
 MIN_FCURVE_FACTOR: Final[float] = 0.0
 MAX_FCURVE_FACTOR: Final[float] = 1.0
 MIN_FCURVE_ITERATIONS: Final[int] = 1
 MAX_FCURVE_ITERATIONS: Final[int] = 100
 
-# ─── Allowlisted Data Paths & Formats ─────────────────────────
-ALLOWED_KEYFRAME_PATHS: Final[frozenset[str]] = frozenset(
-    {
-        "location",
-        "rotation_euler",
-        "rotation_quaternion",
-        "scale",
-        "visibility",
-        "value",
-    }
+VECTOR_KEYFRAME_PATHS: Final[frozenset[str]] = frozenset({"rotation_quaternion", "scale", "location", "visibility"})
+NLA_STRIP_SETTABLE_FIELDS: Final[str] = (
+    "frame_start, scale, repeat, blend_in, blend_out, influence, blend_type, extrapolation, reverse"
 )
+NLA_LAYER_SETTABLE_FIELDS: Final[str] = "blend_type, influence, is_solo, is_muted"
+
+# ─── Allowlisted Data Paths & Formats ─────────────────────────
 ALLOWED_OBJECT_KEYFRAME_PATHS: Final[frozenset[str]] = frozenset(
     {
         "location",
@@ -81,7 +85,7 @@ ALLOWED_NLA_BLEND_TYPES: Final[frozenset[str]] = frozenset({"REPLACE", "ADD", "S
 ALLOWED_NLA_EXTRAPOLATIONS: Final[frozenset[str]] = frozenset({"NOTHING", "HOLD", "HOLD_FORWARD"})
 FORBIDDEN_MASK_BONE_PREFIXES: Final[tuple[str, ...]] = ("DEF-", "MCH-", "ORG-")
 
-# ─── F-Curve Enums (FR-Animation-012) ─────────────────────────
+# Part B (FR-Animation-009..012): F-Curve editing enums.
 ALLOWED_FCURVE_EASINGS: Final[frozenset[str]] = frozenset(
     {
         "SINE",
