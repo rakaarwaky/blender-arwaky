@@ -9,9 +9,13 @@ import pytest
 from modules.asset.src.contract_asset_aggregate import IAssetAggregate
 from modules.asset.src.taxonomy_asset_vo import (
     AssetCatalogStateVO,
+    AssetExtractArchiveVO,
+    AssetFilePackRequestVO,
     AssetFilePackStateVO,
     AssetImportBlenderVO,
+    AssetLibraryLinkRequestVO,
     AssetLibraryLinkVO,
+    AssetMarkRequestVO,
     AssetMetadataVO,
 )
 from modules.cli.src.surface_cli_action_router import CliActionRouter
@@ -21,6 +25,7 @@ from modules.shared.src.taxonomy_core_vo import (
     AssetName,
     DuplicatePolicy,
     FilePath,
+    SearchQuery,
     SuccessFlag,
 )
 
@@ -122,3 +127,72 @@ def test_cli_router_import_asset_and_all_management_actions() -> None:
     ):
         router.execute_action(action_name, params)
     assert asset.execute.await_count == 13
+
+
+def test_cli_router_asserts_constructed_vo_fields_for_looped_actions() -> None:
+    asset = MagicMock(spec=IAssetAggregate)
+    asset.execute = AsyncMock(
+        return_value=AssetMetadataVO(datablock_type="OBJECT", name="Cube", is_asset=True, success=SuccessFlag(True))
+    )
+    router = CliActionRouter(launcher=MagicMock(), asset=asset)
+
+    router.execute_action("append_datablocks", {"filepath": "/tmp/lib.blend", "item_names": ["Chair"]})
+    vo = asset.execute.call_args[0][0]
+    assert isinstance(vo, AssetLibraryLinkRequestVO)
+    assert vo.operation == "append"
+    assert vo.link is False
+    assert vo.item_names == ("Chair",)
+    assert str(vo.filepath) == "/tmp/lib.blend"
+
+    asset.execute.reset_mock()
+    router.execute_action("normalize_external_paths", {"path_mode": "absolute"})
+    vo = asset.execute.call_args[0][0]
+    assert isinstance(vo, AssetFilePackRequestVO)
+    assert vo.operation == "normalize_paths"
+    assert vo.path_mode == "absolute"
+
+    asset.execute.reset_mock()
+    router.execute_action("unpack_all", {"unpack_method": "USE_LOCAL"})
+    vo = asset.execute.call_args[0][0]
+    assert isinstance(vo, AssetFilePackRequestVO)
+    assert vo.operation == "unpack_all"
+    assert vo.unpack_method == "USE_LOCAL"
+
+    asset.execute.reset_mock()
+    router.execute_action("clear_asset", {"name": "Cube"})
+    vo = asset.execute.call_args[0][0]
+    assert isinstance(vo, AssetMarkRequestVO)
+    assert vo.operation == "clear"
+
+
+def test_cli_router_routes_extract_and_search_asset_actions() -> None:
+    asset = MagicMock(spec=IAssetAggregate)
+    asset.extract_archive = AsyncMock(
+        return_value=AssetExtractArchiveVO(
+            artifact_path=FilePath("/tmp/a.zip"), destination=FilePath("/tmp/out"), success=True
+        )
+    )
+    asset.search = AsyncMock(return_value=[])
+    router = CliActionRouter(launcher=MagicMock(), asset=asset)
+
+    extracted = router.execute_action(
+        "extract_asset",
+        {
+            "artifact_path": "/tmp/a.zip",
+            "destination": "/tmp/out",
+            "max_entries": 500,
+            "max_extracted_size": 1024,
+            "allow_symlinks": True,
+        },
+    )
+    assert extracted["success"] is True
+    ext_vo = asset.extract_archive.call_args[0][0]
+    assert isinstance(ext_vo, AssetExtractArchiveVO)
+    assert ext_vo.max_entries == 500
+    assert ext_vo.max_extracted_size == 1024
+    assert ext_vo.allow_symlinks is True
+
+    searched = router.execute_action("search_assets", {"query": "chair", "providers": ["polyhaven"]})
+    assert searched["total"] == 0
+    assert asset.search.call_args[0][0] == SearchQuery("chair")
+    assert asset.search.call_args[0][1] == ["polyhaven"]

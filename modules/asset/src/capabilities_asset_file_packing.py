@@ -55,7 +55,11 @@ class AssetFilePackingCapability(IAssetFilePackingProtocol):
 
     # ─── Block 3: Module Helpers ───
     async def _execute_packing_operation(self, request: AssetFilePackRequestVO, operation: str) -> AssetFilePackStateVO:
-        if request.operation in ("pack_all", "pack_libraries", "unpack_all", "unpack_item", "unpack_libraries"):
+        # request.operation only refines the sub-operation within the method's own
+        # operation family; it never overrides the gateway type of the called method.
+        if (operation == "pack_all" and request.operation in ("pack_all", "pack_libraries")) or (
+            operation == "unpack_all" and request.operation in ("unpack_all", "unpack_item", "unpack_libraries")
+        ):
             op = request.operation
         else:
             op = operation

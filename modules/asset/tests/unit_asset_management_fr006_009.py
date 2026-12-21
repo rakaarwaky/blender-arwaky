@@ -204,6 +204,23 @@ async def test_library_link_and_append() -> None:
         )
 
 
+@pytest.mark.asyncio
+async def test_build_asset_management_request_unsupported_action_raises() -> None:
+    from modules.asset.src.utility_asset_shared_resolver import build_asset_management_request
+
+    with pytest.raises(ValueError, match=r"Unsupported asset action: unknown_action"):
+        build_asset_management_request("unknown_action", {})
+
+
+@pytest.mark.asyncio
+async def test_create_catalog_rejects_empty_or_oversized_path() -> None:
+    cap = AssetCatalogCapability(gateway_client=_make_gateway())
+    with pytest.raises(ValueError, match="Catalog path must be"):
+        await cap.create_catalog(AssetCatalogRequestVO(operation="create", catalog_path=""))
+    with pytest.raises(ValueError, match=r"Catalog path must be 1\.\."):
+        await cap.create_catalog(AssetCatalogRequestVO(operation="create", catalog_path="A" * 257))
+
+
 # ─── FR-Asset-009: File Packing ──────────────────────────────────────────────
 
 
@@ -466,9 +483,54 @@ async def test_packing_sub_operations_preserved_and_unpack_item_validated() -> N
 
 
 @pytest.mark.asyncio
+async def test_packing_request_operation_never_overrides_called_method_type() -> None:
+    gw = _make_gateway({"success": True, "packed_count": 1})
+    cap = AssetFilePackingCapability(gateway_client=gw)
+
+    # Default VO (operation="pack_all") through non-pack methods must send that method's type
+    res_missing = await cap.find_missing_files(AssetFilePackRequestVO(target_directory=FilePath("/tmp/tex")))
+    assert gw.execute_command.call_args[0][0]["type"] == "find_missing_files"
+    assert res_missing.operation == "find_missing_files"
+
+    gw.reset_mock()
+    res_norm = await cap.normalize_external_paths(AssetFilePackRequestVO(path_mode="absolute"))
+    assert gw.execute_command.call_args[0][0]["type"] == "normalize_external_paths"
+    assert res_norm.operation == "normalize_external_paths"
+
+    gw.reset_mock()
+    res_unpack = await cap.unpack_all(AssetFilePackRequestVO(unpack_method="WRITE_LOCAL"))
+    assert gw.execute_command.call_args[0][0]["type"] == "unpack_all"
+    assert res_unpack.operation == "unpack_all"
+
+    # Mis-set request.operation in the opposite family must not leak across methods
+    gw.reset_mock()
+    res_mismatched = await cap.unpack_all(AssetFilePackRequestVO(operation="pack_all", unpack_method="WRITE_LOCAL"))
+    assert gw.execute_command.call_args[0][0]["type"] == "unpack_all"
+    assert res_mismatched.operation == "unpack_all"
+
+    gw.reset_mock()
+    res_mismatched_pack = await cap.pack_all(AssetFilePackRequestVO(operation="unpack_all"))
+    assert gw.execute_command.call_args[0][0]["type"] == "pack_all"
+    assert res_mismatched_pack.operation == "pack_all"
+
+    # Same-family refinement still works
+    gw.reset_mock()
+    res_refined = await cap.pack_all(AssetFilePackRequestVO(operation="pack_libraries"))
+    assert gw.execute_command.call_args[0][0]["type"] == "pack_libraries"
+    assert res_refined.operation == "pack_libraries"
+
+    # find_missing_files/normalize_external_paths validate even when request.operation says otherwise
+    with pytest.raises(ValueError, match="target_directory is required"):
+        await cap.find_missing_files(AssetFilePackRequestVO(operation="pack_all"))
+    with pytest.raises(ValueError, match="Invalid path mode"):
+        await cap.normalize_external_paths(AssetFilePackRequestVO(operation="pack_all", path_mode="bad"))
+
+
+@pytest.mark.asyncio
 async def test_append_datablocks_defaults_link_false_when_gateway_omits_link() -> None:
     gw = _make_gateway({"success": True, "linked_names": ["Hero"]})
     cap = AssetLibraryLinkCapability(gateway_client=gw)
+    # link=False explicitly passed — result must stay link=False
     req = AssetLibraryLinkRequestVO(
         filepath=FilePath("/tmp/hero.blend"),
         category="objects",
@@ -477,6 +539,46 @@ async def test_append_datablocks_defaults_link_false_when_gateway_omits_link() -
     )
     res = await cap.append_datablocks(req)
     assert res.link is False
+    sent = gw.execute_command.call_args[0][0]
+    assert sent["link"] is False
+    assert sent["type"] == "append_datablocks"
+
+    # With the VO default (link=True), append must still send link=False
+    gw_default = _make_gateway({"success": True, "linked_names": ["Hero"]})
+    cap_default = AssetLibraryLinkCapability(gateway_client=gw_default)
+    res_default = await cap_default.append_datablocks(
+        AssetLibraryLinkRequestVO(filepath=FilePath("/tmp/hero.blend"), category="objects", item_names=("Hero",))
+    )
+    assert res_default.link is False
+    assert gw_default.execute_command.call_args[0][0]["link"] is False
+
+    # Link keeps link=True even when the VO field says otherwise (operation-derived)
+    gw_link = _make_gateway({"success": True, "linked_names": ["Hero"]})
+    cap_link = AssetLibraryLinkCapability(gateway_client=gw_link)
+    res_link = await cap_link.link_datablocks(
+        AssetLibraryLinkRequestVO(
+            filepath=FilePath("/tmp/hero.blend"), category="objects", item_names=("Hero",), link=False
+        )
+    )
+    assert res_link.link is True
+    assert gw_link.execute_command.call_args[0][0]["link"] is True
+
+
+@pytest.mark.asyncio
+async def test_library_link_category_normalized_and_link_derived() -> None:
+    gw = _make_gateway({"success": True, "linked_names": ["Chair"]})
+    cap = AssetLibraryLinkCapability(gateway_client=gw)
+    res = await cap.append_datablocks(
+        AssetLibraryLinkRequestVO(
+            filepath=FilePath("/tmp/props.blend"),
+            category=" Objects ",
+            item_names=("Chair",),
+        )
+    )
+    assert res.category == "objects"
+    sent = gw.execute_command.call_args[0][0]
+    assert sent["category"] == "objects"
+    assert sent["type"] == "append_datablocks"
 
 
 @pytest.mark.asyncio

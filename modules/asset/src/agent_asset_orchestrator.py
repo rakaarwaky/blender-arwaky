@@ -45,7 +45,7 @@ from modules.asset.src.taxonomy_asset_vo import (
     AssetSearchRequest,
 )
 from modules.asset.src.utility_asset_telemetry import emit_asset_event
-from modules.shared.src.taxonomy_core_vo import AssetId, ProviderName, SearchQuery, StringList
+from modules.shared.src.taxonomy_core_vo import AssetId, ErrorString, ProviderName, SearchQuery, StringList
 from modules.shared.src.taxonomy_domain_error import ValidationError
 
 logger = logging.getLogger("BlenderMCPServer")
@@ -103,7 +103,7 @@ class AssetOrchestrator(IAssetAggregate):
             return await self._dispatch_library_link(request)
         if isinstance(request, AssetFilePackRequestVO):
             return await self._dispatch_file_packing(request)
-        raise ValidationError(f"Unknown asset operation request: {type(request).__name__}")
+        raise ValidationError(ErrorString(f"Unknown asset operation request: {type(request).__name__}"))
 
     async def search(self, query: SearchQuery, providers: StringList | None = None) -> list[AssetMetadata]:
         result = await self._search.search_all(query, providers)
@@ -123,7 +123,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def download_to_cache(self, request: AssetDownloadCacheVO) -> AssetDownloadCacheVO:
         if self._download is None:
-            raise ValidationError("Download capability not configured in container")
+            raise ValidationError(ErrorString("Download capability not configured in container"))
         raw = await self._download.download_to_cache(
             provider=request.provider,
             asset_id=request.asset_id,
@@ -158,7 +158,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def extract_archive(self, request: AssetExtractArchiveVO) -> AssetExtractArchiveVO:
         if self._extract is None:
-            raise ValidationError("Extract capability not configured in container")
+            raise ValidationError(ErrorString("Extract capability not configured in container"))
 
         # BF01: Precondition — extract requires downloaded file
         # (validated by checking the workflow state or file existence is
@@ -190,11 +190,13 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def import_asset(self, request: AssetImportBlenderVO) -> AssetImportBlenderVO:
         if self._import is None:
-            raise ValidationError("Import capability not configured in container")
+            raise ValidationError(ErrorString("Import capability not configured in container"))
 
         # BF01: Precondition — import requires downloaded file
         if not request.file_path:
-            raise ValidationError("Import requires a downloaded file path (workflow: download→extract→import)")
+            raise ValidationError(
+                ErrorString("Import requires a downloaded file path (workflow: download→extract→import)")
+            )
 
         raw = await self._import.import_asset(
             file_path=request.file_path,
@@ -224,7 +226,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def get_provider_metadata(self, provider_name: ProviderName, asset_id: AssetId) -> dict[str, object]:
         if self._metadata is None:
-            raise ValidationError("Provider metadata capability not configured in container")
+            raise ValidationError(ErrorString("Provider metadata capability not configured in container"))
 
         result = await self._metadata.normalize_metadata({}, provider_name, asset_id)
 
@@ -239,7 +241,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def mark_asset(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
         if self._marking is None:
-            raise ValidationError("Asset marking capability not configured in container")
+            raise ValidationError(ErrorString("Asset marking capability not configured in container"))
         result = await self._marking.mark_asset(request)
         if result.success:
             emit_asset_event("asset_marked", name=str(request.name), datablock_type=str(request.datablock_type))
@@ -247,7 +249,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def clear_asset(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
         if self._marking is None:
-            raise ValidationError("Asset marking capability not configured in container")
+            raise ValidationError(ErrorString("Asset marking capability not configured in container"))
         result = await self._marking.clear_asset(request)
         if result.success:
             emit_asset_event("asset_cleared", name=str(request.name), datablock_type=str(request.datablock_type))
@@ -255,7 +257,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def add_asset_tag(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
         if self._marking is None:
-            raise ValidationError("Asset marking capability not configured in container")
+            raise ValidationError(ErrorString("Asset marking capability not configured in container"))
         result = await self._marking.add_asset_tag(request)
         if result.success:
             emit_asset_event("asset_tag_added", name=str(request.name), tag=request.tag)
@@ -263,7 +265,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def remove_asset_tag(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
         if self._marking is None:
-            raise ValidationError("Asset marking capability not configured in container")
+            raise ValidationError(ErrorString("Asset marking capability not configured in container"))
         result = await self._marking.remove_asset_tag(request)
         if result.success:
             emit_asset_event("asset_tag_removed", name=str(request.name), tag=request.tag)
@@ -271,7 +273,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def generate_asset_preview(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
         if self._marking is None:
-            raise ValidationError("Asset marking capability not configured in container")
+            raise ValidationError(ErrorString("Asset marking capability not configured in container"))
         result = await self._marking.generate_asset_preview(request)
         if result.success:
             emit_asset_event("asset_preview_generated", name=str(request.name))
@@ -279,7 +281,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def create_catalog(self, request: AssetCatalogRequestVO) -> AssetCatalogStateVO:
         if self._catalog is None:
-            raise ValidationError("Asset catalog capability not configured in container")
+            raise ValidationError(ErrorString("Asset catalog capability not configured in container"))
         result = await self._catalog.create_catalog(request)
         if result.success:
             emit_asset_event("asset_catalog_updated", operation="create", catalog_path=request.catalog_path)
@@ -287,7 +289,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def delete_catalog(self, request: AssetCatalogRequestVO) -> AssetCatalogStateVO:
         if self._catalog is None:
-            raise ValidationError("Asset catalog capability not configured in container")
+            raise ValidationError(ErrorString("Asset catalog capability not configured in container"))
         result = await self._catalog.delete_catalog(request)
         if result.success:
             emit_asset_event("asset_catalog_updated", operation="delete", catalog_uuid=request.catalog_uuid)
@@ -295,7 +297,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def save_catalogs(self, request: AssetCatalogRequestVO) -> AssetCatalogStateVO:
         if self._catalog is None:
-            raise ValidationError("Asset catalog capability not configured in container")
+            raise ValidationError(ErrorString("Asset catalog capability not configured in container"))
         result = await self._catalog.save_catalogs(request)
         if result.success:
             emit_asset_event("asset_catalog_updated", operation="save")
@@ -303,7 +305,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def refresh_library(self, request: AssetCatalogRequestVO) -> AssetCatalogStateVO:
         if self._catalog is None:
-            raise ValidationError("Asset catalog capability not configured in container")
+            raise ValidationError(ErrorString("Asset catalog capability not configured in container"))
         result = await self._catalog.refresh_library(request)
         if result.success:
             emit_asset_event("library_refreshed", library_name=request.library_name)
@@ -311,7 +313,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def install_bundle(self, request: AssetCatalogRequestVO) -> AssetCatalogStateVO:
         if self._catalog is None:
-            raise ValidationError("Asset catalog capability not configured in container")
+            raise ValidationError(ErrorString("Asset catalog capability not configured in container"))
         result = await self._catalog.install_bundle(request)
         if result.success:
             emit_asset_event("asset_catalog_updated", operation="install_bundle")
@@ -319,7 +321,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def link_datablocks(self, request: AssetLibraryLinkRequestVO) -> AssetLibraryLinkVO:
         if self._library_link is None:
-            raise ValidationError("Asset library link capability not configured in container")
+            raise ValidationError(ErrorString("Asset library link capability not configured in container"))
         result = await self._library_link.link_datablocks(request)
         if result.success:
             emit_asset_event("asset_library_linked", category=request.category, count=len(result.linked_names))
@@ -327,7 +329,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def append_datablocks(self, request: AssetLibraryLinkRequestVO) -> AssetLibraryLinkVO:
         if self._library_link is None:
-            raise ValidationError("Asset library link capability not configured in container")
+            raise ValidationError(ErrorString("Asset library link capability not configured in container"))
         result = await self._library_link.append_datablocks(request)
         if result.success:
             emit_asset_event("asset_library_linked", category=request.category, count=len(result.linked_names))
@@ -335,12 +337,12 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def list_libraries(self, request: AssetLibraryLinkRequestVO) -> AssetLibraryLinkVO:
         if self._library_link is None:
-            raise ValidationError("Asset library link capability not configured in container")
+            raise ValidationError(ErrorString("Asset library link capability not configured in container"))
         return await self._library_link.list_libraries(request)
 
     async def pack_all(self, request: AssetFilePackRequestVO) -> AssetFilePackStateVO:
         if self._file_packing is None:
-            raise ValidationError("Asset file packing capability not configured in container")
+            raise ValidationError(ErrorString("Asset file packing capability not configured in container"))
         result = await self._file_packing.pack_all(request)
         if result.success:
             emit_asset_event("asset_files_packed", packed_count=result.packed_count)
@@ -348,7 +350,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def unpack_all(self, request: AssetFilePackRequestVO) -> AssetFilePackStateVO:
         if self._file_packing is None:
-            raise ValidationError("Asset file packing capability not configured in container")
+            raise ValidationError(ErrorString("Asset file packing capability not configured in container"))
         result = await self._file_packing.unpack_all(request)
         if result.success:
             emit_asset_event("files_unpacked", unpacked_count=len(result.unpacked_paths))
@@ -356,7 +358,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def find_missing_files(self, request: AssetFilePackRequestVO) -> AssetFilePackStateVO:
         if self._file_packing is None:
-            raise ValidationError("Asset file packing capability not configured in container")
+            raise ValidationError(ErrorString("Asset file packing capability not configured in container"))
         result = await self._file_packing.find_missing_files(request)
         if result.success:
             emit_asset_event("missing_files_checked", missing_count=len(result.missing_files))
@@ -364,7 +366,7 @@ class AssetOrchestrator(IAssetAggregate):
 
     async def normalize_external_paths(self, request: AssetFilePackRequestVO) -> AssetFilePackStateVO:
         if self._file_packing is None:
-            raise ValidationError("Asset file packing capability not configured in container")
+            raise ValidationError(ErrorString("Asset file packing capability not configured in container"))
         result = await self._file_packing.normalize_external_paths(request)
         if result.success:
             emit_asset_event("external_paths_normalized", path_mode=request.path_mode)
@@ -383,7 +385,7 @@ class AssetOrchestrator(IAssetAggregate):
             return await self.remove_asset_tag(request)
         if op == "screenshot_preview":
             return await self.generate_asset_preview(request)
-        raise ValidationError(f"Unknown asset marking operation: {op}")
+        raise ValidationError(ErrorString(f"Unknown asset marking operation: {op}"))
 
     async def _dispatch_catalog(self, request: AssetCatalogRequestVO) -> AssetCatalogStateVO:
         op = request.operation
@@ -397,7 +399,7 @@ class AssetOrchestrator(IAssetAggregate):
             return await self.refresh_library(request)
         if op == "install_bundle":
             return await self.install_bundle(request)
-        raise ValidationError(f"Unknown asset catalog operation: {op}")
+        raise ValidationError(ErrorString(f"Unknown asset catalog operation: {op}"))
 
     async def _dispatch_library_link(self, request: AssetLibraryLinkRequestVO) -> AssetLibraryLinkVO:
         op = request.operation
@@ -407,7 +409,7 @@ class AssetOrchestrator(IAssetAggregate):
             return await self.append_datablocks(request)
         if op == "list_libraries":
             return await self.list_libraries(request)
-        raise ValidationError(f"Unknown library link operation: {op}")
+        raise ValidationError(ErrorString(f"Unknown library link operation: {op}"))
 
     async def _dispatch_file_packing(self, request: AssetFilePackRequestVO) -> AssetFilePackStateVO:
         op = request.operation
@@ -419,4 +421,4 @@ class AssetOrchestrator(IAssetAggregate):
             return await self.find_missing_files(request)
         if op == "normalize_paths":
             return await self.normalize_external_paths(request)
-        raise ValidationError(f"Unknown file packing operation: {op}")
+        raise ValidationError(ErrorString(f"Unknown file packing operation: {op}"))

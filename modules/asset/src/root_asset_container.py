@@ -148,11 +148,11 @@ class AssetContainer:
 
 def create_asset_container(
     connection: IAssetProviderConnection | None = None,
-    security_validator: object | None = None,
+    security_validator: IValidatePathProtocol | None = None,
     security_supervisor: object | None = None,
     job_scheduler: object | None = None,
     config_getter: object | None = None,
-    gateway_client: object | None = None,
+    gateway_client: IGatewayClientProtocol | None = None,
     event_publisher: object | None = None,
 ) -> AssetContainer:
     """Create an asset container with production defaults and explicit dependencies."""

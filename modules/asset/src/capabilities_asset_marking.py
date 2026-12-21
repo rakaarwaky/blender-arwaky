@@ -49,8 +49,8 @@ class AssetMarkingCapability(IAssetMarkingProtocol):
         """Generate a preview thumbnail for a marked asset."""
         return await self._execute_marking_operation(request, "generate_asset_preview")
 
-    # ─── Block 3: Module Helpers ───
     def _normalize_single_tag(self, request: AssetMarkRequestVO) -> AssetMarkRequestVO:
+        """Normalize a single-tag request (tag fallback from tags, length check)."""
         tag = (request.tag or "").strip() or (request.tags[0].strip() if request.tags else "")
         if not tag or len(tag) > MAX_ASSET_TAG_LENGTH:
             raise ValueError(f"Invalid tag name: must be 1..{MAX_ASSET_TAG_LENGTH} chars")
@@ -58,6 +58,7 @@ class AssetMarkingCapability(IAssetMarkingProtocol):
             return dataclasses.replace(request, tag=tag)
         return request
 
+    # ─── Block 3: Module Helpers ───
     async def _execute_marking_operation(self, request: AssetMarkRequestVO, operation: str) -> AssetMetadataVO:
         datablock_type = str(request.datablock_type).upper()
         if datablock_type not in VALID_ASSET_DATABLOCK_TYPES:
@@ -92,21 +93,7 @@ class AssetMarkingCapability(IAssetMarkingProtocol):
         return await resolve_gateway_command(
             self.gateway_client,
             command,
-            lambda result: AssetMetadataVO(
-                datablock_type=request.datablock_type,
-                name=request.name,
-                is_asset=bool(result.get("is_asset", operation != "clear_asset")),
-                tags=tuple(str(t) for t in (result.get("tags") if result.get("tags") is not None else request.tags)),
-                author=str(result["author"]) if result.get("author") is not None else request.author,
-                description=str(result["description"])
-                if result.get("description") is not None
-                else request.description,
-                license=str(result["license"]) if result.get("license") is not None else request.license,
-                copyright=str(result["copyright"]) if result.get("copyright") is not None else request.copyright,
-                preview_available=bool(result.get("preview_available", request.preview)),
-                success=SuccessFlag(bool(result.get("success", True))),
-                message=str(result.get("message") or ""),
-            ),
+            lambda result: self._map_marking_result(request, operation, result),
             lambda msg: AssetMetadataVO(
                 datablock_type=request.datablock_type,
                 name=request.name,
@@ -114,4 +101,23 @@ class AssetMarkingCapability(IAssetMarkingProtocol):
                 message=msg,
                 error=ErrorMessage("gateway_unavailable"),
             ),
+        )
+
+    def _map_marking_result(
+        self, request: AssetMarkRequestVO, operation: str, result: dict[str, object]
+    ) -> AssetMetadataVO:
+        """Map a gateway response into the marking state VO (binds result once for mypy)."""
+        raw_tags = result.get("tags")
+        return AssetMetadataVO(
+            datablock_type=request.datablock_type,
+            name=request.name,
+            is_asset=bool(result.get("is_asset", operation != "clear_asset")),
+            tags=tuple(str(t) for t in (raw_tags if raw_tags is not None else request.tags)),
+            author=str(result["author"]) if result.get("author") is not None else request.author,
+            description=str(result["description"]) if result.get("description") is not None else request.description,
+            license=str(result["license"]) if result.get("license") is not None else request.license,
+            copyright=str(result["copyright"]) if result.get("copyright") is not None else request.copyright,
+            preview_available=bool(result.get("preview_available", request.preview)),
+            success=SuccessFlag(bool(result.get("success", True))),
+            message=str(result.get("message") or ""),
         )
