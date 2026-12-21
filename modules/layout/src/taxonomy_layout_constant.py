@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+# Bounds for FR-Layout-001 scene inspection pagination.
 MIN_INSPECTION_LIMIT: int = 1
 MAX_INSPECTION_LIMIT: int = 1000
 DEFAULT_INSPECTION_LIMIT: int = 100
 
+VALID_DETAIL_LEVELS: frozenset[str] = frozenset({"standard", "verbose"})
+
+# Bounds for FR-Layout-002 collection naming.
 MIN_COLLECTION_NAME_LENGTH: int = 1
 MAX_COLLECTION_NAME_LENGTH: int = 128
 

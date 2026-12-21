@@ -291,7 +291,7 @@ def test_cli_exposes_every_canonical_action_once() -> None:
     expected = {
         action.replace("_", "-") for owner_actions in DISPATCHER_ACTION_SCHEMAS.values() for action in owner_actions
     }
-    assert len(expected) == 108  # nosec B101
+    assert len(expected) == 118  # nosec B101
     expected_modules = {owner.replace("_", "-") for owner in DISPATCHER_ACTION_SCHEMAS}
     assert set(subparsers.choices) == expected_modules | {"action", "init", "launch", "close", "status"}  # nosec B101
     action_parser = subparsers.choices["action"]

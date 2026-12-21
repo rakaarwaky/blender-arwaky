@@ -6,19 +6,23 @@ Provides a single DI entry point so surface handlers do not import feature roots
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import logging
 from typing import Any
 
 from modules.asset.src.root_asset_container import create_asset_container
+from modules.cli.src.surface_cli_action_router import CliActionRouter
 from modules.config.src.root_config_container import ConfigContainer
 from modules.dispatcher.src.root_dispatcher_container import create_dispatcher_feature
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
+from modules.dispatcher.src.taxonomy_dispatch_error import DispatchError, DispatchErrorCategory
 from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
-from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+from modules.dispatcher.src.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
+from modules.gateway.src.capabilities_socket_code_executor import SocketCodeExecutor
 from modules.job.src.root_job_container import create_job_feature
-from modules.layout.src.root_layout_container import create_layout_feature
+from modules.layout.src import ILayoutAggregate, create_layout_feature
 from modules.mcp.src.utility_response_formatter import (
     envelope_with_tracking,
     truncate_oversized,
@@ -121,26 +125,58 @@ class _McpRoutingAdapter:
         dispatcher: Any = None,
         config: Any = None,
         diagnostics: Any = None,
+        layout: ILayoutAggregate | None = None,
     ) -> None:
         self._schema = schema
         self._dispatcher = dispatcher
         self._config = config
         self._diagnostics = diagnostics
+        self._layout = layout
+        self._layout_router = CliActionRouter(object(), layout=layout) if layout is not None else None
 
     async def route_tool_call(
         self,
         tool_name: ToolName,
         payload: dict[str, Any],
         _tracking_id: RequestId | None = None,
-    ) -> dict[str, Any]:
+    ) -> dict[str, Any] | Any:
         if tool_name == "execute_command":
-            action = payload.get("action", "")
+            action = str(payload.get("action", ""))
             args = payload.get("args", {})
+            params = args if isinstance(args, dict) else {}
             if self._dispatcher is not None:
                 request = ActionCommandVO(
-                    action_name=str(action),
-                    parameters=args if isinstance(args, dict) else {},
+                    action_name=action,
+                    parameters=params,
                 )
+                if self._layout_router is not None and action in CliActionRouter._LAYOUT_ACTIONS:
+                    try:
+                        validated = self._dispatcher.validate_request(request)
+                        result = await self._route_layout_action(action, params)
+                        return UnifiedResultEnvelopeVO.success_envelope(
+                            message=f"Action {action} dispatched successfully",
+                            tracking_id=validated.validated_tracking_id or "",
+                            data=result,
+                            metadata={"action_name": action, "owning_feature_ref": "layout"},
+                        )
+                    except DispatchError as exc:
+                        return UnifiedResultEnvelopeVO.error_envelope(
+                            message=str(exc),
+                            tracking_id=request.validated_tracking_id,
+                            error_category=exc.error_category,
+                        )
+                    except ValueError as exc:
+                        return UnifiedResultEnvelopeVO.error_envelope(
+                            message=str(exc),
+                            tracking_id=request.validated_tracking_id,
+                            error_category=DispatchErrorCategory.VALIDATION,
+                        )
+                    except Exception as exc:
+                        return UnifiedResultEnvelopeVO.error_envelope(
+                            message=str(exc),
+                            tracking_id=request.validated_tracking_id,
+                            error_category=DispatchErrorCategory.EXECUTION,
+                        )
                 return self._dispatcher.execute_action(request)
             raise RuntimeError("Dispatcher aggregate not configured — check container wiring")
 
@@ -164,6 +200,12 @@ class _McpRoutingAdapter:
             return build_help_result(payload.get("topic"))
 
         raise ValueError(f"Unknown tool: '{tool_name}' — check tool catalog registration")
+
+    async def _route_layout_action(self, action: str, params: dict[str, Any]) -> dict[str, Any]:
+        if self._layout_router is None:
+            raise RuntimeError("Layout aggregate not configured")
+        result = await asyncio.to_thread(self._layout_router.execute_action, action, params)
+        return dict(result)
 
     async def validate_tool_input(
         self,
@@ -243,19 +285,6 @@ class _McpResponseAdapter:
         return {"data": redacted}
 
 
-class _McpSocketCodeExecutor:
-    """Thin ICodeExecutionProtocol adapter over BlenderSocketClient for MCP layout wiring."""
-
-    def execute_blender_code(self, code: object) -> dict[str, object]:
-        raw_code = getattr(code, "code", code)
-        with BlenderSocketClient() as client:
-            response = client.send_command("execute_blender_code", {"code": str(raw_code)})
-        if response.get("status") != "success":
-            raise RuntimeError(str(response.get("message", "Blender code execution failed")))
-        result = response.get("result", {})
-        return result if isinstance(result, dict) else {"output": result}
-
-
 class McpContainer:
     """Dependency injection container for the MCP surface module."""
 
@@ -264,7 +293,7 @@ class McpContainer:
         self._schema: _McpSchemaAdapter | None = None
         self._response: _McpResponseAdapter | None = None
         self._asset: Any = None
-        self._layout: Any = None
+        self._layout: ILayoutAggregate | None = None
         self._wired: bool = False
 
     def wire(self) -> None:
@@ -291,11 +320,12 @@ class McpContainer:
             return "[REDACTION_FAILED]" if result.failed else result.redacted_text
 
         catalog_version = schema.catalog_version()
+        layout = create_layout_feature(code_executor=SocketCodeExecutor())
         self._schema = schema
-        self._routing = _McpRoutingAdapter(schema=schema, dispatcher=dispatcher, config=config)
+        self._layout = layout
+        self._routing = _McpRoutingAdapter(schema=schema, dispatcher=dispatcher, config=config, layout=layout)
         self._response = _McpResponseAdapter(catalog_version=catalog_version, redaction_policy=redact_text)
         self._asset = asset
-        self._layout = create_layout_feature(code_executor=_McpSocketCodeExecutor())
 
         self._wired = True
         logger.info("MCP surface module wired successfully")
@@ -319,7 +349,7 @@ class McpContainer:
         return self._asset
 
     @property
-    def layout(self) -> Any:
+    def layout(self) -> ILayoutAggregate:
         if not self._wired or self._layout is None:
             raise RuntimeError("McpContainer not wired — call wire() first")
         return self._layout

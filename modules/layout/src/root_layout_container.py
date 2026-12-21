@@ -29,6 +29,7 @@ class LayoutContainer:
         self._code_executor = code_executor
         self._event_emitter = event_emitter
         self._aggregate: ILayoutAggregate | None = None
+        # Held only for synchronous in-memory singleton initialization/teardown (no await inside).
         self._lock = threading.Lock()
 
     # ─── Block 2: Module Contract ────────────────────────────────────────────

@@ -302,3 +302,76 @@ def test_cli_action_router_and_mcp_container_wiring() -> None:
 
     mcp = create_mcp_feature()
     assert isinstance(mcp.layout, ILayoutAggregate)
+
+
+def test_place_asset_non_linked_copies_object_and_data() -> None:
+    from modules.layout.src.utility_layout_code_builder import build_place_asset_code
+
+    code = str(build_place_asset_code(AssetPlacementRequestVO(asset_ref="Chair", linked=False)))
+    assert "obj = src.copy()" in code
+    assert "obj.data = src.data.copy()" in code
+
+    linked_code = str(build_place_asset_code(AssetPlacementRequestVO(asset_ref="Chair", linked=True)))
+    assert "obj = src.copy()" in linked_code
+
+
+def test_frame_viewport_preserves_selection_and_honors_view_all() -> None:
+    from modules.layout.src.utility_layout_code_builder import build_frame_viewport_code
+
+    code_target = str(build_frame_viewport_code(ViewportNavigationRequestVO(frame_target="Chair", view_all=False)))
+    assert "prev_selected" in code_target
+    assert "prev_active" in code_target
+    assert "finally:" in code_target
+    assert "view_all = False" in code_target
+
+
+def test_scene_info_detail_level_and_cleanup_force_validation() -> None:
+    from modules.layout.src.taxonomy_layout_error import LayoutValidationError
+    from modules.layout.src.utility_layout_code_builder import build_cleanup_scene_code, build_scene_info_code
+
+    verbose_code = str(build_scene_info_code(SceneInspectionRequestVO(detail_level="verbose")))
+    assert "verbose = True" in verbose_code
+
+    with pytest.raises(LayoutValidationError, match="detail_level"):
+        build_scene_info_code(SceneInspectionRequestVO(detail_level="invalid"))
+
+    with pytest.raises(LayoutValidationError, match="force=True"):
+        build_cleanup_scene_code(SceneCleanupRequestVO(scope="ALL_UNPROTECTED", dry_run=False, force=False))
+
+    forced_code = str(
+        build_cleanup_scene_code(SceneCleanupRequestVO(scope="ALL_UNPROTECTED", dry_run=False, force=True))
+    )
+    assert "scope = 'ALL_UNPROTECTED'" in forced_code
+
+
+def test_cli_router_validates_required_layout_params() -> None:
+    executor = _FakeCodeExecutor()
+    layout = create_layout_feature(code_executor=executor)  # type: ignore[arg-type]
+    router = CliActionRouter(object(), layout=layout)
+
+    with pytest.raises(ValueError, match="get_object_info requires"):
+        router.execute_action("get_object_info", {})
+    with pytest.raises(ValueError, match="place_asset requires"):
+        router.execute_action("place_asset", {})
+    with pytest.raises(ValueError, match="delete_object requires"):
+        router.execute_action("delete_object", {})
+    with pytest.raises(ValueError, match="set_workspace requires"):
+        router.execute_action("set_workspace", {})
+
+
+def test_surface_run_command_preserves_error_message() -> None:
+    from types import SimpleNamespace
+
+    from modules.cli.src.surface_run_command import handle
+
+    class _FailingDispatcher:
+        def execute_action(self, _request: object) -> object:
+            raise ValueError("get_object_info requires --object-name")
+
+    result = handle(
+        SimpleNamespace(action="get_object_info", params={}, confirm=False, force=False),
+        dispatcher=_FailingDispatcher(),
+    )
+    assert result["success"] is False
+    assert "get_object_info requires --object-name" in str(result["error"])
+    assert result["category"] == "validation_error"

@@ -60,7 +60,18 @@ class LayoutOrchestrator(ILayoutAggregate):
 
     # ─── Block 2: Module Contract ────────────────────────────────────────────
     async def execute(self, request: LayoutOperationRequest) -> LayoutOperationResult:
-        """Dispatch one layout operation by request VO type."""
+        """Dispatch one layout operation by request VO type.
+
+        Prefer the explicit typed methods (``create_collection``, ``set_parent``,
+        ``link_to_collection``, etc.) as the primary public API. When calling
+        ``execute()`` directly, disambiguation follows field precedence:
+        - ``SceneInspectionRequestVO``: ``object_name`` -> ``get_object_info``, else ``get_scene_info``.
+        - ``CollectionHierarchyRequestVO``: see ``_dispatch_collection``.
+        - ``WorkspaceLayoutRequestVO``: ``space_type`` -> ``set_area_space``,
+          ``workspace_name`` -> ``set_workspace``, else ``split_area``.
+        - ``ViewportNavigationRequestVO``: ``shading_mode`` -> ``set_viewport_shading``,
+          ``frame_target`` or ``view_all`` -> ``frame_viewport``, else ``set_viewport_view``.
+        """
         if isinstance(request, SceneInspectionRequestVO):
             if request.object_name:
                 return await self.get_object_info(request)
@@ -134,6 +145,14 @@ class LayoutOrchestrator(ILayoutAggregate):
 
     # ─── Block 3: Module Helpers ─────────────────────────────────────────────
     async def _dispatch_collection(self, request: CollectionHierarchyRequestVO) -> LayoutMutationVO:
+        """Disambiguate CollectionHierarchyRequestVO by optional field precedence.
+
+        Precedence order:
+        1. ``hide_viewport`` or ``hide_render`` is not None -> ``set_collection_visibility``
+        2. ``parent_object_name`` is not None (or ``object_name`` without ``collection_name``) -> ``set_parent``
+        3. ``object_names`` non-empty or ``unlink`` is True -> ``link_to_collection``
+        4. Fallback -> ``create_collection``
+        """
         if request.hide_viewport is not None or request.hide_render is not None:
             return await self.set_collection_visibility(request)
         if request.parent_object_name is not None or (request.object_name and not request.collection_name):

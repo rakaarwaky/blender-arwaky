@@ -65,6 +65,12 @@ def handle(
             if category.startswith("DispatchErrorCategory."):
                 category = category.rsplit(".", 1)[-1].lower()
             return _mask_error(category, "cli-502")
+        except ValueError as exc:
+            return _mask_error("validation_error", "cli-400", str(exc) or "Validation failed")
+        except RuntimeError as exc:
+            msg = str(exc) or "Operation failed"
+            category = "not_found" if "not found" in msg.lower() else "upstream"
+            return _mask_error(category, "cli-502", msg)
         except Exception:
             return _mask_error("unexpected", "cli-500")
 

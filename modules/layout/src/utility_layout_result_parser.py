@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from typing import Any
 
 from .taxonomy_layout_vo import (
@@ -11,6 +12,8 @@ from .taxonomy_layout_vo import (
     SceneCleanupVO,
     SceneInspectionVO,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def parse_json_payload(raw: object) -> dict[str, Any]:
@@ -97,10 +100,18 @@ def parse_scene_cleanup(raw: object, scope: str, dry_run: bool) -> SceneCleanupV
 def parse_layout_mutation(raw: object, target_name: str, message: str) -> LayoutMutationVO:
     """Parse raw gateway response into LayoutMutationVO."""
     data = parse_json_payload(raw)
+    raw_details = data.get("details")
+    if isinstance(raw_details, dict):
+        details = dict(raw_details)
+    elif raw_details is not None:
+        logger.warning("Expected dict for mutation details, got %s", type(raw_details).__name__)
+        details = {"details_raw": raw_details}
+    else:
+        details = {}
     return LayoutMutationVO(
         changed=bool(data.get("changed", True)),
         target_name=str(data.get("target_name", target_name)),
-        details=dict(data.get("details", {})) if isinstance(data.get("details"), dict) else {},
+        details=details,
         success=True,
         message=message,
     )

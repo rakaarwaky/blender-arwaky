@@ -16,6 +16,8 @@ from .taxonomy_layout_constant import (
     MIN_INSPECTION_LIMIT,
     MIN_SPLIT_FACTOR,
     MIN_VIEW_DISTANCE,
+    PROTECTED_OBJECT_TYPES,
+    VALID_DETAIL_LEVELS,
     VALID_SHADING_MODES,
     VALID_SPACE_TYPES,
     VALID_SPLIT_DIRECTIONS,
@@ -142,21 +144,32 @@ def validate_viewport_view(request: ViewportNavigationRequestVO) -> None:
 def build_scene_info_code(request: SceneInspectionRequestVO) -> PythonCode:
     """Build Blender Python code for FR-Layout-001 scene inspection."""
     limit = validate_inspection_limit(request.limit)
+    detail_level = str(request.detail_level or "standard").strip().lower()
+    if detail_level not in VALID_DETAIL_LEVELS:
+        raise LayoutValidationError(
+            f"Unsupported detail_level {request.detail_level!r}; expected one of {sorted(VALID_DETAIL_LEVELS)}"
+        )
     filter_type = request.filter_type
     include_hidden = bool(request.include_hidden)
+    verbose = detail_level == "verbose"
     lines = [
         "import bpy, json",
         "scene = bpy.context.scene",
         f"limit = {limit!r}",
         f"filter_type = {filter_type!r}",
         f"include_hidden = {include_hidden!r}",
+        f"verbose = {verbose!r}",
         "items = []",
         "for obj in scene.objects:",
         "    if not include_hidden and obj.hide_viewport:",
         "        continue",
         "    if filter_type and obj.type != filter_type:",
         "        continue",
-        "    items.append({'name': obj.name, 'type': obj.type, 'location': list(obj.location)})",
+        "    entry = {'name': obj.name, 'type': obj.type, 'location': list(obj.location)}",
+        "    if verbose:",
+        "        entry['rotation'] = [float(x) for x in obj.rotation_euler]",
+        "        entry['scale'] = [float(x) for x in obj.scale]",
+        "    items.append(entry)",
         "    if len(items) >= limit:",
         "        break",
         "result = {",
@@ -327,15 +340,12 @@ def build_place_asset_code(request: AssetPlacementRequestVO) -> PythonCode:
         f"    raise ValueError({f'Asset reference not found: {asset_ref}'!r})",
         f"linked = {linked!r}",
         f"instance_name = {instance_name!r}",
-        "if linked or instance_name:",
-        "    obj = src.copy()",
-        "    if not linked and src.data is not None:",
-        "        obj.data = src.data.copy()",
-        "    if instance_name:",
-        "        obj.name = instance_name",
-        "    bpy.context.scene.collection.objects.link(obj)",
-        "else:",
-        "    obj = src",
+        "obj = src.copy()",
+        "if not linked and src.data is not None:",
+        "    obj.data = src.data.copy()",
+        "if instance_name:",
+        "    obj.name = instance_name",
+        "bpy.context.scene.collection.objects.link(obj)",
         f"col_name = {col_name!r}",
         "if col_name:",
         "    col = bpy.data.collections.get(col_name) or bpy.data.collections.new(col_name)",
@@ -359,13 +369,14 @@ def build_delete_object_code(request: ObjectDeletionRequestVO) -> PythonCode:
     obj_name = str(request.object_name).strip()
     force = bool(request.force)
     purge_data = bool(request.purge_data)
+    protected_types = tuple(sorted(PROTECTED_OBJECT_TYPES))
     lines = [
         "import bpy, json",
         f"obj = bpy.data.objects.get({obj_name!r})",
         "if obj is None:",
         f"    raise ValueError({f'Object not found: {obj_name}'!r})",
         f"force = {force!r}",
-        "if not force and obj.type in ('CAMERA', 'LIGHT'):",
+        f"if not force and obj.type in {protected_types!r}:",
         "    raise ValueError(f'Protected object {obj.name} ({obj.type}) requires force=True')",
         "data_block = obj.data",
         "bpy.data.objects.remove(obj, do_unlink=True)",
@@ -382,6 +393,10 @@ def build_cleanup_scene_code(request: SceneCleanupRequestVO) -> PythonCode:
     scope = validate_cleanup_scope(request.scope)
     protected = tuple(request.protected_names)
     dry_run = bool(request.dry_run)
+    force = bool(request.force)
+    if scope == "ALL_UNPROTECTED" and not dry_run and not force:
+        raise LayoutValidationError("cleanup_scene with scope='ALL_UNPROTECTED' and dry_run=False requires force=True")
+    protected_types = tuple(sorted(PROTECTED_OBJECT_TYPES))
     lines = [
         "import bpy, json",
         f"scope = {scope!r}",
@@ -404,7 +419,7 @@ def build_cleanup_scene_code(request: SceneCleanupRequestVO) -> PythonCode:
         "else:",
         "    for obj in list(bpy.data.objects):",
         "        in_protected_col = any(c.name in protected for c in obj.users_collection)",
-        "        if obj.name in protected or in_protected_col or obj.type in ('CAMERA', 'LIGHT'):",
+        f"        if obj.name in protected or in_protected_col or obj.type in {protected_types!r}:",
         "            preserved.append(obj.name)",
         "        else:",
         "            candidates.append(obj.name)",
@@ -502,7 +517,7 @@ def build_set_viewport_shading_code(request: ViewportNavigationRequestVO) -> Pyt
 def build_frame_viewport_code(request: ViewportNavigationRequestVO) -> PythonCode:
     """Build Blender Python code for FR-Layout-007 viewport framing."""
     target = request.frame_target
-    view_all = bool(request.view_all) or not target
+    view_all = bool(request.view_all)
     lines = [
         "import bpy, json",
         "screen = getattr(bpy.context, 'screen', None)",
@@ -512,16 +527,31 @@ def build_frame_viewport_code(request: ViewportNavigationRequestVO) -> PythonCod
         "area = areas[0]",
         "region = next((r for r in area.regions if r.type == 'WINDOW'), None)",
         f"target_name = {target!r}",
+        f"view_all = {view_all!r}",
         "if target_name:",
         "    obj = bpy.data.objects.get(target_name)",
         "    if obj is None:",
         "        raise ValueError(f'Frame target not found: {target_name}')",
-        "    bpy.ops.object.select_all(action='DESELECT')",
-        "    obj.select_set(True)",
-        "    bpy.context.view_layer.objects.active = obj",
-        "with bpy.context.temp_override(area=area, region=region):",
-        f"    bpy.ops.view3d.view_all() if {view_all!r} else bpy.ops.view3d.view_selected()",
-        f"result = {{'changed': True, 'target_name': target_name or 'SCENE', 'details': {{'view_all': {view_all!r}}}}}",
+        "    prev_selected = [o for o in bpy.context.view_layer.objects if o.select_get()]",
+        "    prev_active = bpy.context.view_layer.objects.active",
+        "    try:",
+        "        bpy.ops.object.select_all(action='DESELECT')",
+        "        obj.select_set(True)",
+        "        bpy.context.view_layer.objects.active = obj",
+        "        with bpy.context.temp_override(area=area, region=region):",
+        "            bpy.ops.view3d.view_selected()",
+        "    finally:",
+        "        bpy.ops.object.select_all(action='DESELECT')",
+        "        for prev_obj in prev_selected:",
+        "            prev_obj.select_set(True)",
+        "        bpy.context.view_layer.objects.active = prev_active",
+        "else:",
+        "    with bpy.context.temp_override(area=area, region=region):",
+        "        if view_all:",
+        "            bpy.ops.view3d.view_all()",
+        "        else:",
+        "            bpy.ops.view3d.view_selected()",
+        "result = {'changed': True, 'target_name': target_name or 'SCENE', 'details': {'view_all': view_all}}",
         "print(json.dumps(result))",
     ]
     return PythonCode("\n".join(lines))

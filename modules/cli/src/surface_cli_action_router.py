@@ -487,53 +487,74 @@ class CliActionRouter:
         """Route layout and consolidated scene/object actions through LayoutOrchestrator."""
         request: object
         if action_name == "get_scene_info":
-            request = SceneInspectionRequestVO(
-                filter_type=str(params["filter_type"]) if params.get("filter_type") is not None else None,
-                limit=int(params.get("limit", 100)),
-                include_hidden=bool(params.get("include_hidden", False)),
-                detail_level=str(params.get("detail_level", "standard")),
-            )
+            kwargs: dict[str, Any] = {
+                "filter_type": str(params["filter_type"]) if params.get("filter_type") is not None else None,
+                "include_hidden": bool(params.get("include_hidden", False)),
+                "detail_level": str(params.get("detail_level", "standard")),
+            }
+            if params.get("limit") is not None:
+                kwargs["limit"] = int(str(params["limit"]))
+            request = SceneInspectionRequestVO(**kwargs)
             result = asyncio.run(self._layout.get_scene_info(request))
         elif action_name == "get_object_info":
-            request = SceneInspectionRequestVO(
-                object_name=str(params.get("object_name", params.get("name", ""))),
-            )
+            object_name = str(params.get("object_name", params.get("name", ""))).strip()
+            if not object_name:
+                raise ValueError("get_object_info requires --object-name")
+            request = SceneInspectionRequestVO(object_name=object_name)
             result = asyncio.run(self._layout.get_object_info(request))
         elif action_name == "create_collection":
+            collection_name = str(params.get("collection_name", "")).strip()
+            if not collection_name:
+                raise ValueError("create_collection requires --collection-name")
             request = CollectionHierarchyRequestVO(
-                collection_name=str(params.get("collection_name", "")),
+                collection_name=collection_name,
                 parent_collection=str(params["parent_collection"]) if params.get("parent_collection") else None,
             )
             result = asyncio.run(self._layout.create_collection(request))
         elif action_name == "link_to_collection":
+            collection_name = str(params.get("collection_name", "")).strip()
+            if not collection_name:
+                raise ValueError("link_to_collection requires --collection-name")
             raw_names = params.get("object_names", ())
             names = tuple(str(n) for n in raw_names) if isinstance(raw_names, (list, tuple)) else ()
             request = CollectionHierarchyRequestVO(
-                collection_name=str(params.get("collection_name", "")),
+                collection_name=collection_name,
                 object_names=names,
                 object_name=str(params["object_name"]) if params.get("object_name") else None,
                 unlink=bool(params.get("unlink", False)),
             )
             result = asyncio.run(self._layout.link_to_collection(request))
         elif action_name == "set_parent":
+            object_name = str(params.get("object_name", "")).strip()
+            if not object_name:
+                raise ValueError("set_parent requires --object-name")
             request = CollectionHierarchyRequestVO(
-                object_name=str(params.get("object_name", "")),
+                object_name=object_name,
                 parent_object_name=str(params["parent_object_name"]) if params.get("parent_object_name") else None,
             )
             result = asyncio.run(self._layout.set_parent(request))
         elif action_name == "set_collection_visibility":
+            collection_name = str(params.get("collection_name", "")).strip()
+            if not collection_name:
+                raise ValueError("set_collection_visibility requires --collection-name")
             request = CollectionHierarchyRequestVO(
-                collection_name=str(params.get("collection_name", "")),
-                hide_viewport=params.get("hide_viewport"),
-                hide_render=params.get("hide_render"),
+                collection_name=collection_name,
+                hide_viewport=bool(params["hide_viewport"]) if params.get("hide_viewport") is not None else None,
+                hide_render=bool(params["hide_render"]) if params.get("hide_render") is not None else None,
             )
             result = asyncio.run(self._layout.set_collection_visibility(request))
         elif action_name == "place_asset":
-            loc = tuple(float(v) for v in params.get("location", (0.0, 0.0, 0.0)))
-            rot = tuple(float(v) for v in params.get("rotation", (0.0, 0.0, 0.0)))
-            scl = tuple(float(v) for v in params.get("scale", (1.0, 1.0, 1.0)))
+            asset_ref = str(params.get("asset_ref", params.get("asset_id", params.get("name", "")))).strip()
+            if not asset_ref:
+                raise ValueError("place_asset requires --asset-ref")
+            raw_loc = params.get("location", (0.0, 0.0, 0.0))
+            raw_rot = params.get("rotation", (0.0, 0.0, 0.0))
+            raw_scl = params.get("scale", (1.0, 1.0, 1.0))
+            loc = tuple(float(v) for v in raw_loc) if isinstance(raw_loc, (list, tuple)) else (0.0, 0.0, 0.0)
+            rot = tuple(float(v) for v in raw_rot) if isinstance(raw_rot, (list, tuple)) else (0.0, 0.0, 0.0)
+            scl = tuple(float(v) for v in raw_scl) if isinstance(raw_scl, (list, tuple)) else (1.0, 1.0, 1.0)
             request = AssetPlacementRequestVO(
-                asset_ref=str(params.get("asset_ref", params.get("name", ""))),
+                asset_ref=asset_ref,
                 instance_name=str(params["instance_name"]) if params.get("instance_name") else None,
                 collection_name=str(params["collection_name"]) if params.get("collection_name") else None,
                 location=(loc[0], loc[1], loc[2]),
@@ -543,8 +564,11 @@ class CliActionRouter:
             )
             result = asyncio.run(self._layout.place_asset(request))
         elif action_name == "delete_object":
+            object_name = str(params.get("object_name", params.get("name", ""))).strip()
+            if not object_name:
+                raise ValueError("delete_object requires --object-name")
             request = ObjectDeletionRequestVO(
-                object_name=str(params.get("object_name", params.get("name", ""))),
+                object_name=object_name,
                 purge_data=bool(params.get("purge_data", False)),
                 force=bool(params.get("force", False)),
             )
@@ -552,30 +576,49 @@ class CliActionRouter:
         elif action_name == "cleanup_scene":
             raw_prot = params.get("protected_names", ())
             prot = tuple(str(p) for p in raw_prot) if isinstance(raw_prot, (list, tuple)) else ()
-            request = SceneCleanupRequestVO(
-                scope=str(params.get("scope", "ORPHANS")),
-                protected_names=prot,
-                dry_run=bool(params.get("dry_run", True)),
-            )
+            mode_to_scope = {"all": "ALL_UNPROTECTED", "objects": "EMPTY_COLLECTIONS", "meshes": "ORPHANS"}
+            raw_scope = params.get("scope")
+            if raw_scope is None and params.get("mode") is not None:
+                raw_scope = mode_to_scope.get(str(params["mode"]), str(params["mode"]))
+            cleanup_kwargs: dict[str, Any] = {
+                "protected_names": prot,
+                "dry_run": bool(params.get("dry_run", True)),
+                "force": bool(params.get("force", False)),
+            }
+            if raw_scope is not None:
+                cleanup_kwargs["scope"] = str(raw_scope)
+            request = SceneCleanupRequestVO(**cleanup_kwargs)
             result = asyncio.run(self._layout.cleanup_scene(request))
         elif action_name == "set_workspace":
-            request = WorkspaceLayoutRequestVO(workspace_name=str(params.get("workspace_name", "")))
+            workspace_name = str(params.get("workspace_name", "")).strip()
+            if not workspace_name:
+                raise ValueError("set_workspace requires --workspace-name")
+            request = WorkspaceLayoutRequestVO(workspace_name=workspace_name)
             result = asyncio.run(self._layout.set_workspace(request))
         elif action_name == "set_area_space":
-            request = WorkspaceLayoutRequestVO(
-                area_index=int(params.get("area_index", 0)),
-                space_type=str(params.get("space_type", "")),
-            )
+            space_type = str(params.get("space_type", "")).strip()
+            if not space_type:
+                raise ValueError("set_area_space requires --space-type")
+            area_kwargs: dict[str, Any] = {"space_type": space_type}
+            if params.get("area_index") is not None:
+                area_kwargs["area_index"] = int(str(params["area_index"]))
+            request = WorkspaceLayoutRequestVO(**area_kwargs)
             result = asyncio.run(self._layout.set_area_space(request))
         elif action_name == "split_area":
-            request = WorkspaceLayoutRequestVO(
-                area_index=int(params.get("area_index", 0)),
-                split_direction=str(params.get("split_direction", "VERTICAL")),
-                split_factor=float(params.get("split_factor", 0.5)),
-            )
+            split_kwargs: dict[str, Any] = {}
+            if params.get("area_index") is not None:
+                split_kwargs["area_index"] = int(str(params["area_index"]))
+            if params.get("split_direction") is not None:
+                split_kwargs["split_direction"] = str(params["split_direction"])
+            if params.get("split_factor") is not None:
+                split_kwargs["split_factor"] = float(str(params["split_factor"]))
+            request = WorkspaceLayoutRequestVO(**split_kwargs)
             result = asyncio.run(self._layout.split_area(request))
         elif action_name == "set_viewport_shading":
-            request = ViewportNavigationRequestVO(shading_mode=str(params.get("shading_mode", "")))
+            shading_mode = str(params.get("shading_mode", "")).strip()
+            if not shading_mode:
+                raise ValueError("set_viewport_shading requires --shading-mode")
+            request = ViewportNavigationRequestVO(shading_mode=shading_mode)
             result = asyncio.run(self._layout.set_viewport_shading(request))
         elif action_name == "frame_viewport":
             request = ViewportNavigationRequestVO(

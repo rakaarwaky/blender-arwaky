@@ -2,14 +2,9 @@
 
 from __future__ import annotations
 
-import inspect
-import logging
-
 from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
-from modules.shared.src.taxonomy_core_vo import PythonCode
 
 from .contract_layout_protocol import ILayoutCollectionProtocol
-from .taxonomy_layout_error import LayoutExecutionError
 from .taxonomy_layout_event import CollectionUpdatedEvent
 from .taxonomy_layout_vo import CollectionHierarchyRequestVO, LayoutMutationVO
 from .utility_layout_code_builder import (
@@ -18,14 +13,13 @@ from .utility_layout_code_builder import (
     build_link_to_collection_code,
     build_set_parent_code,
 )
+from .utility_layout_executor_helper import emit_layout_event, execute_layout_code
 from .utility_layout_result_parser import parse_layout_mutation
-
-logger = logging.getLogger(__name__)
 
 
 # ─── Block 1: Module Declaration ─────────────────────────────────────────────
 class LayoutCollectionExecutor(ILayoutCollectionProtocol):
-    """Capability executor for FR-Layout-002: collection hierarchy and parenting."""
+    """Capability executor for FR-Layout-002: collections and parenting."""
 
     def __init__(
         self,
@@ -39,58 +33,37 @@ class LayoutCollectionExecutor(ILayoutCollectionProtocol):
 
     # ─── Block 2: Module Contract ────────────────────────────────────────────
     async def create_collection(self, request: CollectionHierarchyRequestVO) -> LayoutMutationVO:
-        """Create a named collection and link it to scene or parent collection."""
+        """Create or reuse a collection and link it under parent or scene root."""
         code = build_create_collection_code(request)
-        raw = await self._execute_code(code)
+        raw = await execute_layout_code(self._code_executor, code, "Collection creation")
         result = parse_layout_mutation(raw, request.collection_name, "Collection created")
-        await self._emit(CollectionUpdatedEvent(target_name=result.target_name))
+        await emit_layout_event(self._event_emitter, CollectionUpdatedEvent(target_name=result.target_name))
         return result
 
     async def link_to_collection(self, request: CollectionHierarchyRequestVO) -> LayoutMutationVO:
-        """Link or unlink objects to a target collection."""
+        """Link or unlink objects in a target collection."""
         code = build_link_to_collection_code(request)
-        raw = await self._execute_code(code)
+        raw = await execute_layout_code(self._code_executor, code, "Collection link")
         result = parse_layout_mutation(raw, request.collection_name, "Collection links updated")
-        await self._emit(CollectionUpdatedEvent(target_name=result.target_name))
+        await emit_layout_event(self._event_emitter, CollectionUpdatedEvent(target_name=result.target_name))
         return result
 
     async def set_parent(self, request: CollectionHierarchyRequestVO) -> LayoutMutationVO:
-        """Set object parent-child relationship with cycle prevention."""
+        """Set or clear an object's parent object."""
         code = build_set_parent_code(request)
-        raw = await self._execute_code(code)
+        raw = await execute_layout_code(self._code_executor, code, "Set parent")
         result = parse_layout_mutation(raw, str(request.object_name or ""), "Object parent updated")
-        await self._emit(CollectionUpdatedEvent(target_name=result.target_name))
+        await emit_layout_event(self._event_emitter, CollectionUpdatedEvent(target_name=result.target_name))
         return result
 
     async def set_collection_visibility(self, request: CollectionHierarchyRequestVO) -> LayoutMutationVO:
-        """Toggle collection viewport and render visibility."""
+        """Set viewport and/or render visibility for a collection."""
         code = build_collection_visibility_code(request)
-        raw = await self._execute_code(code)
+        raw = await execute_layout_code(self._code_executor, code, "Collection visibility")
         result = parse_layout_mutation(raw, request.collection_name, "Collection visibility updated")
-        await self._emit(CollectionUpdatedEvent(target_name=result.target_name))
+        await emit_layout_event(self._event_emitter, CollectionUpdatedEvent(target_name=result.target_name))
         return result
 
     # ─── Block 3: Module Helpers ─────────────────────────────────────────────
-    async def _execute_code(self, code: PythonCode) -> object:
-        try:
-            outcome = self._code_executor.execute_blender_code(code)
-            if inspect.isawaitable(outcome):
-                return await outcome
-            return outcome
-        except (ValueError, RuntimeError):
-            raise
-        except Exception as exc:
-            logger.exception("Layout collection gateway failure")
-            raise LayoutExecutionError(f"Layout collection operation failed: {exc}") from exc
-
-    async def _emit(self, event: object) -> None:
-        if self._event_emitter is not None and hasattr(self._event_emitter, "emit"):
-            try:
-                res = self._event_emitter.emit(event)
-                if inspect.isawaitable(res):
-                    await res
-            except Exception:
-                logger.warning("Failed to emit %s", type(event).__name__)
-
     def __repr__(self) -> str:
         return "LayoutCollectionExecutor()"

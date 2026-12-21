@@ -4,7 +4,7 @@ from __future__ import annotations
 
 
 class LayoutError(Exception):
-    """Base domain error for the layout feature."""
+    """Base domain error catch-all for all layout feature exceptions."""
 
 
 class LayoutValidationError(ValueError, LayoutError):

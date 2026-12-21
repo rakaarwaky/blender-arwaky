@@ -37,7 +37,11 @@ class CollectionHierarchyRequestVO:
 
 @dataclass(frozen=True)
 class AssetPlacementRequestVO:
-    """FR-Layout-003: Request VO for placing imported or library-linked assets."""
+    """FR-Layout-003: Request VO for placing imported or library-linked assets.
+
+    Vector fields ``location``, ``rotation`` (Euler XYZ radians), and ``scale``
+    are 3-tuples ordered ``(X, Y, Z)``.
+    """
 
     asset_ref: str
     instance_name: str | None = None
@@ -64,6 +68,7 @@ class SceneCleanupRequestVO:
     scope: str = "ORPHANS"
     protected_names: tuple[str, ...] = ()
     dry_run: bool = True
+    force: bool = False
 
 
 @dataclass(frozen=True)
@@ -79,7 +84,10 @@ class WorkspaceLayoutRequestVO:
 
 @dataclass(frozen=True)
 class ViewportNavigationRequestVO:
-    """FR-Layout-007: Request VO for 3D viewport shading, framing, and view."""
+    """FR-Layout-007: Request VO for 3D viewport shading, framing, and view.
+
+    view_location uses Blender world-space (x, y, z) axis order.
+    """
 
     shading_mode: str | None = None
     view_perspective: str | None = None
