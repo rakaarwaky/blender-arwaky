@@ -244,13 +244,11 @@ MAX_MODULE_VISIBILITY: Final[float] = 100.0
 VALID_FREESTYLE_MODULES: Final[frozenset[str]] = frozenset(
     (
         "LINES",
-        "OUTLINE",
-        "SILHOUETTE",
-        "BORDERS",
         "CREASE",
-        "MATERIAL",
-        "SHADOW",
-        "DEPTH",
-        "HOLES",
+        "CONTOUR",
+        "MATERIAL_BOUNDARY",
+        "RIDGES_AND_VALLEYS",
+        "EXTERNAL_CONTOUR",
+        "EVERY_EDGE",
     )
 )

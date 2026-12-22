@@ -8,7 +8,6 @@ from __future__ import annotations
 import threading
 from typing import TYPE_CHECKING
 
-from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
 from modules.job.src.contract_job_protocol import (
     IJobCapacity,
 )
@@ -30,7 +29,7 @@ class RenderContainer:
 
     def __init__(
         self,
-        code_executor: IPythonCodeExecutorProtocol | ICodeExecutionProtocol,
+        code_executor: IPythonCodeExecutorProtocol,
         security_validator: IPathValidatorProtocol | IValidatePathProtocol | None = None,
         job_capacity: IJobCapacity | None = None,
         event_emitter: IEventEmitterProtocol | None = None,
@@ -145,7 +144,7 @@ class RenderContainer:
 
 
 def create_render_container(
-    code_executor: IPythonCodeExecutorProtocol | ICodeExecutionProtocol,
+    code_executor: IPythonCodeExecutorProtocol,
     security_validator: IPathValidatorProtocol | IValidatePathProtocol | None = None,
     job_capacity: IJobCapacity | None = None,
     event_emitter: IEventEmitterProtocol | None = None,

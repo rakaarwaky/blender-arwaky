@@ -224,10 +224,8 @@ async def test_fr_rnd_005_cycles_preset_warning_ffmpeg_and_quality_guards() -> N
     assert res.preset_normalized is True  # nosec B101
     assert res.cycles_preset == "Default"  # nosec B101
     assert "warning" in str(res.message).lower()  # nosec B101
-    # Quality is only set when file_format in ('JPEG', 'WEBP')
-    assert (
-        "if file_format in ('JPEG', 'WEBP'):\n    scene.render.image_settings.quality = quality" in executor.calls[-1]
-    )  # nosec B101
+    # Quality is set for all image formats except FFMPEG
+    assert "if file_format != 'FFMPEG':\n    scene.render.image_settings.quality = quality" in executor.calls[-1]
     # Cycles preset emits _cycles_presets application
     assert "_cycles_presets" in executor.calls[-1]  # nosec B101
 
@@ -262,3 +260,29 @@ async def test_fr_rnd_009_freestyle_missing_view_layer_fails_and_emits_params() 
     assert "use_freestyle" in executor.calls[-1]  # nosec B101
     assert "5.0" in executor.calls[-1]  # nosec B101
     assert "80.0" in executor.calls[-1]  # nosec B101
+
+
+@pytest.mark.asyncio
+async def test_fr_rnd_005_009_executor_exception_paths() -> None:
+    executor = _StubCodeExecutor(raise_exc=True)
+    orchestrator = create_render_container(code_executor=executor).get_orchestrator()
+
+    r1 = await orchestrator.configure_render_settings(RenderSettingsVO())
+    assert r1.success is False
+    assert "[execution]" in str(r1.message)
+
+    r2 = await orchestrator.configure_view_layer(ViewLayerVO(view_layer_name="ViewLayer"))
+    assert r2.success is False
+    assert "[scene_state]" in str(r2.message)
+
+    r3 = await orchestrator.configure_color_management(ColorManagementVO())
+    assert r3.success is False
+    assert "[execution]" in str(r3.message)
+
+    r4 = await orchestrator.bake_objects(BakeVO(target_objects=("Cube",), image_name="BakedImg"))
+    assert r4.success is False
+    assert "[execution]" in str(r4.message)
+
+    r5 = await orchestrator.configure_freestyle(FreestyleVO(view_layer_name="ViewLayer"))
+    assert r5.success is False
+    assert "[execution]" in str(r5.message)

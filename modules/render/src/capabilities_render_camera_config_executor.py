@@ -8,8 +8,8 @@ from __future__ import annotations
 import logging
 from dataclasses import replace
 
-from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
 from modules.render.src.contract_render_protocol import (
+    IPythonCodeExecutorProtocol,
     IRenderCameraConfigProtocol,
 )
 from modules.render.src.taxonomy_render_constant import (
@@ -44,7 +44,7 @@ class RenderCameraConfigExecutor(IRenderCameraConfigProtocol):
     # ─── Block 1: Module Declaration ───
     def __init__(
         self,
-        code_executor: ICodeExecutionProtocol,
+        code_executor: IPythonCodeExecutorProtocol,
         event_emitter: object | None = None,
     ) -> None:
         self._code_executor = code_executor

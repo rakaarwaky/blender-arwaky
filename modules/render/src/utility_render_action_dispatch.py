@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import concurrent.futures
 from dataclasses import asdict, fields, is_dataclass
 from typing import Any
 
@@ -101,10 +100,16 @@ def dispatch_render_action_sync(
     action_name: str,
     params: dict[str, object],
 ) -> dict[str, Any]:
-    """Synchronous wrapper for dispatch_render_action_async with active event-loop guard."""
+    """Synchronous wrapper for dispatch_render_action_async.
+
+    Must not be called from a running event loop; use
+    `dispatch_render_action_async` there instead (e.g. MCP routing).
+    """
     try:
         asyncio.get_running_loop()
     except RuntimeError:
         return asyncio.run(dispatch_render_action_async(render, action_name, params))
-    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-        return pool.submit(asyncio.run, dispatch_render_action_async(render, action_name, params)).result()
+    raise RuntimeError(
+        "dispatch_render_action_sync cannot be called from a running event loop; "
+        "use dispatch_render_action_async instead"
+    )

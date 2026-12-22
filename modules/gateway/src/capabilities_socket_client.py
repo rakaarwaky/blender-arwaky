@@ -125,4 +125,6 @@ class SocketCodeExecutor:
         result = resp.get("result")
         if isinstance(result, str):
             return Prompt(result)
-        return Prompt(json.dumps(result if result is not None else resp))
+        if result is None:
+            return Prompt("")
+        return Prompt(json.dumps(result))
