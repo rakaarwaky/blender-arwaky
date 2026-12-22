@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, cast
+from collections.abc import Awaitable, Callable
 from uuid import uuid4
 
 from modules.animation.src.contract_animation_aggregate import IAnimationAggregate
@@ -63,7 +63,7 @@ from modules.animation.src.taxonomy_animation_vo import (
 from modules.shared.src.taxonomy_core_vo import ObjectName, RequestId, SuccessFlag
 
 # A concrete request VO routed to its async handler.
-_OperationHandler = Any
+_OperationHandler = Callable[[AnimationOperationRequest], Awaitable[AnimationOperationResult]]
 
 
 # ─── Block 1: Module Declaration ───
@@ -101,60 +101,62 @@ class AnimationOrchestrator(IAnimationAggregate):
         self._event_emitter = event_emitter
 
     # ─── Block 2: Module Contract ───
+    # Static dispatch table: request VO type → handler method name.
+    # Built once at class level, so `execute()` does not allocate per-call closures.
+    _HANDLER_METHODS: dict[type[AnimationOperationRequest], str] = {
+        AnimationStateRequestVO: "run_state",
+        AnimationKeyframeRequestVO: "run_keyframe",
+        AnimationTimelineRequestVO: "run_timeline",
+        NlaValidationRequestVO: "run_validate",
+        AnimationPoseAssetRequestVO: "run_pose",
+        AnimationImportRequestVO: "run_import",
+        AnimationActionLinkRequestVO: "run_link",
+        AnimationDriverRequestVO: "run_driver",
+        AnimationKeyingSetRequestVO: "run_keying_set",
+        AnimationActionLayerRequestVO: "run_action_layer",
+        AnimationFCurveEditRequestVO: "run_fcurve_edit",
+    }
+
     async def execute(self, request: AnimationOperationRequest) -> AnimationOperationResult:
         """Dispatch an animation operation by request VO type."""
-
-        async def run_state(req: AnimationStateRequestVO) -> AnimationOperationResult:
-            return await self.get_state(ObjectName(req.object_name), req.limit)
-
-        async def run_timeline(req: AnimationTimelineRequestVO) -> AnimationOperationResult:
-            return await self.set_timeline(req.frame_start, req.frame_end, req.current_frame)
-
-        async def run_validate(req: NlaValidationRequestVO) -> AnimationOperationResult:
-            return await self.validate_nla_assembly(req.armature_name, req.limit)
-
-        async def run_pose(req: AnimationPoseAssetRequestVO) -> AnimationOperationResult:
-            return await self.apply_pose_asset(req.armature_name, req.pose_name, req.blend_factor, req.flipped)
-
-        async def run_import(req: AnimationImportRequestVO) -> AnimationOperationResult:
-            return await self.import_animation_file(req.source_path, req.importer)
-
-        async def run_link(req: AnimationActionLinkRequestVO) -> AnimationOperationResult:
-            return await self.link_action_to_armature(req.armature_name, req.action_name)
-
-        async def run_keyframe(req: AnimationKeyframeRequestVO) -> AnimationOperationResult:
-            return await self._dispatch_keyframe(req)
-
-        async def run_driver(req: AnimationDriverRequestVO) -> AnimationOperationResult:
-            return await self._dispatch_driver(req)
-
-        async def run_keying_set(req: AnimationKeyingSetRequestVO) -> AnimationOperationResult:
-            return await self._dispatch_keying_set(req)
-
-        async def run_action_layer(req: AnimationActionLayerRequestVO) -> AnimationOperationResult:
-            return await self._dispatch_action_layer(req)
-
-        async def run_fcurve_edit(req: AnimationFCurveEditRequestVO) -> AnimationOperationResult:
-            return await self._dispatch_fcurve_edit(req)
-
-        handlers: dict[type[AnimationOperationRequest], _OperationHandler] = {
-            AnimationStateRequestVO: run_state,
-            AnimationKeyframeRequestVO: run_keyframe,
-            AnimationTimelineRequestVO: run_timeline,
-            NlaValidationRequestVO: run_validate,
-            AnimationPoseAssetRequestVO: run_pose,
-            AnimationImportRequestVO: run_import,
-            AnimationActionLinkRequestVO: run_link,
-            AnimationDriverRequestVO: run_driver,
-            AnimationKeyingSetRequestVO: run_keying_set,
-            AnimationActionLayerRequestVO: run_action_layer,
-            AnimationFCurveEditRequestVO: run_fcurve_edit,
-        }
-        handler = handlers.get(type(request))
-        if handler is None:
+        method_name = self._HANDLER_METHODS.get(type(request))
+        if method_name is None:
             raise ValueError(f"Unsupported animation request type: {type(request).__name__}")
-        result = cast(AnimationOperationResult, await handler(request))
-        return result
+        handler: _OperationHandler = getattr(self, method_name)
+        return await handler(request)
+
+    async def run_state(self, req: AnimationStateRequestVO) -> AnimationOperationResult:
+        return await self.get_state(ObjectName(req.object_name), req.limit)
+
+    async def run_keyframe(self, req: AnimationKeyframeRequestVO) -> AnimationOperationResult:
+        return await self._dispatch_keyframe(req)
+
+    async def run_timeline(self, req: AnimationTimelineRequestVO) -> AnimationOperationResult:
+        return await self.set_timeline(req.frame_start, req.frame_end, req.current_frame)
+
+    async def run_validate(self, req: NlaValidationRequestVO) -> AnimationOperationResult:
+        return await self.validate_nla_assembly(req.armature_name, req.limit)
+
+    async def run_pose(self, req: AnimationPoseAssetRequestVO) -> AnimationOperationResult:
+        return await self.apply_pose_asset(req.armature_name, req.pose_name, req.blend_factor, req.flipped)
+
+    async def run_import(self, req: AnimationImportRequestVO) -> AnimationOperationResult:
+        return await self.import_animation_file(req.source_path, req.importer)
+
+    async def run_link(self, req: AnimationActionLinkRequestVO) -> AnimationOperationResult:
+        return await self.link_action_to_armature(req.armature_name, req.action_name)
+
+    async def run_driver(self, req: AnimationDriverRequestVO) -> AnimationOperationResult:
+        return await self._dispatch_driver(req)
+
+    async def run_keying_set(self, req: AnimationKeyingSetRequestVO) -> AnimationOperationResult:
+        return await self._dispatch_keying_set(req)
+
+    async def run_action_layer(self, req: AnimationActionLayerRequestVO) -> AnimationOperationResult:
+        return await self._dispatch_action_layer(req)
+
+    async def run_fcurve_edit(self, req: AnimationFCurveEditRequestVO) -> AnimationOperationResult:
+        return await self._dispatch_fcurve_edit(req)
 
     async def get_state(self, object_name: ObjectName | str, limit: int = 100) -> AnimationStateVO:
         result = await self._state.get_state(str(object_name), limit)
@@ -190,9 +192,13 @@ class AnimationOrchestrator(IAnimationAggregate):
         await self._emit(
             AnimationTimelineUpdatedEvent(
                 correlation_id=RequestId(str(uuid4())),
-                frame_start=result.frame_start or frame_start,
-                frame_end=result.frame_end or frame_end,
-                current_frame=result.current_frame or (frame_end if current_frame is None else current_frame),
+                frame_start=result.frame_start if result.frame_start is not None else frame_start,
+                frame_end=result.frame_end if result.frame_end is not None else frame_end,
+                current_frame=(
+                    result.current_frame
+                    if result.current_frame is not None
+                    else (frame_end if current_frame is None else current_frame)
+                ),
                 success=SuccessFlag(True),
             )
         )

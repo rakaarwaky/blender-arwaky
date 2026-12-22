@@ -448,7 +448,7 @@ The Animation feature sits in the Blender motion domain, invoked by the Dispatch
 | Aspect | Detail |
 |---|---|
 | Agent | `AnimationOrchestrator` |
-| Aggregate | `IWaveFeatureAggregate` |
+| Aggregate | `IAnimationAggregate` |
 | Method | `get_state`, `insert_keyframe`, `set_timeline`, `insert_pose_bone_keyframe`, `list_keyframes`, `list_actions`, `import_animation_file`, `link_action_to_armature`, `list_pose_assets`, `create_pose_asset`, `apply_pose_asset`, `blend_pose_asset`, `set_shape_key_keyframe`, `create_nla_track`, `add_nla_strip`, `set_nla_strip`, `set_animation_layer`, `set_animation_mask`, `remove_nla_strip`, `bake_nla_assembly`, `validate_nla_assembly`, `add_driver`, `copy_driver`, `remove_driver`, `create_keying_set`, `add_keying_set_path`, `remove_keying_set`, `export_keying_set`, `create_action_layer`, `stash_action`, `create_action_slot`, `move_slot_channels`, `smooth_curves`, `decimate_curves`, `set_curve_easing`, `set_curve_interpolation`, `convert_samples`, `execute` |
 | Request | `AnimationStateRequestVO`, `AnimationKeyframeRequestVO`, `AnimationTimelineRequestVO`, `NlaTrackVO`, `NlaStripVO`, `NlaLayerVO`, `NlaMaskVO`, `NlaBakeVO`, `AnimationPoseAssetRequestVO`, `AnimationImportRequestVO`, `AnimationDriverRequestVO`, `AnimationKeyingSetRequestVO`, `AnimationActionLayerRequestVO`, `AnimationFCurveEditRequestVO` |
 | Response | `AnimationStateVO`, `AnimationMutationVO`, `NlaMutationVO`, `NlaValidationVO`, `AnimationImportVO`, `AnimationActionLinkVO` |

@@ -10,7 +10,7 @@ Progress tracking for the animation module. Entries mirror the twelve domain-ali
 
 | Aspect | Detail |
 | --- | --- |
-| State | In Progress |
+| State | Done |
 | Done | `AnimationExecutor.get_state`, `list_keyframes`, and `list_actions` execute bounded state/action queries through `IAnimationStateProtocol` |
 | In Progress | N/A |
 | Risk | None |
@@ -20,7 +20,7 @@ Progress tracking for the animation module. Entries mirror the twelve domain-ali
 
 | Aspect | Detail |
 | --- | --- |
-| State | In Progress |
+| State | Done |
 | Done | `AnimationKeyframeExecutor.insert_keyframe`, `insert_pose_bone_keyframe`, and `set_shape_key_keyframe` execute allowlisted data-path, frame, and value bounds through `IAnimationKeyframeProtocol` |
 | In Progress | N/A |
 | Risk | None |
@@ -30,7 +30,7 @@ Progress tracking for the animation module. Entries mirror the twelve domain-ali
 
 | Aspect | Detail |
 | --- | --- |
-| State | In Progress |
+| State | Done |
 | Done | `AnimationTimelineExecutor.set_timeline` executes bounded scene frame-range updates through `IAnimationTimelineProtocol` |
 | In Progress | N/A |
 | Risk | None |
@@ -40,7 +40,7 @@ Progress tracking for the animation module. Entries mirror the twelve domain-ali
 
 | Aspect | Detail |
 | --- | --- |
-| State | In Progress |
+| State | Done |
 | Done | `AnimationNlaExecutor.create_nla_track`, `add_nla_strip`, `set_nla_strip`, and `remove_nla_strip` execute bounded NLA operations through `INlaTrackStripProtocol` |
 | In Progress | N/A |
 | Risk | None |
@@ -50,7 +50,7 @@ Progress tracking for the animation module. Entries mirror the twelve domain-ali
 
 | Aspect | Detail |
 | --- | --- |
-| State | In Progress |
+| State | Done |
 | Done | `AnimationNlaLayerExecutor.set_animation_layer` and `set_animation_mask` execute bounded NLA layer/mask operations through `INlaLayerMaskProtocol` |
 | In Progress | N/A |
 | Risk | None |
@@ -60,7 +60,7 @@ Progress tracking for the animation module. Entries mirror the twelve domain-ali
 
 | Aspect | Detail |
 | --- | --- |
-| State | In Progress |
+| State | Done |
 | Done | `AnimationNlaBakeExecutor.bake_nla_assembly` and `validate_nla_assembly` execute bounded bake/validation operations through `INlaBakeValidationProtocol` |
 | In Progress | N/A |
 | Risk | None |
@@ -70,7 +70,7 @@ Progress tracking for the animation module. Entries mirror the twelve domain-ali
 
 | Aspect | Detail |
 | --- | --- |
-| State | In Progress |
+| State | Done |
 | Done | `AnimationPoseExecutor.list_pose_assets`, `create_pose_asset`, `apply_pose_asset`, and `blend_pose_asset` execute bounded pose-asset operations through `IAnimationPoseAssetProtocol` |
 | In Progress | N/A |
 | Risk | None |
@@ -80,7 +80,7 @@ Progress tracking for the animation module. Entries mirror the twelve domain-ali
 
 | Aspect | Detail |
 | --- | --- |
-| State | In Progress |
+| State | Done |
 | Done | `AnimationImportExecutor.import_animation_file` (FBX/BVH allowlist) and `link_action_to_armature` execute bounded import/link operations through `IAnimationImportLinkProtocol` |
 | In Progress | N/A |
 | Risk | None |
