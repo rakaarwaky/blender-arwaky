@@ -27,6 +27,7 @@ from modules.geometry.src.utility_geometry_nodes_code_builder import (
     build_field_node_code,
     build_inspect_group_code,
     build_instance_node_code,
+    build_instantiate_node_group_code,
     build_mesh_conversion_code,
     build_mesh_node_code,
     build_points_node_code,
@@ -133,7 +134,7 @@ def _install_fake_bpy(
         object=types.SimpleNamespace(geometry_node_bake_bake_single=_bake_op)
     )
     monkeypatch.setitem(sys.modules, "bpy", bpy_mod)
-    return {"group": group, "objects": objects, "bake_calls": bake_calls}
+    return {"group": group, "objects": objects, "bake_calls": bake_calls, "node_groups": node_groups}
 
 
 def _exec_generated(code: str) -> dict[str, Any]:
@@ -256,6 +257,74 @@ def test_token_collision_and_json_unsafe_characters_compile() -> None:
     assert 'bpy.data.node_groups.get("__FROM_NODE__\\"quote\\nline")' in code
     assert 'group.nodes.get("__TO_NODE__\\"quote")' in code
     assert 'group.nodes.get("Dst")' in code
+
+
+def test_token_collision_create_group_and_bind_modifier() -> None:
+    code = build_create_group_code("a__OBJECT_NAME__", "Cube")
+    compile(code, "<create_group_collision>", "exec")
+    assert 'name = "a__OBJECT_NAME__"' in code
+
+    code2 = build_bind_modifier_code("o__GROUP_NAME__", "g", None)
+    compile(code2, "<bind_collision>", "exec")
+    assert 'obj = bpy.data.objects.get("o__GROUP_NAME__")' in code2
+
+    code3 = build_inspect_group_code("a__LIMIT__", 10)
+    compile(code3, "<inspect_collision>", "exec")
+    assert 'name = "a__LIMIT__"' in code3
+
+
+def test_generic_builder_token_collision_compiles() -> None:
+    code = build_mesh_node_code(GeometryMeshRequestVO(group_name="__PARAMS__", node_type="GeometryNodeMeshCube"))
+    compile(code, "<generic_collision>", "exec")
+    assert 'bpy.data.node_groups.get("__PARAMS__")' in code
+
+
+def test_instantiate_node_group_idempotency(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Idempotency: first call creates node (changed=True); re-call with target already set is no-op."""
+    # First call: no existing GeometryNodeGroup → created=True → changed=True
+    _install_fake_bpy(monkeypatch, existing_node=False)
+    code1 = build_instantiate_node_group_code(
+        GeometryGraphRequestVO(
+            group_name="GeoTree",
+            action="instantiate_node_group",
+            node_type="GeometryNodeGroup",
+            target_group_name="SubGroup",
+        )
+    )
+    res1 = _exec_generated(code1)
+    assert res1["changed"] is True
+
+    # Second call: GeometryNodeGroup already exists with node_tree == SubGroup → no-op
+    state = _install_fake_bpy(monkeypatch, existing_node=False)
+    sub_group = state["node_groups"]["SubGroup"]
+    geo_node = types.SimpleNamespace(bl_idname="GeometryNodeGroup", name="GeometryNodeGroup", node_tree=sub_group)
+    state["group"].nodes["GeometryNodeGroup"] = geo_node
+
+    code2 = build_instantiate_node_group_code(
+        GeometryGraphRequestVO(
+            group_name="GeoTree",
+            action="instantiate_node_group",
+            node_type="GeometryNodeGroup",
+            target_group_name="SubGroup",
+        )
+    )
+    res2 = _exec_generated(code2)
+    assert res2["changed"] is False
+
+
+def test_generic_builder_emits_warning_for_unmatched_param(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A non-None param key that matches neither a node attribute nor an input socket produces a warning."""
+    _install_fake_bpy(monkeypatch, existing_node=True)
+    # FakeNode has inputs {"In", "dimensions"}; radius is not in inputs nor an attribute → skipped → warning
+    code = build_mesh_node_code(
+        GeometryMeshRequestVO(
+            group_name="GeoTree",
+            node_type="GeometryNodeMeshCube",
+            radius=1.0,
+        )
+    )
+    res = _exec_generated(code)
+    assert any("radius" in w for w in res["warnings"]), f"Expected radius warning, got {res['warnings']}"
 
 
 @pytest.mark.parametrize("node_type", sorted(const.VALID_MESH_NODE_TYPES))

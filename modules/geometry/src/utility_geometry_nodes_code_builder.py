@@ -130,13 +130,18 @@ def build_inspect_group_code(group_name: str, limit: int) -> str:
     """
     if isinstance(limit, bool) or not isinstance(limit, int) or not (MIN_INSPECT_LIMIT <= limit <= MAX_INSPECT_LIMIT):
         raise ValueError(f"limit must be an integer between {MIN_INSPECT_LIMIT} and {MAX_INSPECT_LIMIT}")
-    return """
+    replacements = {
+        "__GROUP_NAME__": _py_literal(group_name),
+        "__LIMIT__": _py_literal(limit),
+    }
+    return _substitute_tokens(
+        """
 import bpy
 name = __GROUP_NAME__
 limit = __LIMIT__
 group = bpy.data.node_groups.get(name)
 if group is None:
-    raise ValueError(f"Geometry Nodes group not found: {name}")
+    raise ValueError(f'Geometry Nodes group not found: {name}')
 links = []
 for link in list(group.links)[:limit]:
     links.append({"from_node": link.from_node.name, "from_socket": link.from_socket.name,
@@ -149,11 +154,18 @@ if interface is not None and hasattr(interface, "items_tree"):
             sockets.append({"name": item.name, "socket_type": item.socket_type,
                             "is_output": bool(getattr(item, "in_out", "INPUT") == "OUTPUT")})
 result = {"name": group.name, "node_count": len(group.nodes), "links": links, "sockets": sockets}
-""".replace("__GROUP_NAME__", _py_literal(group_name)).replace("__LIMIT__", _py_literal(limit))
+""",
+        replacements,
+    )
 
 
 def build_create_group_code(group_name: str, object_name: str | None) -> str:
-    return """
+    replacements = {
+        "__GROUP_NAME__": _py_literal(group_name),
+        "__OBJECT_NAME__": _py_literal(object_name),
+    }
+    return _substitute_tokens(
+        """
 import bpy
 name = __GROUP_NAME__
 group = bpy.data.node_groups.get(name)
@@ -175,7 +187,7 @@ modifier_name = None
 if obj_name:
     obj = bpy.data.objects.get(obj_name)
     if obj is None:
-        raise ValueError(f"Object not found: {obj_name}")
+        raise ValueError(f'Object not found: {obj_name}')
     modifier = next((item for item in obj.modifiers if item.type == "NODES"), None)
     if modifier is None:
         modifier = obj.modifiers.new(name="GeometryNodes", type="NODES")
@@ -183,7 +195,9 @@ if obj_name:
     modifier_name = modifier.name
 result = {"group_name": group.name, "changed": created, "object_name": obj_name or None,
           "modifier_name": modifier_name, "message": "Geometry Nodes group ready"}
-""".replace("__GROUP_NAME__", _py_literal(group_name)).replace("__OBJECT_NAME__", _py_literal(object_name))
+""",
+        replacements,
+    )
 
 
 def build_set_link_code(group_name: str, from_node: str, from_socket: str, to_node: str, to_socket: str) -> str:
@@ -191,7 +205,7 @@ def build_set_link_code(group_name: str, from_node: str, from_socket: str, to_no
 import bpy
 group = bpy.data.node_groups.get(__GROUP_NAME__)
 if group is None:
-    raise ValueError(f"Geometry Nodes group not found: {__GROUP_NAME__}")
+    raise ValueError(f'Geometry Nodes group not found: {__GROUP_NAME__}')
 source = group.nodes.get(__FROM_NODE__)
 target = group.nodes.get(__TO_NODE__)
 if source is None or target is None:
@@ -219,15 +233,20 @@ else:
 
 
 def build_bind_modifier_code(object_name: str, group_name: str, enabled: bool | None) -> str:
-    return (
+    replacements = {
+        "__OBJECT_NAME__": _py_literal(object_name),
+        "__GROUP_NAME__": _py_literal(group_name),
+        "__ENABLED__": _py_literal(enabled),
+    }
+    return _substitute_tokens(
         """
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {__OBJECT_NAME__}")
+    raise ValueError(f'Object not found: {__OBJECT_NAME__}')
 group = bpy.data.node_groups.get(__GROUP_NAME__)
 if group is None:
-    raise ValueError(f"Geometry Nodes group not found: {__GROUP_NAME__}")
+    raise ValueError(f'Geometry Nodes group not found: {__GROUP_NAME__}')
 modifier = next((item for item in obj.modifiers if item.type == "NODES"), None)
 created = modifier is None
 if modifier is None:
@@ -240,9 +259,8 @@ if enabled_val is not None and modifier.show_viewport != bool(enabled_val):
     changed = True
 result = {"group_name": group.name, "changed": changed, "object_name": obj.name,
           "modifier_name": modifier.name, "message": "Modifier bound"}
-""".replace("__OBJECT_NAME__", _py_literal(object_name))
-        .replace("__GROUP_NAME__", _py_literal(group_name))
-        .replace("__ENABLED__", _py_literal(enabled))
+""",
+        replacements,
     )
 
 
@@ -253,12 +271,19 @@ def build_bake_modifier_code(request: GeometryGraphRequestVO) -> str:
         raise ValueError(f"Unsupported bake operation: {request.bake_operation}")
     validate_int_min(request.bake_index, 0, "bake_index")
     bake_op_literal = _py_literal(request.bake_operation)
-    return (
+    replacements = {
+        "__OBJECT_NAME__": _py_literal(request.object_name),
+        "__MODIFIER_NAME__": _py_literal(request.modifier_name),
+        "__BAKE_INDEX__": _py_literal(request.bake_index),
+        "__BAKE_OP__": bake_op_literal,
+        "__GROUP_NAME__": _py_literal(request.group_name),
+    }
+    return _substitute_tokens(
         """
 import bpy
 obj = bpy.data.objects.get(__OBJECT_NAME__)
 if obj is None:
-    raise ValueError(f"Object not found: {__OBJECT_NAME__}")
+    raise ValueError(f'Object not found: {__OBJECT_NAME__}')
 mod_name = __MODIFIER_NAME__
 modifier = obj.modifiers.get(mod_name) if mod_name else next((m for m in obj.modifiers if m.type == "NODES"), None)
 if modifier is None:
@@ -266,7 +291,7 @@ if modifier is None:
 bakes = getattr(modifier, "bakes", [])
 idx = __BAKE_INDEX__
 if idx < 0 or idx >= len(bakes):
-    raise ValueError(f"Bake index out of range: {idx}")
+    raise ValueError(f'Bake index out of range: {idx}')
 bake_op = __BAKE_OP__
 op_name = "geometry_node_bake_" + bake_op
 op = getattr(bpy.ops.object, op_name, None)
@@ -281,43 +306,46 @@ else:
     message = f"Bake operation {bake_op} skipped: operator unavailable"
 result = {"group_name": __GROUP_NAME__, "changed": changed, "object_name": obj.name,
           "modifier_name": modifier.name, "message": message, "warnings": warnings}
-""".replace("__OBJECT_NAME__", _py_literal(request.object_name))
-        .replace("__MODIFIER_NAME__", _py_literal(request.modifier_name))
-        .replace("__BAKE_INDEX__", _py_literal(request.bake_index))
-        .replace("__BAKE_OP__", bake_op_literal)
-        .replace("__GROUP_NAME__", _py_literal(request.group_name))
+""",
+        replacements,
     )
 
 
 def build_instantiate_node_group_code(request: GeometryGraphRequestVO) -> str:
     if request.node_type not in VALID_GRAPH_NODE_TYPES:
         raise ValueError(f"Unsupported graph node type: {request.node_type}")
-    return (
+    replacements = {
+        "__GROUP_NAME__": _py_literal(request.group_name),
+        "__TARGET_GROUP_NAME__": _py_literal(request.target_group_name),
+        "__NODE_NAME__": _py_literal(request.node_name),
+        "__NODE_TYPE__": _py_literal(request.node_type),
+    }
+    return _substitute_tokens(
         """
 import bpy
 group = bpy.data.node_groups.get(__GROUP_NAME__)
 if group is None:
-    raise ValueError(f"Geometry Nodes group not found: {__GROUP_NAME__}")
+    raise ValueError(f'Geometry Nodes group not found: {__GROUP_NAME__}')
 target_name = __TARGET_GROUP_NAME__
 target_group = None
 if target_name:
     target_group = bpy.data.node_groups.get(target_name)
     if target_group is None:
-        raise ValueError(f"Target Geometry Nodes group not found: {target_name}")
+        raise ValueError(f'Target Geometry Nodes group not found: {target_name}')
 node_name = __NODE_NAME__ or __NODE_TYPE__
 node = group.nodes.get(node_name)
 created = node is None
 if node is None:
     node = group.nodes.new(__NODE_TYPE__)
     node.name = node_name
-if target_group is not None and hasattr(node, "node_tree"):
+changed = created
+if target_group is not None and hasattr(node, "node_tree") and node.node_tree != target_group:
     node.node_tree = target_group
-result = {"group_name": group.name, "changed": created or target_group is not None,
+    changed = True
+result = {"group_name": group.name, "changed": changed,
           "message": f"Graph node ready: {node.name}"}
-""".replace("__GROUP_NAME__", _py_literal(request.group_name))
-        .replace("__TARGET_GROUP_NAME__", _py_literal(request.target_group_name))
-        .replace("__NODE_NAME__", _py_literal(request.node_name))
-        .replace("__NODE_TYPE__", _py_literal(request.node_type))
+""",
+        replacements,
     )
 
 
@@ -508,14 +536,20 @@ def build_field_node_code(request: GeometryFieldRequestVO) -> str:
 def build_field_metadata_code(request: GeometryFieldRequestVO) -> str:
     if request.domain is not None and request.domain not in VALID_ATTRIBUTE_DOMAINS:
         raise ValueError(f"Unsupported attribute domain: {request.domain}")
-    return """
+    replacements = {
+        "__GROUP_NAME__": _py_literal(request.group_name),
+    }
+    return _substitute_tokens(
+        """
 import bpy
 group = bpy.data.node_groups.get(__GROUP_NAME__)
 if group is None:
-    raise ValueError(f"Geometry Nodes group not found: {__GROUP_NAME__}")
+    raise ValueError(f'Geometry Nodes group not found: {__GROUP_NAME__}')
 attr_names = [getattr(node, "attribute_name", "") for node in group.nodes if hasattr(node, "attribute_name") and getattr(node, "attribute_name", "")]
 result = {"name": group.name, "node_count": len(group.nodes), "links": [], "sockets": [], "attribute_names": attr_names}
-""".replace("__GROUP_NAME__", _py_literal(request.group_name))
+""",
+        replacements,
+    )
 
 
 def _build_generic_node_code(
@@ -529,12 +563,19 @@ def _build_generic_node_code(
     # JSON token `null`, which would raise NameError in the generated source.
     params_literal = _py_literal(dict(params))
     subsystem_literal = _py_literal(subsystem)
-    return (
+    replacements = {
+        "__GROUP_NAME__": _py_literal(group_name),
+        "__NODE_TYPE__": _py_literal(node_type),
+        "__NODE_NAME__": _py_literal(node_name),
+        "__PARAMS__": params_literal,
+        "__SUBSYSTEM__": subsystem_literal,
+    }
+    return _substitute_tokens(
         """
 import bpy
 group = bpy.data.node_groups.get(__GROUP_NAME__)
 if group is None:
-    raise ValueError(f"Geometry Nodes group not found: {__GROUP_NAME__}")
+    raise ValueError(f'Geometry Nodes group not found: {__GROUP_NAME__}')
 target_name = __NODE_NAME__ or __NODE_TYPE__
 node = group.nodes.get(target_name)
 created = node is None
@@ -543,6 +584,7 @@ if node is None:
     node.name = target_name
 params = __PARAMS__
 changed = created
+skipped = []
 for key, value in params.items():
     if value is None:
         continue
@@ -552,11 +594,14 @@ for key, value in params.items():
     elif key in node.inputs:
         node.inputs[key].default_value = value
         changed = True
+    else:
+        skipped.append(key)
 subsystem = __SUBSYSTEM__
-result = {"group_name": group.name, "changed": changed, "message": f"{subsystem} node ready: {node.name}", "warnings": []}
-""".replace("__GROUP_NAME__", _py_literal(group_name))
-        .replace("__NODE_TYPE__", _py_literal(node_type))
-        .replace("__NODE_NAME__", _py_literal(node_name))
-        .replace("__PARAMS__", params_literal)
-        .replace("__SUBSYSTEM__", subsystem_literal)
+warnings = []
+for _sk in skipped:
+    warnings.append(f"Parameter {_sk!r} not found on {node.bl_idname}; skipped")
+result = {"group_name": group.name, "changed": changed,
+          "message": f"{subsystem} node ready: {node.name}", "warnings": warnings}
+""",
+        replacements,
     )
