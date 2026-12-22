@@ -8,10 +8,20 @@ from __future__ import annotations
 import math
 
 from .taxonomy_modeling_constant import (
+    ALLOWED_ATTRIBUTE_DATA_TYPES,
+    ALLOWED_ATTRIBUTE_DOMAINS,
     ALLOWED_CLEANUP_OPERATIONS,
+    ALLOWED_MESH_TRANSFORM_OPERATIONS,
+    ALLOWED_MODIFIER_ACTIONS,
+    ALLOWED_MODIFIER_TYPES,
     ALLOWED_NORMALS_OPERATIONS,
+    ALLOWED_ORIGIN_TYPES,
     ALLOWED_PRIMITIVE_TYPES,
+    ALLOWED_SYMMETRIZE_AXES,
     ALLOWED_TOPOLOGY_OPERATIONS,
+    ALLOWED_UV_METHODS,
+    MAX_ARRAY_COUNT,
+    MAX_ATTRIBUTE_NAME_LENGTH,
     MAX_AUTO_SMOOTH_ANGLE,
     MAX_BEVEL_OFFSET,
     MAX_CLEANUP_SIDES,
@@ -20,8 +30,15 @@ from .taxonomy_modeling_constant import (
     MAX_PRIMITIVE_SEGMENTS,
     MAX_PRIMITIVE_SIZE,
     MAX_SELECTION_INDICES,
+    MAX_SOLIDIFY_THICKNESS,
+    MAX_SUBSURF_LEVELS,
     MAX_TOPOLOGY_CUTS,
     MAX_TOPOLOGY_SEGMENTS,
+    MAX_UV_ANGLE_LIMIT,
+    MAX_UV_ISLAND_MARGIN,
+    MAX_UV_LAYER_NAME_LENGTH,
+    MAX_VERTEX_WEIGHT,
+    MIN_ARRAY_COUNT,
     MIN_AUTO_SMOOTH_ANGLE,
     MIN_BEVEL_OFFSET,
     MIN_CLEANUP_SIDES,
@@ -29,14 +46,24 @@ from .taxonomy_modeling_constant import (
     MIN_MERGE_DISTANCE,
     MIN_PRIMITIVE_SEGMENTS,
     MIN_PRIMITIVE_SIZE,
+    MIN_SOLIDIFY_THICKNESS,
+    MIN_SUBSURF_LEVELS,
     MIN_TOPOLOGY_CUTS,
     MIN_TOPOLOGY_SEGMENTS,
+    MIN_UV_ANGLE_LIMIT,
+    MIN_UV_ISLAND_MARGIN,
+    MIN_VERTEX_WEIGHT,
 )
 from .taxonomy_modeling_vo import (
     MeshCleanupRequestVO,
     MeshNormalsRequestVO,
+    MeshTransformRequestVO,
+    ModifierRequestVO,
+    ObjectTransformRequestVO,
     PrimitiveCreationRequestVO,
     TopologyEditRequestVO,
+    UvLayoutRequestVO,
+    VertexAttributeRequestVO,
 )
 
 
@@ -185,3 +212,162 @@ def validate_normals_request(request: MeshNormalsRequestVO) -> tuple[str, str, f
             )
 
     return object_name, operation, angle
+
+
+def validate_mesh_transform_request(
+    request: MeshTransformRequestVO,
+) -> tuple[str, str, tuple[float, float, float], str, str]:
+    """Validate FR-Modeling-006 mesh transform parameters."""
+    object_name = validate_object_name(request.object_name)
+    operation = str(request.operation).strip().lower()
+    if operation not in ALLOWED_MESH_TRANSFORM_OPERATIONS:
+        raise ValueError(f"Unsupported mesh transform operation: {request.operation}")
+
+    vector = validate_finite_vector3(request.vector, label="vector", allow_zero=True)
+    origin_type = str(request.origin_type).strip().upper()
+    if origin_type not in ALLOWED_ORIGIN_TYPES:
+        raise ValueError(f"Unsupported origin_type: {request.origin_type}")
+
+    axis = str(request.axis).strip().upper()
+    if axis not in ALLOWED_SYMMETRIZE_AXES:
+        raise ValueError(f"Unsupported symmetrize axis: {request.axis}")
+
+    if operation == "transform_geometry" and all(v == 0.0 for v in vector):
+        raise ValueError("transform_geometry requires a non-zero scale/translation vector")
+
+    return object_name, operation, vector, origin_type, axis
+
+
+def validate_object_transform_request(
+    request: ObjectTransformRequestVO,
+    expect_operation: str,
+) -> tuple[
+    str, tuple[float, float, float] | None, tuple[float, float, float] | None, tuple[float, float, float] | None
+]:
+    """Validate FR-Modeling-007 object transform parameters."""
+    object_name = validate_object_name(request.object_name)
+
+    location: tuple[float, float, float] | None = None
+    rotation: tuple[float, float, float] | None = None
+    scale: tuple[float, float, float] | None = None
+
+    if request.location is not None:
+        location = validate_finite_vector3(request.location, label="location", allow_zero=True)
+    if request.rotation is not None:
+        rotation = validate_finite_vector3(request.rotation, label="rotation", allow_zero=True)
+    if request.scale is not None:
+        scale = validate_finite_vector3(request.scale, label="scale", allow_zero=False)
+
+    if expect_operation == "set_object_transform" and (location is None and rotation is None and scale is None):
+        raise ValueError("set_object_transform requires at least one of location, rotation, or scale")
+
+    return object_name, location, rotation, scale
+
+
+def validate_modifier_request(
+    request: ModifierRequestVO,
+) -> tuple[str, str, str, str, dict]:
+    """Validate FR-Modeling-008 modifier lifecycle parameters."""
+    object_name = validate_object_name(request.object_name)
+    action = str(request.action).strip().lower()
+    if action not in ALLOWED_MODIFIER_ACTIONS:
+        raise ValueError(f"Unsupported modifier action: {request.action}")
+
+    modifier_type = str(request.modifier_type).strip().upper()
+    if modifier_type not in ALLOWED_MODIFIER_TYPES:
+        raise ValueError(f"Unsupported modifier_type: {request.modifier_type}")
+
+    modifier_name = str(request.modifier_name).strip()
+    parameters = dict(request.parameters) if request.parameters else {}
+
+    # Enforce bounded parameters against the modifier type
+    if modifier_type == "SUBSURF" and "levels" in parameters:
+        levels = parameters["levels"]
+        if (
+            isinstance(levels, bool)
+            or not isinstance(levels, int)
+            or not MIN_SUBSURF_LEVELS <= levels <= MAX_SUBSURF_LEVELS
+        ):
+            raise ValueError(
+                f"SUBSURF 'levels' must be between {MIN_SUBSURF_LEVELS} and {MAX_SUBSURF_LEVELS}, got {levels!r}"
+            )
+    if modifier_type == "ARRAY" and "count" in parameters:
+        count = parameters["count"]
+        if isinstance(count, bool) or not isinstance(count, int) or not MIN_ARRAY_COUNT <= count <= MAX_ARRAY_COUNT:
+            raise ValueError(f"ARRAY 'count' must be between {MIN_ARRAY_COUNT} and {MAX_ARRAY_COUNT}, got {count!r}")
+    if modifier_type == "SOLIDIFY" and "thickness" in parameters:
+        thickness = parameters["thickness"]
+        if (
+            isinstance(thickness, bool)
+            or not isinstance(thickness, (int, float))
+            or not MIN_SOLIDIFY_THICKNESS <= float(thickness) <= MAX_SOLIDIFY_THICKNESS
+        ):
+            raise ValueError(
+                f"SOLIDIFY 'thickness' must be between {MIN_SOLIDIFY_THICKNESS} and {MAX_SOLIDIFY_THICKNESS}, got {thickness!r}"
+            )
+
+    return object_name, action, modifier_name, modifier_type, parameters
+
+
+def validate_uv_layout_request(
+    request: UvLayoutRequestVO,
+) -> tuple[str, str, str, float, float]:
+    """Validate FR-Modeling-009 UV layout parameters."""
+    object_name = validate_object_name(request.object_name)
+    method = str(request.method).strip().upper()
+    if method not in ALLOWED_UV_METHODS and method != "CREATE_LAYER":
+        raise ValueError(f"Unsupported UV method: {request.method}")
+
+    uv_layer_name = str(request.uv_layer_name).strip()
+    if len(uv_layer_name) > MAX_UV_LAYER_NAME_LENGTH or not uv_layer_name:
+        raise ValueError(f"uv_layer_name must be 1..{MAX_UV_LAYER_NAME_LENGTH} chars, got {len(uv_layer_name)}")
+
+    if isinstance(request.angle_limit, bool) or not isinstance(request.angle_limit, (int, float)):
+        raise ValueError("angle_limit must be numeric")
+    angle_limit = float(request.angle_limit)
+    if not math.isfinite(angle_limit) or not MIN_UV_ANGLE_LIMIT <= angle_limit <= MAX_UV_ANGLE_LIMIT:
+        raise ValueError(
+            f"angle_limit must be between {MIN_UV_ANGLE_LIMIT} and {MAX_UV_ANGLE_LIMIT}, got {request.angle_limit}"
+        )
+
+    if isinstance(request.island_margin, bool) or not isinstance(request.island_margin, (int, float)):
+        raise ValueError("island_margin must be numeric")
+    island_margin = float(request.island_margin)
+    if not math.isfinite(island_margin) or not MIN_UV_ISLAND_MARGIN <= island_margin <= MAX_UV_ISLAND_MARGIN:
+        raise ValueError(
+            f"island_margin must be between {MIN_UV_ISLAND_MARGIN} and {MAX_UV_ISLAND_MARGIN}, got {request.island_margin}"
+        )
+
+    return object_name, method, uv_layer_name, angle_limit, island_margin
+
+
+def validate_vertex_attribute_request(
+    request: VertexAttributeRequestVO,
+) -> tuple[str, str, str, str, tuple[int, ...], float]:
+    """Validate FR-Modeling-010 vertex attribute parameters."""
+    object_name = validate_object_name(request.object_name)
+    name = str(request.name).strip()
+    if not name or len(name) > MAX_ATTRIBUTE_NAME_LENGTH:
+        raise ValueError(f"attribute name must be 1..{MAX_ATTRIBUTE_NAME_LENGTH} chars, got {len(name)}")
+
+    domain = str(request.domain).strip().upper()
+    if domain not in ALLOWED_ATTRIBUTE_DOMAINS:
+        raise ValueError(f"Unsupported attribute domain: {request.domain}")
+
+    data_type = str(request.data_type).strip().upper()
+    if data_type not in ALLOWED_ATTRIBUTE_DATA_TYPES:
+        raise ValueError(f"Unsupported attribute data_type: {request.data_type}")
+
+    indices: list[int] = []
+    for idx in request.indices:
+        if isinstance(idx, bool) or not isinstance(idx, int) or idx < 0:
+            raise ValueError(f"vertex index must be a non-negative integer, got {idx!r}")
+        indices.append(idx)
+
+    if isinstance(request.weight, bool) or not isinstance(request.weight, (int, float)):
+        raise ValueError("weight must be numeric")
+    weight = float(request.weight)
+    if not math.isfinite(weight) or not MIN_VERTEX_WEIGHT <= weight <= MAX_VERTEX_WEIGHT:
+        raise ValueError(f"weight must be between {MIN_VERTEX_WEIGHT} and {MAX_VERTEX_WEIGHT}, got {request.weight}")
+
+    return object_name, name, domain, data_type, tuple(indices), weight

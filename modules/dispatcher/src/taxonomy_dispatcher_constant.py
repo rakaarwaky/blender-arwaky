@@ -7,6 +7,7 @@ Taxonomy layer: pure constants only — no functions, loops, classes, or I/O.
 from __future__ import annotations
 
 from .taxonomy_animation_action_constant import ANIMATION_ACTION_SCHEMAS
+from .taxonomy_modeling_action_constant import MODELING_ACTION_SCHEMAS
 from .taxonomy_plugin_action_constant import PLUGIN_ACTION_SCHEMAS
 
 DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
@@ -288,6 +289,7 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
         },
     },
     "animation": ANIMATION_ACTION_SCHEMAS,
+    "modeling": MODELING_ACTION_SCHEMAS,
     "mesh": {
         "get_mesh_statistics": {
             "description": "Inspect bounded mesh vertex, edge, polygon, normal, and UV statistics",
