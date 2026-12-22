@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from typing import Any
 
 from modules.animation.src.contract_animation_protocol import IBlenderCodeGateway, INlaTrackStripProtocol
 from modules.animation.src.taxonomy_animation_constant import (
@@ -181,7 +182,7 @@ class AnimationNlaExecutor(INlaTrackStripProtocol):
 
     # ─── Block 3: Module Helpers ───
     @staticmethod
-    async def _strip_from_result(result: Mapping[str, object], fallback: Mapping[str, object]) -> NlaStripVO:
+    async def _strip_from_result(result: Mapping[str, Any], fallback: Mapping[str, Any]) -> NlaStripVO:
         return NlaStripVO(
             armature_name=str(result.get("armature_name", fallback.get("armature_name", ""))),
             track_name=str(result.get("track_name", fallback.get("track_name", ""))),

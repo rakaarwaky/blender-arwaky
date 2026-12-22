@@ -51,11 +51,11 @@ class AnimationPoseExecutor(IAnimationPoseAssetProtocol):
         )
 
     async def create_pose_asset(
-        self, armature_name: str, pose_name: str, catalog_path: str = ""
+        self, armature_name: str, pose_name: str, catalog_path: str | None = None
     ) -> AnimationPoseAssetVO:
         armature_name = bounded_name(armature_name, "armature_name")
         pose_name = bounded_name(pose_name, "pose_name")
-        catalog = str(catalog_path).strip()
+        catalog = catalog_path.strip() if catalog_path is not None else ""
         if len(catalog) > MAX_CATALOG_PATH_LENGTH:
             raise ValueError("catalog_path must be <= 1024 characters")
         code = build_create_pose_asset_code(armature_name, pose_name, catalog)

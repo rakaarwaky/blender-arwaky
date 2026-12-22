@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from typing import Any
 
 from modules.animation.src.contract_animation_protocol import IAnimationStateProtocol, IBlenderCodeGateway
 from modules.animation.src.taxonomy_animation_constant import (
@@ -69,7 +70,7 @@ class AnimationExecutor(IAnimationStateProtocol):
 
     # ─── Block 3: Module Helpers ───
     @staticmethod
-    def _state_from_mapping(result: Mapping[str, object]) -> AnimationStateVO:
+    def _state_from_mapping(result: Mapping[str, Any]) -> AnimationStateVO:
         curves = []
         for raw_curve in result.get("curves", []):
             if not isinstance(raw_curve, Mapping):

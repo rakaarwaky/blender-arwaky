@@ -7,6 +7,7 @@ animation capability executor (FR-Animation-001..008).
 from __future__ import annotations
 
 from collections.abc import Mapping
+from typing import Any
 
 from modules.animation.src.taxonomy_animation_constant import (
     MAX_FRAME,
@@ -51,8 +52,13 @@ def bounded_float(value: float, label: str, minimum: float, maximum: float) -> f
 
 def ensure_mapping_result(
     result: object, error_message: str = "Gateway returned a non-object animation result"
-) -> Mapping[str, object]:
-    """Reject non-Mapping gateway results with a RuntimeError."""
+) -> Mapping[str, Any]:
+    """Reject non-Mapping gateway results with a RuntimeError.
+
+    AES402: gateway results are typed as Mapping[str, Any] so executor
+    coercions (int/float/bool/str/iteration) remain mypy-clean; the
+    runtime Mapping guard still rejects non-Mapping responses.
+    """
     if not isinstance(result, Mapping):
         raise RuntimeError(error_message)
     return result
