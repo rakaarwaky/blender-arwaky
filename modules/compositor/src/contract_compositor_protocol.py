@@ -8,6 +8,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Protocol
 
+from .taxonomy_compositor_event import CompositorDomainEvent
 from .taxonomy_compositor_vo import (
     CompositorColorRequestVO,
     CompositorFxRequestVO,
@@ -31,7 +32,7 @@ class ICompositorCodeExecutor(Protocol):
 class ICompositorEventEmitter(Protocol):
     """Structural protocol for emitting compositor domain events."""
 
-    async def emit(self, event: object) -> None: ...
+    async def emit(self, event: CompositorDomainEvent) -> None: ...
 
 
 class ICompositorInputProtocol(ABC):

@@ -28,7 +28,7 @@ async def execute_compositor_code(
 
 
 async def emit_compositor_event(
-    emit_fn: Callable[[object], Awaitable[None]] | None,
+    emit_fn: Callable[[CompositorDomainEvent], Awaitable[None]] | None,
     event_name: str,
     subsystem: str,
     mutation: CompositorMutationVO,

@@ -4,10 +4,22 @@ from __future__ import annotations
 
 import ast
 import math
+from types import SimpleNamespace
 
 import pytest
 
 from modules.compositor.src.root_compositor_container import create_compositor_feature
+from modules.compositor.src.taxonomy_compositor_event import (
+    COMPOSITOR_COLOR_CONFIGURED,
+    COMPOSITOR_FX_CONFIGURED,
+    COMPOSITOR_GRAPH_MUTATED,
+    COMPOSITOR_INPUT_CONFIGURED,
+    COMPOSITOR_MASK_CONFIGURED,
+    COMPOSITOR_OUTPUT_CONFIGURED,
+    COMPOSITOR_ROUTING_CONFIGURED,
+    COMPOSITOR_TRANSFORM_CONFIGURED,
+    CompositorDomainEvent,
+)
 from modules.compositor.src.taxonomy_compositor_vo import (
     CompositorColorRequestVO,
     CompositorFxRequestVO,
@@ -101,6 +113,36 @@ async def test_fr001_input_create_configure_and_inspect() -> None:
     )
     assert res.changed is True
     assert len(bus.events) == 1
+    ev = bus.events[0]
+    assert isinstance(ev, CompositorDomainEvent)
+    assert ev.event_name == COMPOSITOR_INPUT_CONFIGURED
+    assert ev.subsystem == "input"
+    assert ev.changed is True
+    assert ev.node_name == "InputRGB"
+    assert ev.message == "ok"
+
+    meta_gateway = FakeGateway(
+        {
+            "use_nodes": True,
+            "nodes": [
+                {
+                    "name": "Img1",
+                    "node_type": "CompositorNodeImage",
+                    "inputs": [],
+                    "outputs": ["Image"],
+                    "metadata": {"size": [1920, 1080], "colorspace": "sRGB"},
+                }
+            ],
+            "links": [],
+        }
+    )
+    meta_agg = create_compositor_feature(meta_gateway)
+    meta_res = await meta_agg.execute(
+        CompositorInputRequestVO(operation="inspect_metadata", node_name="Img1", limit=10)
+    )
+    assert meta_res.use_nodes is True
+    assert meta_res.nodes[0].metadata == {"size": [1920, 1080], "colorspace": "sRGB"}
+    assert "colorspace_settings" in meta_gateway.codes[0]
 
     with pytest.raises(ValueError, match="Unsupported compositor input node type"):
         await agg.create_input_node(CompositorInputRequestVO(node_type="CompositorNodeBlur"))
@@ -222,6 +264,20 @@ async def test_fr005_mask_data_and_matte_nodes() -> None:
 
     with pytest.raises(ValueError, match="normalized"):
         await agg.create_mask_data(CompositorMaskRequestVO(mask_name="BadMask", points=((1.5, 0.5),)))
+
+    matte_res = await agg.execute(
+        CompositorMaskRequestVO(
+            operation="create_matte_node",
+            node_type="CompositorNodeKeying",
+            node_name="Key1",
+            mask_name="MaskA",
+            key_color=(0.0, 1.0, 0.0, 1.0),
+            threshold=0.2,
+        )
+    )
+    assert matte_res.changed is True
+    assert "bpy.data.masks.get" in gateway.codes[-1]
+    assert "Key Color" in gateway.codes[-1]
 
 
 @pytest.mark.asyncio
@@ -420,3 +476,139 @@ def test_result_parser_handles_bool_nan_and_nested_results() -> None:
 
     with pytest.raises(RuntimeError, match="non-object compositor result"):
         parse_compositor_gateway_result("{bad json")
+
+    fallback = parse_compositor_gateway_result({"result": "not-json"})
+    assert fallback == {"result": "not-json"}
+
+    from_data_map = parse_compositor_gateway_result(SimpleNamespace(data={"changed": True, "node_name": "D1"}))
+    assert from_data_map == {"changed": True, "node_name": "D1"}
+
+    from_data_json = parse_compositor_gateway_result(SimpleNamespace(data='{"changed": false, "item_count": 7}'))
+    assert from_data_json == {"changed": False, "item_count": 7}
+
+    with pytest.raises(RuntimeError, match="non-object compositor result"):
+        parse_compositor_gateway_result(SimpleNamespace(data="{bad json"))
+
+
+@pytest.mark.asyncio
+async def test_boundary_and_validation_guards_across_subsystems() -> None:
+    gateway = FakeGateway({"changed": True, "node_name": "N1", "use_nodes": True, "message": "ok"})
+    agg = create_compositor_feature(gateway)
+
+    # Input guards
+    with pytest.raises(ValueError, match="4 RGBA elements"):
+        await agg.create_input_node(CompositorInputRequestVO(node_type="CompositorNodeRGB", color=(1.0, 0.0, 0.0)))
+    with pytest.raises(ValueError, match="frame_start"):
+        await agg.create_input_node(
+            CompositorInputRequestVO(node_type="CompositorNodeImage", frame_start=10, frame_end=5)
+        )
+    with pytest.raises(ValueError, match="limit must be between"):
+        await agg.inspect_input_metadata(CompositorInputRequestVO(limit=0))
+
+    # Output guards
+    with pytest.raises(ValueError, match="Unsupported compositor color mode"):
+        await agg.configure_output_file(CompositorOutputRequestVO(color_mode="CMYK"))
+
+    # Color guards
+    with pytest.raises(ValueError, match="exposure must be between"):
+        await agg.create_color_node(CompositorColorRequestVO(node_type="CompositorNodeExposure", exposure=33.0))
+    with pytest.raises(ValueError, match="gamma must be between"):
+        await agg.create_color_node(CompositorColorRequestVO(node_type="CompositorNodeGamma", gamma=0.0))
+    with pytest.raises(ValueError, match="3 RGB elements"):
+        await agg.create_color_node(CompositorColorRequestVO(node_type="CompositorNodeColorBalance", lift=(1.0, 1.0)))
+    with pytest.raises(ValueError, match="Unsupported color_mode"):
+        await agg.create_color_node(CompositorColorRequestVO(node_type="CompositorNodeCombineColor", color_mode="YUV"))
+    with pytest.raises(ValueError, match="Unsupported premul_mode"):
+        await agg.create_color_node(CompositorColorRequestVO(node_type="CompositorNodePremulKey", premul_mode="BOGUS"))
+
+    # FX guards
+    with pytest.raises(ValueError, match="iterations must be between"):
+        await agg.create_fx_node(CompositorFxRequestVO(node_type="CompositorNodeBlur", iterations=129))
+    with pytest.raises(ValueError, match="Unsupported blur filter_type"):
+        await agg.create_fx_node(CompositorFxRequestVO(node_type="CompositorNodeBlur", filter_type="BOGUS"))
+    with pytest.raises(ValueError, match="Unsupported glare_type"):
+        await agg.create_fx_node(CompositorFxRequestVO(node_type="CompositorNodeGlare", glare_type="BOGUS"))
+    with pytest.raises(ValueError, match="Unsupported glare quality"):
+        await agg.create_fx_node(CompositorFxRequestVO(node_type="CompositorNodeGlare", quality="ULTRA"))
+
+    # Mask guards
+    with pytest.raises(ValueError, match="Mask spline points must contain between"):
+        await agg.create_mask_data(CompositorMaskRequestVO(points=()))
+    with pytest.raises(ValueError, match="IDMask index must be non-negative"):
+        await agg.create_matte_node(CompositorMaskRequestVO(node_type="CompositorNodeIDMask", index=-1))
+    with pytest.raises(ValueError, match="4 RGBA elements"):
+        await agg.create_matte_node(
+            CompositorMaskRequestVO(node_type="CompositorNodeKeying", key_color=(0.0, 1.0, 0.0))
+        )
+
+    # Transform guards
+    with pytest.raises(ValueError, match="scale_y must be non-zero"):
+        await agg.create_transform_node(CompositorTransformRequestVO(node_type="CompositorNodeScale", scale_y=0.0))
+    with pytest.raises(ValueError, match="min_y < max_y"):
+        await agg.create_transform_node(
+            CompositorTransformRequestVO(node_type="CompositorNodeCrop", min_y=50, max_y=10)
+        )
+    with pytest.raises(ValueError, match="Unsupported filter_type"):
+        await agg.create_transform_node(
+            CompositorTransformRequestVO(node_type="CompositorNodeTransform", filter_type="LANCZOS")
+        )
+    with pytest.raises(ValueError, match="Unsupported data_type"):
+        await agg.create_transform_node(
+            CompositorTransformRequestVO(node_type="CompositorNodeRelativeToPixel", data_type="INT")
+        )
+    with pytest.raises(ValueError, match="Unsupported reference_dimension"):
+        await agg.create_transform_node(
+            CompositorTransformRequestVO(node_type="CompositorNodeRelativeToPixel", reference_dimension="Z")
+        )
+
+    # Graph guards
+    with pytest.raises(ValueError, match="limit must be between"):
+        await agg.inspect_nodes(1001)
+    with pytest.raises(ValueError, match="from_node, from_socket, to_node, and to_socket are required"):
+        await agg.set_link("", "Image", "Composite", "Image")
+    with pytest.raises(ValueError, match="node_tree_name is required"):
+        await agg.instantiate_node_group(CompositorGraphRequestVO(operation="instantiate_group"))
+    with pytest.raises(ValueError, match="Unsupported compositor effect operation"):
+        await agg.manage_compositor_effect(
+            CompositorGraphRequestVO(operation="manage_effect", effect_operation="bogus")
+        )
+
+    # Routing guards
+    with pytest.raises(ValueError, match="Unsupported split axis"):
+        await agg.create_routing_node(CompositorRoutingRequestVO(node_type="CompositorNodeSplit", axis="Z"))
+    with pytest.raises(ValueError, match="3 elements"):
+        await agg.create_routing_node(CompositorRoutingRequestVO(node_type="CompositorNodeNormal", normal=(1.0, 2.0)))
+
+    assert gateway.codes == []
+
+
+@pytest.mark.asyncio
+async def test_all_subsystems_emit_typed_domain_events_and_configure_graph() -> None:
+    bus = FakeEventBus()
+    gateway = FakeGateway({"changed": True, "node_name": "N1", "use_nodes": True, "message": "ok"})
+    agg = create_compositor_feature(gateway, event_emitter=bus)
+
+    cfg_res = await agg.configure(True)
+    assert cfg_res.changed is True
+    await agg.configure_viewer(CompositorOutputRequestVO(node_name="V1"))
+    await agg.create_color_node(CompositorColorRequestVO(node_type="CompositorNodeExposure", node_name="C1"))
+    await agg.create_fx_node(CompositorFxRequestVO(node_type="CompositorNodeBlur", node_name="F1"))
+    await agg.create_matte_node(CompositorMaskRequestVO(node_type="CompositorNodeBoxMask", node_name="M1"))
+    await agg.create_transform_node(CompositorTransformRequestVO(node_type="CompositorNodeScale", node_name="T1"))
+    await agg.create_routing_node(CompositorRoutingRequestVO(node_type="CompositorNodeSplit", node_name="R1"))
+
+    expected = [
+        (COMPOSITOR_GRAPH_MUTATED, "graph"),
+        (COMPOSITOR_OUTPUT_CONFIGURED, "output"),
+        (COMPOSITOR_COLOR_CONFIGURED, "color"),
+        (COMPOSITOR_FX_CONFIGURED, "fx"),
+        (COMPOSITOR_MASK_CONFIGURED, "mask"),
+        (COMPOSITOR_TRANSFORM_CONFIGURED, "transform"),
+        (COMPOSITOR_ROUTING_CONFIGURED, "routing"),
+    ]
+    assert len(bus.events) == len(expected)
+    for ev, (exp_name, exp_sub) in zip(bus.events, expected, strict=True):
+        assert isinstance(ev, CompositorDomainEvent)
+        assert ev.event_name == exp_name
+        assert ev.subsystem == exp_sub
+        assert ev.changed is True
