@@ -37,9 +37,18 @@ async def execute_layout_code(code_executor: object, code: object, operation_lab
 
 
 async def emit_layout_event(event_emitter: object | None, event: object) -> None:
-    """Emit a layout domain event if an event emitter is configured."""
+    """Emit a layout domain event if an event emitter is configured.
+
+    G-5: restores the pre-extraction failure isolation — a raising (or absent)
+    emitter is logged and swallowed so a buggy subscriber cannot fail the
+    layout operation that owns the event.
+    """
     if event_emitter is None:
         return
     emit_fn = getattr(event_emitter, "emit", None)
-    if callable(emit_fn):
+    if not callable(emit_fn):
+        return
+    try:
         await _call_maybe_coro(emit_fn, event)
+    except Exception as exc:
+        logger.warning("layout event emission failed: %s", exc)

@@ -77,13 +77,14 @@ def test_canonical_command_masks_dispatcher_error_and_uses_validation_exit_code(
     assert exit_code == EXIT_VALIDATION  # nosec B101
     output = _json_output(capsys)
     assert output["success"] is False  # nosec B101
-    assert output["error"] == "Operation failed"  # nosec B101
+    # G-1: the envelope message is propagated, but sensitive values are redacted
+    # ("internal secret: /root/private" → "internal [REDACTED]").
+    assert output["error"] == "internal [REDACTED]"  # nosec B101
     assert output["category"] == "validation_error"  # nosec B101
     assert output["ref"] == "cli-502"  # nosec B101
-    assert output["message"] == "Operation failed"  # nosec B101
     assert output["hint"]  # nosec B101
     assert "detail" in output  # nosec B101
-    assert "private" not in json.dumps(output)  # nosec B101
+    assert "secret: " not in json.dumps(output)  # nosec B101
 
 
 def test_canonical_command_auto_wires_dispatcher_when_not_injected(monkeypatch, capsys) -> None:

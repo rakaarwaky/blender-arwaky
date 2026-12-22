@@ -253,3 +253,24 @@ LAYOUT_REQUEST_BUILDERS = {
     "frame_viewport": build_frame_viewport_request,
     "set_viewport_view": build_set_viewport_view_request,
 }
+
+# G-2: single source of truth mapping layout action names to ILayoutAggregate
+# method names, shared by the CLI router and the MCP routing adapter so that
+# new surfaces (or a third one) never re-declare the 15-entry dispatch table.
+LAYOUT_METHOD_NAMES: dict[str, str] = {
+    "get_scene_info": "get_scene_info",
+    "get_object_info": "get_object_info",
+    "create_collection": "create_collection",
+    "link_to_collection": "link_to_collection",
+    "set_parent": "set_parent",
+    "set_collection_visibility": "set_collection_visibility",
+    "place_asset": "place_asset",
+    "delete_object": "delete_object",
+    "cleanup_scene": "cleanup_scene",
+    "set_workspace": "set_workspace",
+    "set_area_space": "set_area_space",
+    "split_area": "split_area",
+    "set_viewport_shading": "set_viewport_shading",
+    "frame_viewport": "frame_viewport",
+    "set_viewport_view": "set_viewport_view",
+}

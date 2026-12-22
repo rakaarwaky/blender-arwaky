@@ -28,7 +28,7 @@ from modules.launcher.src.taxonomy_launcher_vo import (
     LaunchRequestVO,
     ProbeDepth,
 )
-from modules.layout.src.utility_layout_param_builder import LAYOUT_REQUEST_BUILDERS
+from modules.layout.src.utility_layout_param_builder import LAYOUT_METHOD_NAMES, LAYOUT_REQUEST_BUILDERS
 from modules.plugin.src.taxonomy_plugin_vo import (
     PluginActionName,
     PluginCachePath,
@@ -481,24 +481,8 @@ class CliActionRouter:
         if builder is None:
             raise ValueError(f"Unknown layout action: {action_name}")
         request = builder(params)
-        dispatch = {
-            "get_scene_info": self._layout.get_scene_info,
-            "get_object_info": self._layout.get_object_info,
-            "create_collection": self._layout.create_collection,
-            "link_to_collection": self._layout.link_to_collection,
-            "set_parent": self._layout.set_parent,
-            "set_collection_visibility": self._layout.set_collection_visibility,
-            "place_asset": self._layout.place_asset,
-            "delete_object": self._layout.delete_object,
-            "cleanup_scene": self._layout.cleanup_scene,
-            "set_workspace": self._layout.set_workspace,
-            "set_area_space": self._layout.set_area_space,
-            "split_area": self._layout.split_area,
-            "set_viewport_shading": self._layout.set_viewport_shading,
-            "frame_viewport": self._layout.frame_viewport,
-            "set_viewport_view": self._layout.set_viewport_view,
-        }
-        result = asyncio.run(dispatch[action_name](request))
+        # G-2: dispatch table shared with the MCP surface via LAYOUT_METHOD_NAMES.
+        result = asyncio.run(getattr(self._layout, LAYOUT_METHOD_NAMES[action_name])(request))
         if is_dataclass(result):
             return asdict(result)
         return result if isinstance(result, dict) else {"result": result}

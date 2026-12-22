@@ -21,7 +21,7 @@ from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTIO
 from modules.dispatcher.src.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
 from modules.gateway.src.capabilities_socket_code_executor import SocketCodeExecutor
 from modules.job.src.root_job_container import create_job_feature
-from modules.layout.src import LAYOUT_REQUEST_BUILDERS, ILayoutAggregate, create_layout_feature
+from modules.layout.src import LAYOUT_METHOD_NAMES, LAYOUT_REQUEST_BUILDERS, ILayoutAggregate, create_layout_feature
 from modules.mcp.src.utility_response_formatter import (
     envelope_with_tracking,
     truncate_oversized,
@@ -204,24 +204,8 @@ class _McpRoutingAdapter:
             raise RuntimeError("Layout aggregate not configured")
         builder = LAYOUT_REQUEST_BUILDERS[action]
         request = builder(params)
-        dispatch = {
-            "get_scene_info": self._layout.get_scene_info,
-            "get_object_info": self._layout.get_object_info,
-            "create_collection": self._layout.create_collection,
-            "link_to_collection": self._layout.link_to_collection,
-            "set_parent": self._layout.set_parent,
-            "set_collection_visibility": self._layout.set_collection_visibility,
-            "place_asset": self._layout.place_asset,
-            "delete_object": self._layout.delete_object,
-            "cleanup_scene": self._layout.cleanup_scene,
-            "set_workspace": self._layout.set_workspace,
-            "set_area_space": self._layout.set_area_space,
-            "split_area": self._layout.split_area,
-            "set_viewport_shading": self._layout.set_viewport_shading,
-            "frame_viewport": self._layout.frame_viewport,
-            "set_viewport_view": self._layout.set_viewport_view,
-        }
-        result = await dispatch[action](request)
+        # G-2: dispatch table shared with the CLI surface via LAYOUT_METHOD_NAMES.
+        result = await getattr(self._layout, LAYOUT_METHOD_NAMES[action])(request)
         if is_dataclass(result):
             return asdict(result)
         return result if isinstance(result, dict) else {"result": result}

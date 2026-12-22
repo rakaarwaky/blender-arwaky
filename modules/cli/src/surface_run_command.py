@@ -9,6 +9,7 @@ from typing import Any
 from modules.cli.src.surface_cli_store import Registry
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
 from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
+from modules.security.src.utility_security_redactor import redact_sensitive
 
 
 def _flatten_schemas() -> dict[str, dict[str, object]]:
@@ -64,7 +65,11 @@ def handle(
             category = str(getattr(raw_category, "value", raw_category))
             if category.startswith("DispatchErrorCategory."):
                 category = category.rsplit(".", 1)[-1].lower()
-            return _mask_error(category, "cli-502")
+            # Propagate the envelope message with secret patterns redacted so that
+            # e.g. "get_object_info requires --object-name" surfaces in CLI output,
+            # while sensitive values (passwords/tokens/keys) stay masked.
+            detail = str(redact_sensitive(envelope.message))
+            return _mask_error(category, "cli-502", detail or "Operation failed")
         except ValueError as exc:
             return _mask_error("validation_error", "cli-400", str(exc) or "Validation failed")
         except RuntimeError as exc:
