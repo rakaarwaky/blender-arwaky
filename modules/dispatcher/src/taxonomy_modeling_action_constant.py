@@ -15,7 +15,6 @@ MODELING_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
                 "type": "array[number]",
                 "required": True,
                 "description": "Translation [x, y, z] in Blender units",
-                "default": [0, 0, 0],
             },
         },
     },
