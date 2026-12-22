@@ -6,14 +6,13 @@ Provides a single DI entry point so surface handlers do not import feature roots
 
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import json
 import logging
+from dataclasses import asdict, is_dataclass
 from typing import Any
 
 from modules.asset.src.root_asset_container import create_asset_container
-from modules.cli.src.surface_cli_action_router import CliActionRouter
 from modules.config.src.root_config_container import ConfigContainer
 from modules.dispatcher.src.root_dispatcher_container import create_dispatcher_feature
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
@@ -22,7 +21,7 @@ from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTIO
 from modules.dispatcher.src.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
 from modules.gateway.src.capabilities_socket_code_executor import SocketCodeExecutor
 from modules.job.src.root_job_container import create_job_feature
-from modules.layout.src import ILayoutAggregate, create_layout_feature
+from modules.layout.src import LAYOUT_REQUEST_BUILDERS, ILayoutAggregate, create_layout_feature
 from modules.mcp.src.utility_response_formatter import (
     envelope_with_tracking,
     truncate_oversized,
@@ -132,7 +131,6 @@ class _McpRoutingAdapter:
         self._config = config
         self._diagnostics = diagnostics
         self._layout = layout
-        self._layout_router = CliActionRouter(object(), layout=layout) if layout is not None else None
 
     async def route_tool_call(
         self,
@@ -149,7 +147,7 @@ class _McpRoutingAdapter:
                     action_name=action,
                     parameters=params,
                 )
-                if self._layout_router is not None and action in CliActionRouter._LAYOUT_ACTIONS:
+                if self._layout is not None and action in LAYOUT_REQUEST_BUILDERS:
                     try:
                         validated = self._dispatcher.validate_request(request)
                         result = await self._route_layout_action(action, params)
@@ -202,10 +200,31 @@ class _McpRoutingAdapter:
         raise ValueError(f"Unknown tool: '{tool_name}' — check tool catalog registration")
 
     async def _route_layout_action(self, action: str, params: dict[str, Any]) -> dict[str, Any]:
-        if self._layout_router is None:
+        if self._layout is None:
             raise RuntimeError("Layout aggregate not configured")
-        result = await asyncio.to_thread(self._layout_router.execute_action, action, params)
-        return dict(result)
+        builder = LAYOUT_REQUEST_BUILDERS[action]
+        request = builder(params)
+        dispatch = {
+            "get_scene_info": self._layout.get_scene_info,
+            "get_object_info": self._layout.get_object_info,
+            "create_collection": self._layout.create_collection,
+            "link_to_collection": self._layout.link_to_collection,
+            "set_parent": self._layout.set_parent,
+            "set_collection_visibility": self._layout.set_collection_visibility,
+            "place_asset": self._layout.place_asset,
+            "delete_object": self._layout.delete_object,
+            "cleanup_scene": self._layout.cleanup_scene,
+            "set_workspace": self._layout.set_workspace,
+            "set_area_space": self._layout.set_area_space,
+            "split_area": self._layout.split_area,
+            "set_viewport_shading": self._layout.set_viewport_shading,
+            "frame_viewport": self._layout.frame_viewport,
+            "set_viewport_view": self._layout.set_viewport_view,
+        }
+        result = await dispatch[action](request)
+        if is_dataclass(result):
+            return asdict(result)
+        return result if isinstance(result, dict) else {"result": result}
 
     async def validate_tool_input(
         self,
