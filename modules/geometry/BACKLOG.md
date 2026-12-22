@@ -11,80 +11,80 @@ Progress tracking for the geometry module. Entries mirror the fifteen domain-ali
 | Aspect | Detail |
 | --- | --- |
 | State | In Progress |
-| Done | None |
-| In Progress | Tree inspection (`inspect_group`), creation (`create_group`), socket linking (`set_link`), and modifier binding (`bind_modifier`) exist in `GeometryNodesExecutor`; baking and node-group instantiation pending `IGeometryGraphProtocol` |
-| Risk | `GeometryNodesOrchestrator` currently injects single `IWaveFeatureProtocol` until subsystem protocols are split |
-| Updated | 2026-12-20 |
+| Done | Tree inspection (`inspect_group`), creation (`create_group`), socket linking (`set_link`), modifier binding (`bind_modifier`), modifier baking (`bake_modifier`), and node-group instantiation (`instantiate_node_group`) wired via `IGeometryGraphProtocol` and `GeometryGraphExecutor` |
+| In Progress | Live Blender MCP end-to-end verification |
+| Risk | None — Part A graph contract is wired |
+| Updated | 2026-12-21 |
 
 ### FR-Geometry-002: Mesh
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
-| In Progress | None |
-| Risk | No mesh primitive or topological operation nodes are implemented yet; requires `IGeometryMeshProtocol` |
-| Updated | 2026-12-20 |
+| State | In Progress |
+| Done | `IGeometryMeshProtocol` and `GeometryMeshExecutor` wired for mesh primitives and topology configuration |
+| In Progress | Live Blender MCP end-to-end verification |
+| Risk | None — Part A mesh contract is wired |
+| Updated | 2026-12-21 |
 
 ### FR-Geometry-003: Mesh Conversion
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
-| In Progress | None |
-| Risk | No mesh-to-curve/points/volume/SDF conversion nodes are implemented yet; requires `IGeometryMeshConversionProtocol` |
-| Updated | 2026-12-20 |
+| State | In Progress |
+| Done | `IGeometryMeshConversionProtocol` and `GeometryMeshConversionExecutor` wired for mesh-to-curve/points/volume/SDF conversions |
+| In Progress | Live Blender MCP end-to-end verification |
+| Risk | None — Part A mesh conversion contract is wired |
+| Updated | 2026-12-21 |
 
 ### FR-Geometry-004: Curve
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
-| In Progress | None |
-| Risk | No curve primitive or spline editing nodes are implemented yet; requires `IGeometryCurveProtocol` |
-| Updated | 2026-12-20 |
+| State | In Progress |
+| Done | `IGeometryCurveProtocol` and `GeometryCurveExecutor` wired for curve primitives and spline editing |
+| In Progress | Live Blender MCP end-to-end verification |
+| Risk | None — Part A curve contract is wired |
+| Updated | 2026-12-21 |
 
 ### FR-Geometry-005: Curve Conversion
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
-| In Progress | None |
-| Risk | No curve-to-mesh/points/grease-pencil conversion nodes are implemented yet; requires `IGeometryCurveConversionProtocol` |
-| Updated | 2026-12-20 |
+| State | In Progress |
+| Done | `IGeometryCurveConversionProtocol` and `GeometryCurveConversionExecutor` wired for curve-to-mesh/points/grease-pencil conversions |
+| In Progress | Live Blender MCP end-to-end verification |
+| Risk | None — Part A curve conversion contract is wired |
+| Updated | 2026-12-21 |
 
 ### FR-Geometry-006: Points
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
-| In Progress | None |
-| Risk | No point distribution or instancing nodes are implemented yet; requires `IGeometryPointsProtocol` |
-| Updated | 2026-12-20 |
+| State | In Progress |
+| Done | `IGeometryPointsProtocol` and `GeometryPointsExecutor` wired for point creation, configuration, and distribution |
+| In Progress | Live Blender MCP end-to-end verification |
+| Risk | None — Part A points contract is wired |
+| Updated | 2026-12-21 |
 
 ### FR-Geometry-007: Instance
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
-| In Progress | None |
-| Risk | No instance transform, rotation, scale, or clustering nodes are implemented yet; requires `IGeometryInstanceProtocol` |
-| Updated | 2026-12-20 |
+| State | In Progress |
+| Done | `IGeometryInstanceProtocol` and `GeometryInstanceExecutor` wired for instance transform, rotation, scale, and clustering |
+| In Progress | Live Blender MCP end-to-end verification |
+| Risk | None — Part A instance contract is wired |
+| Updated | 2026-12-21 |
 
 ### FR-Geometry-008: Field
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
-| In Progress | None |
-| Risk | No field access or named attribute nodes are implemented yet; requires `IGeometryFieldProtocol` |
-| Updated | 2026-12-20 |
+| State | In Progress |
+| Done | `IGeometryFieldProtocol` and `GeometryFieldExecutor` wired for field nodes and attribute metadata queries |
+| In Progress | Live Blender MCP end-to-end verification |
+| Risk | None — Part A field contract is wired |
+| Updated | 2026-12-21 |
 
 ### FR-Geometry-009: Transform
 
