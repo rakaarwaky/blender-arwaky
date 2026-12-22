@@ -56,6 +56,31 @@ MAX_FCURVE_FACTOR: Final[float] = 1.0
 MIN_FCURVE_ITERATIONS: Final[int] = 1
 MAX_FCURVE_ITERATIONS: Final[int] = 100
 
+# Part B (FR-Animation-009..012): Driver defaults.
+DEFAULT_DRIVER_FACTOR: Final[float] = 1.0
+MIN_DRIVER_FACTOR: Final[float] = 0.0
+MAX_DRIVER_FACTOR: Final[float] = 10.0
+DEFAULT_DRIVER_DATA_TYPE: Final[str] = "AUTO"
+DEFAULT_DRIVER_EXPRESSION: Final[str] = ""
+DEFAULT_DRIVER_TARGET_OBJECT: Final[str] = ""
+DEFAULT_DRIVER_TARGET_BONE: Final[str] = ""
+DEFAULT_DRIVER_TARGET_PROPERTY: Final[str] = ""
+DEFAULT_DRIVER_TARGET_SUB_PROP: Final[str] = ""
+DEFAULT_DRIVER_TARGET_INDEX: Final[int] = 0
+
+# Part B (FR-Animation-010): Keying set defaults.
+DEFAULT_KEYING_SET_NAME: Final[str] = "KeyingSet"
+MIN_KEYING_SET_PATH: Final[int] = 0
+MAX_KEYING_SET_PATH: Final[int] = 10000
+
+# Part B (FR-Animation-011): Action layer defaults.
+DEFAULT_ACTION_LAYER_NAME: Final[str] = "Layer.001"
+DEFAULT_ACTION_SLOT_ID: Final[str] = "SLOT.001"
+
+# Part B (FR-Animation-012): F-curve editing defaults.
+DEFAULT_FCURVE_FACTOR: Final[float] = 0.5
+DEFAULT_FCURVE_ITERATIONS: Final[int] = 1
+
 VECTOR_KEYFRAME_PATHS: Final[frozenset[str]] = frozenset({"rotation_quaternion", "scale", "location", "visibility"})
 NLA_STRIP_SETTABLE_FIELDS: Final[str] = (
     "frame_start, scale, repeat, blend_in, blend_out, influence, blend_type, extrapolation, reverse"

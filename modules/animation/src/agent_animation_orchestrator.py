@@ -422,7 +422,7 @@ class AnimationOrchestrator(IAnimationAggregate):
 
     async def _dispatch_driver(self, request: AnimationDriverRequestVO) -> AnimationOperationResult:
         if self._driver is None:
-            raise ValueError("Driver capability is not wired (Part B pending PR 10)")
+            raise ValueError("Driver capability is not wired into the animation orchestrator")
         if request.operation == "copy":
             return await self._driver.copy_driver(request.object_name, request.source_data_path, request.data_path)
         if request.operation == "remove":
@@ -437,7 +437,7 @@ class AnimationOrchestrator(IAnimationAggregate):
 
     async def _dispatch_keying_set(self, request: AnimationKeyingSetRequestVO) -> AnimationOperationResult:
         if self._keying_set is None:
-            raise ValueError("Keying set capability is not wired (Part B pending PR 10)")
+            raise ValueError("Keying set capability is not wired into the animation orchestrator")
         if request.operation == "add_path":
             return await self._keying_set.add_keying_set_path(
                 request.armature_name, request.keying_set_name, request.path
@@ -452,7 +452,7 @@ class AnimationOrchestrator(IAnimationAggregate):
 
     async def _dispatch_action_layer(self, request: AnimationActionLayerRequestVO) -> AnimationOperationResult:
         if self._action_layer is None:
-            raise ValueError("Action layer capability is not wired (Part B pending PR 10)")
+            raise ValueError("Action layer capability is not wired into the animation orchestrator")
         if request.operation == "stash":
             return await self._action_layer.stash_action(request.action_name, request.new_action_name)
         if request.operation == "create_slot":
@@ -465,7 +465,7 @@ class AnimationOrchestrator(IAnimationAggregate):
 
     async def _dispatch_fcurve_edit(self, request: AnimationFCurveEditRequestVO) -> AnimationOperationResult:
         if self._fcurve_edit is None:
-            raise ValueError("F-curve edit capability is not wired (Part B pending PR 10)")
+            raise ValueError("F-curve edit capability is not wired into the animation orchestrator")
         curves = list(request.curve_names)
         if request.operation == "decimate":
             return await self._fcurve_edit.decimate_curves(request.action_name, curves, request.factor)

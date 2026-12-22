@@ -19,6 +19,7 @@ from modules.animation.src.taxonomy_animation_vo import (
     AnimationFCurveEditRequestVO,
     AnimationKeyframeRequestVO,
     AnimationKeyingSetRequestVO,
+    AnimationMutationVO,
     AnimationStateRequestVO,
     AnimationTimelineRequestVO,
     NlaValidationRequestVO,
@@ -152,16 +153,28 @@ async def test_orchestrator_execute_dispatches_core_requests() -> None:
 
 
 @pytest.mark.asyncio
-async def test_orchestrator_execute_unwired_part_b_raises_value_error() -> None:
-    feature = create_animation_feature(_FakeGateway({}))
-    with pytest.raises(ValueError, match="Driver capability is not wired"):
-        await feature.execute(AnimationDriverRequestVO(object_name="Cube", data_path="location"))
-    with pytest.raises(ValueError, match="Keying set capability is not wired"):
-        await feature.execute(AnimationKeyingSetRequestVO(armature_name="Rig", keying_set_name="KS"))
-    with pytest.raises(ValueError, match="Action layer capability is not wired"):
-        await feature.execute(AnimationActionLayerRequestVO(action_name="Act", layer_name="L1"))
-    with pytest.raises(ValueError, match="F-curve edit capability is not wired"):
-        await feature.execute(AnimationFCurveEditRequestVO(action_name="Act"))
+async def test_orchestrator_execute_wired_part_b_dispatches() -> None:
+    gateway = _FakeGateway({"object_name": "Cube", "data_path": "location", "changed": True})
+    feature = create_animation_feature(gateway)
+
+    result = await feature.execute(AnimationDriverRequestVO(object_name="Cube", data_path="location"))
+    assert isinstance(result, AnimationMutationVO)
+    assert result.object_name == "Cube"
+
+    gateway.result = {"object_name": "Rig", "data_path": "keying_sets", "changed": True}
+    result = await feature.execute(AnimationKeyingSetRequestVO(armature_name="Rig", keying_set_name="KS"))
+    assert isinstance(result, AnimationMutationVO)
+    assert result.object_name == "Rig"
+
+    gateway.result = {"object_name": "Act", "data_path": "layers", "changed": True}
+    result = await feature.execute(AnimationActionLayerRequestVO(action_name="Act", layer_name="L1"))
+    assert isinstance(result, AnimationMutationVO)
+    assert result.object_name == "Act"
+
+    gateway.result = {"object_name": "Act", "data_path": "fcurves", "changed": True}
+    result = await feature.execute(AnimationFCurveEditRequestVO(action_name="Act"))
+    assert isinstance(result, AnimationMutationVO)
+    assert result.object_name == "Act"
 
 
 def test_list_actions_builder_includes_nla_strip_actions_and_bake_restores_mode() -> None:

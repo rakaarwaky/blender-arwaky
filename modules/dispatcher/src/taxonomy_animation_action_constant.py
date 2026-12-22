@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-ANIMATION_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
+ANIMATION_ACTION_SCHEMAS: dict[str, dict[str, object]] = {
     "get_animation_state": {
         "description": "Inspect an object's bounded animation action, frame range, and F-curves",
         "parameters": {
@@ -199,6 +199,135 @@ ANIMATION_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
         "parameters": {
             "armature_name": {"type": "string", "required": True},
             "limit": {"type": "integer", "required": False, "default": 100},
+        },
+    },
+    # ─── Part B (FR-Animation-009) — Drivers & Expressions ───
+    "add_driver": {
+        "description": "Add a bounded expression-driven F-curve driver for one object data path",
+        "parameters": {
+            "object_name": {"type": "string", "required": True},
+            "data_path": {"type": "string", "required": True},
+            "driver_variable": {"type": "string", "required": False, "default": "var"},
+            "target_object": {"type": "string", "required": False},
+            "target_property": {"type": "string", "required": False},
+        },
+    },
+    "copy_driver": {
+        "description": "Copy an existing driver expression from one data path to another",
+        "parameters": {
+            "object_name": {"type": "string", "required": True},
+            "source_data_path": {"type": "string", "required": True},
+            "target_data_path": {"type": "string", "required": True},
+        },
+    },
+    "remove_driver": {
+        "description": "Remove an expression-driven driver from one object data path",
+        "parameters": {
+            "object_name": {"type": "string", "required": True},
+            "data_path": {"type": "string", "required": True},
+        },
+    },
+    # ─── Part B (FR-Animation-010) — Keying Sets ───
+    "create_keying_set": {
+        "description": "Create or reuse a named keying set on the active scene",
+        "parameters": {
+            "armature_name": {"type": "string", "required": True},
+            "keying_set_name": {"type": "string", "required": True},
+        },
+    },
+    "add_keying_set_path": {
+        "description": "Add one object data path to an existing keying set",
+        "parameters": {
+            "armature_name": {"type": "string", "required": True},
+            "keying_set_name": {"type": "string", "required": True},
+            "path": {"type": "string", "required": True},
+        },
+    },
+    "remove_keying_set": {
+        "description": "Remove a named keying set from the active scene",
+        "parameters": {
+            "armature_name": {"type": "string", "required": True},
+            "keying_set_name": {"type": "string", "required": True},
+        },
+    },
+    "export_keying_set": {
+        "description": "Export one keying set definition to a local JSON path",
+        "parameters": {
+            "armature_name": {"type": "string", "required": True},
+            "keying_set_name": {"type": "string", "required": True},
+            "export_path": {"type": "string", "required": True},
+        },
+    },
+    # ─── Part B (FR-Animation-011) — Action Layer & Slot ───
+    "create_action_layer": {
+        "description": "Create or reuse one named Action layer inside an Action",
+        "parameters": {
+            "action_name": {"type": "string", "required": True},
+            "layer_name": {"type": "string", "required": True},
+        },
+    },
+    "stash_action": {
+        "description": "Stash one Action's channels into a new stashed Action copy",
+        "parameters": {
+            "action_name": {"type": "string", "required": True},
+            "new_action_name": {"type": "string", "required": True},
+        },
+    },
+    "create_action_slot": {
+        "description": "Create or reuse one named channel slot inside an Action layer",
+        "parameters": {
+            "action_name": {"type": "string", "required": True},
+            "slot_id": {"type": "string", "required": True},
+        },
+    },
+    "move_slot_channels": {
+        "description": "Move all F-curves from one Action slot into another Action's slot",
+        "parameters": {
+            "action_name": {"type": "string", "required": True},
+            "slot_id": {"type": "string", "required": True},
+            "target_action_name": {"type": "string", "required": True},
+        },
+    },
+    # ─── Part B (FR-Animation-012) — Graph Editor & F-Curve Modifiers ───
+    "smooth_fcurves": {
+        "description": "Smooth F-curves with a bounded smoothing factor and iteration count",
+        "parameters": {
+            "action_name": {"type": "string", "required": True},
+            "curve_names": {"type": "array[string]", "required": False},
+            "factor": {"type": "number", "required": False, "default": 0.5},
+            "iterations": {"type": "integer", "required": False, "default": 1},
+        },
+    },
+    "decimate_fcurves": {
+        "description": "Decimate F-curves to reduce keyframe density",
+        "parameters": {
+            "action_name": {"type": "string", "required": True},
+            "curve_names": {"type": "array[string]", "required": False},
+            "factor": {"type": "number", "required": False, "default": 0.5},
+        },
+    },
+    "set_curve_easing": {
+        "description": "Set the easing mode on all keyframes of one or more F-curves",
+        "parameters": {
+            "action_name": {"type": "string", "required": True},
+            "curve_names": {"type": "array[string]", "required": False},
+            "easing_type": {"type": "string", "required": True},
+        },
+    },
+    "set_curve_interpolation": {
+        "description": "Set the interpolation mode on all keyframes of one or more F-curves",
+        "parameters": {
+            "action_name": {"type": "string", "required": True},
+            "curve_names": {"type": "array[string]", "required": False},
+            "interpolation_type": {"type": "string", "required": True},
+        },
+    },
+    "convert_samples": {
+        "description": "Convert F-curves between samples and keyframe representation",
+        "parameters": {
+            "action_name": {"type": "string", "required": True},
+            "curve_names": {"type": "array[string]", "required": False},
+            "to_samples": {"type": "boolean", "required": False, "default": True},
         },
     },
 }

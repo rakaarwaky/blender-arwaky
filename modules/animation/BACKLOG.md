@@ -90,41 +90,41 @@ Progress tracking for the animation module. Entries mirror the twelve domain-ali
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
-| In Progress | None |
+| State | Done |
+| Done | `AnimationDriverExecutor.add_driver`, `copy_driver`, and `remove_driver` execute bounded expression-driven F-curve operations through `IAnimationDriverProtocol` |
+| In Progress | N/A |
 | Risk | None |
-| Updated | 2026-12-21 |
+| Updated | 2026-12-23 |
 
 ### FR-Animation-010: Keying Set
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
-| In Progress | None |
+| State | Done |
+| Done | `AnimationKeyingSetExecutor.create_keying_set`, `add_keying_set_path`, `remove_keying_set`, and `export_keying_set` execute bounded keying-set operations through `IAnimationKeyingSetProtocol` |
+| In Progress | N/A |
 | Risk | None |
-| Updated | 2026-12-21 |
+| Updated | 2026-12-23 |
 
 ### FR-Animation-011: Action Layer & Slot
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
-| In Progress | None |
+| State | Done |
+| Done | `AnimationActionLayerExecutor.create_action_layer`, `stash_action`, `create_action_slot`, and `move_slot_channels` execute bounded Action layer/slot operations through `IAnimationActionLayerProtocol` |
+| In Progress | N/A |
 | Risk | None |
-| Updated | 2026-12-21 |
+| Updated | 2026-12-23 |
 
 ### FR-Animation-012: F-Curve Editing
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
-| In Progress | None |
+| State | Done |
+| Done | `AnimationFCurveExecutor.smooth_curves`, `decimate_curves`, `set_curve_easing`, `set_curve_interpolation`, and `convert_samples` execute bounded Graph Editor F-curve modifier operations through `IAnimationFCurveEditProtocol` |
+| In Progress | N/A |
 | Risk | None |
-| Updated | 2026-12-21 |
+| Updated | 2026-12-23 |
 
 ## Reference
 
