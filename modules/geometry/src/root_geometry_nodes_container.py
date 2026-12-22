@@ -17,6 +17,12 @@ from modules.geometry.src.capabilities_geometry_nodes_field_executor import (
 from modules.geometry.src.capabilities_geometry_nodes_graph_executor import (
     GeometryGraphExecutor,
 )
+from modules.geometry.src.capabilities_geometry_nodes_grease_pencil_executor import (
+    GeometryGreasePencilExecutor,
+)
+from modules.geometry.src.capabilities_geometry_nodes_import_executor import (
+    GeometryImportExecutor,
+)
 from modules.geometry.src.capabilities_geometry_nodes_instance_executor import (
     GeometryInstanceExecutor,
 )
@@ -28,6 +34,21 @@ from modules.geometry.src.capabilities_geometry_nodes_mesh_executor import (
 )
 from modules.geometry.src.capabilities_geometry_nodes_points_executor import (
     GeometryPointsExecutor,
+)
+from modules.geometry.src.capabilities_geometry_nodes_routing_executor import (
+    GeometryRoutingExecutor,
+)
+from modules.geometry.src.capabilities_geometry_nodes_scene_executor import (
+    GeometrySceneExecutor,
+)
+from modules.geometry.src.capabilities_geometry_nodes_transform_executor import (
+    GeometryTransformExecutor,
+)
+from modules.geometry.src.capabilities_geometry_nodes_uv_executor import (
+    GeometryUVExecutor,
+)
+from modules.geometry.src.capabilities_geometry_nodes_volume_executor import (
+    GeometryVolumeExecutor,
 )
 
 
@@ -44,6 +65,13 @@ class GeometryNodesContainer:
             points=GeometryPointsExecutor(code_executor),
             instance=GeometryInstanceExecutor(code_executor),
             field=GeometryFieldExecutor(code_executor),
+            transform=GeometryTransformExecutor(code_executor),
+            uv=GeometryUVExecutor(code_executor),
+            volume=GeometryVolumeExecutor(code_executor),
+            importer=GeometryImportExecutor(code_executor),
+            scene=GeometrySceneExecutor(code_executor),
+            grease_pencil=GeometryGreasePencilExecutor(code_executor),
+            routing=GeometryRoutingExecutor(code_executor),
         )
 
     @property

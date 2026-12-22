@@ -7,6 +7,7 @@ Taxonomy layer: pure constants only — no functions, loops, classes, or I/O.
 from __future__ import annotations
 
 from .taxonomy_animation_action_constant import ANIMATION_ACTION_SCHEMAS
+from .taxonomy_geometry_action_constant import GEOMETRY_NODES_ACTION_SCHEMAS
 from .taxonomy_plugin_action_constant import PLUGIN_ACTION_SCHEMAS
 
 DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
@@ -255,38 +256,7 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
             },
         },
     },
-    "geometry_nodes": {
-        "inspect_geometry_node_group": {
-            "description": "Inspect a Geometry Nodes group with bounded node, socket, and link metadata",
-            "parameters": {
-                "node_group_name": {"type": "string", "required": True},
-            },
-        },
-        "create_geometry_node_group": {
-            "description": "Create or reuse a Geometry Nodes group and optionally bind it to an object modifier",
-            "parameters": {
-                "node_group_name": {"type": "string", "required": True},
-                "object_name": {"type": "string", "required": False},
-            },
-        },
-        "set_geometry_node_link": {
-            "description": "Create a validated link between sockets in a Geometry Nodes group",
-            "parameters": {
-                "node_group_name": {"type": "string", "required": True},
-                "from_node": {"type": "string", "required": True},
-                "from_socket": {"type": "string", "required": True},
-                "to_node": {"type": "string", "required": True},
-                "to_socket": {"type": "string", "required": True},
-            },
-        },
-        "set_geometry_node_modifier": {
-            "description": "Bind an existing Geometry Nodes group to an object modifier",
-            "parameters": {
-                "object_name": {"type": "string", "required": True},
-                "node_group_name": {"type": "string", "required": True},
-            },
-        },
-    },
+    "geometry_nodes": GEOMETRY_NODES_ACTION_SCHEMAS,
     "animation": ANIMATION_ACTION_SCHEMAS,
     "mesh": {
         "get_mesh_statistics": {

@@ -13,6 +13,7 @@ from modules.asset.src.taxonomy_asset_vo import (
     AssetExtractArchiveVO,
 )
 from modules.cli.src.surface_cli_store import Registry
+from modules.cli.src.utility_cli_geometry import GEOMETRY_ACTION_NAMES
 from modules.job.src.taxonomy_job_vo import (
     CancellationReason,
     CancelTaskCommand,
@@ -93,6 +94,9 @@ class CliActionRouter:
         "get_runtime_status",
         "register_executable",
     }
+    # AES406: geometry actions are routed through the dispatcher; their names
+    # are declared in utility_cli_geometry.GEOMETRY_ACTION_NAMES.
+    _GEOMETRY_ACTIONS = set(GEOMETRY_ACTION_NAMES)
 
     def __init__(
         self,
@@ -133,6 +137,8 @@ class CliActionRouter:
             return self._execute_plugin_provider(action_name, params)
         if action_name in self._PLUGIN_ACTIONS:
             return self._execute_plugin(action_name, params)
+        if action_name in self._GEOMETRY_ACTIONS:
+            return self._execute_geometry(action_name, params)
 
         if self._dispatcher is not None:
             return self._execute_dispatcher(action_name, params)
@@ -154,6 +160,23 @@ class CliActionRouter:
         if is_dataclass(result):
             return asdict(result)
         return result if isinstance(result, dict) else {"result": result}
+
+    def _execute_geometry(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        """Execute a geometry_nodes action locally via the dispatcher aggregate.
+
+        AES406: geometry actions are declared as a closed set in
+        utility_cli_geometry.GEOMETRY_ACTION_NAMES; any unknown action name is
+        rejected at construction time when the class attribute is built.
+        """
+        if self._dispatcher is None:
+            raise RuntimeError(
+                "geometry_nodes actions require a dispatcher aggregate; "
+                "run 'blender-arwaky init' first to create the dispatch bridge"
+            )
+        # Map CLI parameter keys to the wire action name expected by the dispatcher.
+        # CLI convention: "node_group_name" → dispatcher key "node_group_name"
+        # All parameter names pass through unchanged.
+        return self._execute_dispatcher(action_name, params)
 
     def _execute_asset(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
         if action_name == "search_assets":

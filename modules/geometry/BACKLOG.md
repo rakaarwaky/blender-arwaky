@@ -90,71 +90,71 @@ Progress tracking for the geometry module. Entries mirror the fifteen domain-ali
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IGeometryTransformProtocol` and `GeometryTransformExecutor` wired for join, separate, set-position, and apply-transform operations |
 | In Progress | None |
-| Risk | No join, separate, proximity, raycast, or spatial transform nodes are implemented yet; requires `IGeometryTransformProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-23 |
 
 ### FR-Geometry-010: UV
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IGeometryUVProtocol` and `GeometryUVExecutor` wired for UV node creation, configuration, and material assignment |
 | In Progress | None |
-| Risk | No UV unwrap/pack or material assignment nodes are implemented yet; requires `IGeometryUVProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-23 |
 
 ### FR-Geometry-011: Volume
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IGeometryVolumeProtocol` and `GeometryVolumeExecutor` wired for volume node creation, configuration, and grid solving |
 | In Progress | None |
-| Risk | No volume or SDF grid nodes are implemented yet; requires `IGeometryVolumeProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-23 |
 
 ### FR-Geometry-012: Import
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IGeometryImportProtocol` and `GeometryImportExecutor` wired for external OBJ/STL/PLY/CSV/VDB import nodes |
 | In Progress | None |
-| Risk | No external OBJ/STL/PLY/CSV/VDB import nodes are implemented yet; requires `IGeometryImportProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-23 |
 
 ### FR-Geometry-013: Scene
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IGeometrySceneProtocol` and `GeometrySceneExecutor` wired for scene object, camera, collection, and viewport reference nodes |
 | In Progress | None |
-| Risk | No scene object, camera, collection, or viewport reference nodes are implemented yet; requires `IGeometrySceneProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-23 |
 
 ### FR-Geometry-014: Grease Pencil
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IGeometryGreasePencilProtocol` and `GeometryGreasePencilExecutor` wired for grease-pencil curve conversion and layer operations |
 | In Progress | None |
-| Risk | No grease-pencil layer or stroke nodes are implemented yet; requires `IGeometryGreasePencilProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-23 |
 
 ### FR-Geometry-015: Routing
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IGeometryRoutingProtocol` and `GeometryRoutingExecutor` wired for switch, list, bundle, and foreach control-flow nodes |
 | In Progress | None |
-| Risk | No switch, list, bundle, or foreach control-flow nodes are implemented yet; requires `IGeometryRoutingProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-23 |
 
 ## Reference
 

@@ -21,13 +21,20 @@ from .taxonomy_geometry_nodes_constant import (
     VALID_CURVE_NODE_TYPES,
     VALID_FIELD_NODE_TYPES,
     VALID_GRAPH_NODE_TYPES,
+    VALID_GREASE_PENCIL_NODE_TYPES,
+    VALID_IMPORT_NODE_TYPES,
     VALID_INSTANCE_NODE_TYPES,
     VALID_MESH_BOOLEAN_MODES,
     VALID_MESH_CONVERSION_NODE_TYPES,
     VALID_MESH_NODE_TYPES,
     VALID_POINTS_NODE_TYPES,
     VALID_ROTATION_AXES,
+    VALID_ROUTING_NODE_TYPES,
+    VALID_SCENE_NODE_TYPES,
     VALID_SPLINE_TYPES,
+    VALID_TRANSFORM_NODE_TYPES,
+    VALID_UV_NODE_TYPES,
+    VALID_VOLUME_NODE_TYPES,
     VALID_VOLUME_SAMPLING_MODES,
 )
 from .taxonomy_geometry_nodes_vo import (
@@ -35,10 +42,17 @@ from .taxonomy_geometry_nodes_vo import (
     GeometryCurveRequestVO,
     GeometryFieldRequestVO,
     GeometryGraphRequestVO,
+    GeometryGreasePencilRequestVO,
+    GeometryImportRequestVO,
     GeometryInstanceRequestVO,
     GeometryMeshConversionRequestVO,
     GeometryMeshRequestVO,
     GeometryPointsRequestVO,
+    GeometryRoutingRequestVO,
+    GeometrySceneRequestVO,
+    GeometryTransformRequestVO,
+    GeometryUVRequestVO,
+    GeometryVolumeRequestVO,
 )
 
 _ATTR_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.:-]*$")
@@ -477,6 +491,27 @@ def build_points_node_code(request: GeometryPointsRequestVO) -> str:
     return _build_generic_node_code(request.group_name, request.node_type, request.node_name, params, "Points")
 
 
+def build_transform_node_code(request: GeometryTransformRequestVO) -> str:
+    if request.node_type not in VALID_TRANSFORM_NODE_TYPES:
+        raise ValueError(f"Unsupported transform node type: {request.node_type}")
+    if request.translation is not None:
+        validate_finite_vector(request.translation, "translation", positive=False)
+    if request.rotation is not None:
+        validate_finite_vector(request.rotation, "rotation", positive=False)
+    if request.scale is not None:
+        validate_finite_vector(request.scale, "scale", positive=False)
+    if request.distance_bound is not None and request.distance_bound < 0:
+        raise ValueError("distance_bound must be >= 0")
+    params = {
+        "translation": list(request.translation) if request.translation is not None else None,
+        "rotation": list(request.rotation) if request.rotation is not None else None,
+        "scale": list(request.scale) if request.scale is not None else None,
+        "distance_bound": request.distance_bound,
+        "selection_mode": request.selection_mode,
+    }
+    return _build_generic_node_code(request.group_name, request.node_type, request.node_name, params, "Transform")
+
+
 def build_instance_node_code(request: GeometryInstanceRequestVO) -> str:
     if request.node_type not in VALID_INSTANCE_NODE_TYPES:
         raise ValueError(f"Unsupported instance node type: {request.node_type}")
@@ -550,6 +585,146 @@ result = {"name": group.name, "node_count": len(group.nodes), "links": [], "sock
 """,
         replacements,
     )
+
+
+def build_uv_node_code(request: GeometryUVRequestVO) -> str:
+    if request.node_type not in VALID_UV_NODE_TYPES:
+        raise ValueError(f"Unsupported UV node type: {request.node_type}")
+    if request.margin is not None:
+        validate_finite_non_negative(request.margin, "margin")
+    if request.scale_factor is not None:
+        validate_finite_positive(request.scale_factor, "scale_factor")
+    if request.material_name is not None and not isinstance(request.material_name, str):
+        raise ValueError("material_name must be a string")
+    params = {
+        "material_name": request.material_name,
+        "margin": request.margin,
+        "scale_factor": request.scale_factor,
+    }
+    return _build_generic_node_code(request.group_name, request.node_type, request.node_name, params, "UV")
+
+
+def build_volume_node_code(request: GeometryVolumeRequestVO) -> str:
+    if request.node_type not in VALID_VOLUME_NODE_TYPES:
+        raise ValueError(f"Unsupported volume node type: {request.node_type}")
+    if request.dimensions is not None:
+        validate_finite_vector(request.dimensions, "dimensions", positive=True)
+    if request.resolution is not None:
+        if len(request.resolution) != 3:
+            raise ValueError("resolution must have 3 axes")
+        for idx, axis in enumerate(request.resolution):
+            validate_int_min(axis, 1, f"resolution[{idx}]")
+    if request.iterations is not None:
+        validate_int_min(request.iterations, 1, "iterations")
+    if request.velocity_scale is not None:
+        validate_finite_positive(request.velocity_scale, "velocity_scale")
+    if request.fillet_radius is not None:
+        validate_finite_non_negative(request.fillet_radius, "fillet_radius")
+    if request.offset_value is not None:
+        if isinstance(request.offset_value, bool) or not isinstance(request.offset_value, (int, float)):
+            raise ValueError("offset_value must be a finite number")
+        if not math.isfinite(float(request.offset_value)):
+            raise ValueError("offset_value must be finite")
+    params = {
+        "dimensions": list(request.dimensions) if request.dimensions is not None else None,
+        "resolution": list(request.resolution) if request.resolution is not None else None,
+        "iterations": request.iterations,
+        "velocity_scale": request.velocity_scale,
+        "fillet_radius": request.fillet_radius,
+        "offset_value": request.offset_value,
+    }
+    return _build_generic_node_code(request.group_name, request.node_type, request.node_name, params, "Volume")
+
+
+def build_import_node_code(request: GeometryImportRequestVO) -> str:
+    if request.node_type not in VALID_IMPORT_NODE_TYPES:
+        raise ValueError(f"Unsupported import node type: {request.node_type}")
+    expected_extension = {
+        "GeometryNodeImportOBJ": ".obj",
+        "GeometryNodeImportSTL": ".stl",
+        "GeometryNodeImportPLY": ".ply",
+        "GeometryNodeImportCSV": ".csv",
+        "GeometryNodeImportVDB": ".vdb",
+        "GeometryNodeImportSPZ": ".spz",
+        "GeometryNodeImportText": ".txt",
+    }.get(request.node_type)
+    if request.file_path is not None:
+        path = request.file_path.strip()
+        if not path:
+            raise ValueError("file_path must not be empty")
+        if expected_extension is not None and not path.lower().endswith(expected_extension):
+            raise ValueError(f"Unsupported import format extension for {request.node_type}: expected {expected_extension}")
+    if request.csv_columns is not None and not request.csv_columns:
+        raise ValueError("csv_columns must not be empty when provided")
+    if request.font_size is not None:
+        validate_finite_positive(request.font_size, "font_size")
+    if request.sound_name is not None and not isinstance(request.sound_name, str):
+        raise ValueError("sound_name must be a string")
+    params = {
+        "file_path": request.file_path,
+        "csv_columns": tuple(request.csv_columns) if request.csv_columns else None,
+        "font_size": request.font_size,
+        "sound_name": request.sound_name,
+    }
+    return _build_generic_node_code(request.group_name, request.node_type, request.node_name, params, "Import")
+
+
+def build_scene_node_code(request: GeometrySceneRequestVO) -> str:
+    if request.node_type not in VALID_SCENE_NODE_TYPES:
+        raise ValueError(f"Unsupported scene node type: {request.node_type}")
+    params = {
+        "object_name": request.object_name,
+        "camera_name": request.camera_name,
+        "collection_name": request.collection_name,
+        "bone_name": request.bone_name,
+    }
+    return _build_generic_node_code(request.group_name, request.node_type, request.node_name, params, "Scene")
+
+
+def build_grease_pencil_node_code(request: GeometryGreasePencilRequestVO) -> str:
+    if request.node_type not in VALID_GREASE_PENCIL_NODE_TYPES:
+        raise ValueError(f"Unsupported grease pencil node type: {request.node_type}")
+    if request.color is not None:
+        validate_finite_vector(request.color, "color", positive=True)
+        for idx, channel in enumerate(request.color):
+            if channel > 1.0:
+                raise ValueError(f"color[{idx}] must be between 0.0 and 1.0")
+    if request.opacity is not None:
+        validate_finite_non_negative(request.opacity, "opacity")
+    if request.depth is not None:
+        validate_finite_positive(request.depth, "depth")
+    if request.softness is not None:
+        validate_finite_non_negative(request.softness, "softness")
+    if request.layer_name is not None and not isinstance(request.layer_name, str):
+        raise ValueError("layer_name must be a string")
+    params = {
+        "layer_name": request.layer_name,
+        "color": list(request.color) if request.color is not None else None,
+        "opacity": request.opacity,
+        "depth": request.depth,
+        "softness": request.softness,
+    }
+    return _build_generic_node_code(request.group_name, request.node_type, request.node_name, params, "GreasePencil")
+
+
+def build_routing_node_code(request: GeometryRoutingRequestVO) -> str:
+    if request.node_type not in VALID_ROUTING_NODE_TYPES:
+        raise ValueError(f"Unsupported routing node type: {request.node_type}")
+    if request.index is not None:
+        validate_int_min(request.index, 0, "index")
+    if request.menu_selection is not None and not isinstance(request.menu_selection, str):
+        raise ValueError("menu_selection must be a string")
+    if request.tag_value is not None and not isinstance(request.tag_value, str):
+        raise ValueError("tag_value must be a string")
+    if request.list_length is not None:
+        validate_int_min(request.list_length, 0, "list_length")
+    params = {
+        "index": request.index,
+        "menu_selection": request.menu_selection,
+        "tag_value": request.tag_value,
+        "list_length": request.list_length,
+    }
+    return _build_generic_node_code(request.group_name, request.node_type, request.node_name, params, "Routing")
 
 
 def _build_generic_node_code(

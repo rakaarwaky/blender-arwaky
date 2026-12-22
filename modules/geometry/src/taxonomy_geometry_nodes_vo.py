@@ -230,7 +230,7 @@ class GeometryImportRequestVO:
     node_name: str | None = None
     action: ImportAction = "create_import_node"
     file_path: str | None = None
-    csv_columns: tuple[str, ...] = field(default_factory=tuple)
+    csv_columns: tuple[str, ...] | None = None
     font_size: float | None = None
     sound_name: str | None = None
 

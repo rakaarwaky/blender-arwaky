@@ -58,13 +58,13 @@ class GeometryNodesOrchestrator(IGeometryNodesAggregate):
         points: IGeometryPointsProtocol,
         instance: IGeometryInstanceProtocol,
         field: IGeometryFieldProtocol,
-        transform: IGeometryTransformProtocol | None = None,
-        uv: IGeometryUVProtocol | None = None,
-        volume: IGeometryVolumeProtocol | None = None,
-        importer: IGeometryImportProtocol | None = None,
-        scene: IGeometrySceneProtocol | None = None,
-        grease_pencil: IGeometryGreasePencilProtocol | None = None,
-        routing: IGeometryRoutingProtocol | None = None,
+        transform: IGeometryTransformProtocol,
+        uv: IGeometryUVProtocol,
+        volume: IGeometryVolumeProtocol,
+        importer: IGeometryImportProtocol,
+        scene: IGeometrySceneProtocol,
+        grease_pencil: IGeometryGreasePencilProtocol,
+        routing: IGeometryRoutingProtocol,
     ) -> None:
         self._graph = graph
         self._mesh = mesh
@@ -205,8 +205,6 @@ class GeometryNodesOrchestrator(IGeometryNodesAggregate):
 
     async def _dispatch_part_b(self, request: GeometryOperationRequest) -> GeometryOperationResult:
         if isinstance(request, GeometryTransformRequestVO):
-            if self._transform is None:
-                raise RuntimeError("IGeometryTransformProtocol is not wired yet")
             if request.action == "apply_transform":
                 return await self._transform.apply_transform(request)
             if request.action == "join_geometry":
@@ -217,8 +215,6 @@ class GeometryNodesOrchestrator(IGeometryNodesAggregate):
                 return await self._transform.set_position(request)
             raise ValueError(f"Unsupported transform action: {request.action}")
         if isinstance(request, GeometryUVRequestVO):
-            if self._uv is None:
-                raise RuntimeError("IGeometryUVProtocol is not wired yet")
             if request.action == "create_uv_node":
                 return await self._uv.create_uv_node(request)
             if request.action == "configure_uv_node":
@@ -227,8 +223,6 @@ class GeometryNodesOrchestrator(IGeometryNodesAggregate):
                 return await self._uv.assign_material(request)
             raise ValueError(f"Unsupported UV action: {request.action}")
         if isinstance(request, GeometryVolumeRequestVO):
-            if self._volume is None:
-                raise RuntimeError("IGeometryVolumeProtocol is not wired yet")
             if request.action == "create_volume_node":
                 return await self._volume.create_volume_node(request)
             if request.action == "configure_volume_node":
@@ -240,32 +234,24 @@ class GeometryNodesOrchestrator(IGeometryNodesAggregate):
 
     async def _dispatch_part_b_tail(self, request: GeometryOperationRequest) -> GeometryOperationResult:
         if isinstance(request, GeometryImportRequestVO):
-            if self._importer is None:
-                raise RuntimeError("IGeometryImportProtocol is not wired yet")
             if request.action == "create_import_node":
                 return await self._importer.create_import_node(request)
             if request.action == "configure_import_node":
                 return await self._importer.configure_import_node(request)
             raise ValueError(f"Unsupported import action: {request.action}")
         if isinstance(request, GeometrySceneRequestVO):
-            if self._scene is None:
-                raise RuntimeError("IGeometrySceneProtocol is not wired yet")
             if request.action == "create_scene_reference":
                 return await self._scene.create_scene_reference(request)
             if request.action == "configure_scene_reference":
                 return await self._scene.configure_scene_reference(request)
             raise ValueError(f"Unsupported scene action: {request.action}")
         if isinstance(request, GeometryGreasePencilRequestVO):
-            if self._grease_pencil is None:
-                raise RuntimeError("IGeometryGreasePencilProtocol is not wired yet")
             if request.action == "create_grease_pencil_node":
                 return await self._grease_pencil.create_grease_pencil_node(request)
             if request.action == "configure_grease_pencil_node":
                 return await self._grease_pencil.configure_grease_pencil_node(request)
             raise ValueError(f"Unsupported grease pencil action: {request.action}")
         if isinstance(request, GeometryRoutingRequestVO):
-            if self._routing is None:
-                raise RuntimeError("IGeometryRoutingProtocol is not wired yet")
             if request.action == "create_routing_node":
                 return await self._routing.create_routing_node(request)
             if request.action == "configure_routing_node":
