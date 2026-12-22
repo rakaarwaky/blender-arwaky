@@ -61,8 +61,9 @@ class ModelingContainer:
         )
 
     def shutdown(self) -> None:
-        """Reset container state."""
-        self._aggregate = None
+        """Reset container state (thread-safe)."""
+        with self._lock:
+            self._aggregate = None
 
 
 def create_modeling_feature(code_executor: IBlenderCodeExecutorProtocol) -> IModelingAggregate:

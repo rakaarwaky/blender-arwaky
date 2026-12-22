@@ -266,7 +266,7 @@ def validate_object_transform_request(
 
 def validate_modifier_request(
     request: ModifierRequestVO,
-) -> tuple[str, str, str, str, dict]:
+) -> tuple[str, str, str, str, dict[str, object]]:
     """Validate FR-Modeling-008 modifier lifecycle parameters."""
     object_name = validate_object_name(request.object_name)
     action = str(request.action).strip().lower()
@@ -315,28 +315,44 @@ def validate_uv_layout_request(
     """Validate FR-Modeling-009 UV layout parameters."""
     object_name = validate_object_name(request.object_name)
     method = str(request.method).strip().upper()
-    if method not in ALLOWED_UV_METHODS and method != "CREATE_LAYER":
+    if method not in ALLOWED_UV_METHODS:
         raise ValueError(f"Unsupported UV method: {request.method}")
 
     uv_layer_name = str(request.uv_layer_name).strip()
     if len(uv_layer_name) > MAX_UV_LAYER_NAME_LENGTH or not uv_layer_name:
         raise ValueError(f"uv_layer_name must be 1..{MAX_UV_LAYER_NAME_LENGTH} chars, got {len(uv_layer_name)}")
 
-    if isinstance(request.angle_limit, bool) or not isinstance(request.angle_limit, (int, float)):
-        raise ValueError("angle_limit must be numeric")
-    angle_limit = float(request.angle_limit)
-    if not math.isfinite(angle_limit) or not MIN_UV_ANGLE_LIMIT <= angle_limit <= MAX_UV_ANGLE_LIMIT:
-        raise ValueError(
-            f"angle_limit must be between {MIN_UV_ANGLE_LIMIT} and {MAX_UV_ANGLE_LIMIT}, got {request.angle_limit}"
+    # angle_limit and island_margin are only consumed by UNWRAP/SMART_PROJECT/
+    # CUBE_PROJECT/PACK_ISLANDS.  CREATE_LAYER ignores both, so skip bounds.
+    angle_limit: float
+    island_margin: float
+    if method == "CREATE_LAYER":
+        angle_limit = (
+            float(request.angle_limit)
+            if isinstance(request.angle_limit, (int, float)) and not isinstance(request.angle_limit, bool)
+            else 0.0
         )
+        island_margin = (
+            float(request.island_margin)
+            if isinstance(request.island_margin, (int, float)) and not isinstance(request.island_margin, bool)
+            else 0.0
+        )
+    else:
+        if isinstance(request.angle_limit, bool) or not isinstance(request.angle_limit, (int, float)):
+            raise ValueError("angle_limit must be numeric")
+        angle_limit = float(request.angle_limit)
+        if not math.isfinite(angle_limit) or not MIN_UV_ANGLE_LIMIT <= angle_limit <= MAX_UV_ANGLE_LIMIT:
+            raise ValueError(
+                f"angle_limit must be between {MIN_UV_ANGLE_LIMIT} and {MAX_UV_ANGLE_LIMIT}, got {request.angle_limit}"
+            )
 
-    if isinstance(request.island_margin, bool) or not isinstance(request.island_margin, (int, float)):
-        raise ValueError("island_margin must be numeric")
-    island_margin = float(request.island_margin)
-    if not math.isfinite(island_margin) or not MIN_UV_ISLAND_MARGIN <= island_margin <= MAX_UV_ISLAND_MARGIN:
-        raise ValueError(
-            f"island_margin must be between {MIN_UV_ISLAND_MARGIN} and {MAX_UV_ISLAND_MARGIN}, got {request.island_margin}"
-        )
+        if isinstance(request.island_margin, bool) or not isinstance(request.island_margin, (int, float)):
+            raise ValueError("island_margin must be numeric")
+        island_margin = float(request.island_margin)
+        if not math.isfinite(island_margin) or not MIN_UV_ISLAND_MARGIN <= island_margin <= MAX_UV_ISLAND_MARGIN:
+            raise ValueError(
+                f"island_margin must be between {MIN_UV_ISLAND_MARGIN} and {MAX_UV_ISLAND_MARGIN}, got {request.island_margin}"
+            )
 
     return object_name, method, uv_layer_name, angle_limit, island_margin
 

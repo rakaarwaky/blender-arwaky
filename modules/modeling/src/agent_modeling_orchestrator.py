@@ -156,9 +156,10 @@ class ModelingOrchestrator(IModelingAggregate):
         return await self._uv_layout.unwrap_uv(request)
 
     async def _dispatch_vertex_attribute(self, request: VertexAttributeRequestVO) -> ModelingResponseVO:
-        if request.indices and request.weight != 1.0:
+        op = request.operation.strip().lower()
+        if op == "assign_vertex_weights":
             return await self._vertex_attribute.assign_vertex_weights(request)
-        if request.domain != "POINT" or request.data_type != "FLOAT":
+        if op == "create_attribute":
             return await self._vertex_attribute.create_attribute(request)
         return await self._vertex_attribute.create_vertex_group(request)
 

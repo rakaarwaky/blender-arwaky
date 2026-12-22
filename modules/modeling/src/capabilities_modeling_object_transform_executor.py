@@ -57,7 +57,11 @@ class ModelingObjectTransformExecutor(IModelingObjectTransformProtocol):
 
     # ─── Block 3: Module Helpers ─────────────────────────────────────────────
     @staticmethod
-    def _to_mutation(data: dict, operation: str, object_name: str) -> ModelingMutationVO:
+    def _to_mutation(
+        data: dict[str, object],
+        operation: str,
+        object_name: str,
+    ) -> ModelingMutationVO:
         return ModelingMutationVO(
             object_name=str(data.get("object_name", object_name)),
             operation=str(data.get("operation", operation)),

@@ -88,9 +88,9 @@ ALLOWED_MESH_TRANSFORM_OPERATIONS: Final[frozenset[str]] = frozenset(
 )
 ALLOWED_ORIGIN_TYPES: Final[frozenset[str]] = frozenset(
     {
-        "GEOMETRY_ORIGIN",
         "ORIGIN_GEOMETRY",
         "ORIGIN_CURSOR",
+        "ORIGIN_CURSOR_CENTER",
         "ORIGIN_CENTER_OF_MASS",
     }
 )
@@ -149,6 +149,7 @@ ALLOWED_UV_METHODS: Final[frozenset[str]] = frozenset(
         "SMART_PROJECT",
         "PACK_ISLANDS",
         "CUBE_PROJECT",
+        "CREATE_LAYER",
     }
 )
 MAX_UV_LAYER_NAME_LENGTH: Final[int] = 128
@@ -172,7 +173,10 @@ ALLOWED_ATTRIBUTE_DATA_TYPES: Final[frozenset[str]] = frozenset(
         "FLOAT",
         "INT",
         "FLOAT_VECTOR",
+        "INT_VECTOR",
         "FLOAT_COLOR",
+        "COLOR",
+        "BYTE_COLOR",
         "BOOLEAN",
     }
 )

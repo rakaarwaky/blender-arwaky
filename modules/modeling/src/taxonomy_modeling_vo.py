@@ -117,10 +117,17 @@ class UvLayoutRequestVO:
 
 @dataclass(frozen=True)
 class VertexAttributeRequestVO:
-    """Request VO for FR-Modeling-010: Vertex Attribute."""
+    """Request VO for FR-Modeling-010: Vertex Attribute.
+
+    ``operation`` is the explicit discriminator the orchestrator uses to
+    route to one of the three capability methods.  It mirrors the pattern
+    used by ``MeshTransformRequestVO.operation``, ``UvLayoutRequestVO.method``,
+    and ``ModifierRequestVO.action``.
+    """
 
     object_name: ObjectName | str
     name: str
+    operation: str = ""
     domain: str = "POINT"
     data_type: str = "FLOAT"
     indices: tuple[int, ...] = ()

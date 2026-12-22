@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from modules.modeling.src.contract_modeling_protocol import (
     IBlenderCodeExecutorProtocol,
     IModelingVertexAttributeProtocol,
@@ -41,7 +43,7 @@ class ModelingVertexAttributeExecutor(IModelingVertexAttributeProtocol):
     async def _run_vertex_attribute(
         self, request: VertexAttributeRequestVO, expected_operation: str
     ) -> ModelingMutationVO:
-        effective = request if getattr(request, "operation", "") else request
+        effective = request if request.operation else replace(request, operation=expected_operation)
         object_name, name, domain, data_type, indices, weight = validate_vertex_attribute_request(effective)
         code = build_vertex_attribute_code(
             object_name=object_name,

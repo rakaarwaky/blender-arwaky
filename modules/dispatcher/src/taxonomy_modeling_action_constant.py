@@ -26,7 +26,7 @@ MODELING_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
             "origin_type": {
                 "type": "string",
                 "required": False,
-                "enum": ["ORIGIN_GEOMETRY", "ORIGIN_CURSOR", "ORIGIN_GEOMETRY_CENTER", "ORIGIN_CURSOR_CENTER"],
+                "enum": ["ORIGIN_GEOMETRY", "ORIGIN_CURSOR", "ORIGIN_CURSOR_CENTER", "ORIGIN_CENTER_OF_MASS"],
                 "default": "ORIGIN_GEOMETRY",
             },
         },
@@ -113,7 +113,7 @@ MODELING_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
             "data_type": {
                 "type": "string",
                 "required": False,
-                "enum": ["FLOAT", "FLOAT_VECTOR", "INT", "INT_VECTOR", "COLOR", "BYTE_COLOR"],
+                "enum": ["FLOAT", "INT", "FLOAT_VECTOR", "INT_VECTOR", "COLOR", "BYTE_COLOR", "BOOLEAN", "FLOAT_COLOR"],
                 "default": "FLOAT",
             },
         },

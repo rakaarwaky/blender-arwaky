@@ -6,6 +6,7 @@ Utility layer: pure functions, depends only on taxonomy and stdlib.
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Mapping
 from typing import Any
 
@@ -469,7 +470,7 @@ def build_object_transform_code(
     apply_scale: bool = False,
 ) -> str:
     """Build Blender Python code for FR-Modeling-007 object-level transforms."""
-    import math as _math
+    rot_rad = [math.radians(r) for r in rotation] if rotation is not None else None
 
     return "\n".join(
         [
@@ -479,7 +480,7 @@ def build_object_transform_code(
             f"obj_name = {json.dumps(object_name)}",
             f"op = {json.dumps(operation)}",
             f"loc = {json.dumps(list(location) if location is not None else None)}",
-            f"rot = {json.dumps([_math.radians(r) for r in rotation] if rotation is not None else None)}",
+            f"rot = {json.dumps(rot_rad)}",
             f"scl = {json.dumps(list(scale) if scale is not None else None)}",
             f"apply_loc = {bool(apply_location)}",
             f"apply_rot = {bool(apply_rotation)}",
@@ -536,18 +537,9 @@ def build_modifier_code(
             f"    raise ValueError(f'Object not found: {object_name}')",
             "if obj.type != 'MESH':",
             f"    raise ValueError(f'Object is not a MESH: {object_name}')",
-            "type_map = {",
-            "    'SUBSURF': 'SUBSURF',",
-            "    'BEVEL': 'BEVEL',",
-            "    'BOOLEAN': 'BOOLEAN',",
-            "    'ARRAY': 'ARRAY',",
-            "    'MIRROR': 'MIRROR',",
-            "    'SOLIDIFY': 'SOLIDIFY',",
-            "    'DECIMATE': 'DECIMATE',",
-            "    'REMESH': 'REMESH',",
-            "    'WEIGHTED_NORMAL': 'WEIGHTED_NORMAL',",
-            "}",
-            "btype = type_map[mod_type]",
+            "btype = mod_type",
+            "if btype not in ('SUBSURF','BEVEL','BOOLEAN','ARRAY','MIRROR','SOLIDIFY','DECIMATE','REMESH','WEIGHTED_NORMAL'):",
+            "    raise ValueError(f'Unsupported modifier type: ' + btype)",
             "if action == 'add':",
             "    if not mod_name:",
             "        mod_name = btype",
@@ -640,8 +632,10 @@ def build_uv_layout_code(
             "        bpy.ops.uv.smart_project(angle_limit=math.radians(angle_limit), island_margin=island_margin)",
             "    elif method == 'CUBE_PROJECT':",
             "        bpy.ops.uv.cube_project(cube_size=1.0)",
-            "    elif method in ('PACK_ISLANDS', 'CREATE_LAYER'):",
+            "    elif method == 'PACK_ISLANDS':",
             "        bpy.ops.uv.pack_islands(margin=island_margin)",
+            "    elif method == 'CREATE_LAYER':",
+            "        pass",
             "    else:",
             "        raise ValueError(f'Unsupported UV method: ' + method)",
             "finally:",
