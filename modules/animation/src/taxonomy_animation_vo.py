@@ -1,3 +1,5 @@
+"""Animation taxonomy value objects."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -179,3 +181,133 @@ class NlaMutationVO:
     strip_name: str | None
     changed: bool
     removed: bool = False
+
+
+# ─── Request VOs (FR-Animation-001..012) ──────────────────────
+
+
+@dataclass(frozen=True)
+class AnimationStateRequestVO:
+    object_name: str
+    armature_filter: str | None = None
+    limit: int = 100
+
+
+@dataclass(frozen=True)
+class AnimationKeyframeRequestVO:
+    object_name: str
+    frame: int
+    data_path: str
+    index: int | None = None
+    armature_name: str | None = None
+    bone_name: str | None = None
+    shape_key_name: str | None = None
+    value: float | None = None
+
+
+@dataclass(frozen=True)
+class AnimationTimelineRequestVO:
+    frame_start: int
+    frame_end: int
+    current_frame: int | None = None
+
+
+@dataclass(frozen=True)
+class NlaValidationRequestVO:
+    armature_name: str
+    limit: int = 100
+
+
+@dataclass(frozen=True)
+class AnimationPoseAssetRequestVO:
+    armature_name: str
+    pose_name: str
+    catalog_path: str | None = None
+    blend_factor: float = 1.0
+    flipped: bool = False
+
+
+@dataclass(frozen=True)
+class AnimationImportRequestVO:
+    source_path: str
+    importer: str | None = None
+
+
+@dataclass(frozen=True)
+class AnimationActionLinkRequestVO:
+    armature_name: str
+    action_name: str
+
+
+@dataclass(frozen=True)
+class AnimationDriverRequestVO:
+    object_name: str
+    data_path: str
+    operation: str = "add"
+    driver_variable: str = ""
+    target_object: str = ""
+    target_property: str = ""
+    source_data_path: str = ""
+
+
+@dataclass(frozen=True)
+class AnimationKeyingSetRequestVO:
+    armature_name: str
+    keying_set_name: str
+    operation: str = "create"
+    path: str = ""
+    export_path: str = ""
+
+
+@dataclass(frozen=True)
+class AnimationActionLayerRequestVO:
+    action_name: str
+    operation: str = "create_layer"
+    layer_name: str = ""
+    slot_id: str = ""
+    new_action_name: str = ""
+    target_action_name: str = ""
+
+
+@dataclass(frozen=True)
+class AnimationFCurveEditRequestVO:
+    action_name: str
+    curve_names: tuple[str, ...] = field(default_factory=tuple)
+    operation: str = "smooth"
+    factor: float = 0.5
+    iterations: int = 1
+    easing_type: str = "LINEAR"
+    interpolation_type: str = "BEZIER"
+    to_samples: bool = True
+
+
+AnimationOperationRequest = (
+    AnimationStateRequestVO
+    | AnimationKeyframeRequestVO
+    | AnimationTimelineRequestVO
+    | NlaValidationRequestVO
+    | AnimationPoseAssetRequestVO
+    | AnimationImportRequestVO
+    | AnimationActionLinkRequestVO
+    | AnimationDriverRequestVO
+    | AnimationKeyingSetRequestVO
+    | AnimationActionLayerRequestVO
+    | AnimationFCurveEditRequestVO
+)
+
+AnimationOperationResult = (
+    AnimationStateVO
+    | AnimationMutationVO
+    | AnimationImportVO
+    | AnimationActionLinkVO
+    | AnimationPoseAssetVO
+    | AnimationPoseAssetStateVO
+    | ShapeKeyKeyframeVO
+    | NlaTrackVO
+    | NlaStripVO
+    | NlaLayerVO
+    | NlaMaskVO
+    | NlaBakeVO
+    | NlaValidationVO
+    | NlaMutationVO
+)
