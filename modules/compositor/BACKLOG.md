@@ -10,87 +10,87 @@ Progress tracking for the compositor module. Entries mirror the eight domain-ali
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | Implemented `ICompositorInputProtocol` (`CompositorInputExecutor`) covering all 13 input/metadata node types, path/datablock validation, and `compositor.input.configured` events |
 | In Progress | None |
-| Risk | Only `CompositorNodeRGB` is currently in the legacy executor allowlist; remaining 12 input nodes and metadata readers require `ICompositorInputProtocol` implementation |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ### FR-Compositor-002: Output
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | Implemented `ICompositorOutputProtocol` (`CompositorOutputExecutor`) for `CompositorNodeOutputFile`, `NodeCompositorFileOutputItem`, `CompositorNodeViewer`, and `use_compositor_frames_cache` |
 | In Progress | None |
-| Risk | `CompositorNodeViewer` is in the legacy allowlist without configuration; `CompositorNodeOutputFile` and `NodeCompositorFileOutputItem` require `ICompositorOutputProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ### FR-Compositor-003: Color
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | Implemented `ICompositorColorProtocol` (`CompositorColorExecutor`) covering all 21 color grading/conversion nodes, finite parameter checks, and OCIO color space validation |
 | In Progress | None |
-| Risk | Legacy `CompositorNodeMixRGB` exists in allowlist; full 21 color grading and color space node set requires `ICompositorColorProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ### FR-Compositor-004: FX
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | Implemented `ICompositorFxProtocol` (`CompositorFxExecutor`) covering all 17 FX/blur/glare/denoise nodes with bounded kernel/iteration validation and Z-pass warnings |
 | In Progress | None |
-| Risk | Only `CompositorNodeBlur` is in the legacy allowlist; remaining 16 filter/blur/glare/denoise nodes require `ICompositorFxProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ### FR-Compositor-005: Mask
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | Implemented `ICompositorMaskProtocol` (`CompositorMaskExecutor`) for `bpy.data.masks` spline creation and all 16 matte/keying/Cryptomatte nodes |
 | In Progress | None |
-| Risk | No mask data or keying/Cryptomatte nodes are implemented yet; requires `ICompositorMaskProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ### FR-Compositor-006: Transform
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | Implemented `ICompositorTransformProtocol` (`CompositorTransformExecutor`) covering all 14 transform/crop/lens/tracking nodes with bounds and clip validation |
 | In Progress | None |
-| Risk | No transform, crop, lens distortion, or plane-track nodes are implemented yet; requires `ICompositorTransformProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ### FR-Compositor-007: Graph
 
 | Aspect | Detail |
 | --- | --- |
-| State | In Progress |
-| Done | None |
-| In Progress | Graph inspection (`inspect_nodes`), `use_nodes` toggle (`configure`), and socket linking (`set_link`) exist in `CompositorExecutor`; scene compositor effects and node group instantiation pending `ICompositorGraphProtocol` |
-| Risk | `CompositorOrchestrator` currently injects single `IWaveFeatureProtocol` until subsystem protocols are split |
-| Updated | 2026-12-20 |
+| State | Done |
+| Done | Implemented `ICompositorGraphProtocol` (`CompositorGraphExecutor`) for graph inspection, `use_nodes` configuration, idempotent socket linking, `Scene.compositor_effects`, and node groups |
+| In Progress | None |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ### FR-Compositor-008: Routing
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | Implemented `ICompositorRoutingProtocol` (`CompositorRoutingExecutor`) covering all 5 flow-control/view/normal/tracking routing nodes |
 | In Progress | None |
-| Risk | No switch, split, view-switch, normal, or track-position routing nodes are implemented yet; requires `ICompositorRoutingProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ## Reference
 
 | Artifact | Purpose | Link |
 | --- | --- | --- |
-| PRD | Business goals and scope | [PRD.md](../../PRD.md) |
+| PRD | Business goals, user stories, and scope | [PRD.md](../../PRD.md) |
 | FRD | Functional requirements specification | [FRD.md](FRD.md) |
 | Roadmap | Timeline, phasing, and dependencies | [ROADMAP.md](../../ROADMAP.md) |
 | Architecture | System boundaries, tech stack, and infra | [ARCHITECTURE.md](../../ARCHITECTURE.md) |
