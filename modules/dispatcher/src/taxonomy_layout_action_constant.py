@@ -1,11 +1,30 @@
-"""Layout owner schemas for the dispatcher action catalog."""
+"""Layout owner schemas for the dispatcher action catalog.
+
+Moved from the removed ``scene``/``object`` domains in PR 17; keep this file
+in sync with ``modules/shared/src/taxonomy_command_catalog_constant.py`` and
+``LAYOUT_METHOD_NAMES`` in ``modules/layout/src/utility_layout_param_builder.py``.
+"""
 
 from __future__ import annotations
 
 LAYOUT_ACTION_SCHEMAS: dict[str, dict[str, object]] = {
     "get_scene_info": {
         "description": "Full scene metadata — object count, frame range, resolution, render engine",
-        "parameters": {},
+        "parameters": {
+            "object_name": {
+                "type": "string",
+                "required": False,
+                "description": "Optional object name to inspect; scene-wide when omitted",
+            },
+            "filter_type": {
+                "type": "string",
+                "required": False,
+                "description": "Filter returned objects by type (e.g. MESH, EMPTY, LIGHT, CAMERA)",
+            },
+            "limit": {"type": "integer", "required": False, "default": 100},
+            "include_hidden": {"type": "boolean", "required": False, "default": False},
+            "detail_level": {"type": "string", "required": False, "default": "standard"},
+        },
     },
     "get_object_info": {
         "description": "Get details of a specific object — location, rotation, scale, modifiers, materials",
@@ -13,18 +32,42 @@ LAYOUT_ACTION_SCHEMAS: dict[str, dict[str, object]] = {
             "object_name": {
                 "type": "string",
                 "required": True,
-                "description": "Name of the target object",
+                "description": "Name of the target object (legacy alias: name)",
             },
         },
     },
     "cleanup_scene": {
-        "description": "Remove objects from scene by mode",
+        "description": "Remove objects from scene by scope; defaults to a non-destructive dry run",
         "parameters": {
+            "scope": {
+                "type": "string",
+                "required": False,
+                "description": "Cleanup scope: ALL_UNPROTECTED, EMPTY_COLLECTIONS, or ORPHANS",
+                "enum": ["ALL_UNPROTECTED", "EMPTY_COLLECTIONS", "ORPHANS"],
+                "default": "ORPHANS",
+            },
             "mode": {
                 "type": "string",
-                "required": True,
-                "description": "Cleanup scope",
+                "required": False,
+                "description": "Legacy cleanup scope alias: maps to scope ALL_UNPROTECTED, EMPTY_COLLECTIONS, or ORPHANS",
                 "enum": ["all", "objects", "meshes"],
+            },
+            "dry_run": {
+                "type": "boolean",
+                "required": False,
+                "description": "Preview candidates without removing anything",
+                "default": True,
+            },
+            "protected_names": {
+                "type": "array[string]",
+                "required": False,
+                "description": "Object names that must never be removed",
+            },
+            "force": {
+                "type": "boolean",
+                "required": False,
+                "description": "Skip destructive-confirmation guard",
+                "default": False,
             },
         },
     },
@@ -34,7 +77,55 @@ LAYOUT_ACTION_SCHEMAS: dict[str, dict[str, object]] = {
             "object_name": {
                 "type": "string",
                 "required": True,
-                "description": "Name of the object to delete",
+                "description": "Name of the object to delete (legacy alias: name)",
+            },
+            "purge_data": {
+                "type": "boolean",
+                "required": False,
+                "description": "Also remove orphan data blocks",
+                "default": False,
+            },
+            "force": {
+                "type": "boolean",
+                "required": False,
+                "description": "Skip destructive-confirmation guard",
+                "default": False,
+            },
+        },
+    },
+    "place_asset": {
+        "description": "Place an imported asset into the scene at a specific position",
+        "parameters": {
+            "asset_ref": {
+                "type": "string",
+                "required": True,
+                "description": "Asset reference or name to place (legacy aliases: asset_id, name)",
+            },
+            "instance_name": {"type": "string", "required": False},
+            "collection_name": {"type": "string", "required": False},
+            "location": {
+                "type": "array[number]",
+                "required": False,
+                "description": "Placement location [x, y, z]",
+                "default": [0.0, 0.0, 0.0],
+            },
+            "rotation": {
+                "type": "array[number]",
+                "required": False,
+                "description": "Rotation [x, y, z] in radians",
+                "default": [0.0, 0.0, 0.0],
+            },
+            "scale": {
+                "type": "array[number]",
+                "required": False,
+                "description": "Scale [x, y, z]",
+                "default": [1.0, 1.0, 1.0],
+            },
+            "linked": {
+                "type": "boolean",
+                "required": False,
+                "description": "Link rather than move the asset",
+                "default": False,
             },
         },
     },

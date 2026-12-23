@@ -1,12 +1,19 @@
-"""Modeling domain action schemas (FR-Modeling-006..010).
+"""Modeling domain action schemas.
 
 Canonical action definitions for the modeling feature, consumed by the
-dispatcher catalog and MCP/CLI surfaces.
+dispatcher catalog and MCP/CLI surfaces.  The modeling domain is a flat
+action map (action name -> schema) — one constant, one domain, one file.
 """
 
 from __future__ import annotations
 
-MODELING_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
+from modules.modeling.src.taxonomy_modeling_constant import (
+    ALLOWED_MODIFIER_ACTIONS,
+    ALLOWED_MODIFIER_TYPES,
+    ALLOWED_PRIMITIVE_TYPES,
+)
+
+MODELING_ACTION_SCHEMAS: dict[str, dict[str, object]] = {
     "transform_mesh_geometry": {
         "description": "Translate or scale mesh geometry in edit mode with a bounded 3D vector",
         "parameters": {
@@ -114,6 +121,99 @@ MODELING_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
                 "required": False,
                 "enum": ["FLOAT", "INT", "FLOAT_VECTOR", "INT_VECTOR", "COLOR", "BYTE_COLOR", "BOOLEAN", "FLOAT_COLOR"],
                 "default": "FLOAT",
+            },
+        },
+    },
+    "create_primitive": {
+        "description": "Create a Blender primitive object in the scene",
+        "parameters": {
+            "primitive_type": {
+                "type": "string",
+                "required": True,
+                "description": "Primitive type",
+                "enum": sorted(ALLOWED_PRIMITIVE_TYPES),
+            },
+            "name": {
+                "type": "string",
+                "required": False,
+                "description": "Object name (Blender assigns default if empty)",
+            },
+            "location": {
+                "type": "array[number]",
+                "required": False,
+                "description": "Placement location [x, y, z]",
+                "default": [0.0, 0.0, 0.0],
+            },
+            "size": {
+                "type": "number",
+                "required": False,
+                "description": "Primitive size",
+                "default": 2.0,
+            },
+            "segments": {
+                "type": "integer",
+                "required": False,
+                "description": "Segments for curved primitives",
+                "default": 32,
+            },
+        },
+    },
+    "set_object_transform": {
+        "description": "Set location, rotation, or scale on an object",
+        "parameters": {
+            "object_name": {
+                "type": "string",
+                "required": True,
+                "description": "Name of the target object",
+            },
+            "location": {
+                "type": "array[number]",
+                "required": False,
+                "description": "Location [x, y, z]",
+            },
+            "rotation": {
+                "type": "array[number]",
+                "required": False,
+                "description": "Rotation [x, y, z] in radians",
+            },
+            "scale": {
+                "type": "array[number]",
+                "required": False,
+                "description": "Scale [x, y, z]",
+            },
+        },
+    },
+    "apply_modifier": {
+        "description": "Add, configure, apply, or remove a modifier on a mesh object",
+        "parameters": {
+            "object_name": {
+                "type": "string",
+                "required": True,
+                "description": "Name of the target object",
+            },
+            "modifier_name": {
+                "type": "string",
+                "required": False,
+                "description": "Modifier name",
+            },
+            "modifier_type": {
+                "type": "string",
+                "required": False,
+                "description": "Modifier type",
+                "enum": sorted(ALLOWED_MODIFIER_TYPES),
+                "default": "SUBSURF",
+            },
+            "parameters": {
+                "type": "any",
+                "required": False,
+                "description": "Modifier parameters as an object",
+            },
+            "action": {
+                "type": "string",
+                "required": False,
+                "description": "Modifier action",
+                "enum": sorted(ALLOWED_MODIFIER_ACTIONS),
+                "default": "add",
             },
         },
     },

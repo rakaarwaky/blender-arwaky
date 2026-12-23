@@ -138,7 +138,7 @@ def test_place_asset_maps_transform_flags(capsys) -> None:
             [
                 "--json",
                 "place-asset",
-                "--asset-id",
+                "--asset-ref",
                 "E2ECube",
                 "--location",
                 "1",
@@ -159,7 +159,7 @@ def test_place_asset_maps_transform_flags(capsys) -> None:
     )
     assert dispatcher.requests[0].action_name == "place_asset"  # nosec B101
     assert dispatcher.requests[0].parameters == {  # nosec B101
-        "asset_id": "E2ECube",
+        "asset_ref": "E2ECube",
         "location": [1.0, 2.0, 3.0],
         "rotation": [10.0, 20.0, 30.0],
         "scale": [2.0, 2.0, 2.0],

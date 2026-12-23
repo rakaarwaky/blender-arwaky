@@ -23,7 +23,7 @@ class PromptRegistrationModule:
                         "Create a Blender asset using the best available strategy.\n"
                         "When creating 3D content in Blender, always start by checking if integrations are available:\n"
                         "\n"
-                        "0. Before anything, always check the scene state from get_scene_info()\n"
+                        "0. Before anything, always check the scene state via the layout-domain get_scene_info() action\n"
                         "1. First use the following tools to verify if the following integrations are enabled:\n"
                         "    1. Poly Haven\n"
                         "        Use get_polyhaven_status() to verify its status ...\n"

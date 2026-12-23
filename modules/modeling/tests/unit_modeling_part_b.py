@@ -278,9 +278,12 @@ async def test_fr_008_apply_and_remove_succeed() -> None:
         ]
     )
     cap = ModelingModifierExecutor(ex)
-    req = ModifierRequestVO(object_name="Cube", modifier_name="SUBSURF", modifier_type="SUBSURF", action="")
-    assert (await cap.apply_modifier(req)).operation == "apply"
-    assert (await cap.remove_modifier(req)).operation == "remove"
+    apply_req = ModifierRequestVO(object_name="Cube", modifier_name="SUBSURF", modifier_type="SUBSURF", action="apply")
+    remove_req = ModifierRequestVO(
+        object_name="Cube", modifier_name="SUBSURF", modifier_type="SUBSURF", action="remove"
+    )
+    assert (await cap.apply_modifier(apply_req)).operation == "apply"
+    assert (await cap.remove_modifier(remove_req)).operation == "remove"
 
 
 async def test_fr_008_rejects_unsupported_action() -> None:

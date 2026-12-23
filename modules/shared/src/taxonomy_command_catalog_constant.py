@@ -34,7 +34,7 @@ COMMAND_CATALOG: Final[dict[str, CommandSpec]] = {
         "description": "Place an imported asset into the scene",
         "capability": "ILayoutAggregate.place_asset",
         "parameters": {
-            "asset_id": "Exact Blender object name resolved from an imported asset",
+            "asset_ref": "Exact Blender object name resolved from an imported asset (legacy aliases: asset_id, name)",
             "location": "[x, y, z] coordinates",
             "rotation": "[x, y, z] Euler angles",
             "scale": "[x, y, z] scale factors",

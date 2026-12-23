@@ -438,34 +438,6 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
                 },
             },
         },
-        "place_asset": {
-            "description": "Place an asset in the scene at a specific position",
-            "parameters": {
-                "asset_id": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Asset identifier",
-                },
-                "location": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Position [x, y, z]",
-                    "default": [0, 0, 0],
-                },
-                "rotation": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Rotation [x, y, z] in degrees",
-                    "default": [0, 0, 0],
-                },
-                "scale": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Scale [x, y, z]",
-                    "default": [1, 1, 1],
-                },
-            },
-        },
     },
     "launcher": {
         "launch_blender": {
@@ -593,112 +565,7 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
     },
     "plugin": PLUGIN_ACTION_SCHEMAS,
     "layout": LAYOUT_ACTION_SCHEMAS,
-    "modeling": {
-        **MODELING_ACTION_SCHEMAS,
-        "create_primitive": {
-            "description": "Create a Blender primitive object in the scene",
-            "parameters": {
-                "primitive_type": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Primitive type",
-                    "enum": ["CUBE", "PLANE", "SPHERE", "CYLINDER", "CONE", "TORUS", "LIGHT", "CAMERA"],
-                },
-                "name": {
-                    "type": "string",
-                    "required": False,
-                    "description": "Object name (Blender assigns default if empty)",
-                },
-                "location": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Placement location [x, y, z]",
-                    "default": [0.0, 0.0, 0.0],
-                },
-                "size": {
-                    "type": "number",
-                    "required": False,
-                    "description": "Primitive size",
-                    "default": 2.0,
-                },
-                "segments": {
-                    "type": "integer",
-                    "required": False,
-                    "description": "Segments for curved primitives",
-                    "default": 32,
-                },
-            },
-        },
-        "set_object_transform": {
-            "description": "Set location, rotation, or scale on an object",
-            "parameters": {
-                "object_name": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Name of the target object",
-                },
-                "location": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Location [x, y, z]",
-                },
-                "rotation": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Rotation [x, y, z] in radians",
-                },
-                "scale": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Scale [x, y, z]",
-                },
-            },
-        },
-        "apply_modifier": {
-            "description": "Add, configure, apply, or remove a modifier on a mesh object",
-            "parameters": {
-                "object_name": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Name of the target object",
-                },
-                "modifier_name": {
-                    "type": "string",
-                    "required": False,
-                    "description": "Modifier name",
-                },
-                "modifier_type": {
-                    "type": "string",
-                    "required": False,
-                    "description": "Modifier type",
-                    "enum": [
-                        "SUBSURF",
-                        "BEVEL",
-                        "BOOLEAN",
-                        "ARRAY",
-                        "MIRROR",
-                        "SOLIDIFY",
-                        "DECIMATE",
-                        "REMESH",
-                        "WEIGHTED_NORMAL",
-                    ],
-                    "default": "SUBSURF",
-                },
-                "parameters": {
-                    "type": "any",
-                    "required": False,
-                    "description": "Modifier parameters as an object",
-                },
-                "action": {
-                    "type": "string",
-                    "required": False,
-                    "description": "Modifier action",
-                    "enum": ["add", "configure", "apply", "remove"],
-                    "default": "add",
-                },
-            },
-        },
-    },
+    "modeling": MODELING_ACTION_SCHEMAS,
     "sculpting": SCULPTING_ACTION_SCHEMAS,
     "shading": SHADING_ACTION_SCHEMAS,
     "texturing": TEXTURING_ACTION_SCHEMAS,

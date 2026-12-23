@@ -4,7 +4,7 @@ Reference for AI agents using BlenderArwaky. Use the MCP `help` tool or `blender
 
 Sections: `tools`, `commands` (all actions with CLI↔MCP mapping), `workflows`, `addon`, `troubleshooting`.
 
-**Architecture:** CLI accesses every action as a direct sub-command. MCP routes all actions through a single `execute_command(action=..., args=...)` tool — the `action` parameter selects the feature (scene, object, viewport, render, io, job, config, code).
+**Architecture:** CLI accesses every action as a direct sub-command. MCP routes all actions through a single `execute_command(action=..., args=...)` tool — the `action` parameter selects the feature (layout, modeling, shading, sculpting, texturing, render, job, config, code).
 
 ---
 
@@ -32,7 +32,7 @@ Sections: `tools`, `commands` (all actions with CLI↔MCP mapping), `workflows`,
 ### `list_commands`
 
 ```json
-{"domain": "scene"}  // or "object", "viewport", "render", "io", "infrastructure", "all"
+{"domain": "layout"}  // or "modeling", "shading", "sculpting", "texturing", "render", "infrastructure", "all"
 ```
 
 ---
@@ -57,19 +57,18 @@ blender-arwaky register-executable [--path <path>]
 
 **Scene**
 ```
-blender-arwaky get-scene-info
-blender-arwaky cleanup-scene --mode all|objects|meshes
+blender-arwaky get-scene-info [--object-name <object_name>] [--filter-type MESH|EMPTY|LIGHT|CAMERA] [--limit <int>] [--include-hidden] [--detail-level standard|verbose]
+blender-arwaky cleanup-scene [--scope ALL_UNPROTECTED|EMPTY_COLLECTIONS|ORPHANS] [--dry-run] [--force]
 blender-arwaky setup-environment --hdri-id <id> [--strength <float>]
 ```
 
 **Object**
 ```
 blender-arwaky get-object-info --object-name <object_name>
-blender-arwaky create-primitive --primitive-type SPHERE|CUBE|CYLINDER|PLANE|CONE|TORUS [--location X Y Z] [--scale X Y Z] [--name <name>]
+blender-arwaky create-primitive --primitive-type CUBE|SPHERE|CYLINDER|CONE|TORUS|PLANE|GRID|CIRCLE|MONKEY|EMPTY|LIGHT|CAMERA [--size <number>] [--segments <int>] [--location X Y Z] [--name <name>]
 blender-arwaky set-object-transform --object-name <object_name> [--location X Y Z] [--rotation X Y Z] [--scale X Y Z]
-blender-arwaky delete-object --object-name <object_name>
-blender-arwaky set-material --name <object_name> --material <material_name>
-blender-arwaky apply-modifier --name <object_name> --modifier <modifier_name>
+blender-arwaky delete-object --object-name <object_name> [--purge-data] [--force]
+blender-arwaky apply-modifier --object-name <object_name> [--modifier-name <modifier_name>] [--modifier-type SUBSURF|... ] [--action add|configure|apply|remove]
 ```
 
 **Viewport & Render**
@@ -82,7 +81,7 @@ blender-arwaky render --output <path> [--resolution-x <px>] [--resolution-y <px>
 ```
 blender-arwaky import-glb --file-path <path> [--object-name <object_name>]
 blender-arwaky export-model --object-name <object_name> --file-path <path> [--export-format glb|fbx|obj]
-blender-arwaky place-asset --asset-id <id> [--location x,y,z] [--rotation x,y,z] [--scale x,y,z]
+blender-arwaky place-asset --asset-ref <asset_ref> [--location X Y Z] [--rotation X Y Z] [--scale X Y Z]
 ```
 
 **Job**
@@ -110,16 +109,15 @@ CLI memakai command kebab-case satu-per-tool; MCP memakai `execute_command(actio
 
 | Action | Parameters | Description |
 |--------|------------|-------------|
-| `get_scene_info` | (none) | Full scene metadata |
-| `cleanup_scene` | `mode`: "all" \| "objects" \| "meshes" | Remove objects |
+| `get_scene_info` | `object_name`, `filter_type`, `limit`, `include_hidden`, `detail_level` (all optional) | Full scene metadata |
+| `cleanup_scene` | `scope`: "ALL_UNPROTECTED" \| "EMPTY_COLLECTIONS" \| "ORPHANS", `dry_run`, `protected_names`, `force` | Remove objects by cleanup scope |
 | `setup_environment` | `hdri_id`, `strength` | Setup HDRI lighting |
 | `get_object_info` | `object_name` | Object details |
-| `create_primitive` | `primitive_type`, `location`, `scale`, `name` | Create primitive |
-| `set_object_transform` | `object_name`, `location`, `rotation`, `scale` | Update transform |
-| `delete_object` | `object_name` | Remove object |
-| `set_material` | `object_name`, `material_name` | Assign material |
-| `apply_modifier` | `object_name`, `modifier_name` | Apply modifier |
-| `place_asset` | `asset_id`, `location`, `rotation`, `scale` | Position asset |
+| `create_primitive` | `primitive_type`, `size`, `segments`, `location`, `name` | Create primitive |
+| `set_object_transform` | `object_name`, `location`, `rotation` (radians), `scale` | Update transform |
+| `delete_object` | `object_name`, `purge_data`, `force` | Remove object |
+| `apply_modifier` | `object_name`, `modifier_name`, `modifier_type`, `parameters`, `action` | Add, configure, apply, or remove a modifier |
+| `place_asset` | `asset_ref`, `location`, `rotation`, `scale` | Position asset |
 | `get_viewport_screenshot` | [screenshot params](#screenshot-parameters) | AI-optimized screenshot |
 | `render` | `output_path`, `resolution_x`, `resolution_y` | Full frame render |
 | `import_glb` | `file_path`, `object_name` | Import GLB/GLTF |
@@ -176,7 +174,7 @@ execute_command(action="get_viewport_screenshot", args={"view_angle": "FRONT", "
 
 ```python
 execute_command(action="import_glb", args={"file_path": "/path/to/model.glb"})
-execute_command(action="place_asset", args={"asset_id": "model", "location": [0, 0, 0]})
+execute_command(action="place_asset", args={"asset_ref": "model", "location": [0, 0, 0]})
 ```
 
 ### Submit Render and Check Status
