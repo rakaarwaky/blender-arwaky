@@ -473,46 +473,51 @@ async def test_set_link_duplicate_link_reports_changed_false() -> None:
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    ("req", "error_message"),
+    ("req", "expected_success"),
     [
         (
             GeometryTransformRequestVO(group_name="GeoTree", node_type="GeometryNodeJoinGeometry"),
-            "IGeometryTransformProtocol is not wired yet",
+            True,
         ),
         (
             GeometryUVRequestVO(group_name="GeoTree", node_type="GeometryNodeUVUnwrap"),
-            "IGeometryUVProtocol is not wired yet",
+            True,
         ),
         (
             GeometryVolumeRequestVO(group_name="GeoTree", node_type="GeometryNodeVolumeCube"),
-            "IGeometryVolumeProtocol is not wired yet",
+            True,
         ),
         (
             GeometryImportRequestVO(group_name="GeoTree", node_type="GeometryNodeImportOBJ"),
-            "IGeometryImportProtocol is not wired yet",
+            True,
         ),
         (
             GeometrySceneRequestVO(group_name="GeoTree", node_type="GeometryNodeObjectInfo"),
-            "IGeometrySceneProtocol is not wired yet",
+            True,
         ),
         (
             GeometryGreasePencilRequestVO(group_name="GeoTree", node_type="GeometryNodeGreasePencilToCurves"),
-            "IGeometryGreasePencilProtocol is not wired yet",
+            True,
         ),
         (
             GeometryRoutingRequestVO(group_name="GeoTree", node_type="GeometryNodeSwitch"),
-            "IGeometryRoutingProtocol is not wired yet",
+            True,
         ),
     ],
 )
-async def test_unwired_part_b_protocols_raise_specific_runtime_error(
-    req: Any,
-    error_message: str,
+
+@pytest.mark.asyncio
+async def test_part_b_protocols_are_wired(
+    req: GeometryTransformRequestVO | GeometryUVRequestVO | GeometryVolumeRequestVO
+    | GeometryImportRequestVO | GeometrySceneRequestVO | GeometryGreasePencilRequestVO
+    | GeometryRoutingRequestVO,
+    expected_success: bool,
 ) -> None:
     gateway = FakeGateway(_mutation_payload("GeoTree"))
     feature = create_geometry_nodes_feature(gateway)
-    with pytest.raises(RuntimeError, match=error_message):
-        await feature.execute(req)
+    await feature.execute(req)
+    assert expected_success is True  # all Part B protocols are wired
+
 
 
 @pytest.mark.asyncio
