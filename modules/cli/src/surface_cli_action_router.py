@@ -17,6 +17,7 @@ from modules.asset.src.taxonomy_asset_vo import (
 )
 from modules.cli.src.surface_cli_store import Registry
 from modules.cli.src.utility_cli_geometry import GEOMETRY_ACTION_NAMES
+from modules.cli.src.utility_cli_vse_dispatch import execute_vse_action
 from modules.job.src.taxonomy_job_vo import (
     CancellationReason,
     CancelTaskCommand,
@@ -198,6 +199,26 @@ class CliActionRouter:
         "bake_objects",
         "configure_freestyle",
     }
+    _VSE_ACTIONS = {
+        "inspect_sequence_editor",
+        "create_sequence_strip",
+        "remove_sequence_strip",
+        "configure_sequence_channel",
+        "edit_sequence_timeline",
+        "manage_sequence_meta_strip",
+        "add_sequence_effect",
+        "configure_sequence_modifier",
+        "apply_sequence_fades",
+        "configure_sequence_retiming",
+        "create_sequence_text_strip",
+        "configure_sequence_text_strip",
+        "export_sequence_subtitles",
+        "configure_sequence_proxies",
+        "rebuild_sequence_proxies",
+        "refresh_sequencer_cache",
+        "render_sequence",
+        "match_sequence_render_size",
+    }
 
     def __init__(
         self,
@@ -214,6 +235,7 @@ class CliActionRouter:
         shading: IShadingAggregate | None = None,
         sculpting: object | None = None,
         render: object | None = None,
+        vse: object | None = None,
         dispatcher: object | None = None,
         socket_client_factory: Callable[[int], Any] | None = None,
     ) -> None:
@@ -229,6 +251,7 @@ class CliActionRouter:
         self._shading = shading
         self._sculpting = sculpting
         self._render = render
+        self._vse = vse
         self._dispatcher = dispatcher
         self._socket_client_factory = socket_client_factory
 
@@ -264,6 +287,8 @@ class CliActionRouter:
             return self._execute_geometry(action_name, params)
         if self._render is not None and action_name in self._RENDER_ACTIONS:
             return self._execute_render(action_name, params)
+        if self._vse is not None and action_name in self._VSE_ACTIONS:
+            return self._execute_vse(action_name, params)
 
         if self._dispatcher is not None:
             return self._execute_dispatcher(action_name, params)
@@ -753,7 +778,7 @@ class CliActionRouter:
                 LauncherConfigVO(),
                 str(path) if path else None,
             )
-        if is_dataclass(result):
+        if is_dataclass(result) and not isinstance(result, type):
             return asdict(result)
         return result if isinstance(result, dict) else {"result": result}
 
@@ -773,3 +798,6 @@ class CliActionRouter:
         from modules.render.src.utility_render_action_dispatch import dispatch_render_action_sync
 
         return dispatch_render_action_sync(self._render, action_name, params)
+
+    def _execute_vse(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        return execute_vse_action(self._vse, action_name, params)

@@ -139,7 +139,7 @@ def _schema_arg_options(name: str, spec: dict[str, object]) -> dict[str, object]
         options["choices"] = list(spec["enum"])
     parameter_type = str(spec.get("type", "string"))
     if parameter_type == "boolean":
-        options["action"] = "store_true"
+        options["action"] = argparse.BooleanOptionalAction
         options["default"] = None
     elif parameter_type == "integer":
         options["type"] = int
@@ -151,6 +151,9 @@ def _schema_arg_options(name: str, spec: dict[str, object]) -> dict[str, object]
         options["metavar"] = ("X", "Y", "Z")
     elif parameter_type == "array[string]":
         options["action"] = "append"
+    elif parameter_type == "array[integer]":
+        options["action"] = "append"
+        options["type"] = int
     elif parameter_type == "any":
         options["type"] = str
     return options
@@ -473,6 +476,29 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 code_executor=SocketCodeExecutor(port_provider=lambda: Registry.get_instance().get_port())
             )
             sculpting = create_sculpting_feature(code_executor=_CliBridgeCodeExecutor())
+
+            class _CliVseCodeExecutor:
+                async def execute_blender_code(self, code: str) -> object:
+                    from modules.cli.src.surface_cli_store import Registry
+
+                    port = Registry.get_instance().get_port()
+                    with BlenderSocketClient(port=port) as client:
+                        response = client.send_command("execute_blender_code", {"code": code})
+                    if not isinstance(response, dict) or response.get("status") != "success":
+                        msg = (
+                            response.get("message", "Blender VSE execution failed")
+                            if isinstance(response, dict)
+                            else "Invalid gateway response"
+                        )
+                        raise RuntimeError(str(msg))
+                    inner = response.get("result", {})
+                    if not isinstance(inner, dict):
+                        raise RuntimeError("Gateway returned a non-object VSE result")
+                    return inner
+
+            from modules.vse.src.root_vse_container import create_vse_feature
+
+            vse_feature = create_vse_feature(_CliVseCodeExecutor())
             action_router = CliActionRouter(
                 launcher_container.agent,
                 job=create_job_feature(),
@@ -486,6 +512,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 shading=create_shading_feature(_cli_code_executor),
                 sculpting=sculpting,
                 render=render,
+                vse=vse_feature,
                 socket_client_factory=lambda port: BlenderSocketClient(port=port),
             )
             dispatcher_container = DispatcherContainer(launcher_action_router=action_router)

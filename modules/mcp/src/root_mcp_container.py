@@ -78,6 +78,9 @@ def _normalize_schema_parameters(parameters: dict[str, object]) -> dict[str, obj
         elif declared_type == "array[string]":
             spec["type"] = "array"
             spec["items"] = {"type": "string"}
+        elif declared_type == "array[integer]":
+            spec["type"] = "array"
+            spec["items"] = {"type": "integer"}
         elif declared_type == "any":
             spec.pop("type", None)
         properties[str(name)] = spec

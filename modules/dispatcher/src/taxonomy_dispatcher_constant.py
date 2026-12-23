@@ -15,6 +15,7 @@ from .taxonomy_rigging_action_constant import RIGGING_ACTION_SCHEMAS
 from .taxonomy_sculpting_action_constant import SCULPTING_ACTION_SCHEMAS
 from .taxonomy_shading_action_constant import SHADING_ACTION_SCHEMAS
 from .taxonomy_texturing_action_constant import TEXTURING_ACTION_SCHEMAS
+from .taxonomy_vse_action_constant import VSE_ACTION_SCHEMAS
 
 DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
     "gateway": {
@@ -515,51 +516,7 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
             },
         },
     },
-    "vse": {
-        "inspect_sequence_editor": {
-            "description": "Inspect bounded VSE strips and channels for the active scene",
-            "parameters": {
-                "limit": {"type": "integer", "required": False, "default": 100},
-            },
-        },
-        "create_sequence_strip": {
-            "description": "Create an allow-listed VSE strip from a validated local media path",
-            "parameters": {
-                "strip_type": {
-                    "type": "string",
-                    "required": True,
-                    "enum": ["COLOR", "IMAGE", "MOVIE", "SOUND"],
-                },
-                "strip_name": {"type": "string", "required": True},
-                "filepath": {"type": "string", "required": False},
-                "channel": {"type": "integer", "required": True},
-                "frame_start": {"type": "integer", "required": True},
-                "frame_end": {"type": "integer", "required": False},
-            },
-        },
-        "remove_sequence_strip": {
-            "description": "Remove one named VSE strip from the active scene",
-            "parameters": {
-                "strip_name": {"type": "string", "required": True},
-            },
-            "metadata": {"destructive_flag": True, "risk_level": "high"},
-        },
-        "render_sequence": {
-            "description": "Render a bounded VSE frame range to a validated local output path",
-            "parameters": {
-                "output_path": {"type": "string", "required": True},
-                "frame_start": {"type": "integer", "required": False},
-                "frame_end": {"type": "integer", "required": False},
-            },
-            "metadata": {
-                "default_timeout": 300.0,
-                "timeout_class": "long_running",
-                "background_eligibility_flag": True,
-                "long_running_flag": True,
-                "risk_level": "high",
-            },
-        },
-    },
+    "vse": VSE_ACTION_SCHEMAS,
     "physics": {
         "get_physics_state": {
             "description": "Inspect bounded rigid body and cloth state for one object",
