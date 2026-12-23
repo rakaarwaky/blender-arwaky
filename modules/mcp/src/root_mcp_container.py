@@ -28,9 +28,10 @@ from modules.mcp.src.utility_routing_proxy import (
     build_help_result,
     validate_execute_command_input,
 )
-from modules.sculpting.src.root_sculpting_container import create_sculpting_feature
 from modules.security.src.root_security_container import create_security_feature
 from modules.shared.src.taxonomy_core_vo import RequestId, ToolName
+from modules.texturing.src.root_texturing_container import create_texturing_feature
+from modules.texturing.src.taxonomy_texturing_constant import TEXTURING_ACTIONS
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -111,6 +112,27 @@ class _McpSchemaAdapter:
         return schemas
 
 
+class _McpBridgeCodeExecutor:
+    """MCP-local code-execution bridge over the active Blender socket.
+
+    The port is resolved from the CLI `Registry` singleton so that the MCP
+    surface picks up the port configured by `blender-arwaky` without a
+    separate wiring step. This mirrors the CLI's `_CliBridgeCodeExecutor`.
+    """
+
+    async def execute_blender_code(self, code: str) -> dict[str, object]:
+        from modules.cli.src.surface_cli_store import Registry
+        from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+
+        port = Registry.get_instance().get_port()
+        with BlenderSocketClient(port=port) as client:
+            response = client.send_command("execute_blender_code", {"code": code})
+        if response.get("status") != "success":
+            raise RuntimeError(str(response.get("message", "Blender execution failed")))
+        payload = response.get("result", {})
+        return payload if isinstance(payload, dict) else {"result": payload}
+
+
 class _McpRoutingAdapter:
     """Thin composition adapter routing MCP tool calls to owning feature contracts."""
 
@@ -120,11 +142,13 @@ class _McpRoutingAdapter:
         dispatcher: Any = None,
         config: Any = None,
         diagnostics: Any = None,
+        texturing: Any = None,
     ) -> None:
         self._schema = schema
         self._dispatcher = dispatcher
         self._config = config
         self._diagnostics = diagnostics
+        self._texturing = texturing
 
     async def route_tool_call(
         self,
@@ -135,6 +159,8 @@ class _McpRoutingAdapter:
         if tool_name == "execute_command":
             action = payload.get("action", "")
             args = payload.get("args", {})
+            if str(action) in TEXTURING_ACTIONS and self._texturing is not None:
+                return await self._texturing.execute(str(action), args if isinstance(args, dict) else {})
             if self._dispatcher is not None:
                 request = ActionCommandVO(
                     action_name=str(action),
@@ -242,17 +268,6 @@ class _McpResponseAdapter:
         return {"data": redacted}
 
 
-def _default_socket_code_executor() -> Any:
-    from modules.cli.src.surface_cli_store import Registry
-    from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
-    from modules.gateway.src.utility_socket_code_executor import create_socket_code_executor
-
-    return create_socket_code_executor(
-        port_provider=lambda: Registry.get_instance().get_port(),
-        socket_client_factory=lambda port: BlenderSocketClient(port=port),
-    )
-
-
 class McpContainer:
     """Dependency injection container for the MCP surface module."""
 
@@ -261,10 +276,10 @@ class McpContainer:
         self._schema: _McpSchemaAdapter | None = None
         self._response: _McpResponseAdapter | None = None
         self._asset: Any = None
-        self._sculpting: Any = None
+        self._texturing: Any = None
         self._wired: bool = False
 
-    def wire(self, code_executor: Any = None) -> None:
+    def wire(self) -> None:
         """Wire MCP surface to owning feature contracts."""
         if self._wired:
             return
@@ -279,9 +294,14 @@ class McpContainer:
             security_supervisor=security,
             config_getter=config,
         ).get_orchestrator()
-        sculpting = create_sculpting_feature(
-            code_executor if code_executor is not None else _default_socket_code_executor()
+        texturing = create_texturing_feature(
+            code_executor=_McpBridgeCodeExecutor(),
+            security_validator=security,
         )
+        # `_texturing` is intentionally exposed as a public property so that
+        # `McpContainer` consumers (e.g., the MCP tool surface) can call
+        # `texturing.execute(action, args)` directly without going through
+        # `routing.route_tool_call`. It is exercised by `unit_texturing_feature.py`.
         dispatcher = create_dispatcher_feature(job_lifecycle=create_job_feature())
 
         async def redact_text(text: str) -> str:
@@ -292,10 +312,15 @@ class McpContainer:
 
         catalog_version = schema.catalog_version()
         self._schema = schema
-        self._routing = _McpRoutingAdapter(schema=schema, dispatcher=dispatcher, config=config)
+        self._routing = _McpRoutingAdapter(
+            schema=schema,
+            dispatcher=dispatcher,
+            config=config,
+            texturing=texturing,
+        )
         self._response = _McpResponseAdapter(catalog_version=catalog_version, redaction_policy=redact_text)
         self._asset = asset
-        self._sculpting = sculpting
+        self._texturing = texturing
 
         self._wired = True
         logger.info("MCP surface module wired successfully")
@@ -319,10 +344,16 @@ class McpContainer:
         return self._asset
 
     @property
-    def sculpting(self) -> Any:
-        if not self._wired or self._sculpting is None:
+    def texturing(self) -> Any:
+        """Public texturing aggregate used by the MCP surface and by direct callers.
+
+        Kept public (not a private `_texturing` alias) because `unit_texturing_feature.py`
+        and the MCP tool surface access `.execute(...)` on it — a private name would be a
+        footgun for the documented `mcp.texturing.execute(action, args)` path.
+        """
+        if not self._wired or self._texturing is None:
             raise RuntimeError("McpContainer not wired — call wire() first")
-        return self._sculpting
+        return self._texturing
 
     @property
     def response(self) -> _McpResponseAdapter:
