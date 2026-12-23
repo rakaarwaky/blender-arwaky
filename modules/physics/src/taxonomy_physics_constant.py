@@ -1,0 +1,81 @@
+"""Physics domain constants and bounded validation limits (9 FRs)."""
+
+from __future__ import annotations
+
+# Shared frame bounds
+MIN_FRAME = -100_000
+MAX_FRAME = 100_000
+
+# FR-Physics-001: Rigid Body
+ALLOWED_BODY_TYPES = frozenset({"ACTIVE", "PASSIVE"})
+ALLOWED_COLLISION_SHAPES = frozenset({"BOX", "SPHERE", "CAPSULE", "CYLINDER", "CONE", "CONVEX_HULL", "MESH"})
+ALLOWED_CONSTRAINT_TYPES = frozenset(
+    {"FIXED", "POINT", "HINGE", "SLIDER", "PISTON", "GENERIC", "GENERIC_SPRING", "MOTOR"}
+)
+MIN_RIGID_BODY_MASS = 0.001
+MAX_RIGID_BODY_MASS = 1_000_000.0
+
+# FR-Physics-002: Cloth
+MIN_CLOTH_QUALITY = 1
+MAX_CLOTH_QUALITY = 80
+MIN_CLOTH_MASS = 0.001
+MAX_CLOTH_MASS = 100.0
+MAX_PIN_GROUP_LENGTH = 64
+
+# FR-Physics-003: Soft Body
+MIN_SOFT_BODY_MASS = 0.001
+MAX_SOFT_BODY_MASS = 1000.0
+MIN_SOFT_BODY_STEPS = 0
+MAX_SOFT_BODY_STEPS = 10_000
+
+# FR-Physics-004: Collision
+MIN_COLLISION_THICKNESS = 0.001
+MAX_COLLISION_THICKNESS = 1.0
+MAX_CLOTH_FRICTION = 80.0
+
+# FR-Physics-005: Force Field
+ALLOWED_FORCE_FIELD_TYPES = frozenset(
+    {
+        "FORCE",
+        "WIND",
+        "VORTEX",
+        "MAGNET",
+        "TURBULENCE",
+        "DRAG",
+        "HARMONIC",
+        "CHARGE",
+        "LENNARDJ",
+        "TEXTURE",
+        "GUIDE",
+        "BOID",
+        "FLUID_FLOW",
+    }
+)
+MIN_FORCE_STRENGTH = -1_000_000.0
+MAX_FORCE_STRENGTH = 1_000_000.0
+MAX_FORCE_NOISE = 1_000_000.0
+
+# FR-Physics-006: Fluid
+ALLOWED_FLUID_DOMAIN_TYPES = frozenset({"LIQUID", "GAS"})
+ALLOWED_FLUID_CACHE_TYPES = frozenset({"REPLAY", "MODULAR", "FINAL"})
+ALLOWED_FLUID_FLOW_TYPES = frozenset({"SMOKE", "FIRE", "BOTH", "LIQUID"})
+ALLOWED_FLUID_FLOW_BEHAVIORS = frozenset({"INFLOW", "OUTFLOW", "GEOMETRY"})
+ALLOWED_FLUID_EFFECTOR_TYPES = frozenset({"COLLISION", "GUIDE"})
+ALLOWED_FLUID_BAKE_TARGETS = frozenset(
+    {"bake_all", "bake_data", "bake_mesh", "bake_noise", "bake_particles", "free_all", "pause_bake"}
+)
+MIN_FLUID_RESOLUTION = 4
+MAX_FLUID_RESOLUTION = 512
+
+# FR-Physics-007: Particles
+ALLOWED_PARTICLE_TYPES = frozenset({"EMITTER", "HAIR"})
+ALLOWED_PARTICLE_PHYSICS_TYPES = frozenset({"NEWTON", "KEYED", "BOIDS", "FLUID"})
+ALLOWED_BOID_RULE_TYPES = frozenset({"GOAL", "AVOID", "AVOID_COLLISION", "FOLLOW_LEADER", "AVERAGE_SPEED", "FIGHT"})
+MIN_PARTICLE_COUNT = 1
+MAX_PARTICLE_COUNT = 1_000_000
+MIN_PARTICLE_LIFETIME = 0.1
+MAX_PARTICLE_LIFETIME = 100_000.0
+
+# FR-Physics-008: Dynamic Paint
+ALLOWED_DYNAMIC_PAINT_SURFACE_TYPES = frozenset({"PAINT", "DISPLACE", "WAVE", "WEIGHT"})
+ALLOWED_DYNAMIC_PAINT_FORMATS = frozenset({"VERTEX", "IMAGE_SEQUENCE"})
