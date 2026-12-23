@@ -50,12 +50,12 @@ The Animation feature sits in the Blender motion domain, invoked by the Dispatch
 - Validate `object_name` and `data_path` against the allowlisted set (`location`, `rotation_euler`, `rotation_quaternion`, `scale`, `visibility`, `value`).
 - Enforce bounded `frame` (`-100000..100000`), bounded `index` (`0..255` for vectors, `None` for scalars), and validated armature + bone refs for pose-bone keyframes.
 - For `insert_pose_bone_keyframe`, validate `bone_name` exists in `obj.pose.bones` before calling `pose_bone.keyframe_insert`.
-- For shape-key keyframes (`set_shape_key_keyframe`), validate `mesh_name`, `shape_key_name` (`1..128` chars), `value` (`-10.0..10.0`), and `frame`.
+- For shape-key keyframes (`set_shape_key_keyframe`), validate `mesh_name`, `shape_key_name` (`1..128` chars), `value` (`0.0..1.0`), and `frame`.
 
 #### Edge Cases
 - Target object or bone does not exist: raise `ValueError` naming the missing ref.
 - `data_path` outside the allowlist: reject with `ValueError`.
-- `value` outside `-10.0..10.0` for shape key: reject with `ValueError`.
+- `value` outside `0.0..1.0` for shape key: reject with `ValueError`.
 
 #### Technical Specification
 | Aspect | Detail |
@@ -265,7 +265,7 @@ The Animation feature sits in the Blender motion domain, invoked by the Dispatch
 
 #### Business Logic
 - Validate `source_path` against `IValidatePathProtocol` (read access) before invoking `import_animation_file`.
-- Support bounded importer selection (`fbx`, `glb`, `gltf`, `dae`, `obj`) and reject unsupported formats.
+- Support bounded importer selection (`fbx`, `bvh`) and reject unsupported formats.
 - Support `link_action_to_armature` with validated `armature_name` (`ARMATURE` object) and `action_name` (must exist in `bpy.data.actions`).
 
 #### Edge Cases
@@ -448,7 +448,7 @@ The Animation feature sits in the Blender motion domain, invoked by the Dispatch
 | Aspect | Detail |
 |---|---|
 | Agent | `AnimationOrchestrator` |
-| Aggregate | `IWaveFeatureAggregate` |
+| Aggregate | `IAnimationAggregate` |
 | Method | `get_state`, `insert_keyframe`, `set_timeline`, `insert_pose_bone_keyframe`, `list_keyframes`, `list_actions`, `import_animation_file`, `link_action_to_armature`, `list_pose_assets`, `create_pose_asset`, `apply_pose_asset`, `blend_pose_asset`, `set_shape_key_keyframe`, `create_nla_track`, `add_nla_strip`, `set_nla_strip`, `set_animation_layer`, `set_animation_mask`, `remove_nla_strip`, `bake_nla_assembly`, `validate_nla_assembly`, `add_driver`, `copy_driver`, `remove_driver`, `create_keying_set`, `add_keying_set_path`, `remove_keying_set`, `export_keying_set`, `create_action_layer`, `stash_action`, `create_action_slot`, `move_slot_channels`, `smooth_curves`, `decimate_curves`, `set_curve_easing`, `set_curve_interpolation`, `convert_samples`, `execute` |
 | Request | `AnimationStateRequestVO`, `AnimationKeyframeRequestVO`, `AnimationTimelineRequestVO`, `NlaTrackVO`, `NlaStripVO`, `NlaLayerVO`, `NlaMaskVO`, `NlaBakeVO`, `AnimationPoseAssetRequestVO`, `AnimationImportRequestVO`, `AnimationDriverRequestVO`, `AnimationKeyingSetRequestVO`, `AnimationActionLayerRequestVO`, `AnimationFCurveEditRequestVO` |
 | Response | `AnimationStateVO`, `AnimationMutationVO`, `NlaMutationVO`, `NlaValidationVO`, `AnimationImportVO`, `AnimationActionLinkVO` |
