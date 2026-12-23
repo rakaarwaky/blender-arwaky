@@ -7,6 +7,12 @@ action map (action name -> schema) — one constant, one domain, one file.
 
 from __future__ import annotations
 
+# Intentional cross-module import: the dispatcher catalog reuses the modeling
+# domain's own enum constants (ALLOWED_MODIFIER_ACTIONS, ALLOWED_MODIFIER_TYPES,
+# ALLOWED_PRIMITIVE_TYPES) so schema enums stay in sync with the feature that
+# owns them — modeling is the source of truth for these values.  The
+# dispatcher→modeling direction is deliberate and scoped to this one import;
+# no other dispatcher module imports from modeling.
 from modules.modeling.src.taxonomy_modeling_constant import (
     ALLOWED_MODIFIER_ACTIONS,
     ALLOWED_MODIFIER_TYPES,

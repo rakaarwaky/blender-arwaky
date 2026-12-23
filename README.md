@@ -135,7 +135,7 @@ The catalog below lists every valid CLI action and its action-specific parameter
 | 49 | asset | `import-asset` | `--file-path` (string; required)<br>`--asset-type` (string; required)<br>`--target-collection` (string)<br>`--scale-normalization` (bool)<br>`--duplicate-policy` (string)<br>`--format-hint` (string) | Import a locally cached asset into Blender |
 | 50 | asset | `import-glb` | `--file-path` (string; required)<br>`--object-name` (string) | Import a GLB/GLTF file into the scene |
 | 51 | asset | `export-model` | `--object-name` (string; required)<br>`--file-path` (string; required)<br>`--export-format` (string; values: glb, fbx, obj) | Export a model to a file |
-| 52 | asset | `place-asset` | `--asset-id` (string; required)<br>`--location` (number[3])<br>`--rotation` (number[3])<br>`--scale` (number[3]) | Place an asset in the scene at a specific position |
+| 52 | asset | `place-asset` | `--asset-ref` (string; required)<br>`--location` (number[3])<br>`--rotation` (number[3])<br>`--scale` (number[3]) | Place an asset in the scene at a specific position |
 | 53 | launcher | `launch-blender` | `--filepath` (string)<br>`--mode` (string; values: interface, headless)<br>`--port` (int) | Start Blender with integration component active |
 | 54 | launcher | `shutdown-blender` | `--force` (bool) | Gracefully shut down Blender with force termination fallback |
 | 55 | launcher | `get-runtime-status` | <none> | Verify true Blender process liveness and readiness |

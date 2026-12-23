@@ -330,18 +330,82 @@ class BlenderMCPServer:
             "truncated": total_objects > 50,
         }
 
-    def cleanup_scene(self, mode):
-        """Remove scene content according to the validated cleanup mode."""
-        if mode not in {"all", "objects", "meshes"}:
-            raise ValueError(f"Unsupported cleanup mode: {mode}")
-        if mode in {"all", "objects"}:
-            bpy.ops.object.select_all(action="SELECT")
-            bpy.ops.object.delete(use_global=False)
+    def cleanup_scene(self, scope=None, dry_run=True, protected_names=None, force=False, mode=None):
+        """Remove scene content according to the validated cleanup scope.
+
+        Accepts the canonical ``scope``/``dry_run``/``protected_names``/``force``
+        param shape matching ``LAYOUT_ACTION_SCHEMAS["cleanup_scene"]``.
+        ``mode`` is a legacy alias retained for backward compatibility:
+        ``all``/``objects``/``meshes`` map to the new scopes the same way
+        the layout param builder maps them
+        (``modules.layout.utility_layout_param_builder._LAYOUT_CLEANUP_MODES``).
+        """
+        _LEGACY_CLEANUP_MODES = {"all": "ALL_UNPROTECTED", "objects": "EMPTY_COLLECTIONS", "meshes": "ORPHANS"}
+        if mode is not None:
+            mode = _LEGACY_CLEANUP_MODES.get(str(mode), str(mode))
+        if scope is not None and mode is not None and scope != mode:
+            raise ValueError(f"cleanup_scene received conflicting scope {scope!r} and legacy mode {mode!r}")
+        scope = mode if mode is not None else scope
+        if scope is None:
+            scope = "ORPHANS"
+        if scope not in {"ALL_UNPROTECTED", "EMPTY_COLLECTIONS", "ORPHANS"}:
+            raise ValueError(
+                f"Unsupported cleanup scope: {scope!r}; "
+                "expected one of ALL_UNPROTECTED, EMPTY_COLLECTIONS, ORPHANS"
+            )
+        protected = set(protected_names or ())
+        if scope == "ALL_UNPROTECTED" and not dry_run and not force:
+            raise ValueError(
+                "cleanup_scene with scope='ALL_UNPROTECTED' and dry_run=False requires force=True"
+            )
+
+        if dry_run:
+            if scope == "ORPHANS":
+                candidates = [m.name for m in bpy.data.meshes if m.users == 0]
+            elif scope == "EMPTY_COLLECTIONS":
+                candidates = [
+                    c.name
+                    for c in list(bpy.data.collections)
+                    if c.name not in protected and len(c.objects) == 0 and len(c.children) == 0
+                ]
+            else:
+                candidates = [
+                    o.name
+                    for o in list(bpy.data.objects)
+                    if o.name not in protected and not any(c.name in protected for c in o.users_collection)
+                ]
+            return {
+                "scope": scope,
+                "dry_run": True,
+                "removed_count": 0,
+                "candidate_names": candidates,
+            }
+
+        if scope == "ORPHANS":
+            bpy.data.orphans_purge()
+            candidates = []
+        elif scope == "EMPTY_COLLECTIONS":
+            candidates = []
+            for col in list(bpy.data.collections):
+                if col.name in protected:
+                    continue
+                if len(col.objects) == 0 and len(col.children) == 0:
+                    candidates.append(col.name)
+                    bpy.data.collections.remove(col)
         else:
+            candidates = []
             for obj in list(bpy.data.objects):
-                if obj.type == "MESH":
-                    bpy.data.objects.remove(obj, do_unlink=True)
-        return {"mode": mode, "removed": True}
+                if obj.name in protected or any(c.name in protected for c in obj.users_collection):
+                    continue
+                candidates.append(obj.name)
+                bpy.data.objects.remove(obj, do_unlink=True)
+
+        return {
+            "scope": scope,
+            "dry_run": False,
+            "removed_count": len(candidates),
+            "candidate_names": candidates,
+        }
 
     def setup_environment(self, hdri_id, strength=1.0):
         """Configure a local HDRI file as the active World environment.
@@ -453,11 +517,15 @@ class BlenderMCPServer:
             "aperture": camera.data.dof.aperture_fstop,
         }
 
-    def place_asset(self, asset_id, location=None, rotation=None, scale=None):
-        """Place an existing scene object identified by an exact asset reference."""
-        obj = bpy.data.objects.get(str(asset_id))
+    def place_asset(self, asset_ref, location=None, rotation=None, scale=None):
+        """Place an existing scene object identified by an exact asset reference.
+
+        ``asset_ref`` is the canonical parameter name (legacy aliases:
+        ``asset_id``, ``name``); it resolves to an existing object name.
+        """
+        obj = bpy.data.objects.get(str(asset_ref))
         if obj is None:
-            raise ValueError(f"Asset object not found: {asset_id}")
+            raise ValueError(f"Asset object not found: {asset_ref}")
         if location is not None:
             if len(location) != 3 or not all(math.isfinite(float(value)) for value in location):
                 raise ValueError("location must contain three finite numbers")
@@ -471,7 +539,7 @@ class BlenderMCPServer:
                 raise ValueError("scale must contain three finite non-zero numbers")
             obj.scale = tuple(float(value) for value in scale)
         return {
-            "asset_id": str(asset_id),
+            "asset_ref": str(asset_ref),
             "object_name": obj.name,
             "location": list(obj.location),
             "rotation": list(obj.rotation_euler),

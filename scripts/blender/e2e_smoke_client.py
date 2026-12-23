@@ -55,7 +55,7 @@ with BlenderSocketClient(port=port, timeout=10.0) as client:
         client.send_command(
             "place_asset",
             {
-                "asset_id": "E2ECube",
+                "asset_ref": "E2ECube",
                 "location": [4, 5, 6],
                 "rotation": [10, 20, 30],
                 "scale": [2, 2, 2],
@@ -80,7 +80,7 @@ with BlenderSocketClient(port=port, timeout=10.0) as client:
         client.send_command(
             "configure_camera",
             {
-                "focal_length": 55.0,
+`               "focal_length": 55.0,
                 "sensor_fit": "AUTO",
                 "set_active": True,
                 "depth_of_field_enabled": True,
