@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import threading
 from collections.abc import Callable
 from dataclasses import asdict, is_dataclass
 from typing import Any
@@ -39,14 +38,6 @@ from modules.plugin.src.taxonomy_plugin_vo import (
     PluginSha256,
     PluginSourceUrl,
 )
-from modules.shading.src.contract_shading_aggregate import IShadingAggregate
-from modules.shading.src.taxonomy_shading_vo import (
-    LightLinkingRequestVO,
-    MaterialManagementRequestVO,
-    MaterialSlotRequestVO,
-    ShaderGraphRequestVO,
-    SurfaceBsdfRequestVO,
-)
 from modules.shared.src.taxonomy_core_vo import (
     AssetId,
     AssetType,
@@ -56,15 +47,6 @@ from modules.shared.src.taxonomy_core_vo import (
     ProviderName,
     SearchQuery,
 )
-from modules.texturing.src.taxonomy_texturing_constant import TEXTURING_ACTIONS
-
-# ─── Shared event loop for texturing dispatch ─────────────────────────────────────
-# `asyncio.run` constructs a fresh event loop per call, which adds measurable latency
-# under repeated CLI invocations of texturing actions. A module-level loop + lock
-# amortises the cost: the loop is created once and `run_until_complete` drives each
-# subsequent call.
-_TEXTURING_LOOP: asyncio.AbstractEventLoop | None = None
-_TEXTURING_LOOP_LOCK: threading.Lock = threading.Lock()
 
 
 def _get_registry() -> Registry:
@@ -80,17 +62,27 @@ class CliActionRouter:
         "download_asset",
         "extract_asset",
     }
+    _RIGGING_ACTIONS = {
+        "inspect_armature",
+        "create_armature",
+        "configure_edit_bone",
+        "configure_bone_collection",
+        "assign_bone_to_collection",
+        "set_bone_color",
+        "set_pose_bone_transform",
+        "reset_pose",
+        "apply_pose_library",
+        "configure_bone_constraint",
+        "configure_shape_key",
+        "get_deformation_state",
+        "bind_armature_modifier",
+    }
     _PLUGIN_PROVIDER_ACTIONS = {
         "create_character",
         "randomize_character",
         "remove_character",
         "install_mpfb_asset_pack",
         "inspect_mpfb_assets",
-        "inspect_armature",
-        "set_pose_bone_transform",
-        "configure_bone_constraint",
-        "get_deformation_state",
-        "configure_shape_key",
         "bind_character_to_rig",
         "create_rigify_metarig",
     }
@@ -111,22 +103,6 @@ class CliActionRouter:
         "get_runtime_status",
         "register_executable",
     }
-    _TEXTURING_ACTIONS = TEXTURING_ACTIONS
-    _SHADING_ACTIONS = {
-        "duplicate_material",
-        "delete_material",
-        "list_materials",
-        "add_material_slot",
-        "assign_material_to_faces",
-        "get_shader_graph",
-        "add_shader_node",
-        "link_shader_nodes",
-        "remove_shader_node",
-        "configure_principled_bsdf",
-        "set_emission_shader",
-        "set_light_linking",
-        "get_light_linking",
-    }
 
     def __init__(
         self,
@@ -137,8 +113,7 @@ class CliActionRouter:
         security: object | None = None,
         asset: object | None = None,
         plugin: object | None = None,
-        texturing: object | None = None,
-        shading: IShadingAggregate | None = None,
+        rigging: object | None = None,
         dispatcher: object | None = None,
         socket_client_factory: Callable[[int], Any] | None = None,
     ) -> None:
@@ -148,8 +123,7 @@ class CliActionRouter:
         self._security = security
         self._asset = asset
         self._plugin = plugin
-        self._texturing = texturing
-        self._shading = shading
+        self._rigging = rigging
         self._dispatcher = dispatcher
         self._socket_client_factory = socket_client_factory
 
@@ -167,14 +141,12 @@ class CliActionRouter:
             return self._execute_config(action_name, params)
         if action_name in self._ASSET_ACTIONS:
             return self._execute_asset(action_name, params)
+        if action_name in self._RIGGING_ACTIONS:
+            return self._execute_rigging(action_name, params)
         if action_name in self._PLUGIN_PROVIDER_ACTIONS:
             return self._execute_plugin_provider(action_name, params)
         if action_name in self._PLUGIN_ACTIONS:
             return self._execute_plugin(action_name, params)
-        if action_name in self._TEXTURING_ACTIONS:
-            return self._execute_texturing(action_name, params)
-        if action_name in self._SHADING_ACTIONS and self._shading is not None:
-            return self._execute_shading(action_name, params)
 
         if self._dispatcher is not None:
             return self._execute_dispatcher(action_name, params)
@@ -194,80 +166,6 @@ class CliActionRouter:
         request = ActionCommandVO(action_name=action_name, parameters=params)
         result = self._dispatcher.execute_action(request)
         if is_dataclass(result):
-            return asdict(result)
-        return result if isinstance(result, dict) else {"result": result}
-
-    @staticmethod
-    def _parse_face_indices(params: dict[str, object]) -> tuple[int, ...]:
-        raw_faces = params.get("face_indices") or []
-        return tuple(int(item) for item in raw_faces) if isinstance(raw_faces, (list, tuple)) else ()
-
-    @staticmethod
-    def _parse_rgba(raw: object) -> tuple[float, float, float, float] | None:
-        if isinstance(raw, (list, tuple)) and len(raw) in (3, 4):
-            vals = [float(c) for c in raw]
-            return (vals[0], vals[1], vals[2], vals[3] if len(vals) == 4 else 1.0)
-        return None
-
-    def _build_shading_request(self, action_name: str, params: dict[str, object]) -> Any:
-        if action_name in {"duplicate_material", "delete_material", "list_materials"}:
-            return MaterialManagementRequestVO(
-                operation=action_name,
-                material_name=str(params.get("material_name", "")),
-                source_name=str(params["source_name"]) if params.get("source_name") is not None else None,
-                limit=int(params.get("limit", 100)),
-            )
-        if action_name in {"add_material_slot", "assign_material_to_faces"}:
-            return MaterialSlotRequestVO(
-                operation=action_name,
-                object_name=str(params.get("object_name", "")),
-                material_name=str(params.get("material_name") or ""),
-                slot_index=int(params["slot_index"]) if params.get("slot_index") is not None else None,
-                face_indices=self._parse_face_indices(params),
-            )
-        if action_name in {"get_shader_graph", "add_shader_node", "link_shader_nodes", "remove_shader_node"}:
-            return ShaderGraphRequestVO(
-                operation=action_name,
-                material_name=str(params.get("material_name", "")),
-                limit=int(params.get("limit", 100)),
-                node_type=str(params["node_type"]) if params.get("node_type") is not None else None,
-                node_name=str(params["node_name"]) if params.get("node_name") is not None else None,
-                from_node=str(params["from_node"]) if params.get("from_node") is not None else None,
-                from_socket=str(params["from_socket"]) if params.get("from_socket") is not None else None,
-                to_node=str(params["to_node"]) if params.get("to_node") is not None else None,
-                to_socket=str(params["to_socket"]) if params.get("to_socket") is not None else None,
-            )
-        if action_name in {"configure_principled_bsdf", "set_emission_shader"}:
-            return SurfaceBsdfRequestVO(
-                operation=action_name,
-                material_name=str(params.get("material_name", "")),
-                base_color=self._parse_rgba(params.get("base_color")),
-                metallic=float(params["metallic"]) if params.get("metallic") is not None else None,
-                roughness=float(params["roughness"]) if params.get("roughness") is not None else None,
-                ior=float(params["ior"]) if params.get("ior") is not None else None,
-                transmission_weight=(
-                    float(params["transmission_weight"]) if params.get("transmission_weight") is not None else None
-                ),
-                emission_color=self._parse_rgba(params.get("emission_color")),
-                emission_strength=(
-                    float(params["emission_strength"]) if params.get("emission_strength") is not None else None
-                ),
-            )
-        return LightLinkingRequestVO(
-            operation=action_name,
-            light_name=str(params.get("light_name", "")),
-            target_name=str(params["target_name"]) if params.get("target_name") is not None else None,
-            role=str(params.get("role", "RECEIVER")),
-            link_state=str(params.get("link_state", "INCLUDE")),
-        )
-
-    def _execute_shading(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
-        """Route shading domain actions through the injected IShadingAggregate."""
-        if self._shading is None:
-            raise RuntimeError("Shading aggregate is not configured")
-        request = self._build_shading_request(action_name, params)
-        result = asyncio.run(self._shading.execute(request))
-        if is_dataclass(result) and not isinstance(result, type):
             return asdict(result)
         return result if isinstance(result, dict) else {"result": result}
 
@@ -309,20 +207,15 @@ class CliActionRouter:
         result = asyncio.run(self._asset.extract_archive(request))
         return asdict(result)
 
-    def _execute_texturing(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
-        texturing_service: Any = self._texturing
-        if texturing_service is None:
-            raise RuntimeError("Texturing aggregate is not configured")
-        # Reuse the module-level shared event loop so repeated CLI invocations of
-        # texturing actions don't pay the cost of constructing a new loop every time.
-        global _TEXTURING_LOOP
-        if _TEXTURING_LOOP is None or _TEXTURING_LOOP.is_closed():
-            _TEXTURING_LOOP = asyncio.new_event_loop()
-        with _TEXTURING_LOOP_LOCK:
-            result = _TEXTURING_LOOP.run_until_complete(texturing_service.execute(action_name, params))
-        if is_dataclass(result):
-            return asdict(result)
-        return result if isinstance(result, dict) else {"result": result}
+    def _get_rigging(self) -> Any:
+        if self._rigging is None:
+            raise RuntimeError("Rigging orchestrator is not configured")
+        return self._rigging
+
+    def _execute_rigging(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        from modules.cli.src.utility_cli_rigging import dispatch_rigging_action
+
+        return dispatch_rigging_action(self._get_rigging(), action_name, params)
 
     def _execute_plugin_provider(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
         """Route explicitly mapped provider operations through the Blender bridge."""
@@ -338,28 +231,13 @@ class CliActionRouter:
             map_remove_character,
         )
         from plugin.rigify.plugin_operations import (
-            RigifyBoneConstraintRequest,
             RigifyCharacterBindingRequest,
-            RigifyDeformationStateRequest,
-            RigifyInspectArmatureRequest,
             RigifyMetarigRequest,
-            RigifyPoseBoneTransformRequest,
-            RigifyShapeKeyRequest,
             map_bind_character_to_rig,
-            map_configure_bone_constraint,
-            map_configure_shape_key,
             map_create_rigify_metarig,
-            map_get_deformation_state,
-            map_inspect_armature,
-            map_set_pose_bone_transform,
         )
 
         rigify_actions = {
-            "inspect_armature",
-            "set_pose_bone_transform",
-            "configure_bone_constraint",
-            "get_deformation_state",
-            "configure_shape_key",
             "bind_character_to_rig",
             "create_rigify_metarig",
         }
@@ -392,52 +270,6 @@ class CliActionRouter:
                 Mpfb2RemoveCharacterRequest(
                     object_name=str(params.get("object_name", "")),
                     confirm=params.get("confirm", False),
-                )
-            )
-        elif action_name == "inspect_armature":
-            command = map_inspect_armature(
-                RigifyInspectArmatureRequest(
-                    object_name=str(params.get("object_name", "")),
-                    limit=int(params.get("limit", 100)),
-                )
-            )
-        elif action_name == "set_pose_bone_transform":
-            command = map_set_pose_bone_transform(
-                RigifyPoseBoneTransformRequest(
-                    armature_name=str(params.get("armature_name", "")),
-                    bone_name=str(params.get("bone_name", "")),
-                    location=params.get("location"),
-                    rotation_euler=params.get("rotation_euler"),
-                    scale=params.get("scale"),
-                )
-            )
-        elif action_name == "configure_bone_constraint":
-            command = map_configure_bone_constraint(
-                RigifyBoneConstraintRequest(
-                    armature_name=str(params.get("armature_name", "")),
-                    bone_name=str(params.get("bone_name", "")),
-                    constraint_type=str(params.get("constraint_type", "")),
-                    enabled=params.get("enabled", False),
-                    constraint_name=(
-                        str(params["constraint_name"]) if params.get("constraint_name") is not None else None
-                    ),
-                    target_object=str(params["target_object"]) if params.get("target_object") is not None else None,
-                    subtarget=str(params["subtarget"]) if params.get("subtarget") is not None else None,
-                )
-            )
-        elif action_name == "get_deformation_state":
-            command = map_get_deformation_state(
-                RigifyDeformationStateRequest(object_name=str(params.get("object_name", "")))
-            )
-        elif action_name == "configure_shape_key":
-            command = map_configure_shape_key(
-                RigifyShapeKeyRequest(
-                    object_name=str(params.get("object_name", "")),
-                    shape_key_name=str(params.get("shape_key_name", "")),
-                    enabled=params.get("enabled", False),
-                    value=params.get("value", 0.0),
-                    slider_min=params.get("slider_min", 0.0),
-                    slider_max=params.get("slider_max", 1.0),
                 )
             )
         elif action_name == "bind_character_to_rig":

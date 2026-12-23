@@ -8,8 +8,7 @@ from __future__ import annotations
 
 from .taxonomy_animation_action_constant import ANIMATION_ACTION_SCHEMAS
 from .taxonomy_plugin_action_constant import PLUGIN_ACTION_SCHEMAS
-from .taxonomy_shading_action_constant import SHADING_ACTION_SCHEMAS
-from .taxonomy_texturing_action_constant import TEXTURING_ACTION_SCHEMAS
+from .taxonomy_rigging_action_constant import RIGGING_ACTION_SCHEMAS
 
 DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
     "gateway": {
@@ -639,77 +638,7 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
             },
         },
     },
-    "rigging": {
-        "inspect_armature": {
-            "description": "Inspect a bounded armature bone hierarchy and pose summary",
-            "parameters": {
-                "object_name": {"type": "string", "required": True},
-                "limit": {"type": "integer", "required": False, "default": 100},
-            },
-        },
-        "set_pose_bone_transform": {
-            "description": "Set a bounded transform on one named pose bone",
-            "parameters": {
-                "armature_name": {"type": "string", "required": True},
-                "bone_name": {"type": "string", "required": True},
-                "location": {"type": "array[number]", "required": False},
-                "rotation_euler": {"type": "array[number]", "required": False},
-                "scale": {"type": "array[number]", "required": False},
-            },
-        },
-        "configure_bone_constraint": {
-            "description": "Create, update, or remove one allow-listed bone constraint",
-            "parameters": {
-                "armature_name": {"type": "string", "required": True},
-                "bone_name": {"type": "string", "required": True},
-                "constraint_type": {
-                    "type": "string",
-                    "required": True,
-                    "enum": ["COPY_LOCATION", "COPY_ROTATION", "LIMIT_LOCATION", "LIMIT_ROTATION"],
-                },
-                "enabled": {"type": "boolean", "required": True},
-                "constraint_name": {"type": "string", "required": False},
-                "target_object": {"type": "string", "required": False},
-                "subtarget": {"type": "string", "required": False},
-            },
-        },
-        "configure_shape_key": {
-            "description": "Create, update, or remove one bounded mesh shape key",
-            "parameters": {
-                "object_name": {"type": "string", "required": True},
-                "shape_key_name": {"type": "string", "required": True},
-                "enabled": {"type": "boolean", "required": True},
-                "value": {"type": "number", "required": False},
-                "slider_min": {"type": "number", "required": False},
-                "slider_max": {"type": "number", "required": False},
-            },
-        },
-        "get_deformation_state": {
-            "description": "Inspect bounded deformation modifiers, constraints, and shape keys",
-            "parameters": {
-                "object_name": {"type": "string", "required": True},
-            },
-        },
-        "bind_character_to_rig": {
-            "description": "Bind one character mesh to one existing armature through a bounded armature modifier",
-            "parameters": {
-                "character_object_name": {"type": "string", "required": True},
-                "armature_name": {"type": "string", "required": True},
-                "modifier_name": {"type": "string", "required": False},
-                "replace_existing": {"type": "boolean", "required": False, "default": False},
-            },
-        },
-        "create_rigify_metarig": {
-            "description": "Create or reuse a validated Rigify human metarig and optionally bind a character mesh",
-            "parameters": {
-                "character_object_name": {"type": "string", "required": True},
-                "armature_name": {"type": "string", "required": False},
-                "preset": {"type": "string", "required": False, "enum": ["human"]},
-                "bind_character": {"type": "boolean", "required": False, "default": True},
-                "replace_existing": {"type": "boolean", "required": False, "default": False},
-            },
-        },
-    },
+    "rigging": RIGGING_ACTION_SCHEMAS["rigging"],
     "asset": {
         "search_assets": {
             "description": "Search configured asset providers",
@@ -953,6 +882,4 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
         },
     },
     "plugin": PLUGIN_ACTION_SCHEMAS,
-    "shading": SHADING_ACTION_SCHEMAS,
-    "texturing": TEXTURING_ACTION_SCHEMAS,
 }

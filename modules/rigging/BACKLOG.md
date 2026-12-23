@@ -10,61 +10,61 @@ Progress tracking for the rigging module. Entries mirror the six domain-aligned 
 
 | Aspect | Detail |
 | --- | --- |
-| State | In Progress |
-| Done | None |
-| In Progress | Armature bone inspection (`inspect_armature`) exists in `RiggingExecutor`; armature creation and `EditBone` editing pending `IRiggingArmatureProtocol` |
-| Risk | `RiggingOrchestrator` currently injects single `IWaveFeatureProtocol` until subsystem protocols are split |
-| Updated | 2026-12-20 |
+| State | Done |
+| Done | `IRiggingArmatureProtocol` and `RiggingArmatureExecutor` (`inspect_armature`, `create_armature`, `configure_edit_bone`) wired via `RiggingOrchestrator` |
+| In Progress | None |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ### FR-Rigging-002: Bone Collections
 
 | Aspect | Detail |
 | --- | --- |
-| State | Ready |
-| Done | None |
+| State | Done |
+| Done | `IRiggingBoneCollectionProtocol` and `RiggingBoneCollectionExecutor` (`configure_bone_collection`, `assign_bone_to_collection`, `set_bone_color`) wired via `RiggingOrchestrator` |
 | In Progress | None |
-| Risk | No `BoneCollection` membership or `BoneColor` operations are implemented yet; requires `IRiggingBoneCollectionProtocol` |
-| Updated | 2026-12-20 |
+| Risk | None |
+| Updated | 2026-12-21 |
 
 ### FR-Rigging-003: Pose
 
 | Aspect | Detail |
 | --- | --- |
-| State | In Progress |
-| Done | None |
-| In Progress | `set_pose_bone_transform` exists in `RiggingExecutor`; quaternion/axis-angle modes, `reset_pose`, and pose library blending pending `IRiggingPoseProtocol` |
+| State | Done |
+| Done | `IRiggingPoseProtocol` and `RiggingPoseExecutor` (`set_pose_bone_transform` with Euler/Quaternion/Axis-Angle modes, `reset_pose`, `apply_pose_library`) wired via `RiggingOrchestrator` |
+| In Progress | None |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ### FR-Rigging-004: Constraint
 
 | Aspect | Detail |
 | --- | --- |
-| State | In Progress |
-| Done | None |
-| In Progress | `configure_bone_constraint` supports 4 basic constraint types (`COPY_LOCATION`, `COPY_ROTATION`, `LIMIT_LOCATION`, `LIMIT_ROTATION`); remaining allowlisted types (`IK`, `TRACK_TO`, `DAMPED_TRACK`, `SPLINE_IK`, `CHILD_OF`, etc.) pending `IRiggingConstraintProtocol` |
+| State | Done |
+| Done | `IRiggingConstraintProtocol` and `RiggingConstraintExecutor` (`configure_bone_constraint` supporting all 16 allowlisted constraint types including `IK`, `TRACK_TO`, `DAMPED_TRACK`, `SPLINE_IK`, `CHILD_OF`) wired via `RiggingOrchestrator` |
+| In Progress | None |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ### FR-Rigging-005: Shape Key
 
 | Aspect | Detail |
 | --- | --- |
 | State | Done |
-| Done | `configure_shape_key` (create/update/remove with bounded slider limits and `Basis` protection) implemented in `RiggingExecutor` |
+| Done | `IRiggingShapeKeyProtocol` and `RiggingShapeKeyExecutor` (`configure_shape_key` with bounded slider limits and `Basis` protection) wired via `RiggingOrchestrator` |
 | In Progress | None |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ### FR-Rigging-006: Deformation
 
 | Aspect | Detail |
 | --- | --- |
-| State | In Progress |
-| Done | None |
-| In Progress | `get_deformation_state` exists in `RiggingExecutor`; explicit `ArmatureModifier` binding (`bind_armature_modifier`) pending `IRiggingDeformationProtocol` |
+| State | Done |
+| Done | `IRiggingDeformationProtocol` and `RiggingDeformationExecutor` (`get_deformation_state`, `bind_armature_modifier`) wired via `RiggingOrchestrator` |
+| In Progress | None |
 | Risk | None |
-| Updated | 2026-12-20 |
+| Updated | 2026-12-21 |
 
 ## Reference
 
