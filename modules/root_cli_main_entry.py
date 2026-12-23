@@ -403,6 +403,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
             from modules.job.src.root_job_container import create_job_feature
             from modules.launcher.src.root_launcher_container import LauncherConfigVO, LauncherContainer
             from modules.plugin.src.root_plugin_container import PluginContainer
+            from modules.sculpting.src.root_sculpting_container import create_sculpting_feature
             from modules.security.src.root_security_container import create_security_feature
 
             launcher_container = LauncherContainer(config=LauncherConfigVO())
@@ -424,6 +425,14 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 plugin_container.register_provider(PluginId("rigify"), create_rigify_runtime_provider())
             except (ImportError, OSError, ValueError):
                 pass
+            from modules.cli.src.surface_cli_store import Registry
+            from modules.gateway.src.utility_socket_code_executor import create_socket_code_executor
+
+            socket_code_executor = create_socket_code_executor(
+                port_provider=lambda: Registry.get_instance().get_port(),
+                socket_client_factory=lambda port: BlenderSocketClient(port=port),
+            )
+
             action_router = CliActionRouter(
                 launcher_container.agent,
                 job=create_job_feature(),
@@ -431,6 +440,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 security=security,
                 asset=asset,
                 plugin=plugin_container,
+                sculpting=create_sculpting_feature(socket_code_executor),
                 socket_client_factory=lambda port: BlenderSocketClient(port=port),
             )
             dispatcher_container = DispatcherContainer(launcher_action_router=action_router)
