@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import asyncio
 import json
+import threading
+import uuid
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, is_dataclass
 from typing import Any
 
@@ -28,6 +31,7 @@ from modules.launcher.src.taxonomy_launcher_vo import (
     LaunchRequestVO,
     ProbeDepth,
 )
+from modules.layout.src.utility_layout_param_builder import LAYOUT_METHOD_NAMES, LAYOUT_REQUEST_BUILDERS
 from modules.plugin.src.taxonomy_plugin_vo import (
     PluginActionName,
     PluginCachePath,
@@ -38,6 +42,14 @@ from modules.plugin.src.taxonomy_plugin_vo import (
     PluginSha256,
     PluginSourceUrl,
 )
+from modules.shading.src.contract_shading_aggregate import IShadingAggregate
+from modules.shading.src.taxonomy_shading_vo import (
+    LightLinkingRequestVO,
+    MaterialManagementRequestVO,
+    MaterialSlotRequestVO,
+    ShaderGraphRequestVO,
+    SurfaceBsdfRequestVO,
+)
 from modules.shared.src.taxonomy_core_vo import (
     AssetId,
     AssetType,
@@ -47,6 +59,15 @@ from modules.shared.src.taxonomy_core_vo import (
     ProviderName,
     SearchQuery,
 )
+from modules.texturing.src.taxonomy_texturing_constant import TEXTURING_ACTIONS
+
+# ─── Shared event loop for texturing dispatch ─────────────────────────────────────
+# `asyncio.run` constructs a fresh event loop per call, which adds measurable latency
+# under repeated CLI invocations of texturing actions. A module-level loop + lock
+# amortises the cost: the loop is created once and `run_until_complete` drives each
+# subsequent call.
+_TEXTURING_LOOP: asyncio.AbstractEventLoop | None = None
+_TEXTURING_LOOP_LOCK: threading.Lock = threading.Lock()
 
 
 def _get_registry() -> Registry:
@@ -103,6 +124,61 @@ class CliActionRouter:
         "get_runtime_status",
         "register_executable",
     }
+    _LAYOUT_ACTIONS = {
+        "get_scene_info",
+        "get_object_info",
+        "create_collection",
+        "link_to_collection",
+        "set_parent",
+        "set_collection_visibility",
+        "place_asset",
+        "delete_object",
+        "cleanup_scene",
+        "set_workspace",
+        "set_area_space",
+        "split_area",
+        "set_viewport_shading",
+        "frame_viewport",
+        "set_viewport_view",
+    }
+    _TEXTURING_ACTIONS = TEXTURING_ACTIONS
+    _SHADING_ACTIONS = {
+        "duplicate_material",
+        "delete_material",
+        "list_materials",
+        "add_material_slot",
+        "assign_material_to_faces",
+        "get_shader_graph",
+        "add_shader_node",
+        "link_shader_nodes",
+        "remove_shader_node",
+        "configure_principled_bsdf",
+        "set_emission_shader",
+        "set_light_linking",
+        "get_light_linking",
+    }
+    _SCULPTING_ACTIONS = {
+        "set_sculpt_mode",
+        "symmetrize_sculpt",
+        "set_pivot_position",
+        "apply_brush_stroke",
+        "apply_mesh_filter",
+        "apply_cloth_filter",
+        "configure_dyntopo",
+        "flood_fill_dyntopo",
+        "configure_multires",
+        "subdivide_multires",
+        "voxel_remesh",
+        "quad_remesh",
+        "init_mask",
+        "filter_mask",
+        "mask_from_cavity",
+        "extract_masked_mesh",
+        "init_face_sets",
+        "create_face_set",
+        "edit_face_set",
+        "extract_face_set",
+    }
 
     def __init__(
         self,
@@ -114,6 +190,10 @@ class CliActionRouter:
         asset: object | None = None,
         plugin: object | None = None,
         rigging: object | None = None,
+        layout: object | None = None,
+        texturing: object | None = None,
+        shading: IShadingAggregate | None = None,
+        sculpting: object | None = None,
         dispatcher: object | None = None,
         socket_client_factory: Callable[[int], Any] | None = None,
     ) -> None:
@@ -124,6 +204,10 @@ class CliActionRouter:
         self._asset = asset
         self._plugin = plugin
         self._rigging = rigging
+        self._layout = layout
+        self._texturing = texturing
+        self._shading = shading
+        self._sculpting = sculpting
         self._dispatcher = dispatcher
         self._socket_client_factory = socket_client_factory
 
@@ -147,6 +231,14 @@ class CliActionRouter:
             return self._execute_plugin_provider(action_name, params)
         if action_name in self._PLUGIN_ACTIONS:
             return self._execute_plugin(action_name, params)
+        if action_name in self._LAYOUT_ACTIONS and self._layout is not None:
+            return self._execute_layout(action_name, params)
+        if action_name in self._TEXTURING_ACTIONS:
+            return self._execute_texturing(action_name, params)
+        if action_name in self._SHADING_ACTIONS and self._shading is not None:
+            return self._execute_shading(action_name, params)
+        if action_name in self._SCULPTING_ACTIONS and self._sculpting is not None:
+            return self._execute_sculpting(action_name, params)
 
         if self._dispatcher is not None:
             return self._execute_dispatcher(action_name, params)
@@ -216,6 +308,213 @@ class CliActionRouter:
         from modules.cli.src.utility_cli_rigging import dispatch_rigging_action
 
         return dispatch_rigging_action(self._get_rigging(), action_name, params)
+
+    @staticmethod
+    def _parse_face_indices(params: dict[str, object]) -> tuple[int, ...]:
+        raw_faces = params.get("face_indices") or []
+        return tuple(int(item) for item in raw_faces) if isinstance(raw_faces, (list, tuple)) else ()
+
+    @staticmethod
+    def _parse_rgba(raw: object) -> tuple[float, float, float, float] | None:
+        if isinstance(raw, (list, tuple)) and len(raw) in (3, 4):
+            vals = [float(c) for c in raw]
+            return (vals[0], vals[1], vals[2], vals[3] if len(vals) == 4 else 1.0)
+        return None
+
+    def _build_shading_request(self, action_name: str, params: dict[str, object]) -> Any:
+        if action_name in {"duplicate_material", "delete_material", "list_materials"}:
+            return MaterialManagementRequestVO(
+                operation=action_name,
+                material_name=str(params.get("material_name", "")),
+                source_name=str(params["source_name"]) if params.get("source_name") is not None else None,
+                limit=int(params.get("limit", 100)),
+            )
+        if action_name in {"add_material_slot", "assign_material_to_faces"}:
+            return MaterialSlotRequestVO(
+                operation=action_name,
+                object_name=str(params.get("object_name", "")),
+                material_name=str(params.get("material_name") or ""),
+                slot_index=int(params["slot_index"]) if params.get("slot_index") is not None else None,
+                face_indices=self._parse_face_indices(params),
+            )
+        if action_name in {"get_shader_graph", "add_shader_node", "link_shader_nodes", "remove_shader_node"}:
+            return ShaderGraphRequestVO(
+                operation=action_name,
+                material_name=str(params.get("material_name", "")),
+                limit=int(params.get("limit", 100)),
+                node_type=str(params["node_type"]) if params.get("node_type") is not None else None,
+                node_name=str(params["node_name"]) if params.get("node_name") is not None else None,
+                from_node=str(params["from_node"]) if params.get("from_node") is not None else None,
+                from_socket=str(params["from_socket"]) if params.get("from_socket") is not None else None,
+                to_node=str(params["to_node"]) if params.get("to_node") is not None else None,
+                to_socket=str(params["to_socket"]) if params.get("to_socket") is not None else None,
+            )
+        if action_name in {"configure_principled_bsdf", "set_emission_shader"}:
+            return SurfaceBsdfRequestVO(
+                operation=action_name,
+                material_name=str(params.get("material_name", "")),
+                base_color=self._parse_rgba(params.get("base_color")),
+                metallic=float(params["metallic"]) if params.get("metallic") is not None else None,
+                roughness=float(params["roughness"]) if params.get("roughness") is not None else None,
+                ior=float(params["ior"]) if params.get("ior") is not None else None,
+                transmission_weight=(
+                    float(params["transmission_weight"]) if params.get("transmission_weight") is not None else None
+                ),
+                emission_color=self._parse_rgba(params.get("emission_color")),
+                emission_strength=(
+                    float(params["emission_strength"]) if params.get("emission_strength") is not None else None
+                ),
+            )
+        return LightLinkingRequestVO(
+            operation=action_name,
+            light_name=str(params.get("light_name", "")),
+            target_name=str(params["target_name"]) if params.get("target_name") is not None else None,
+            role=str(params.get("role", "RECEIVER")),
+            link_state=str(params.get("link_state", "INCLUDE")),
+        )
+
+    def _execute_shading(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        """Route shading domain actions through the injected IShadingAggregate."""
+        if self._shading is None:
+            raise RuntimeError("Shading aggregate is not configured")
+        request = self._build_shading_request(action_name, params)
+        result = asyncio.run(self._shading.execute(request))
+        if is_dataclass(result) and not isinstance(result, type):
+            return asdict(result)
+        return result if isinstance(result, dict) else {"result": result}
+
+    def _execute_texturing(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        texturing_service: Any = self._texturing
+        if texturing_service is None:
+            raise RuntimeError("Texturing aggregate is not configured")
+        # Reuse the module-level shared event loop so repeated CLI invocations of
+        # texturing actions don't pay the cost of constructing a new loop every time.
+        global _TEXTURING_LOOP
+        if _TEXTURING_LOOP is None or _TEXTURING_LOOP.is_closed():
+            _TEXTURING_LOOP = asyncio.new_event_loop()
+        with _TEXTURING_LOOP_LOCK:
+            result = _TEXTURING_LOOP.run_until_complete(texturing_service.execute(action_name, params))
+        if is_dataclass(result):
+            return asdict(result)
+        return result if isinstance(result, dict) else {"result": result}
+
+    def _execute_sculpting(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        from modules.sculpting.src.taxonomy_sculpting_vo import (
+            DyntopoRequestVO,
+            FaceSetRequestVO,
+            SculptMaskRequestVO,
+            SculptModeRequestVO,
+            SculptRemeshRequestVO,
+            SculptStrokePointVO,
+            SculptStrokeRequestVO,
+        )
+
+        object_name = str(params.get("object_name", ""))
+        correlation_id = str(params.get("correlation_id") or "") or uuid.uuid4().hex
+
+        def _as_float(val: object, default: float) -> float:
+            return default if val is None else float(str(val))
+
+        def _as_int(val: object, default: int) -> int:
+            return default if val is None else int(str(val))
+
+        if action_name in {"set_sculpt_mode", "symmetrize_sculpt", "set_pivot_position"}:
+            request: object = SculptModeRequestVO(
+                object_name=object_name,
+                enabled=bool(params.get("enabled", True)),
+                symmetry_x=bool(params.get("symmetry_x", False)),
+                symmetry_y=bool(params.get("symmetry_y", False)),
+                symmetry_z=bool(params.get("symmetry_z", False)),
+                direction=str(params.get("direction", "POSITIVE_X")),
+                pivot_mode=str(params.get("pivot_mode", "ORIGIN")),
+                correlation_id=correlation_id,
+            )
+        elif action_name in {"apply_brush_stroke", "apply_mesh_filter", "apply_cloth_filter"}:
+            raw_points = params.get("stroke_points") or []
+            points: list[SculptStrokePointVO] = []
+            if isinstance(raw_points, (list, tuple)):
+                for item in raw_points:
+                    if isinstance(item, SculptStrokePointVO):
+                        points.append(item)
+                    elif isinstance(item, dict):
+                        loc = item.get("location", (0.0, 0.0, 0.0))
+                        points.append(
+                            SculptStrokePointVO(
+                                location=(float(loc[0]), float(loc[1]), float(loc[2])),
+                                pressure=_as_float(item.get("pressure"), 1.0),
+                            )
+                        )
+            request = SculptStrokeRequestVO(
+                object_name=object_name,
+                brush_type=str(params.get("brush_type", "DRAW")),
+                radius=_as_float(params.get("radius"), 50.0),
+                strength=_as_float(params.get("strength"), 0.5),
+                stroke_points=tuple(points),
+                filter_type=str(
+                    params.get("filter_type", "GRAVITY" if action_name == "apply_cloth_filter" else "SMOOTH")
+                ),
+                correlation_id=correlation_id,
+            )
+        elif action_name in {"configure_dyntopo", "flood_fill_dyntopo"}:
+            request = DyntopoRequestVO(
+                object_name=object_name,
+                enabled=bool(params.get("enabled", True)),
+                detail_size=_as_float(params.get("detail_size"), 12.0),
+                refine_method=str(params.get("refine_method", "SUBDIVIDE_COLLAPSE")),
+                type_method=str(params.get("type_method", "RELATIVE")),
+                correlation_id=correlation_id,
+            )
+        elif action_name in {"configure_multires", "subdivide_multires", "voxel_remesh", "quad_remesh"}:
+            request = SculptRemeshRequestVO(
+                object_name=object_name,
+                levels=_as_int(params.get("levels"), 1),
+                sculpt_levels=_as_int(params.get("sculpt_levels"), 1),
+                render_levels=_as_int(params.get("render_levels"), 1),
+                voxel_size=_as_float(params.get("voxel_size"), 0.05),
+                target_faces=_as_int(params.get("target_faces"), 5000),
+                correlation_id=correlation_id,
+            )
+        elif action_name in {"init_mask", "filter_mask", "mask_from_cavity", "extract_masked_mesh"}:
+            request = SculptMaskRequestVO(
+                object_name=object_name,
+                init_mode=str(params.get("init_mode", "RANDOM_PER_VERTEX")),
+                filter_type=str(params.get("filter_type", "SMOOTH")),
+                iterations=_as_int(params.get("iterations"), 1),
+                threshold=_as_float(params.get("threshold"), 0.5),
+                extracted_name=str(params.get("extracted_name", "")),
+                correlation_id=correlation_id,
+            )
+        else:
+            request = FaceSetRequestVO(
+                object_name=object_name,
+                init_mode=str(params.get("init_mode", "LOOSE_PARTS")),
+                edit_mode=str(params.get("edit_mode", "GROW")),
+                strength=_as_float(params.get("strength"), 0.5),
+                extracted_name=str(params.get("extracted_name", "")),
+                correlation_id=correlation_id,
+            )
+
+        # Keep the action → VO mapping consistent with the shared
+        # SCULPT_ACTION_VO_TYPES table in the sculpting taxonomy module.
+        from modules.sculpting.src.taxonomy_sculpting_code_builder_support import (
+            SCULPT_ACTION_VO_TYPES,
+        )
+
+        expected_type = SCULPT_ACTION_VO_TYPES.get(action_name)
+        if expected_type is not None and not isinstance(request, expected_type):
+            raise ValueError(f"Action {action_name} expects {expected_type.__name__}")
+
+        coro = getattr(self._sculpting, action_name)(request)
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            result = asyncio.run(coro)
+        else:
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                result = pool.submit(asyncio.run, coro).result()
+        if is_dataclass(result) and not isinstance(result, type):
+            return asdict(result)
+        return result if isinstance(result, dict) else {"result": result}
 
     def _execute_plugin_provider(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
         """Route explicitly mapped provider operations through the Blender bridge."""
@@ -412,6 +711,18 @@ class CliActionRouter:
                 LauncherConfigVO(),
                 str(path) if path else None,
             )
+        if is_dataclass(result):
+            return asdict(result)
+        return result if isinstance(result, dict) else {"result": result}
+
+    def _execute_layout(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        """Route layout and consolidated scene/object actions through LayoutOrchestrator."""
+        builder = LAYOUT_REQUEST_BUILDERS.get(action_name)
+        if builder is None:
+            raise ValueError(f"Unknown layout action: {action_name}")
+        request = builder(params)
+        # G-2: dispatch table shared with the MCP surface via LAYOUT_METHOD_NAMES.
+        result = asyncio.run(getattr(self._layout, LAYOUT_METHOD_NAMES[action_name])(request))
         if is_dataclass(result):
             return asdict(result)
         return result if isinstance(result, dict) else {"result": result}

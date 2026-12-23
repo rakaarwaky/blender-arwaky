@@ -9,14 +9,21 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
+from dataclasses import asdict, is_dataclass
 from typing import Any
 
 from modules.asset.src.root_asset_container import create_asset_container
 from modules.config.src.root_config_container import ConfigContainer
 from modules.dispatcher.src.root_dispatcher_container import create_dispatcher_feature
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
+from modules.dispatcher.src.taxonomy_dispatch_error import DispatchError, DispatchErrorCategory
 from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
+from modules.dispatcher.src.taxonomy_unified_result_envelope_vo import UnifiedResultEnvelopeVO
+from modules.gateway.src.capabilities_socket_client import BlenderCodeExecutorAdapter
+from modules.gateway.src.capabilities_socket_code_executor import SocketCodeExecutor
 from modules.job.src.root_job_container import create_job_feature
+from modules.layout.src import LAYOUT_METHOD_NAMES, LAYOUT_REQUEST_BUILDERS, ILayoutAggregate, create_layout_feature
 from modules.mcp.src.utility_response_formatter import (
     envelope_with_tracking,
     truncate_oversized,
@@ -29,7 +36,12 @@ from modules.mcp.src.utility_routing_proxy import (
     validate_execute_command_input,
 )
 from modules.security.src.root_security_container import create_security_feature
+from modules.shading.src.contract_shading_aggregate import IShadingAggregate
+from modules.shading.src.root_shading_container import create_shading_feature
+from modules.sculpting.src.root_sculpting_container import create_sculpting_feature
 from modules.shared.src.taxonomy_core_vo import RequestId, ToolName
+from modules.texturing.src.root_texturing_container import create_texturing_feature
+from modules.texturing.src.taxonomy_texturing_constant import TEXTURING_ACTIONS
 
 logger = logging.getLogger("BlenderMCPServer")
 
@@ -120,23 +132,31 @@ class _McpRoutingAdapter:
         config: Any = None,
         diagnostics: Any = None,
         rigging: Any = None,
+        layout: ILayoutAggregate | None = None,
+        texturing: Any = None,
+        sculpting: Any = None,
     ) -> None:
         self._schema = schema
         self._dispatcher = dispatcher
         self._config = config
         self._diagnostics = diagnostics
         self._rigging = rigging
+        self._layout = layout
+        self._texturing = texturing
+        self._sculpting = sculpting
 
     async def route_tool_call(
         self,
         tool_name: ToolName,
         payload: dict[str, Any],
         _tracking_id: RequestId | None = None,
-    ) -> dict[str, Any]:
+    ) -> dict[str, Any] | Any:
         if tool_name == "execute_command":
             action = str(payload.get("action", ""))
             args = payload.get("args", {})
             params = args if isinstance(args, dict) else {}
+            if str(action) in TEXTURING_ACTIONS and self._texturing is not None:
+                return await self._texturing.execute(str(action), params)
             if self._rigging is not None:
                 from modules.cli.src.utility_cli_rigging import dispatch_rigging_action_async, is_rigging_action
 
@@ -147,6 +167,34 @@ class _McpRoutingAdapter:
                     action_name=action,
                     parameters=params,
                 )
+                if self._layout is not None and action in LAYOUT_REQUEST_BUILDERS:
+                    try:
+                        validated = self._dispatcher.validate_request(request)
+                        result = await self._route_layout_action(action, params)
+                        return UnifiedResultEnvelopeVO.success_envelope(
+                            message=f"Action {action} dispatched successfully",
+                            tracking_id=validated.validated_tracking_id or "",
+                            data=result,
+                            metadata={"action_name": action, "owning_feature_ref": "layout"},
+                        )
+                    except DispatchError as exc:
+                        return UnifiedResultEnvelopeVO.error_envelope(
+                            message=str(exc),
+                            tracking_id=request.validated_tracking_id,
+                            error_category=exc.error_category,
+                        )
+                    except ValueError as exc:
+                        return UnifiedResultEnvelopeVO.error_envelope(
+                            message=str(exc),
+                            tracking_id=request.validated_tracking_id,
+                            error_category=DispatchErrorCategory.VALIDATION,
+                        )
+                    except Exception as exc:
+                        return UnifiedResultEnvelopeVO.error_envelope(
+                            message=str(exc),
+                            tracking_id=request.validated_tracking_id,
+                            error_category=DispatchErrorCategory.EXECUTION,
+                        )
                 return self._dispatcher.execute_action(request)
             raise RuntimeError("Dispatcher aggregate not configured — check container wiring")
 
@@ -170,6 +218,17 @@ class _McpRoutingAdapter:
             return build_help_result(payload.get("topic"))
 
         raise ValueError(f"Unknown tool: '{tool_name}' — check tool catalog registration")
+
+    async def _route_layout_action(self, action: str, params: dict[str, Any]) -> dict[str, Any]:
+        if self._layout is None:
+            raise RuntimeError("Layout aggregate not configured")
+        builder = LAYOUT_REQUEST_BUILDERS[action]
+        request = builder(params)
+        # G-2: dispatch table shared with the CLI surface via LAYOUT_METHOD_NAMES.
+        result = await getattr(self._layout, LAYOUT_METHOD_NAMES[action])(request)
+        if is_dataclass(result):
+            return asdict(result)
+        return result if isinstance(result, dict) else {"result": result}
 
     async def validate_tool_input(
         self,
@@ -264,6 +323,10 @@ class _McpSocketCodeExecutor:
         return result if isinstance(result, dict) else {"result": result}
 
 
+def _resolve_mcp_blender_port() -> int:
+    return int(os.environ.get("BLENDER_PORT", "9876"))
+
+
 class McpContainer:
     """Dependency injection container for the MCP surface module."""
 
@@ -273,6 +336,10 @@ class McpContainer:
         self._response: _McpResponseAdapter | None = None
         self._asset: Any = None
         self._rigging: Any = None
+        self._layout: ILayoutAggregate | None = None
+        self._texturing: Any = None
+        self._sculpting: Any = None
+        self._shading: IShadingAggregate | None = None
         self._wired: bool = False
 
     def wire(self) -> None:
@@ -302,11 +369,30 @@ class McpContainer:
             return "[REDACTION_FAILED]" if result.failed else result.redacted_text
 
         catalog_version = schema.catalog_version()
+        layout = create_layout_feature(code_executor=SocketCodeExecutor())
+        texturing = create_texturing_feature(
+            code_executor=_McpSocketCodeExecutor(),
+            security_validator=security,
+        )
+        sculpting = create_sculpting_feature(code_executor=_McpSocketCodeExecutor())
+        shading = create_shading_feature(BlenderCodeExecutorAdapter(_resolve_mcp_blender_port))
         self._schema = schema
-        self._routing = _McpRoutingAdapter(schema=schema, dispatcher=dispatcher, config=config, rigging=rigging)
+        self._routing = _McpRoutingAdapter(
+            schema=schema,
+            dispatcher=dispatcher,
+            config=config,
+            rigging=rigging,
+            layout=layout,
+            texturing=texturing,
+            sculpting=sculpting,
+        )
         self._response = _McpResponseAdapter(catalog_version=catalog_version, redaction_policy=redact_text)
         self._asset = asset
         self._rigging = rigging
+        self._layout = layout
+        self._texturing = texturing
+        self._sculpting = sculpting
+        self._shading = shading
 
         self._wired = True
         logger.info("MCP surface module wired successfully")
@@ -334,6 +420,36 @@ class McpContainer:
         if not self._wired or self._rigging is None:
             raise RuntimeError("McpContainer not wired — call wire() first")
         return self._rigging
+
+    @property
+    def layout(self) -> ILayoutAggregate:
+        if not self._wired or self._layout is None:
+            raise RuntimeError("McpContainer not wired — call wire() first")
+        return self._layout
+
+    @property
+    def texturing(self) -> Any:
+        """Public texturing aggregate used by the MCP surface and by direct callers.
+
+        Kept public (not a private `_texturing` alias) because `unit_texturing_feature.py`
+        and the MCP tool surface access `.execute(...)` on it — a private name would be a
+        footgun for the documented `mcp.texturing.execute(action, args)` path.
+        """
+        if not self._wired or self._texturing is None:
+            raise RuntimeError("McpContainer not wired — call wire() first")
+        return self._texturing
+
+    @property
+    def sculpting(self) -> Any:
+        if not self._wired or self._sculpting is None:
+            raise RuntimeError("McpContainer not wired — call wire() first")
+        return self._sculpting
+
+    @property
+    def shading(self) -> IShadingAggregate:
+        if not self._wired or self._shading is None:
+            raise RuntimeError("McpContainer not wired — call wire() first")
+        return self._shading
 
     @property
     def response(self) -> _McpResponseAdapter:

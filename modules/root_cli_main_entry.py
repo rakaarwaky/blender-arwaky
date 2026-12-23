@@ -397,14 +397,23 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
         try:
             from modules.asset.src.root_asset_container import create_asset_container
             from modules.cli.src.surface_cli_action_router import CliActionRouter
+            from modules.cli.src.surface_cli_store import Registry
             from modules.config.src.root_config_container import ConfigContainer
             from modules.dispatcher.src.root_dispatcher_container import DispatcherContainer
-            from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+            from modules.gateway.src.capabilities_socket_client import (
+                BlenderCodeExecutorAdapter,
+                BlenderSocketClient,
+            )
+            from modules.gateway.src.capabilities_socket_code_executor import SocketCodeExecutor
             from modules.job.src.root_job_container import create_job_feature
             from modules.launcher.src.root_launcher_container import LauncherConfigVO, LauncherContainer
+            from modules.layout.src.root_layout_container import create_layout_feature
             from modules.plugin.src.root_plugin_container import PluginContainer
             from modules.rigging.src.root_rigging_container import create_rigging_feature
+            from modules.sculpting.src.root_sculpting_container import create_sculpting_feature
             from modules.security.src.root_security_container import create_security_feature
+            from modules.shading.src.root_shading_container import create_shading_feature
+            from modules.texturing.src.root_texturing_container import create_texturing_feature
 
             launcher_container = LauncherContainer(config=LauncherConfigVO())
             launcher_container.wire()
@@ -426,18 +435,35 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
             except (ImportError, OSError, ValueError):
                 pass
 
-            class _CliSocketCodeExecutor:
-                async def execute_blender_code(self, code: str) -> dict[str, object]:
-                    from modules.cli.src.surface_cli_store import Registry
+            class _CliBridgeCodeExecutor:
+                """Local code-execution bridge for the CLI composition root."""
 
-                    with BlenderSocketClient(port=Registry.get_instance().get_port()) as client:
+                async def execute_blender_code(self, code: str) -> dict[str, object]:
+                    port = Registry.get_instance().get_port()
+                    with BlenderSocketClient(port=port) as client:
                         response = client.send_command("execute_blender_code", {"code": code})
                     if response.get("status") != "success":
                         raise RuntimeError(str(response.get("message", "Blender code execution failed")))
                     payload = response.get("result", {})
                     return payload if isinstance(payload, dict) else {"result": payload}
 
-            rigging = create_rigging_feature(code_executor=_CliSocketCodeExecutor())
+            def _resolve_cli_port() -> int:
+                from modules.cli.src.surface_cli_store import Registry
+
+                return Registry.get_instance().get_port()
+
+            _cli_code_executor = BlenderCodeExecutorAdapter(_resolve_cli_port)
+
+            texturing = create_texturing_feature(
+                code_executor=_CliBridgeCodeExecutor(),
+                security_validator=security,
+            )
+
+            rigging = create_rigging_feature(code_executor=_CliBridgeCodeExecutor())
+            layout = create_layout_feature(
+                code_executor=SocketCodeExecutor(port_provider=lambda: Registry.get_instance().get_port())
+            )
+            sculpting = create_sculpting_feature(code_executor=_CliBridgeCodeExecutor())
             action_router = CliActionRouter(
                 launcher_container.agent,
                 job=create_job_feature(),
@@ -446,6 +472,10 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 asset=asset,
                 plugin=plugin_container,
                 rigging=rigging,
+                layout=layout,
+                texturing=texturing,
+                shading=create_shading_feature(_cli_code_executor),
+                sculpting=sculpting,
                 socket_client_factory=lambda port: BlenderSocketClient(port=port),
             )
             dispatcher_container = DispatcherContainer(launcher_action_router=action_router)
