@@ -14,7 +14,9 @@ from typing import Any
 from modules.asset.src.taxonomy_asset_vo import (
     AssetDownloadCacheVO,
     AssetExtractArchiveVO,
+    AssetImportBlenderVO,
 )
+from modules.asset.src.utility_asset_shared_resolver import ASSET_ACTIONS, build_asset_management_request
 from modules.cli.src.surface_cli_store import Registry
 from modules.cli.src.utility_cli_geometry import GEOMETRY_ACTION_NAMES
 from modules.cli.src.utility_cli_vse_dispatch import execute_vse_action
@@ -53,8 +55,12 @@ from modules.shading.src.taxonomy_shading_vo import (
     SurfaceBsdfRequestVO,
 )
 from modules.shared.src.taxonomy_core_vo import (
+    AssetCollectionName,
+    AssetFormatHint,
     AssetId,
+    AssetName,
     AssetType,
+    DuplicatePolicy,
     FilePath,
     JobId,
     MaxSize,
@@ -79,12 +85,7 @@ def _get_registry() -> Registry:
 class CliActionRouter:
     """Route local feature actions locally and Blender actions over the active TCP bridge."""
 
-    _ASSET_ACTIONS = {
-        "search_assets",
-        "get_provider_metadata",
-        "download_asset",
-        "extract_asset",
-    }
+    _ASSET_ACTIONS: frozenset[str] = ASSET_ACTIONS
     _RIGGING_ACTIONS = {
         "inspect_armature",
         "create_armature",
@@ -329,6 +330,8 @@ class CliActionRouter:
         return self._execute_dispatcher(action_name, params)
 
     def _execute_asset(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        if self._asset is None:
+            raise RuntimeError("Asset container is not configured")
         if action_name == "search_assets":
             query = SearchQuery(str(params.get("query", "curated")))
             providers = params.get("providers")
@@ -356,14 +359,40 @@ class CliActionRouter:
             result = asyncio.run(self._asset.download_to_cache(request))
             return asdict(result)
 
-        request = AssetExtractArchiveVO(
-            artifact_path=FilePath(str(params.get("artifact_path", "")).strip()),
-            destination=FilePath(str(params.get("destination", "")).strip()),
-            max_entries=int(params.get("max_entries", 1000)),
-            max_extracted_size=int(params.get("max_extracted_size", 1_073_741_824)),
-            allow_symlinks=bool(params.get("allow_symlinks", False)),
-        )
-        result = asyncio.run(self._asset.extract_archive(request))
+        if action_name == "extract_asset":
+            request = AssetExtractArchiveVO(
+                artifact_path=FilePath(str(params.get("artifact_path", "")).strip()),
+                destination=FilePath(str(params.get("destination", "")).strip()),
+                max_entries=int(params.get("max_entries", 1000)),
+                max_extracted_size=int(params.get("max_extracted_size", 1_073_741_824)),
+                allow_symlinks=bool(params.get("allow_symlinks", False)),
+            )
+            result = asyncio.run(self._asset.extract_archive(request))
+            return asdict(result)
+
+        if action_name == "import_asset":
+            file_path = FilePath(str(params.get("file_path", "")).strip())
+            asset_type = AssetType(str(params.get("asset_type", "model")).strip())
+            target_collection = (
+                AssetCollectionName(str(params["target_collection"])) if params.get("target_collection") else None
+            )
+            scale_normalization = bool(params.get("scale_normalization", False))
+            duplicate_policy = DuplicatePolicy(str(params.get("duplicate_policy", "rename")))
+            format_hint = AssetFormatHint(str(params["format_hint"])) if params.get("format_hint") else None
+            request = AssetImportBlenderVO(
+                file_path=file_path,
+                asset_type=asset_type,
+                target_collection=target_collection,
+                scale_normalization=scale_normalization,
+                duplicate_policy=duplicate_policy,
+                format_hint=format_hint,
+                asset_name=AssetName(str(params["asset_name"])) if params.get("asset_name") else None,
+            )
+            result = asyncio.run(self._asset.import_asset(request))
+            return asdict(result)
+
+        request = self._build_asset_management_request(action_name, params)
+        result = asyncio.run(self._asset.execute(request))
         return asdict(result)
 
     def _get_rigging(self) -> Any:
@@ -582,6 +611,9 @@ class CliActionRouter:
         if is_dataclass(result) and not isinstance(result, type):
             return asdict(result)
         return result if isinstance(result, dict) else {"result": result}
+
+    def _build_asset_management_request(self, action_name: str, params: dict[str, object]) -> object:
+        return build_asset_management_request(action_name, params)
 
     def _execute_plugin_provider(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
         """Route explicitly mapped provider operations through the Blender bridge."""

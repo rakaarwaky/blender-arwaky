@@ -16,6 +16,9 @@ from modules.asset.src.contract_asset_protocol import (
 )
 
 if TYPE_CHECKING:
+    from modules.gateway.src.contract_gateway_protocol import IGatewayClientProtocol
+    from modules.security.src.contract_security_protocol import IValidatePathProtocol
+
     from .agent_asset_orchestrator import AssetOrchestrator
 
 logger = logging.getLogger("BlenderMCPServer")
@@ -32,11 +35,11 @@ class AssetContainer:
     def __init__(
         self,
         connection: IAssetProviderConnection,
-        security_validator: object | None = None,
+        security_validator: IValidatePathProtocol | None = None,
         security_supervisor: object | None = None,
         job_scheduler: object | None = None,
         config_getter: object | None = None,
-        gateway_client: object | None = None,
+        gateway_client: IGatewayClientProtocol | None = None,
         event_publisher: object | None = None,
     ) -> None:
         self._connection = connection
@@ -72,9 +75,13 @@ class AssetContainer:
                 return self._orchestrator
 
             from .agent_asset_orchestrator import AssetOrchestrator
+            from .capabilities_asset_catalog import AssetCatalogCapability
             from .capabilities_asset_download import AssetDownloadCapability
             from .capabilities_asset_extract import AssetExtractCapability
+            from .capabilities_asset_file_packing import AssetFilePackingCapability
             from .capabilities_asset_import import AssetImportCapability
+            from .capabilities_asset_library_link import AssetLibraryLinkCapability
+            from .capabilities_asset_marking import AssetMarkingCapability
             from .capabilities_asset_provider import AssetProviderMetadataCapability
             from .capabilities_asset_search_handler import AssetSearchHandler
 
@@ -100,6 +107,21 @@ class AssetContainer:
                 event_publisher=self._event_publisher,
             )
             metadata = AssetProviderMetadataCapability()
+            marking = AssetMarkingCapability(
+                gateway_client=self._gateway_client,
+            )
+            catalog = AssetCatalogCapability(
+                gateway_client=self._gateway_client,
+                security_validator=self._security_validator,
+            )
+            library_link = AssetLibraryLinkCapability(
+                gateway_client=self._gateway_client,
+                security_validator=self._security_validator,
+            )
+            file_packing = AssetFilePackingCapability(
+                gateway_client=self._gateway_client,
+                security_validator=self._security_validator,
+            )
 
             self._orchestrator = AssetOrchestrator(
                 search_capability=search,
@@ -107,6 +129,10 @@ class AssetContainer:
                 extract_capability=extract,
                 import_capability=import_,
                 metadata_capability=metadata,
+                marking_capability=marking,
+                catalog_capability=catalog,
+                library_link_capability=library_link,
+                file_packing_capability=file_packing,
             )
 
         logger.info("Asset container fully wired")
@@ -122,11 +148,11 @@ class AssetContainer:
 
 def create_asset_container(
     connection: IAssetProviderConnection | None = None,
-    security_validator: object | None = None,
+    security_validator: IValidatePathProtocol | None = None,
     security_supervisor: object | None = None,
     job_scheduler: object | None = None,
     config_getter: object | None = None,
-    gateway_client: object | None = None,
+    gateway_client: IGatewayClientProtocol | None = None,
     event_publisher: object | None = None,
 ) -> AssetContainer:
     """Create an asset container with production defaults and explicit dependencies."""

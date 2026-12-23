@@ -7,6 +7,7 @@ Taxonomy layer: pure constants only — no functions, loops, classes, or I/O.
 from __future__ import annotations
 
 from .taxonomy_animation_action_constant import ANIMATION_ACTION_SCHEMAS
+from .taxonomy_asset_action_constant import ASSET_MANAGEMENT_ACTION_SCHEMAS
 from .taxonomy_geometry_action_constant import GEOMETRY_NODES_ACTION_SCHEMAS
 from .taxonomy_layout_action_constant import LAYOUT_ACTION_SCHEMAS
 from .taxonomy_modeling_action_constant import MODELING_ACTION_SCHEMAS
@@ -401,6 +402,7 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
                 "format_hint": {"type": "string", "required": False},
             },
         },
+        **ASSET_MANAGEMENT_ACTION_SCHEMAS,
         "import_glb": {
             "description": "Import a GLB/GLTF file into the scene",
             "parameters": {
