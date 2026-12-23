@@ -39,6 +39,14 @@ from modules.plugin.src.taxonomy_plugin_vo import (
     PluginSha256,
     PluginSourceUrl,
 )
+from modules.shading.src.contract_shading_aggregate import IShadingAggregate
+from modules.shading.src.taxonomy_shading_vo import (
+    LightLinkingRequestVO,
+    MaterialManagementRequestVO,
+    MaterialSlotRequestVO,
+    ShaderGraphRequestVO,
+    SurfaceBsdfRequestVO,
+)
 from modules.shared.src.taxonomy_core_vo import (
     AssetId,
     AssetType,
@@ -104,6 +112,21 @@ class CliActionRouter:
         "register_executable",
     }
     _TEXTURING_ACTIONS = TEXTURING_ACTIONS
+    _SHADING_ACTIONS = {
+        "duplicate_material",
+        "delete_material",
+        "list_materials",
+        "add_material_slot",
+        "assign_material_to_faces",
+        "get_shader_graph",
+        "add_shader_node",
+        "link_shader_nodes",
+        "remove_shader_node",
+        "configure_principled_bsdf",
+        "set_emission_shader",
+        "set_light_linking",
+        "get_light_linking",
+    }
 
     def __init__(
         self,
@@ -115,6 +138,7 @@ class CliActionRouter:
         asset: object | None = None,
         plugin: object | None = None,
         texturing: object | None = None,
+        shading: IShadingAggregate | None = None,
         dispatcher: object | None = None,
         socket_client_factory: Callable[[int], Any] | None = None,
     ) -> None:
@@ -125,6 +149,7 @@ class CliActionRouter:
         self._asset = asset
         self._plugin = plugin
         self._texturing = texturing
+        self._shading = shading
         self._dispatcher = dispatcher
         self._socket_client_factory = socket_client_factory
 
@@ -148,6 +173,8 @@ class CliActionRouter:
             return self._execute_plugin(action_name, params)
         if action_name in self._TEXTURING_ACTIONS:
             return self._execute_texturing(action_name, params)
+        if action_name in self._SHADING_ACTIONS and self._shading is not None:
+            return self._execute_shading(action_name, params)
 
         if self._dispatcher is not None:
             return self._execute_dispatcher(action_name, params)
@@ -167,6 +194,80 @@ class CliActionRouter:
         request = ActionCommandVO(action_name=action_name, parameters=params)
         result = self._dispatcher.execute_action(request)
         if is_dataclass(result):
+            return asdict(result)
+        return result if isinstance(result, dict) else {"result": result}
+
+    @staticmethod
+    def _parse_face_indices(params: dict[str, object]) -> tuple[int, ...]:
+        raw_faces = params.get("face_indices") or []
+        return tuple(int(item) for item in raw_faces) if isinstance(raw_faces, (list, tuple)) else ()
+
+    @staticmethod
+    def _parse_rgba(raw: object) -> tuple[float, float, float, float] | None:
+        if isinstance(raw, (list, tuple)) and len(raw) in (3, 4):
+            vals = [float(c) for c in raw]
+            return (vals[0], vals[1], vals[2], vals[3] if len(vals) == 4 else 1.0)
+        return None
+
+    def _build_shading_request(self, action_name: str, params: dict[str, object]) -> Any:
+        if action_name in {"duplicate_material", "delete_material", "list_materials"}:
+            return MaterialManagementRequestVO(
+                operation=action_name,
+                material_name=str(params.get("material_name", "")),
+                source_name=str(params["source_name"]) if params.get("source_name") is not None else None,
+                limit=int(params.get("limit", 100)),
+            )
+        if action_name in {"add_material_slot", "assign_material_to_faces"}:
+            return MaterialSlotRequestVO(
+                operation=action_name,
+                object_name=str(params.get("object_name", "")),
+                material_name=str(params.get("material_name") or ""),
+                slot_index=int(params["slot_index"]) if params.get("slot_index") is not None else None,
+                face_indices=self._parse_face_indices(params),
+            )
+        if action_name in {"get_shader_graph", "add_shader_node", "link_shader_nodes", "remove_shader_node"}:
+            return ShaderGraphRequestVO(
+                operation=action_name,
+                material_name=str(params.get("material_name", "")),
+                limit=int(params.get("limit", 100)),
+                node_type=str(params["node_type"]) if params.get("node_type") is not None else None,
+                node_name=str(params["node_name"]) if params.get("node_name") is not None else None,
+                from_node=str(params["from_node"]) if params.get("from_node") is not None else None,
+                from_socket=str(params["from_socket"]) if params.get("from_socket") is not None else None,
+                to_node=str(params["to_node"]) if params.get("to_node") is not None else None,
+                to_socket=str(params["to_socket"]) if params.get("to_socket") is not None else None,
+            )
+        if action_name in {"configure_principled_bsdf", "set_emission_shader"}:
+            return SurfaceBsdfRequestVO(
+                operation=action_name,
+                material_name=str(params.get("material_name", "")),
+                base_color=self._parse_rgba(params.get("base_color")),
+                metallic=float(params["metallic"]) if params.get("metallic") is not None else None,
+                roughness=float(params["roughness"]) if params.get("roughness") is not None else None,
+                ior=float(params["ior"]) if params.get("ior") is not None else None,
+                transmission_weight=(
+                    float(params["transmission_weight"]) if params.get("transmission_weight") is not None else None
+                ),
+                emission_color=self._parse_rgba(params.get("emission_color")),
+                emission_strength=(
+                    float(params["emission_strength"]) if params.get("emission_strength") is not None else None
+                ),
+            )
+        return LightLinkingRequestVO(
+            operation=action_name,
+            light_name=str(params.get("light_name", "")),
+            target_name=str(params["target_name"]) if params.get("target_name") is not None else None,
+            role=str(params.get("role", "RECEIVER")),
+            link_state=str(params.get("link_state", "INCLUDE")),
+        )
+
+    def _execute_shading(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        """Route shading domain actions through the injected IShadingAggregate."""
+        if self._shading is None:
+            raise RuntimeError("Shading aggregate is not configured")
+        request = self._build_shading_request(action_name, params)
+        result = asyncio.run(self._shading.execute(request))
+        if is_dataclass(result) and not isinstance(result, type):
             return asdict(result)
         return result if isinstance(result, dict) else {"result": result}
 

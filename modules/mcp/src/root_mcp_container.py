@@ -16,6 +16,7 @@ from modules.config.src.root_config_container import ConfigContainer
 from modules.dispatcher.src.root_dispatcher_container import create_dispatcher_feature
 from modules.dispatcher.src.taxonomy_action_command_vo import ActionCommandVO
 from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTION_SCHEMAS
+from modules.gateway.src.capabilities_socket_client import BlenderCodeExecutorAdapter
 from modules.job.src.root_job_container import create_job_feature
 from modules.mcp.src.utility_response_formatter import (
     envelope_with_tracking,
@@ -29,6 +30,8 @@ from modules.mcp.src.utility_routing_proxy import (
     validate_execute_command_input,
 )
 from modules.security.src.root_security_container import create_security_feature
+from modules.shading.src.contract_shading_aggregate import IShadingAggregate
+from modules.shading.src.root_shading_container import create_shading_feature
 from modules.shared.src.taxonomy_core_vo import RequestId, ToolName
 from modules.texturing.src.root_texturing_container import create_texturing_feature
 from modules.texturing.src.taxonomy_texturing_constant import TEXTURING_ACTIONS
@@ -268,6 +271,12 @@ class _McpResponseAdapter:
         return {"data": redacted}
 
 
+def _resolve_mcp_blender_port() -> int:
+    import os
+
+    return int(os.environ.get("BLENDER_PORT", "9876"))
+
+
 class McpContainer:
     """Dependency injection container for the MCP surface module."""
 
@@ -277,6 +286,7 @@ class McpContainer:
         self._response: _McpResponseAdapter | None = None
         self._asset: Any = None
         self._texturing: Any = None
+        self._shading: IShadingAggregate | None = None
         self._wired: bool = False
 
     def wire(self) -> None:
@@ -303,6 +313,7 @@ class McpContainer:
         # `texturing.execute(action, args)` directly without going through
         # `routing.route_tool_call`. It is exercised by `unit_texturing_feature.py`.
         dispatcher = create_dispatcher_feature(job_lifecycle=create_job_feature())
+        shading = create_shading_feature(BlenderCodeExecutorAdapter(_resolve_mcp_blender_port))
 
         async def redact_text(text: str) -> str:
             from modules.security.src.taxonomy_security_vo import RedactionVO
@@ -321,6 +332,7 @@ class McpContainer:
         self._response = _McpResponseAdapter(catalog_version=catalog_version, redaction_policy=redact_text)
         self._asset = asset
         self._texturing = texturing
+        self._shading = shading
 
         self._wired = True
         logger.info("MCP surface module wired successfully")
@@ -354,6 +366,12 @@ class McpContainer:
         if not self._wired or self._texturing is None:
             raise RuntimeError("McpContainer not wired — call wire() first")
         return self._texturing
+
+    @property
+    def shading(self) -> IShadingAggregate:
+        if not self._wired or self._shading is None:
+            raise RuntimeError("McpContainer not wired — call wire() first")
+        return self._shading
 
     @property
     def response(self) -> _McpResponseAdapter:
