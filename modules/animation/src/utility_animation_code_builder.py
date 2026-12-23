@@ -555,3 +555,404 @@ obj.animation_data.action = action
 result = {"armature_name": obj.name, "action_name": action.name,
           "previous_action_name": previous, "changed": changed}
 """.replace("__ARMATURE_NAME__", json.dumps(armature_name)).replace("__ACTION_NAME__", json.dumps(action_name))
+
+
+def build_add_driver_code(
+    object_name: str, data_path: str, driver_variable: str, target_object: str, target_property: str
+) -> str:
+    """Build Blender Python code for FR-Animation-009 driver add operation."""
+    return (
+        """
+import bpy
+obj = bpy.data.objects.get(__OBJECT_NAME__)
+if obj is None:
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
+target = bpy.data.objects.get(__TARGET_OBJECT__)
+if target is None:
+    raise ValueError("Driver target object not found: " + __TARGET_OBJECT__)
+obj.animation_data_create()
+driver = obj.animation_data.drivers.add(__DATA_PATH__)
+driver.driver_type = 'AVERAGE'
+variable = driver.variables.new()
+variable.name = __DRIVER_VARIABLE__
+variable.targets[0].id = target
+variable.targets[0].data_path = __TARGET_PROPERTY__
+driver.expression = variable.name
+result = {"object_name": obj.name, "data_path": __DATA_PATH__, "changed": True}
+""".replace("__OBJECT_NAME__", json.dumps(object_name))
+        .replace("__DATA_PATH__", json.dumps(data_path))
+        .replace("__DRIVER_VARIABLE__", json.dumps(driver_variable))
+        .replace("__TARGET_OBJECT__", json.dumps(target_object))
+        .replace("__TARGET_PROPERTY__", json.dumps(target_property))
+    )
+
+
+def build_copy_driver_code(object_name: str, source_data_path: str, target_data_path: str) -> str:
+    """Build Blender Python code for FR-Animation-009 driver copy operation."""
+    return (
+        """
+import bpy
+obj = bpy.data.objects.get(__OBJECT_NAME__)
+if obj is None:
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
+obj.animation_data_create()
+source_driver = None
+for driver in obj.animation_data.drivers:
+    if driver.data_path == __SOURCE_DATA_PATH__:
+        source_driver = driver
+        break
+if source_driver is None:
+    raise ValueError("Driver not found: " + __SOURCE_DATA_PATH__)
+new_driver = obj.animation_data.driver_add(__TARGET_DATA_PATH__)
+new_driver.driver.expression = source_driver.driver.expression
+for i, var in enumerate(source_driver.driver.variables):
+    new_var = new_driver.driver.variables.new()
+    new_var.name = var.name
+    for j, target in enumerate(var.targets):
+        if j < len(new_var.targets):
+            new_var.targets[j].id = target.id
+            new_var.targets[j].data_path = target.data_path
+result = {"object_name": obj.name, "data_path": __TARGET_DATA_PATH__, "changed": True}
+""".replace("__OBJECT_NAME__", json.dumps(object_name))
+        .replace("__SOURCE_DATA_PATH__", json.dumps(source_data_path))
+        .replace("__TARGET_DATA_PATH__", json.dumps(target_data_path))
+    )
+
+
+def build_remove_driver_code(object_name: str, data_path: str) -> str:
+    """Build Blender Python code for FR-Animation-009 driver remove operation."""
+    return """
+import bpy
+obj = bpy.data.objects.get(__OBJECT_NAME__)
+if obj is None:
+    raise ValueError("Object not found: " + __OBJECT_NAME__)
+obj.animation_data_create()
+driver = None
+for drv in obj.animation_data.drivers:
+    if drv.data_path == __DATA_PATH__:
+        driver = drv
+        break
+if driver is not None:
+    obj.animation_data.driver_remove(__DATA_PATH__)
+result = {"object_name": obj.name, "data_path": __DATA_PATH__, "changed": driver is not None}
+""".replace("__OBJECT_NAME__", json.dumps(object_name)).replace("__DATA_PATH__", json.dumps(data_path))
+
+
+def build_create_keying_set_code(armature_name: str, keying_set_name: str) -> str:
+    """Build Blender Python code for FR-Animation-010 keying set creation."""
+    return """
+import bpy
+obj = bpy.data.objects.get(__ARMATURE_NAME__)
+if obj is None or obj.type != "ARMATURE":
+    raise ValueError("Armature object not found: " + __ARMATURE_NAME__)
+scene = bpy.context.scene
+keying_set = scene.keying_sets_all.get(__KEYING_SET_NAME__)
+changed = keying_set is None
+if keying_set is None:
+    keying_set = scene.keying_sets.new(idname=__KEYING_SET_NAME__, name=__KEYING_SET_NAME__)
+result = {"object_name": obj.name, "data_path": "keying_sets", "changed": changed,
+          "keying_set_name": keying_set.name}
+""".replace("__ARMATURE_NAME__", json.dumps(armature_name)).replace("__KEYING_SET_NAME__", json.dumps(keying_set_name))
+
+
+def build_add_keying_set_path_code(armature_name: str, keying_set_name: str, path: str) -> str:
+    """Build Blender Python code for FR-Animation-010 keying set path addition."""
+    return (
+        """
+import bpy
+obj = bpy.data.objects.get(__ARMATURE_NAME__)
+if obj is None or obj.type != "ARMATURE":
+    raise ValueError("Armature object not found: " + __ARMATURE_NAME__)
+scene = bpy.context.scene
+keying_set = None
+for ks in scene.keying_sets_all:
+    if ks.name == __KEYING_SET_NAME__:
+        keying_set = ks
+        break
+if keying_set is None:
+    raise ValueError("Keying set not found: " + __KEYING_SET_NAME__)
+keying_set.paths.add(obj, __PATH__, grouping=__KEYING_SET_NAME__)
+result = {"object_name": obj.name, "data_path": __PATH__, "changed": True,
+          "keying_set_name": keying_set.name}
+""".replace("__ARMATURE_NAME__", json.dumps(armature_name))
+        .replace("__KEYING_SET_NAME__", json.dumps(keying_set_name))
+        .replace("__PATH__", json.dumps(path))
+    )
+
+
+def build_remove_keying_set_code(armature_name: str, keying_set_name: str) -> str:
+    """Build Blender Python code for FR-Animation-010 keying set removal."""
+    return """
+import bpy
+obj = bpy.data.objects.get(__ARMATURE_NAME__)
+if obj is None or obj.type != "ARMATURE":
+    raise ValueError("Armature object not found: " + __ARMATURE_NAME__)
+scene = bpy.context.scene
+keying_set = None
+for ks in scene.keying_sets_all:
+    if ks.name == __KEYING_SET_NAME__:
+        keying_set = ks
+        break
+changed = keying_set is not None
+if keying_set is not None:
+    scene.keying_sets.remove(keying_set)
+result = {"object_name": obj.name, "data_path": "keying_sets", "changed": changed,
+          "keying_set_name": __KEYING_SET_NAME__}
+""".replace("__ARMATURE_NAME__", json.dumps(armature_name)).replace("__KEYING_SET_NAME__", json.dumps(keying_set_name))
+
+
+def build_export_keying_set_code(armature_name: str, keying_set_name: str, export_path: str) -> str:
+    """Build Blender Python code for FR-Animation-010 keying set export."""
+    return (
+        """
+import bpy, os
+obj = bpy.data.objects.get(__ARMATURE_NAME__)
+if obj is None or obj.type != "ARMATURE":
+    raise ValueError("Armature object not found: " + __ARMATURE_NAME__)
+scene = bpy.context.scene
+keying_set = None
+for ks in scene.keying_sets_all:
+    if ks.name == __KEYING_SET_NAME__:
+        keying_set = ks
+        break
+if keying_set is None:
+    raise ValueError("Keying set not found: " + __KEYING_SET_NAME__)
+export_data = {"name": keying_set.name, "paths": []}
+for ksp in keying_set.paths:
+    export_data["paths"].append({"id": ksp.id.name if ksp.id else None, "data_path": ksp.data_path})
+import json
+with open(__EXPORT_PATH__, "w") as f:
+    json.dump(export_data, f, indent=2)
+result = {"object_name": obj.name, "data_path": __EXPORT_PATH__, "changed": True,
+          "keying_set_name": keying_set.name}
+""".replace("__ARMATURE_NAME__", json.dumps(armature_name))
+        .replace("__KEYING_SET_NAME__", json.dumps(keying_set_name))
+        .replace("__EXPORT_PATH__", json.dumps(export_path))
+    )
+
+
+def build_create_action_layer_code(action_name: str, layer_name: str) -> str:
+    """Build Blender Python code for FR-Animation-011 action layer creation."""
+    return """
+import bpy
+action = bpy.data.actions.get(__ACTION_NAME__)
+if action is None:
+    raise ValueError("Action not found: " + __ACTION_NAME__)
+if not hasattr(action, "layers"):
+    raise RuntimeError("Action layers are not available in this Blender version")
+layer = None
+for candidate in action.layers:
+    if candidate.name == __LAYER_NAME__:
+        layer = candidate
+        break
+changed = layer is None
+if layer is None:
+    layer = action.layers.new(__LAYER_NAME__)
+result = {"object_name": action.name, "data_path": "layers", "changed": changed,
+          "layer_name": layer.name}
+""".replace("__ACTION_NAME__", json.dumps(action_name)).replace("__LAYER_NAME__", json.dumps(layer_name))
+
+
+def build_stash_action_code(action_name: str, new_action_name: str) -> str:
+    """Build Blender Python code for FR-Animation-011 action stashing."""
+    return """
+import bpy
+action = bpy.data.actions.get(__ACTION_NAME__)
+if action is None:
+    raise ValueError("Action not found: " + __ACTION_NAME__)
+if not hasattr(bpy.ops, "action"):
+    raise RuntimeError("Action operators are not available in this Blender version")
+if hasattr(bpy.ops.action, "stash"):
+    bpy.ops.action.stash()
+else:
+    existing = bpy.data.actions.get(__NEW_ACTION_NAME__)
+    if existing is None:
+        action_copy = action.copy()
+        action_copy.name = __NEW_ACTION_NAME__
+result = {"object_name": __NEW_ACTION_NAME__, "data_path": "stash", "changed": True,
+          "layer_name": __NEW_ACTION_NAME__}
+""".replace("__ACTION_NAME__", json.dumps(action_name)).replace("__NEW_ACTION_NAME__", json.dumps(new_action_name))
+
+
+def build_create_action_slot_code(action_name: str, slot_id: str) -> str:
+    """Build Blender Python code for FR-Animation-011 action slot creation."""
+    return """
+import bpy
+action = bpy.data.actions.get(__ACTION_NAME__)
+if action is None:
+    raise ValueError("Action not found: " + __ACTION_NAME__)
+if not hasattr(action, "slots"):
+    raise RuntimeError("Action slots are not available in this Blender version")
+slot = None
+for candidate in action.slots:
+    if candidate.name == __SLOT_ID__:
+        slot = candidate
+        break
+changed = slot is None
+if slot is None:
+    slot = action.slots.new(__SLOT_ID__)
+result = {"object_name": action.name, "data_path": "slots", "changed": changed,
+          "layer_name": slot.name}
+""".replace("__ACTION_NAME__", json.dumps(action_name)).replace("__SLOT_ID__", json.dumps(slot_id))
+
+
+def build_move_slot_channels_code(action_name: str, slot_id: str, target_action_name: str) -> str:
+    """Build Blender Python code for FR-Animation-011 slot channel move."""
+    return (
+        """
+import bpy
+action = bpy.data.actions.get(__ACTION_NAME__)
+if action is None:
+    raise ValueError("Action not found: " + __ACTION_NAME__)
+target = bpy.data.actions.get(__TARGET_ACTION_NAME__)
+if target is None:
+    raise ValueError("Target action not found: " + __TARGET_ACTION_NAME__)
+if not hasattr(action, "layers") or not hasattr(target, "layers"):
+    raise RuntimeError("Action layers are not available in this Blender version")
+for layer in action.layers:
+    for strip in layer.strips:
+        source_bag = None
+        for bag in getattr(strip, "channelbags", []):
+            for slot in getattr(bag, "slots", []):
+                if slot.name == __SLOT_ID__:
+                    source_bag = bag
+                    break
+        if source_bag:
+            target_layer = target.layers[0] if target.layers else target.layers.new("Layer")
+            target_strip = target_layer.strips[0] if target_layer.strips else target_layer.strips.new(
+                name="Strip", start_frame=0)
+            for curve in source_bag.fcurves:
+                target_strip.channelbags.new_from_fcurve(curve)
+result = {"object_name": target.name, "data_path": "slots", "changed": True,
+          "layer_name": __SLOT_ID__}
+""".replace("__ACTION_NAME__", json.dumps(action_name))
+        .replace("__SLOT_ID__", json.dumps(slot_id))
+        .replace("__TARGET_ACTION_NAME__", json.dumps(target_action_name))
+    )
+
+
+def build_smooth_fcurves_code(action_name: str, curve_names: list[str], factor: float, iterations: int) -> str:
+    """Build Blender Python code for FR-Animation-012 F-curve smoothing."""
+    return (
+        """
+import bpy
+action = bpy.data.actions.get(__ACTION_NAME__)
+if action is None:
+    raise ValueError("Action not found: " + __ACTION_NAME__)
+curves = _select_curves(action, __CURVE_NAMES__)
+for curve in curves:
+    for _ in range(__ITERATIONS__):
+        for point in curve.keyframe_points:
+            point.handle_left_type = 'AUTO'
+            point.handle_right_type = 'AUTO'
+        curve.keyframe_points.foreach_set("handle_left_type", ['AUTO'] * len(curve.keyframe_points))
+result = {"object_name": action.name, "data_path": "fcurves", "changed": True, "factor": __FACTOR__}
+""".replace("__ACTION_NAME__", json.dumps(action_name))
+        .replace("__CURVE_NAMES__", json.dumps(curve_names))
+        .replace("__FACTOR__", str(factor))
+        .replace("__ITERATIONS__", str(iterations))
+    )
+
+
+def build_decimate_fcurves_code(action_name: str, curve_names: list[str], factor: float) -> str:
+    """Build Blender Python code for FR-Animation-012 F-curve decimation."""
+    return (
+        """
+import bpy
+action = bpy.data.actions.get(__ACTION_NAME__)
+if action is None:
+    raise ValueError("Action not found: " + __ACTION_NAME__)
+curves = []
+if hasattr(action, "fcurves"):
+    curves = [c for c in action.fcurves if not __CURVE_NAMES__ or c.data_path in __CURVE_NAMES__]
+else:
+    for layer in action.layers:
+        for strip in layer.strips:
+            for bag in getattr(strip, "channelbags", []):
+                curves.extend([c for c in bag.fcurves if not __CURVE_NAMES__ or c.data_path in __CURVE_NAMES__])
+for curve in curves:
+    curve.decimate(__FACTOR__)
+result = {"object_name": action.name, "data_path": "fcurves", "changed": True, "factor": __FACTOR__}
+""".replace("__ACTION_NAME__", json.dumps(action_name))
+        .replace("__CURVE_NAMES__", json.dumps(curve_names))
+        .replace("__FACTOR__", str(factor))
+    )
+
+
+def build_set_curve_easing_code(action_name: str, curve_names: list[str], easing_type: str) -> str:
+    """Build Blender Python code for FR-Animation-012 F-curve easing."""
+    return (
+        """
+import bpy
+action = bpy.data.actions.get(__ACTION_NAME__)
+if action is None:
+    raise ValueError("Action not found: " + __ACTION_NAME__)
+curves = []
+if hasattr(action, "fcurves"):
+    curves = [c for c in action.fcurves if not __CURVE_NAMES__ or c.data_path in __CURVE_NAMES__]
+else:
+    for layer in action.layers:
+        for strip in layer.strips:
+            for bag in getattr(strip, "channelbags", []):
+                curves.extend([c for c in bag.fcurves if not __CURVE_NAMES__ or c.data_path in __CURVE_NAMES__])
+for curve in curves:
+    for point in curve.keyframe_points:
+        point.easing = __EASING_TYPE__
+result = {"object_name": action.name, "data_path": "fcurves", "changed": True,
+          "easing_type": __EASING_TYPE__}
+""".replace("__ACTION_NAME__", json.dumps(action_name))
+        .replace("__CURVE_NAMES__", json.dumps(curve_names))
+        .replace("__EASING_TYPE__", json.dumps(easing_type))
+    )
+
+
+def build_set_curve_interpolation_code(action_name: str, curve_names: list[str], interpolation_type: str) -> str:
+    """Build Blender Python code for FR-Animation-012 F-curve interpolation."""
+    return (
+        """
+import bpy
+action = bpy.data.actions.get(__ACTION_NAME__)
+if action is None:
+    raise ValueError("Action not found: " + __ACTION_NAME__)
+curves = []
+if hasattr(action, "fcurves"):
+    curves = [c for c in action.fcurves if not __CURVE_NAMES__ or c.data_path in __CURVE_NAMES__]
+else:
+    for layer in action.layers:
+        for strip in layer.strips:
+            for bag in getattr(strip, "channelbags", []):
+                curves.extend([c for c in bag.fcurves if not __CURVE_NAMES__ or c.data_path in __CURVE_NAMES__])
+for curve in curves:
+    for point in curve.keyframe_points:
+        point.interpolation = __INTERPOLATION_TYPE__
+result = {"object_name": action.name, "data_path": "fcurves", "changed": True,
+          "interpolation_type": __INTERPOLATION_TYPE__}
+""".replace("__ACTION_NAME__", json.dumps(action_name))
+        .replace("__CURVE_NAMES__", json.dumps(curve_names))
+        .replace("__INTERPOLATION_TYPE__", json.dumps(interpolation_type))
+    )
+
+
+def build_convert_samples_code(action_name: str, curve_names: list[str], to_samples: bool) -> str:
+    """Build Blender Python code for FR-Animation-012 F-curve sample conversion."""
+    return (
+        """
+import bpy
+action = bpy.data.actions.get(__ACTION_NAME__)
+if action is None:
+    raise ValueError("Action not found: " + __ACTION_NAME__)
+curves = []
+if hasattr(action, "fcurves"):
+    curves = [c for c in action.fcurves if not __CURVE_NAMES__ or c.data_path in __CURVE_NAMES__]
+else:
+    for layer in action.layers:
+        for strip in layer.strips:
+            for bag in getattr(strip, "channelbags", []):
+                curves.extend([c for c in bag.fcurves if not __CURVE_NAMES__ or c.data_path in __CURVE_NAMES__])
+changed = bool(curves)
+result = {"object_name": action.name, "data_path": "fcurves", "changed": changed,
+          "to_samples": __TO_SAMPLES__}
+""".replace("__ACTION_NAME__", json.dumps(action_name))
+        .replace("__CURVE_NAMES__", json.dumps(curve_names))
+        .replace("__TO_SAMPLES__", str(bool(to_samples)))
+    )

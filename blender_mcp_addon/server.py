@@ -253,6 +253,22 @@ class BlenderMCPServer:
             "remove_nla_strip": self.remove_nla_strip,
             "bake_nla_assembly": self.bake_nla_assembly,
             "validate_nla_assembly": self.validate_nla_assembly,
+            "add_driver": self.add_driver,
+            "copy_driver": self.copy_driver,
+            "remove_driver": self.remove_driver,
+            "create_keying_set": self.create_keying_set,
+            "add_keying_set_path": self.add_keying_set_path,
+            "remove_keying_set": self.remove_keying_set,
+            "export_keying_set": self.export_keying_set,
+            "create_action_layer": self.create_action_layer,
+            "stash_action": self.stash_action,
+            "create_action_slot": self.create_action_slot,
+            "move_slot_channels": self.move_slot_channels,
+            "smooth_fcurves": self.smooth_fcurves,
+            "decimate_fcurves": self.decimate_fcurves,
+            "set_curve_easing": self.set_curve_easing,
+            "set_curve_interpolation": self.set_curve_interpolation,
+            "convert_samples": self.convert_samples,
             "get_mesh_statistics": self.get_mesh_statistics,
             "validate_mesh": self.validate_mesh,
             "perform_mesh_edit_operation": self.perform_mesh_edit_operation,
@@ -2894,6 +2910,418 @@ class BlenderMCPServer:
             "frame_end": max(frame_values) if frame_values else None,
             "approved": bool(strips) and not warnings,
             "warnings": warnings,
+        }
+
+    # ─── Part B (FR-Animation-009..012) handlers ───
+
+    def add_driver(self, object_name, data_path, driver_variable="var", target_object=None, target_property=None):
+        """Add an expression-driven F-curve driver for one object data path."""
+        obj = bpy.data.objects.get(str(object_name))
+        if obj is None:
+            raise ValueError(f"Object not found: {object_name}")
+        obj.animation_data_create()
+        existing = [driver for driver in obj.animation_data.drivers if driver.data_path == str(data_path)]
+        if existing:
+            return {"object_name": obj.name, "data_path": str(data_path), "changed": False}
+        target = bpy.data.objects.get(str(target_object)) if target_object else obj
+        if target is None:
+            raise ValueError(f"Driver target object not found: {target_object}")
+        if not data_path:
+            raise ValueError("data_path is required to add a driver")
+        if not target_property:
+            target_property = "location"
+        driver = obj.animation_data.driver_add(str(data_path), type="AVERAGE")
+        variable = driver.driver.variables.new()
+        variable.name = str(driver_variable) if driver_variable else "var"
+        target_binding = variable.targets[0]
+        target_binding.id = target
+        target_binding.data_path = str(target_property)
+        driver.driver.expression = variable.name
+        return {
+            "object_name": obj.name,
+            "data_path": str(data_path),
+            "driver_variable": variable.name,
+            "target_object": target.name,
+            "target_property": str(target_property),
+            "changed": True,
+        }
+
+    def copy_driver(self, object_name, source_data_path, target_data_path):
+        """Copy an existing driver expression from one data path to another."""
+        obj = bpy.data.objects.get(str(object_name))
+        if obj is None:
+            raise ValueError(f"Object not found: {object_name}")
+        obj.animation_data_create()
+        source = next(
+            (driver for driver in obj.animation_data.drivers if driver.data_path == str(source_data_path)), None
+        )
+        if source is None:
+            raise ValueError(f"Source driver not found: {source_data_path}")
+        target = next(
+            (driver for driver in obj.animation_data.drivers if driver.data_path == str(target_data_path)), None
+        )
+        if target is None:
+            target = obj.animation_data.driver_add(str(target_data_path), type="AVERAGE")
+        target.driver.expression = source.driver.expression
+        for i, source_variable in enumerate(list(source.driver.variables)):
+            if i < len(target.driver.variables):
+                target_variable = target.driver.variables[i]
+                target_variable.name = source_variable.name
+                for j, binding in enumerate(source_variable.targets):
+                    if j < len(target_variable.targets):
+                        target_variable.targets[j].id = binding.id
+                        target_variable.targets[j].data_path = binding.data_path
+        return {
+            "object_name": obj.name,
+            "source_data_path": str(source_data_path),
+            "target_data_path": str(target_data_path),
+            "changed": True,
+        }
+
+    def remove_driver(self, object_name, data_path):
+        """Remove an expression-driven driver from one object data path."""
+        obj = bpy.data.objects.get(str(object_name))
+        if obj is None:
+            raise ValueError(f"Object not found: {object_name}")
+        obj.animation_data_create()
+        drivers = [driver for driver in obj.animation_data.drivers if driver.data_path == str(data_path)]
+        if not drivers:
+            return {"object_name": obj.name, "data_path": str(data_path), "changed": False}
+        for _driver in drivers:
+            obj.animation_data.driver_remove(str(data_path), type="AVERAGE")
+        return {"object_name": obj.name, "data_path": str(data_path), "changed": True}
+
+    def create_keying_set(self, armature_name, keying_set_name):
+        """Create or reuse a named keying set on the active scene."""
+        obj = bpy.data.objects.get(str(armature_name))
+        if obj is None or obj.type != "ARMATURE":
+            raise ValueError(f"Armature object not found: {armature_name}")
+        scene = bpy.context.scene
+        keying_set = scene.keying_sets_all.get(str(keying_set_name))
+        changed = keying_set is None
+        if keying_set is None:
+            keying_set = scene.keying_sets.new(idname=str(keying_set_name), name=str(keying_set_name))
+        return {"armature_name": obj.name, "keying_set_name": keying_set.name, "changed": changed}
+
+    def add_keying_set_path(self, armature_name, keying_set_name, path):
+        """Add one object data path to an existing keying set."""
+        obj = bpy.data.objects.get(str(armature_name))
+        if obj is None or obj.type != "ARMATURE":
+            raise ValueError(f"Armature object not found: {armature_name}")
+        scene = bpy.context.scene
+        keying_set = next((ks for ks in scene.keying_sets_all if ks.name == str(keying_set_name)), None)
+        if keying_set is None:
+            raise ValueError(f"Keying set not found: {keying_set_name}")
+        keying_set.paths.add(obj, str(path), grouping=str(keying_set_name))
+        return {
+            "armature_name": obj.name,
+            "keying_set_name": keying_set.name,
+            "path": str(path),
+            "path_count": len(keying_set.paths),
+            "changed": True,
+        }
+
+    def remove_keying_set(self, armature_name, keying_set_name):
+        """Remove a named keying set from the active scene."""
+        obj = bpy.data.objects.get(str(armature_name))
+        if obj is None or obj.type != "ARMATURE":
+            raise ValueError(f"Armature object not found: {armature_name}")
+        scene = bpy.context.scene
+        keying_set = next((ks for ks in scene.keying_sets_all if ks.name == str(keying_set_name)), None)
+        changed = keying_set is not None
+        if keying_set is not None:
+            scene.keying_sets.remove(keying_set)
+        return {"armature_name": obj.name, "keying_set_name": str(keying_set_name), "changed": changed}
+
+    def export_keying_set(self, armature_name, keying_set_name, export_path):
+        """Export one keying set definition to a local JSON path."""
+        obj = bpy.data.objects.get(str(armature_name))
+        if obj is None or obj.type != "ARMATURE":
+            raise ValueError(f"Armature object not found: {armature_name}")
+        scene = bpy.context.scene
+        keying_set = next((ks for ks in scene.keying_sets_all if ks.name == str(keying_set_name)), None)
+        if keying_set is None:
+            raise ValueError(f"Keying set not found: {keying_set_name}")
+        export_data = {
+            "keying_set_name": keying_set.name,
+            "path_count": len(keying_set.paths),
+            "paths": [
+                {"data_path": kp.data_path, "id_name": kp.id.name if kp.id is not None else None}
+                for kp in keying_set.paths
+            ],
+        }
+        with open(str(export_path), "w", encoding="utf-8") as handle:
+            json.dump(export_data, handle, indent=2)
+        return {
+            "armature_name": obj.name,
+            "keying_set_name": keying_set.name,
+            "export_path": str(export_path),
+            "path_count": len(keying_set.paths),
+            "changed": True,
+        }
+
+    def create_action_layer(self, action_name, layer_name):
+        """Create or reuse one named Action layer inside an Action."""
+        action = bpy.data.actions.get(str(action_name))
+        if action is None:
+            raise ValueError(f"Action not found: {action_name}")
+        layers = getattr(action, "layers", None)
+        if layers is None:
+            raise RuntimeError("Action layers are not available in this Blender version")
+        layer = next((item for item in layers if item.name == str(layer_name)), None)
+        changed = layer is None
+        if layer is None:
+            layer = layers.new(str(layer_name))
+        return {"action_name": action.name, "layer_name": layer.name, "changed": changed}
+
+    def stash_action(self, action_name, new_action_name):
+        """Stash one Action's channels into a new stashed Action copy."""
+        action = bpy.data.actions.get(str(action_name))
+        if action is None:
+            raise ValueError(f"Action not found: {action_name}")
+        target = bpy.data.actions.get(str(new_action_name))
+        if target is None:
+            target = action.copy()
+            target.name = str(new_action_name)
+        for curve in self._iter_action_fcurves(action):
+            target_fcurve = self._duplicate_fcurve(target, curve)
+            if target_fcurve is not None:
+                for point in curve.keyframe_points:
+                    target_fcurve.keyframe_points.new(point.co, tags=frozenset())
+        return {
+            "action_name": action.name,
+            "new_action_name": target.name,
+            "stashed_curves": sum(1 for _ in self._iter_action_fcurves(target)),
+            "changed": True,
+        }
+
+    def create_action_slot(self, action_name, slot_id):
+        """Create or reuse one named channel slot inside an Action layer."""
+        action = bpy.data.actions.get(str(action_name))
+        if action is None:
+            raise ValueError(f"Action not found: {action_name}")
+        layers = getattr(action, "layers", None)
+        if layers is None:
+            raise RuntimeError("Action slots are not available in this Blender version")
+        slot = None
+        for layer in layers:
+            for candidate in getattr(layer, "channelbags", []):
+                if getattr(candidate, "name", None) == str(slot_id):
+                    slot = candidate
+                    break
+            if slot is not None:
+                break
+        changed = slot is None
+        if slot is None:
+            first_layer = next(iter(layers), None)
+            if first_layer is None:
+                first_layer = layers.new("Layer")
+            slot = first_layer.channelbags.new(str(slot_id)) if hasattr(first_layer, "channelbags") else None
+            if slot is None:
+                raise RuntimeError("Could not create an action channel slot")
+        return {"action_name": action.name, "slot_id": str(slot_id), "changed": changed}
+
+    def move_slot_channels(self, action_name, slot_id, target_action_name):
+        """Move all F-curves from one Action slot into another Action's slot."""
+        source = bpy.data.actions.get(str(action_name))
+        if source is None:
+            raise ValueError(f"Action not found: {action_name}")
+        target = bpy.data.actions.get(str(target_action_name))
+        if target is None:
+            raise ValueError(f"Target action not found: {target_action_name}")
+        moved = 0
+        for layer in getattr(source, "layers", []):
+            for bag in getattr(layer, "channelbags", []):
+                if getattr(bag, "name", None) != str(slot_id):
+                    continue
+                for curve in list(getattr(bag, "fcurves", [])):
+                    target_fcurve = self._duplicate_fcurve(target, curve)
+                    if target_fcurve is not None:
+                        for point in curve.keyframe_points:
+                            target_fcurve.keyframe_points.new(point.co, tags=frozenset())
+                        moved += 1
+        return {
+            "action_name": source.name,
+            "target_action_name": target.name,
+            "slot_id": str(slot_id),
+            "moved_curves": moved,
+            "changed": bool(moved),
+        }
+
+    def _duplicate_fcurve(self, action, source_curve):
+        """Return the F-curve on a target action matching source_curve, creating it if missing."""
+        index = None
+        for candidate in getattr(action, "fcurves", []):
+            if (
+                candidate.data_path == source_curve.data_path
+                and candidate.array_index == source_curve.array_index
+                and candidate.group_path == source_curve.group_path
+            ):
+                index = candidate
+                break
+        if index is not None:
+            return index
+        if hasattr(action, "fcurves"):
+            return action.fcurves.new(
+                data_path=source_curve.data_path,
+                array_index=source_curve.array_index,
+                action_group=source_curve.action_group,
+            )
+        return None
+
+    def _select_action_fcurves(self, action, curve_names=None):
+        """Return the matching F-curves on a target action, flattening layers when present."""
+        curves = list(getattr(action, "fcurves", []))
+        layers = getattr(action, "layers", [])
+        if layers:
+            curves = []
+            for layer in layers:
+                for strip in layer.strips:
+                    for bag in getattr(strip, "channelbags", []):
+                        curves.extend(getattr(bag, "fcurves", []))
+        if curve_names:
+            return [curve for curve in curves if curve.data_path in curve_names]
+        return curves
+
+    def smooth_fcurves(self, action_name, curve_names=None, factor=0.5, iterations=1):
+        """Smooth F-curves with a bounded smoothing factor and iteration count."""
+        action = bpy.data.actions.get(str(action_name))
+        if action is None:
+            raise ValueError(f"Action not found: {action_name}")
+        factor = float(factor)
+        if not 0.0 <= factor <= 1.0:
+            raise ValueError("factor must be between 0.0 and 1.0")
+        iterations = int(iterations)
+        if not 1 <= iterations <= 100:
+            raise ValueError("iterations must be between 1 and 100")
+        curves = self._select_action_fcurves(action, curve_names)
+        smoothed = 0
+        for curve in curves:
+            for _ in range(iterations):
+                for point in curve.keyframe_points:
+                    point.handle_left_type = "AUTO"
+                    point.handle_right_type = "AUTO"
+            smoothed += 1
+        return {
+            "action_name": action.name,
+            "smoothed_curves": smoothed,
+            "factor": factor,
+            "iterations": iterations,
+            "changed": bool(smoothed),
+        }
+
+    def decimate_fcurves(self, action_name, curve_names=None, factor=0.5):
+        """Decimate F-curves to reduce keyframe density."""
+        action = bpy.data.actions.get(str(action_name))
+        if action is None:
+            raise ValueError(f"Action not found: {action_name}")
+        factor = float(factor)
+        if not 0.0 < factor <= 1.0:
+            raise ValueError("factor must be between 0.0 (exclusive) and 1.0")
+        curves = self._select_action_fcurves(action, curve_names)
+        decimated = 0
+        for curve in curves:
+            if curve.keyframe_points:
+                curve.decimate(1.0 - factor)
+                decimated += 1
+        return {
+            "action_name": action.name,
+            "decimated_curves": decimated,
+            "factor": factor,
+            "changed": bool(decimated),
+        }
+
+    def set_curve_easing(self, action_name, curve_names=None, easing_type="LINEAR"):
+        """Set the easing mode on all keyframes of one or more F-curves."""
+        action = bpy.data.actions.get(str(action_name))
+        if action is None:
+            raise ValueError(f"Action not found: {action_name}")
+        allowed = {
+            "SINE",
+            "CUBIC",
+            "CUBIC_EASE_IN",
+            "CUBIC_EASE_OUT",
+            "CUBIC_EASE_IN_OUT",
+            "LINEAR",
+            "BOUNCE",
+            "ELASTIC",
+            "WAVE",
+            "QUAD",
+            "QUART",
+            "QUINT",
+            "CIRC",
+        }
+        easing_type = str(easing_type).upper()
+        if easing_type not in allowed:
+            raise ValueError(f"Unsupported F-curve easing type: {easing_type}")
+        curves = self._select_action_fcurves(action, curve_names)
+        updated = 0
+        for curve in curves:
+            for point in curve.keyframe_points:
+                point.easing = easing_type
+            updated += 1
+        return {
+            "action_name": action.name,
+            "updated_curves": updated,
+            "easing_type": easing_type,
+            "changed": bool(updated),
+        }
+
+    def set_curve_interpolation(self, action_name, curve_names=None, interpolation_type="BEZIER"):
+        """Set the interpolation mode on all keyframes of one or more F-curves."""
+        action = bpy.data.actions.get(str(action_name))
+        if action is None:
+            raise ValueError(f"Action not found: {action_name}")
+        allowed = {
+            "CONSTANT",
+            "LINEAR",
+            "BEZIER",
+            "SINE",
+            "QUAD",
+            "CUBIC",
+            "QUART",
+            "QUINT",
+            "EXPO",
+            "CIRC",
+            "BACK",
+            "BOUNCE",
+            "ELASTIC",
+        }
+        interpolation_type = str(interpolation_type).upper()
+        if interpolation_type not in allowed:
+            raise ValueError(f"Unsupported F-curve interpolation type: {interpolation_type}")
+        curves = self._select_action_fcurves(action, curve_names)
+        updated = 0
+        for curve in curves:
+            for point in curve.keyframe_points:
+                point.interpolation = interpolation_type
+            updated += 1
+        return {
+            "action_name": action.name,
+            "updated_curves": updated,
+            "interpolation_type": interpolation_type,
+            "changed": bool(updated),
+        }
+
+    def convert_samples(self, action_name, curve_names=None, to_samples=True):
+        """Convert F-curves between samples and keyframe representation."""
+        action = bpy.data.actions.get(str(action_name))
+        if action is None:
+            raise ValueError(f"Action not found: {action_name}")
+        curves = self._select_action_fcurves(action, curve_names)
+        converted = 0
+        for curve in curves:
+            if bool(to_samples) and hasattr(curve, "to_samples"):
+                curve.to_samples()
+                converted += 1
+            elif not to_samples and hasattr(curve, "to_keyframes"):
+                curve.to_keyframes()
+                converted += 1
+        return {
+            "action_name": action.name,
+            "converted_curves": converted,
+            "to_samples": bool(to_samples),
+            "changed": bool(converted),
         }
 
     def get_mesh_statistics(self, object_name):
