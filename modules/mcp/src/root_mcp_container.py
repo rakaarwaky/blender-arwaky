@@ -335,6 +335,18 @@ class _McpSocketCodeExecutor:
         result = response.get("result", {})
         return result if isinstance(result, dict) else {"result": result}
 
+    async def execute_python(self, code: object) -> Prompt:
+        """Gateway ICodeExecutionProtocol-style async alias used by render/texturing
+        feature containers that type the executor as IPythonCodeExecutorProtocol."""
+        from modules.shared.src.taxonomy_core_vo import Prompt
+
+        import json as _json
+
+        payload = await self.execute_blender_code(str(code))
+        if isinstance(payload, dict) and "output" in payload:
+            return Prompt(str(payload["output"]))
+        return Prompt(_json.dumps(payload))
+
 
 def _resolve_mcp_blender_port() -> int:
     return int(os.environ.get("BLENDER_PORT", "9876"))
@@ -356,13 +368,19 @@ class McpContainer:
         self._render: IRenderAggregate | None = None
         self._wired: bool = False
 
-    def wire(self) -> None:
-        """Wire MCP surface to owning feature contracts."""
+    def wire(self, *, code_executor: Any = None) -> None:
+        """Wire MCP surface to owning feature contracts.
+
+        ``code_executor`` (optional) overrides the default socket-backed executor
+        for the texturing/sculpting/rigging feature containers — tests inject a
+        stub.
+        """
         if self._wired:
             return
 
         logger.info("Wiring MCP surface module")
 
+        executor = code_executor if code_executor is not None else _McpSocketCodeExecutor()
         schema = _McpSchemaAdapter()
         config = ConfigContainer().build()
         security = create_security_feature()
@@ -379,7 +397,7 @@ class McpContainer:
         dispatcher = create_dispatcher_feature(job_lifecycle=create_job_feature())
         from modules.rigging.src.root_rigging_container import create_rigging_feature
 
-        rigging = create_rigging_feature(code_executor=_McpSocketCodeExecutor())
+        rigging = create_rigging_feature(code_executor=executor)
 
         async def redact_text(text: str) -> str:
             from modules.security.src.taxonomy_security_vo import RedactionVO
@@ -390,10 +408,10 @@ class McpContainer:
         catalog_version = schema.catalog_version()
         layout = create_layout_feature(code_executor=SocketCodeExecutor())
         texturing = create_texturing_feature(
-            code_executor=_McpSocketCodeExecutor(),
+            code_executor=executor,
             security_validator=security,
         )
-        sculpting = create_sculpting_feature(code_executor=_McpSocketCodeExecutor())
+        sculpting = create_sculpting_feature(code_executor=executor)
         shading = create_shading_feature(BlenderCodeExecutorAdapter(_resolve_mcp_blender_port))
         self._schema = schema
         self._routing = _McpRoutingAdapter(

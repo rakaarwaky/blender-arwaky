@@ -433,7 +433,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
             from modules.cli.src.surface_cli_store import Registry
 
             render = create_render_container(
-                code_executor=SocketCodeExecutor(port_getter=lambda: Registry.get_instance().get_port()),
+                code_executor=SocketCodeExecutor(port_provider=lambda: Registry.get_instance().get_port()),
                 security_validator=security,
             ).get_orchestrator()
             plugin_container = PluginContainer()
