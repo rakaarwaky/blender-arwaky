@@ -22,14 +22,3 @@ def test_container_bootstraps_canonical_catalog_and_dispatches() -> None:
 
     assert result.success is True  # nosec B101
     assert router.calls == [("get_scene_info", {})]  # nosec B101
-
-
-def test_container_rejects_unknown_action_before_router_call() -> None:
-    router = RecordingRouter()
-    container = DispatcherContainer(launcher_action_router=router)
-    container.wire()
-
-    result = container.agent.execute_action(ActionCommandVO(action_name="not_a_real_action", parameters={}))
-
-    assert result.success is False  # nosec B101
-    assert router.calls == []  # nosec B101

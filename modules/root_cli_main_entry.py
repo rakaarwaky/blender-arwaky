@@ -430,8 +430,6 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 config_getter=config,
             ).get_orchestrator()
 
-            from modules.cli.src.surface_cli_store import Registry
-
             render = create_render_container(
                 code_executor=SocketCodeExecutor(port_provider=lambda: Registry.get_instance().get_port()),
                 security_validator=security,

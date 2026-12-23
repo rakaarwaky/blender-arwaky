@@ -7,100 +7,47 @@ from typing import Any, Final
 CommandSpec = dict[str, Any]
 
 COMMAND_CATALOG: Final[dict[str, CommandSpec]] = {
-    # Scene Domain
+    # Scene Domain (via layout module)
     "get_scene_info": {
         "description": "Get detailed information about the current Blender scene",
-        "capability": "SceneOperateProtocol.get_scene_info",
+        "capability": "ILayoutAggregate.get_scene_info",
         "parameters": {},
-        "domain": "scene",
+        "domain": "layout",
         "returns": "GetSceneInfoResponseIO",
     },
     "cleanup_scene": {
-        "description": "Remove all objects from the current scene",
-        "capability": "SceneOperateProtocol.cleanup_scene",
+        "description": "Remove objects from the scene by mode",
+        "capability": "ILayoutAggregate.cleanup_scene",
         "parameters": {"mode": "Cleanup mode: 'all', 'objects', 'meshes'"},
-        "domain": "scene",
+        "domain": "layout",
         "returns": "CleanupSceneResponseIO",
     },
-    "setup_environment": {
-        "description": "Configure HDRI lighting from an already cached local file",
-        "capability": "RenderOperateProtocol.configure_hdri",
-        "parameters": {
-            "hdri_id": "Local path to an already cached .hdr or .exr asset",
-            "strength": "Environment light strength",
-        },
-        "domain": "render",
-        "returns": "SetupEnvironmentResponseIO",
-    },
-    # Object Domain
+    # Object Domain (via layout module)
     "get_object_info": {
         "description": "Get detailed information about a specific object",
-        "capability": "ObjectOperateProtocol.get_object_info",
+        "capability": "ILayoutAggregate.get_object_info",
         "parameters": {"object_name": "The name of the object"},
-        "domain": "object",
+        "domain": "layout",
         "returns": "GetObjectInfoResponseIO",
     },
     "place_asset": {
         "description": "Place an imported asset into the scene",
-        "capability": "ObjectOperateProtocol.place_asset",
+        "capability": "ILayoutAggregate.place_asset",
         "parameters": {
             "asset_id": "Exact Blender object name resolved from an imported asset",
             "location": "[x, y, z] coordinates",
             "rotation": "[x, y, z] Euler angles",
             "scale": "[x, y, z] scale factors",
         },
-        "domain": "object",
+        "domain": "layout",
         "returns": "PlaceAssetResponseIO",
-    },
-    "set_object_transform": {
-        "description": "Update transform of an existing object",
-        "capability": "ObjectOperateProtocol.set_object_transform",
-        "parameters": {
-            "object_name": "Name of target object",
-            "location": "Optional [x, y, z]",
-            "rotation": "Optional [x, y, z]",
-            "scale": "Optional [x, y, z]",
-        },
-        "domain": "object",
-        "returns": "SetObjectTransformResponseIO",
     },
     "delete_object": {
         "description": "Delete object from scene",
-        "capability": "ObjectOperateProtocol.delete_object",
+        "capability": "ILayoutAggregate.delete_object",
         "parameters": {"object_name": "Name of object to delete"},
-        "domain": "object",
+        "domain": "layout",
         "returns": "DeleteObjectResponseIO",
-    },
-    "create_primitive": {
-        "description": "Create a basic 3D primitive (Cube, Sphere, etc.)",
-        "capability": "ObjectOperateProtocol.create_primitive",
-        "parameters": {
-            "primitive_type": "Type of primitive: CUBE, SPHERE, PLANE, etc.",
-            "location": "Optional location",
-            "scale": "Optional scale",
-        },
-        "domain": "object",
-        "returns": "CreatePrimitiveResponseIO",
-    },
-    "set_material": {
-        "description": "Assign a material to an object",
-        "capability": "ObjectOperateProtocol.set_material",
-        "parameters": {
-            "object_name": "Target object name",
-            "material_name": "Name of material to assign",
-        },
-        "domain": "object",
-        "returns": "SetMaterialResponseIO",
-    },
-    "apply_modifier": {
-        "description": "Apply a modifier to an object",
-        "capability": "ObjectOperateProtocol.apply_modifier",
-        "parameters": {
-            "object_name": "Target object name",
-            "modifier_name": "Name of modifier (SUBSURF, BEVEL, etc.)",
-        },
-        "domain": "object",
-        "returns": "ApplyModifierResponseIO",
     },
     # Render Domain
     "get_viewport_screenshot": {

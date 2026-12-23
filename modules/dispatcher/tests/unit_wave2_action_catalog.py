@@ -12,10 +12,6 @@ WAVE2_OWNERS = {
     "insert_object_keyframe": "animation",
     "set_timeline_range": "animation",
     "list_object_keyframes": "animation",
-    "get_mesh_statistics": "mesh",
-    "validate_mesh": "mesh",
-    "perform_mesh_edit_operation": "mesh",
-    "ensure_mesh_uv_layer": "mesh",
 }
 
 
@@ -35,8 +31,6 @@ def test_wave2_read_models_are_discovered_as_read_only() -> None:
         "inspect_geometry_node_group",
         "get_animation_state",
         "list_object_keyframes",
-        "get_mesh_statistics",
-        "validate_mesh",
     ):
         assert metadata[action_name].read_only_flag is True  # nosec B101
         assert metadata[action_name].idempotency_flag is True  # nosec B101
@@ -51,8 +45,6 @@ def test_wave2_mutations_are_not_misclassified_as_read_only() -> None:
         "set_geometry_node_modifier",
         "insert_object_keyframe",
         "set_timeline_range",
-        "perform_mesh_edit_operation",
-        "ensure_mesh_uv_layer",
     ):
         assert metadata[action_name].read_only_flag is False  # nosec B101
         assert metadata[action_name].scene_mutation_flag is True  # nosec B101

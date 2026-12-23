@@ -20,7 +20,6 @@ from modules.mcp.src.surface_get_config_command import GetConfigSurface
 from modules.mcp.src.surface_health_command import HealthCheckSurface
 from modules.mcp.src.surface_help_page import HelpSurface
 from modules.mcp.src.surface_list_command import ListCommandsSurface
-from modules.mcp.src.surface_scene_command import SceneToolsSurface
 from modules.mcp.src.surface_tool_command import ToolRegistrySurface
 
 REQUIRED_TOOLS = {
@@ -106,27 +105,3 @@ class TestIndividualToolRegistration:
         mcp = FakeMCP()
         GetConfigSurface.register(mcp, FAKE_CONTAINER)
         assert "get_config" in mcp.tools
-
-    def test_inspect_scene_registers_once(self):
-        class FakeAggregate:
-            async def get_scene_info(self, request):
-                return request
-
-            async def cleanup_scene(self, request):
-                return request
-
-        mcp = FakeMCP()
-        SceneToolsSurface.register_scene_tools(mcp, aggregate_factory=lambda: FakeAggregate())
-        assert "inspect_scene" in mcp.tools
-
-    def test_cleanup_scene_registers_once(self):
-        class FakeAggregate:
-            async def get_scene_info(self, request):
-                return request
-
-            async def cleanup_scene(self, request):
-                return request
-
-        mcp = FakeMCP()
-        SceneToolsSurface.register_scene_tools(mcp, aggregate_factory=lambda: FakeAggregate())
-        assert "cleanup_scene" in mcp.tools

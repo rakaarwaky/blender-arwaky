@@ -62,6 +62,7 @@ from modules.geometry.src.utility_geometry_nodes_code_builder import (
 # Executor instantiation + protocol method presence
 # ──────────────────────────────────────────────────────────────────────────────
 
+
 def _mock_executor() -> Any:
     m = MagicMock()
     m.execute_geometry_code = AsyncMock(return_value="{'result': {}, 'warnings': []}")
@@ -146,6 +147,7 @@ def test_routing_executor_has_all_protocol_methods() -> None:
 # Code builder functions produce compilable Python for valid requests
 # ──────────────────────────────────────────────────────────────────────────────
 
+
 def test_build_transform_node_code_compiles() -> None:
     req = GeometryTransformRequestVO(
         group_name="GeoTree",
@@ -225,6 +227,7 @@ def test_build_routing_node_code_compiles() -> None:
 # Dispatcher schema extraction (AES301)
 # ──────────────────────────────────────────────────────────────────────────────
 
+
 def test_geometry_action_schemas_present_and_valid() -> None:
     expected_actions = {
         "inspect_geometry_node_group",
@@ -257,6 +260,7 @@ def test_dispatcher_catalog_includes_geometry_nodes() -> None:
 # CLI action names/params (AES406)
 # ──────────────────────────────────────────────────────────────────────────────
 
+
 def test_cli_geometry_action_names_match_dispatcher_schemas() -> None:
     """Every CLI geometry action must correspond to a dispatcher schema."""
     for action_name in GEOMETRY_ACTION_NAMES:
@@ -284,6 +288,7 @@ def test_cli_geometry_action_descriptions_present() -> None:
 # ──────────────────────────────────────────────────────────────────────────────
 # CliActionRouter geometry wiring
 # ──────────────────────────────────────────────────────────────────────────────
+
 
 def test_cli_router_has_geometry_action_set() -> None:
     """CliActionRouter must include a _GEOMETRY_ACTIONS set."""
@@ -321,6 +326,7 @@ def test_cli_router_geometry_without_dispatcher_raises() -> None:
 # ──────────────────────────────────────────────────────────────────────────────
 # McpContainer exposes geometry nodes in its catalog
 # ──────────────────────────────────────────────────────────────────────────────
+
 
 def test_mcp_container_catalog_includes_geometry() -> None:
     """The MCP container's default catalog must include geometry_nodes."""

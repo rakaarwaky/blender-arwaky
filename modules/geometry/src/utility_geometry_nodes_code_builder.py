@@ -653,7 +653,9 @@ def build_import_node_code(request: GeometryImportRequestVO) -> str:
         if not path:
             raise ValueError("file_path must not be empty")
         if expected_extension is not None and not path.lower().endswith(expected_extension):
-            raise ValueError(f"Unsupported import format extension for {request.node_type}: expected {expected_extension}")
+            raise ValueError(
+                f"Unsupported import format extension for {request.node_type}: expected {expected_extension}"
+            )
     if request.csv_columns is not None and not request.csv_columns:
         raise ValueError("csv_columns must not be empty when provided")
     if request.font_size is not None:

@@ -41,10 +41,10 @@ from modules.render.src.utility_render_action_dispatch import (
     RENDER_ACTION_SPECS,
     dispatch_render_action_async,
 )
+from modules.sculpting.src.root_sculpting_container import create_sculpting_feature
 from modules.security.src.root_security_container import create_security_feature
 from modules.shading.src.contract_shading_aggregate import IShadingAggregate
 from modules.shading.src.root_shading_container import create_shading_feature
-from modules.sculpting.src.root_sculpting_container import create_sculpting_feature
 from modules.shared.src.taxonomy_core_vo import RequestId, ToolName
 from modules.texturing.src.root_texturing_container import create_texturing_feature
 from modules.texturing.src.taxonomy_texturing_constant import TEXTURING_ACTIONS
@@ -333,14 +333,16 @@ class _McpSocketCodeExecutor:
         if response.get("status") != "success":
             raise RuntimeError(str(response.get("message", "Blender code execution failed")))
         result = response.get("result", {})
-        return result if isinstance(result, dict) else {"result": result}
+        if not isinstance(result, dict):
+            result = {"result": result}
+        return result
 
-    async def execute_python(self, code: object) -> Prompt:
+    async def execute_python(self, code: object) -> object:
         """Gateway ICodeExecutionProtocol-style async alias used by render/texturing
         feature containers that type the executor as IPythonCodeExecutorProtocol."""
-        from modules.shared.src.taxonomy_core_vo import Prompt
-
         import json as _json
+
+        from modules.shared.src.taxonomy_core_vo import Prompt
 
         payload = await self.execute_blender_code(str(code))
         if isinstance(payload, dict) and "output" in payload:

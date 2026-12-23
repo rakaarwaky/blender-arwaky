@@ -3,6 +3,41 @@
 from __future__ import annotations
 
 LAYOUT_ACTION_SCHEMAS: dict[str, dict[str, object]] = {
+    "get_scene_info": {
+        "description": "Full scene metadata — object count, frame range, resolution, render engine",
+        "parameters": {},
+    },
+    "get_object_info": {
+        "description": "Get details of a specific object — location, rotation, scale, modifiers, materials",
+        "parameters": {
+            "object_name": {
+                "type": "string",
+                "required": True,
+                "description": "Name of the target object",
+            },
+        },
+    },
+    "cleanup_scene": {
+        "description": "Remove objects from scene by mode",
+        "parameters": {
+            "mode": {
+                "type": "string",
+                "required": True,
+                "description": "Cleanup scope",
+                "enum": ["all", "objects", "meshes"],
+            },
+        },
+    },
+    "delete_object": {
+        "description": "Remove an object from the scene",
+        "parameters": {
+            "object_name": {
+                "type": "string",
+                "required": True,
+                "description": "Name of the object to delete",
+            },
+        },
+    },
     "create_collection": {
         "description": "Create or reuse a Blender collection and link it under a parent or scene root",
         "parameters": {

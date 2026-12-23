@@ -505,11 +505,14 @@ async def test_set_link_duplicate_link_reports_changed_false() -> None:
         ),
     ],
 )
-
 @pytest.mark.asyncio
 async def test_part_b_protocols_are_wired(
-    req: GeometryTransformRequestVO | GeometryUVRequestVO | GeometryVolumeRequestVO
-    | GeometryImportRequestVO | GeometrySceneRequestVO | GeometryGreasePencilRequestVO
+    req: GeometryTransformRequestVO
+    | GeometryUVRequestVO
+    | GeometryVolumeRequestVO
+    | GeometryImportRequestVO
+    | GeometrySceneRequestVO
+    | GeometryGreasePencilRequestVO
     | GeometryRoutingRequestVO,
     expected_success: bool,
 ) -> None:
@@ -517,7 +520,6 @@ async def test_part_b_protocols_are_wired(
     feature = create_geometry_nodes_feature(gateway)
     await feature.execute(req)
     assert expected_success is True  # all Part B protocols are wired
-
 
 
 @pytest.mark.asyncio

@@ -14,7 +14,6 @@ from modules.dispatcher.src.taxonomy_dispatcher_constant import DISPATCHER_ACTIO
 from modules.dispatcher.src.taxonomy_shading_action_constant import SHADING_ACTION_SCHEMAS
 from modules.gateway.src.capabilities_socket_client import BlenderCodeExecutorAdapter
 from modules.mcp.src.root_mcp_container import create_mcp_feature
-from modules.object.src.contract_object_protocol import ISetMaterialProtocol
 from modules.shading.src.contract_shading_aggregate import IShadingAggregate
 from modules.shading.src.root_shading_container import ShadingContainer, create_shading_feature
 from modules.shading.src.taxonomy_shading_constant import (
@@ -621,9 +620,6 @@ async def test_fr_shading_001_gateway_adapter_and_container_wiring() -> None:
     assert "shading" in DISPATCHER_ACTION_SCHEMAS
     assert set(DISPATCHER_ACTION_SCHEMAS["shading"].keys()) == set(SHADING_ACTION_SCHEMAS.keys())
     assert len(SHADING_ACTION_SCHEMAS) == 13
-    for legacy_key in ("set_material", "create_material", "set_material_properties", "set_material_texture"):
-        assert legacy_key in DISPATCHER_ACTION_SCHEMAS["object"], f"Legacy key missing: {legacy_key}"
-    assert hasattr(ISetMaterialProtocol, "set_material")
 
 
 def test_fr_shading_001_shading_container_wire_idempotency_and_unwired_error() -> None:

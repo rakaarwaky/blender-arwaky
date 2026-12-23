@@ -32,8 +32,16 @@ GEOMETRY_ACTION_PARAMS: dict[str, dict[str, Any]] = {
         "node_group_name": {"type": "string", "required": True, "description": "Name of the Geometry Nodes group"},
     },
     "create_geometry_node_group": {
-        "node_group_name": {"type": "string", "required": True, "description": "Name of the Geometry Nodes group to create/reuse"},
-        "object_name": {"type": "string", "required": False, "description": "Optional object to bind the group to as a modifier"},
+        "node_group_name": {
+            "type": "string",
+            "required": True,
+            "description": "Name of the Geometry Nodes group to create/reuse",
+        },
+        "object_name": {
+            "type": "string",
+            "required": False,
+            "description": "Optional object to bind the group to as a modifier",
+        },
     },
     "set_geometry_node_link": {
         "node_group_name": {"type": "string", "required": True, "description": "Name of the Geometry Nodes group"},
@@ -43,7 +51,15 @@ GEOMETRY_ACTION_PARAMS: dict[str, dict[str, Any]] = {
         "to_socket": {"type": "string", "required": True, "description": "Target socket name"},
     },
     "set_geometry_node_modifier": {
-        "object_name": {"type": "string", "required": True, "description": "Name of the object to receive the modifier"},
-        "node_group_name": {"type": "string", "required": True, "description": "Name of the Geometry Nodes group to bind"},
+        "object_name": {
+            "type": "string",
+            "required": True,
+            "description": "Name of the object to receive the modifier",
+        },
+        "node_group_name": {
+            "type": "string",
+            "required": True,
+            "description": "Name of the Geometry Nodes group to bind",
+        },
     },
 }

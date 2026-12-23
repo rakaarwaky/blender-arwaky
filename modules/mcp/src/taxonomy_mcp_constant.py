@@ -52,12 +52,9 @@ _EMBEDDED_SECTIONS: dict[str, str] = {
     ),
     "examples": (
         "Examples:\n"
-        'MCP: execute_command(action="create_primitive", args={"primitive_type": "CUBE", "name": "DemoCube"}).\n'
         'MCP: execute_command(action="configure_camera", args={"focal_length": 50, "set_active": true}).\n'
-        'MCP: execute_command(action="list_scene_objects", args={"object_type": "MESH", "limit": 20}).\n'
         'MCP: execute_command(action="create_geometry_node_group", args={"node_group_name": "ArwakyGeometry", "object_name": "Cube"}).\n'
         'MCP: execute_command(action="insert_object_keyframe", args={"object_name": "Cube", "frame": 24, "data_path": "location"}).\n'
-        'MCP: execute_command(action="get_mesh_statistics", args={"object_name": "Cube"}).\n'
         'MCP: execute_command(action="create_compositor_node", args={"node_type": "CompositorNodeRGB", "node_name": "Wave3RGB"}).\n'
         'MCP: execute_command(action="create_sequence_strip", args={"strip_type": "COLOR", "strip_name": "Wave3Color", "channel": 1, "frame_start": 1, "frame_end": 24}).\n'
         'MCP: execute_command(action="configure_rigid_body", args={"object_name": "Cube", "enabled": true, "body_type": "ACTIVE", "mass": 1.0}).\n'
@@ -70,7 +67,6 @@ _EMBEDDED_SECTIONS: dict[str, str] = {
         'MCP: execute_command(action="configure_bone_constraint", args={"armature_name": "Rig", "bone_name": "Bone", "constraint_type": "COPY_ROTATION", "enabled": true, "target_object": "Target"}).\n'
         'MCP: execute_command(action="configure_shape_key", args={"object_name": "Cube", "shape_key_name": "Smile", "enabled": true, "value": 0.5, "slider_min": 0, "slider_max": 1}).\n'
         'MCP: execute_command(action="get_deformation_state", args={"object_name": "Cube"}).\n'
-        'MCP: execute_command(action="create_material", args={"material_name": "BlueMetal", "base_color": [0.05, 0.2, 0.8, 1], "metallic": 0.8}).\n'
         'MCP: execute_command(action="set_render_settings", args={"resolution_x": 1920, "resolution_y": 1080, "samples": 64}).\n'
         'MCP: execute_command(action="submit_task", args={"operation_type": "render", "metadata": {"scene": "demo"}}).\n'
         "CLI: `uv run blender-arwaky configure-camera --focal-length 50 --set-active`.\n"

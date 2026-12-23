@@ -30,274 +30,8 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
             },
         },
     },
-    "scene": {
-        "get_scene_info": {
-            "description": "Full scene metadata — object count, frame range, resolution, render engine",
-            "parameters": {},
-        },
-        "cleanup_scene": {
-            "description": "Remove objects from scene by mode",
-            "parameters": {
-                "mode": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Cleanup scope",
-                    "enum": ["all", "objects", "meshes"],
-                },
-            },
-        },
-        "list_scene_objects": {
-            "description": "List scene objects with optional visibility and type filters",
-            "parameters": {
-                "include_hidden": {
-                    "type": "boolean",
-                    "required": False,
-                    "default": False,
-                },
-                "object_type": {
-                    "type": "string",
-                    "required": False,
-                    "description": "Optional Blender object type filter",
-                },
-                "limit": {
-                    "type": "integer",
-                    "required": False,
-                    "default": 100,
-                },
-            },
-        },
-        "get_object_hierarchy": {
-            "description": "Inspect parent-child hierarchy for one object or the scene roots",
-            "parameters": {
-                "object_name": {
-                    "type": "string",
-                    "required": False,
-                },
-                "include_hidden": {
-                    "type": "boolean",
-                    "required": False,
-                    "default": False,
-                },
-                "max_depth": {
-                    "type": "integer",
-                    "required": False,
-                    "default": 32,
-                },
-            },
-        },
-        "undo": {
-            "description": "Undo the most recent Blender edit operation",
-            "parameters": {},
-        },
-        "redo": {
-            "description": "Redo the most recently undone Blender edit operation",
-            "parameters": {},
-        },
-    },
-    "object": {
-        "get_object_info": {
-            "description": "Get details of a specific object — location, rotation, scale, modifiers, materials",
-            "parameters": {
-                "object_name": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Name of the target object",
-                },
-            },
-        },
-        "create_primitive": {
-            "description": "Create a new primitive mesh object",
-            "parameters": {
-                "primitive_type": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Primitive shape",
-                    "enum": ["SPHERE", "CUBE", "CYLINDER", "PLANE", "CONE", "TORUS"],
-                },
-                "location": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Position [x, y, z]",
-                    "default": [0, 0, 0],
-                },
-                "scale": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Scale [x, y, z]",
-                    "default": [1, 1, 1],
-                },
-                "name": {
-                    "type": "string",
-                    "required": False,
-                    "description": "Custom object name",
-                },
-            },
-        },
-        "set_object_transform": {
-            "description": "Update object transform — location, rotation, or scale",
-            "parameters": {
-                "object_name": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Name of the target object",
-                },
-                "location": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Position [x, y, z]",
-                },
-                "rotation": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Rotation [x, y, z] in degrees",
-                },
-                "scale": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Scale [x, y, z]",
-                },
-            },
-        },
-        "delete_object": {
-            "description": "Remove an object from the scene",
-            "parameters": {
-                "object_name": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Name of the object to delete",
-                },
-            },
-        },
-        "set_material": {
-            "description": "Assign a material to an object",
-            "parameters": {
-                "object_name": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Name of the target object",
-                },
-                "material_name": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Name of the material to assign",
-                },
-            },
-        },
-        "create_material": {
-            "description": "Create or reuse a PBR material",
-            "parameters": {
-                "material_name": {
-                    "type": "string",
-                    "required": True,
-                },
-                "base_color": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "RGBA color channels in the range 0-1",
-                    "default": [0.8, 0.8, 0.8, 1.0],
-                },
-                "metallic": {
-                    "type": "number",
-                    "required": False,
-                    "default": 0.0,
-                },
-                "roughness": {
-                    "type": "number",
-                    "required": False,
-                    "default": 0.5,
-                },
-                "reuse_existing": {
-                    "type": "boolean",
-                    "required": False,
-                    "default": True,
-                },
-            },
-        },
-        "set_material_properties": {
-            "description": "Update PBR properties of an existing material",
-            "parameters": {
-                "material_name": {
-                    "type": "string",
-                    "required": True,
-                },
-                "base_color": {
-                    "type": "array[number]",
-                    "required": False,
-                },
-                "metallic": {
-                    "type": "number",
-                    "required": False,
-                },
-                "roughness": {
-                    "type": "number",
-                    "required": False,
-                },
-            },
-        },
-        "set_material_texture": {
-            "description": "Assign a local image texture to a material base color",
-            "parameters": {
-                "material_name": {
-                    "type": "string",
-                    "required": True,
-                },
-                "file_path": {
-                    "type": "string",
-                    "required": True,
-                },
-            },
-        },
-        "apply_modifier": {
-            "description": "Apply a modifier on an object",
-            "parameters": {
-                "object_name": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Name of the target object",
-                },
-                "modifier_name": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Name of the modifier to apply",
-                },
-            },
-        },
-    },
     "geometry_nodes": GEOMETRY_NODES_ACTION_SCHEMAS,
     "animation": ANIMATION_ACTION_SCHEMAS,
-    "mesh": {
-        "get_mesh_statistics": {
-            "description": "Inspect bounded mesh vertex, edge, polygon, normal, and UV statistics",
-            "parameters": {
-                "object_name": {"type": "string", "required": True},
-            },
-        },
-        "validate_mesh": {
-            "description": "Run bounded mesh validation for loose, degenerate, and non-manifold geometry",
-            "parameters": {
-                "object_name": {"type": "string", "required": True},
-                "limit": {"type": "integer", "required": False, "default": 100},
-            },
-        },
-        "perform_mesh_edit_operation": {
-            "description": "Perform one bounded edit-mode-independent mesh cleanup operation",
-            "parameters": {
-                "object_name": {"type": "string", "required": True},
-                "operation": {
-                    "type": "string",
-                    "required": True,
-                    "enum": ["recalculate_normals", "triangulate", "remove_doubles"],
-                },
-            },
-        },
-        "ensure_mesh_uv_layer": {
-            "description": "Create or reuse a named UV layer on a mesh object",
-            "parameters": {
-                "object_name": {"type": "string", "required": True},
-                "uv_layer_name": {"type": "string", "required": False, "default": "UVMap"},
-            },
-        },
-    },
     "render": {
         "configure_camera": {
             "description": "Configure a Blender camera and optional depth of field",
@@ -859,7 +593,112 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
     },
     "plugin": PLUGIN_ACTION_SCHEMAS,
     "layout": LAYOUT_ACTION_SCHEMAS,
-    "modeling": MODELING_ACTION_SCHEMAS,
+    "modeling": {
+        **MODELING_ACTION_SCHEMAS,
+        "create_primitive": {
+            "description": "Create a Blender primitive object in the scene",
+            "parameters": {
+                "primitive_type": {
+                    "type": "string",
+                    "required": True,
+                    "description": "Primitive type",
+                    "enum": ["CUBE", "PLANE", "SPHERE", "CYLINDER", "CONE", "TORUS", "LIGHT", "CAMERA"],
+                },
+                "name": {
+                    "type": "string",
+                    "required": False,
+                    "description": "Object name (Blender assigns default if empty)",
+                },
+                "location": {
+                    "type": "array[number]",
+                    "required": False,
+                    "description": "Placement location [x, y, z]",
+                    "default": [0.0, 0.0, 0.0],
+                },
+                "size": {
+                    "type": "number",
+                    "required": False,
+                    "description": "Primitive size",
+                    "default": 2.0,
+                },
+                "segments": {
+                    "type": "integer",
+                    "required": False,
+                    "description": "Segments for curved primitives",
+                    "default": 32,
+                },
+            },
+        },
+        "set_object_transform": {
+            "description": "Set location, rotation, or scale on an object",
+            "parameters": {
+                "object_name": {
+                    "type": "string",
+                    "required": True,
+                    "description": "Name of the target object",
+                },
+                "location": {
+                    "type": "array[number]",
+                    "required": False,
+                    "description": "Location [x, y, z]",
+                },
+                "rotation": {
+                    "type": "array[number]",
+                    "required": False,
+                    "description": "Rotation [x, y, z] in radians",
+                },
+                "scale": {
+                    "type": "array[number]",
+                    "required": False,
+                    "description": "Scale [x, y, z]",
+                },
+            },
+        },
+        "apply_modifier": {
+            "description": "Add, configure, apply, or remove a modifier on a mesh object",
+            "parameters": {
+                "object_name": {
+                    "type": "string",
+                    "required": True,
+                    "description": "Name of the target object",
+                },
+                "modifier_name": {
+                    "type": "string",
+                    "required": False,
+                    "description": "Modifier name",
+                },
+                "modifier_type": {
+                    "type": "string",
+                    "required": False,
+                    "description": "Modifier type",
+                    "enum": [
+                        "SUBSURF",
+                        "BEVEL",
+                        "BOOLEAN",
+                        "ARRAY",
+                        "MIRROR",
+                        "SOLIDIFY",
+                        "DECIMATE",
+                        "REMESH",
+                        "WEIGHTED_NORMAL",
+                    ],
+                    "default": "SUBSURF",
+                },
+                "parameters": {
+                    "type": "any",
+                    "required": False,
+                    "description": "Modifier parameters as an object",
+                },
+                "action": {
+                    "type": "string",
+                    "required": False,
+                    "description": "Modifier action",
+                    "enum": ["add", "configure", "apply", "remove"],
+                    "default": "add",
+                },
+            },
+        },
+    },
     "sculpting": SCULPTING_ACTION_SCHEMAS,
     "shading": SHADING_ACTION_SCHEMAS,
     "texturing": TEXTURING_ACTION_SCHEMAS,
