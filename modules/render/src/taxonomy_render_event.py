@@ -100,3 +100,58 @@ class HdriLightingConfiguredEvent:
     strength: LightStrength
     rotation: RotationDegrees
     message: Prompt
+
+
+@dataclass(frozen=True)
+class RenderSettingsConfiguredEvent:
+    """Emitted when render settings configuration completes."""
+
+    correlation_id: RequestId
+    success: SuccessFlag
+    applied_resolution_x: ResolutionX
+    applied_resolution_y: ResolutionY
+    applied_format: ImageFormat
+    preset_normalized: bool
+    message: Prompt
+
+
+@dataclass(frozen=True)
+class ViewLayerConfiguredEvent:
+    """Emitted when view layer configuration completes."""
+
+    correlation_id: RequestId
+    success: SuccessFlag
+    resolved_layer_ref: str
+    applied_passes: tuple[str, ...]
+    message: Prompt
+
+
+@dataclass(frozen=True)
+class ColorManagementConfiguredEvent:
+    """Emitted when color management configuration completes."""
+
+    correlation_id: RequestId
+    success: SuccessFlag
+    applied_view_transform: str
+    applied_look: str | None
+    message: Prompt
+
+
+@dataclass(frozen=True)
+class BakeCompletedEvent:
+    """Emitted when bake operation completes."""
+
+    correlation_id: RequestId
+    success: SuccessFlag
+    baked_image_ref: str
+    message: Prompt
+
+
+@dataclass(frozen=True)
+class FreestyleConfiguredEvent:
+    """Emitted when Freestyle configuration completes."""
+
+    correlation_id: RequestId
+    success: SuccessFlag
+    applied_modules: tuple[str, ...]
+    message: Prompt

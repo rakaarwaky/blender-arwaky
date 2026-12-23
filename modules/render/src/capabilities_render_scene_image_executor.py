@@ -9,7 +9,6 @@ import logging
 from dataclasses import replace
 from pathlib import Path
 
-from modules.gateway.src.contract_gateway_protocol import ICodeExecutionProtocol
 from modules.job.src.contract_job_protocol import (
     IJobCapacity,
 )
@@ -18,6 +17,8 @@ from modules.job.src.taxonomy_job_vo import (
     JobPolicy,
 )
 from modules.render.src.contract_render_protocol import (
+    IPathValidatorProtocol,
+    IPythonCodeExecutorProtocol,
     IRenderSceneImageProtocol,
 )
 from modules.render.src.taxonomy_render_constant import (
@@ -66,8 +67,8 @@ class RenderSceneImageExecutor(IRenderSceneImageProtocol):
     # ─── Block 1: Module Declaration ───
     def __init__(
         self,
-        code_executor: ICodeExecutionProtocol,
-        security_validator: IValidatePathProtocol | None = None,
+        code_executor: IPythonCodeExecutorProtocol,
+        security_validator: IValidatePathProtocol | IPathValidatorProtocol | None = None,
         job_capacity: IJobCapacity | None = None,
         event_emitter: object | None = None,
     ) -> None:

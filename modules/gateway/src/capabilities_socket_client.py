@@ -8,6 +8,7 @@ import contextlib
 import json
 import socket
 import struct
+from collections.abc import Callable
 from typing import Any
 
 from modules.gateway.src.contract_gateway_protocol import ITransportProtocol
@@ -16,6 +17,7 @@ from modules.gateway.src.taxonomy_gateway_constant import (
     MAX_MESSAGE_SIZE,
 )
 from modules.gateway.src.taxonomy_gateway_vo import TransportMessageVO, TransportOutcomeVO
+from modules.shared.src.taxonomy_core_vo import Prompt
 
 
 # ─── Block 1: Module Declaration ───
@@ -121,3 +123,24 @@ class BlenderCodeExecutorAdapter:
             raise RuntimeError(str(response.get("message", "Blender execution failed")))
         result = response.get("result", {})
         return result if isinstance(result, dict) else {"executed": True, "result": result}
+
+
+class SocketCodeExecutor:
+    """Async Python code executor adapter backed by BlenderSocketClient."""
+
+    def __init__(self, port_getter: Callable[[], int] | None = None) -> None:
+        self._port_getter = port_getter
+
+    async def execute_python(self, code: object) -> Prompt:
+        port = self._port_getter() if self._port_getter is not None else 9876
+        with BlenderSocketClient(port=port) as client:
+            resp = client.send_command("execute_blender_code", {"code": str(code)})
+        if resp.get("status") != "success":
+            message = resp.get("message") or resp.get("error") or "Blender code execution failed"
+            raise RuntimeError(str(message))
+        result = resp.get("result")
+        if isinstance(result, str):
+            return Prompt(result)
+        if result is None:
+            return Prompt("")
+        return Prompt(json.dumps(result))

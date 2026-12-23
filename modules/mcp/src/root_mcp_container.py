@@ -35,6 +35,12 @@ from modules.mcp.src.utility_routing_proxy import (
     build_help_result,
     validate_execute_command_input,
 )
+from modules.render.src.contract_render_aggregate import IRenderAggregate
+from modules.render.src.root_render_container import create_render_container
+from modules.render.src.utility_render_action_dispatch import (
+    RENDER_ACTION_SPECS,
+    dispatch_render_action_async,
+)
 from modules.security.src.root_security_container import create_security_feature
 from modules.shading.src.contract_shading_aggregate import IShadingAggregate
 from modules.shading.src.root_shading_container import create_shading_feature
@@ -135,6 +141,7 @@ class _McpRoutingAdapter:
         layout: ILayoutAggregate | None = None,
         texturing: Any = None,
         sculpting: Any = None,
+        _render: IRenderAggregate | None = None,
     ) -> None:
         self._schema = schema
         self._dispatcher = dispatcher
@@ -144,6 +151,7 @@ class _McpRoutingAdapter:
         self._layout = layout
         self._texturing = texturing
         self._sculpting = sculpting
+        self._render = _render
 
     async def route_tool_call(
         self,
@@ -162,6 +170,8 @@ class _McpRoutingAdapter:
 
                 if is_rigging_action(action):
                     return await dispatch_rigging_action_async(self._rigging, action, params)
+            if self._render is not None and action in RENDER_ACTION_SPECS:
+                return await dispatch_render_action_async(self._render, action, params)
             if self._dispatcher is not None:
                 request = ActionCommandVO(
                     action_name=action,
@@ -340,6 +350,7 @@ class McpContainer:
         self._texturing: Any = None
         self._sculpting: Any = None
         self._shading: IShadingAggregate | None = None
+        self._render: IRenderAggregate | None = None
         self._wired: bool = False
 
     def wire(self) -> None:
@@ -356,6 +367,11 @@ class McpContainer:
             security_validator=security,
             security_supervisor=security,
             config_getter=config,
+        ).get_orchestrator()
+
+        render = create_render_container(
+            code_executor=SocketCodeExecutor(),
+            security_validator=security,
         ).get_orchestrator()
         dispatcher = create_dispatcher_feature(job_lifecycle=create_job_feature())
         from modules.rigging.src.root_rigging_container import create_rigging_feature
@@ -385,6 +401,7 @@ class McpContainer:
             layout=layout,
             texturing=texturing,
             sculpting=sculpting,
+            _render=render,
         )
         self._response = _McpResponseAdapter(catalog_version=catalog_version, redaction_policy=redact_text)
         self._asset = asset
@@ -393,6 +410,7 @@ class McpContainer:
         self._texturing = texturing
         self._sculpting = sculpting
         self._shading = shading
+        self._render = render
 
         self._wired = True
         logger.info("MCP surface module wired successfully")
@@ -450,6 +468,12 @@ class McpContainer:
         if not self._wired or self._shading is None:
             raise RuntimeError("McpContainer not wired — call wire() first")
         return self._shading
+
+    @property
+    def render(self) -> IRenderAggregate:
+        if not self._wired or self._render is None:
+            raise RuntimeError("McpContainer not wired — call wire() first")
+        return self._render
 
     @property
     def response(self) -> _McpResponseAdapter:

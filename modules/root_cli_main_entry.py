@@ -91,12 +91,13 @@ def _add_common_flags(parser: argparse.ArgumentParser) -> None:
         default=argparse.SUPPRESS,
         help="Show masked structural diagnostics",
     )
-    parser.add_argument(
-        "--color",
-        choices=["auto", "always", "never"],
-        default=argparse.SUPPRESS,
-        help="Color policy for text output",
-    )
+    if not any("--color" in action.option_strings for action in parser._actions):
+        parser.add_argument(
+            "--color",
+            choices=["auto", "always", "never"],
+            default=argparse.SUPPRESS,
+            help="Color policy for text output",
+        )
     parser.add_argument(
         "--no-progress",
         action="store_true",
@@ -409,6 +410,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
             from modules.launcher.src.root_launcher_container import LauncherConfigVO, LauncherContainer
             from modules.layout.src.root_layout_container import create_layout_feature
             from modules.plugin.src.root_plugin_container import PluginContainer
+            from modules.render.src.root_render_container import create_render_container
             from modules.rigging.src.root_rigging_container import create_rigging_feature
             from modules.sculpting.src.root_sculpting_container import create_sculpting_feature
             from modules.security.src.root_security_container import create_security_feature
@@ -423,6 +425,13 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 security_validator=security,
                 security_supervisor=security,
                 config_getter=config,
+            ).get_orchestrator()
+
+            from modules.cli.src.surface_cli_store import Registry
+
+            render = create_render_container(
+                code_executor=SocketCodeExecutor(port_getter=lambda: Registry.get_instance().get_port()),
+                security_validator=security,
             ).get_orchestrator()
             plugin_container = PluginContainer()
             try:
@@ -476,6 +485,7 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 texturing=texturing,
                 shading=create_shading_feature(_cli_code_executor),
                 sculpting=sculpting,
+                render=render,
                 socket_client_factory=lambda port: BlenderSocketClient(port=port),
             )
             dispatcher_container = DispatcherContainer(launcher_action_router=action_router)

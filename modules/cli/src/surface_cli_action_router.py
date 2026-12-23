@@ -183,6 +183,21 @@ class CliActionRouter:
     # AES406: geometry actions are routed through the dispatcher; their names
     # are declared in utility_cli_geometry.GEOMETRY_ACTION_NAMES.
     _GEOMETRY_ACTIONS = set(GEOMETRY_ACTION_NAMES)
+    _RENDER_ACTIONS = {
+        "capture_viewport",
+        "get_viewport_screenshot",
+        "render_scene",
+        "render",
+        "configure_camera",
+        "configure_hdri",
+        "setup_environment",
+        "configure_render_settings",
+        "set_render_settings",
+        "configure_view_layer",
+        "configure_color_management",
+        "bake_objects",
+        "configure_freestyle",
+    }
 
     def __init__(
         self,
@@ -198,6 +213,7 @@ class CliActionRouter:
         texturing: object | None = None,
         shading: IShadingAggregate | None = None,
         sculpting: object | None = None,
+        render: object | None = None,
         dispatcher: object | None = None,
         socket_client_factory: Callable[[int], Any] | None = None,
     ) -> None:
@@ -212,6 +228,7 @@ class CliActionRouter:
         self._texturing = texturing
         self._shading = shading
         self._sculpting = sculpting
+        self._render = render
         self._dispatcher = dispatcher
         self._socket_client_factory = socket_client_factory
 
@@ -245,6 +262,8 @@ class CliActionRouter:
             return self._execute_sculpting(action_name, params)
         if action_name in self._GEOMETRY_ACTIONS:
             return self._execute_geometry(action_name, params)
+        if self._render is not None and action_name in self._RENDER_ACTIONS:
+            return self._execute_render(action_name, params)
 
         if self._dispatcher is not None:
             return self._execute_dispatcher(action_name, params)
@@ -749,3 +768,8 @@ class CliActionRouter:
         if is_dataclass(result):
             return asdict(result)
         return result if isinstance(result, dict) else {"result": result}
+
+    def _execute_render(self, action_name: str, params: dict[str, object]) -> dict[str, object]:
+        from modules.render.src.utility_render_action_dispatch import dispatch_render_action_sync
+
+        return dispatch_render_action_sync(self._render, action_name, params)

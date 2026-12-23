@@ -31,14 +31,22 @@ from modules.shared.src.taxonomy_core_vo import (
 from .taxonomy_render_constant import (
     CAMERA_SENSOR_FIT_AUTO,
     DEFAULT_APERTURE,
+    DEFAULT_BAKE_MARGIN,
+    DEFAULT_BAKE_TYPE,
+    DEFAULT_DISPLAY_DEVICE,
+    DEFAULT_EXPOSURE,
     DEFAULT_FOCAL_LENGTH,
     DEFAULT_HDRI_ROTATION,
     DEFAULT_HDRI_STRENGTH,
+    DEFAULT_LINE_WIDTH,
     DEFAULT_MAX_IMAGE_SIZE,
+    DEFAULT_QUALITY,
+    DEFAULT_RESOLUTION_PERCENTAGE,
     DEFAULT_RESOLUTION_X,
     DEFAULT_RESOLUTION_Y,
     DEFAULT_SAMPLES,
     DEFAULT_USE_DENOISING,
+    DEFAULT_VIEW_TRANSFORM,
     IMAGE_FORMAT_PNG,
     OVERWRITE_POLICY_OVERWRITE,
     OVERWRITE_POLICY_UNIQUE,
@@ -191,3 +199,174 @@ class HdriConfigMetricsVO:
     environment_ref: ObjectName = field(default_factory=lambda: ObjectName(""))
     applied_strength: LightStrength = field(default_factory=lambda: LightStrength(0.0))
     applied_rotation: RotationDegrees = field(default_factory=lambda: RotationDegrees(0.0))
+
+
+# ─── FR-RND-005: Render settings ─────────────────────────────
+@dataclass(frozen=True)
+class RenderSettingsVO:
+    """Render settings input/output VO."""
+
+    # Input
+    engine: RenderEngine = field(default_factory=lambda: RenderEngine(RENDER_ENGINE_CYCLES))
+    resolution_x: ResolutionX = field(default_factory=lambda: ResolutionX(DEFAULT_RESOLUTION_X))
+    resolution_y: ResolutionY = field(default_factory=lambda: ResolutionY(DEFAULT_RESOLUTION_Y))
+    resolution_percentage: int = DEFAULT_RESOLUTION_PERCENTAGE
+    file_format: ImageFormat = field(default_factory=lambda: ImageFormat(IMAGE_FORMAT_PNG))
+    quality: int = DEFAULT_QUALITY
+    color_mode: str = "RGBA"
+    ffmpeg_format: str | None = None
+    ffmpeg_video_codec: str | None = None
+    ffmpeg_audio_codec: str | None = None
+    gopsize: int | None = None
+    constant_rate_factor: str | None = None
+    use_raytracing: bool | None = None
+    use_shadows: bool | None = None
+    taa_samples: int | None = None
+    taa_render_samples: int | None = None
+    use_stereo_3d: bool = False
+    stereo_display_mode: str | None = None
+    cycles_preset: str | None = None
+    samples: RenderSamples | None = None
+    use_transparent: bool | None = None
+    correlation_id: RequestId = field(default_factory=lambda: RequestId(""))
+
+    # Output
+    success: SuccessFlag = field(default_factory=lambda: SuccessFlag(False))
+    applied_resolution_x: ResolutionX = field(default_factory=lambda: ResolutionX(0))
+    applied_resolution_y: ResolutionY = field(default_factory=lambda: ResolutionY(0))
+    applied_format: ImageFormat = field(default_factory=lambda: ImageFormat(IMAGE_FORMAT_PNG))
+    preset_normalized: bool = False
+    error_summary: str | None = None
+    message: Prompt = field(default_factory=lambda: Prompt(""))
+
+
+@dataclass(frozen=True)
+class RenderSettingsMetricsVO:
+    """Parsed render settings metrics."""
+
+    applied_resolution_x: ResolutionX = field(default_factory=lambda: ResolutionX(0))
+    applied_resolution_y: ResolutionY = field(default_factory=lambda: ResolutionY(0))
+    applied_format: ImageFormat = field(default_factory=lambda: ImageFormat(IMAGE_FORMAT_PNG))
+    preset_normalized: bool = False
+
+
+# ─── FR-RND-006: View layer ──────────────────────────────────
+@dataclass(frozen=True)
+class ViewLayerVO:
+    """View layer configuration input/output VO."""
+
+    # Input
+    view_layer_name: str = "ViewLayer"
+    passes: tuple[str, ...] = ()
+    use_raytraced_shadows: bool | None = None
+    use_raytraced_motion_blur: bool | None = None
+    use_fast_gi: bool | None = None
+    fast_gi_mode: str | None = None
+    light_sampling_mode: str | None = None
+    exposure: float = DEFAULT_EXPOSURE
+    look: str | None = None
+    render_engine: str | None = None
+    correlation_id: RequestId = field(default_factory=lambda: RequestId(""))
+
+    # Output
+    success: SuccessFlag = field(default_factory=lambda: SuccessFlag(False))
+    resolved_layer_ref: str = ""
+    applied_passes: tuple[str, ...] = ()
+    error_summary: str | None = None
+    message: Prompt = field(default_factory=lambda: Prompt(""))
+
+
+@dataclass(frozen=True)
+class ViewLayerMetricsVO:
+    """Parsed view layer configuration metrics."""
+
+    resolved_layer_ref: str = ""
+    applied_passes: tuple[str, ...] = ()
+
+
+# ─── FR-RND-007: Color management ────────────────────────────
+@dataclass(frozen=True)
+class ColorManagementVO:
+    """Color management configuration input/output VO."""
+
+    # Input
+    view_transform: str = DEFAULT_VIEW_TRANSFORM
+    look: str | None = None
+    display_device: str = DEFAULT_DISPLAY_DEVICE
+    sequencer_colorspace: str | None = None
+    correlation_id: RequestId = field(default_factory=lambda: RequestId(""))
+
+    # Output
+    success: SuccessFlag = field(default_factory=lambda: SuccessFlag(False))
+    applied_view_transform: str = ""
+    applied_look: str | None = None
+    error_summary: str | None = None
+    message: Prompt = field(default_factory=lambda: Prompt(""))
+
+
+@dataclass(frozen=True)
+class ColorManagementMetricsVO:
+    """Parsed color management metrics."""
+
+    applied_view_transform: str = ""
+    applied_look: str | None = None
+
+
+# ─── FR-RND-008: Bake ────────────────────────────────────────
+@dataclass(frozen=True)
+class BakeVO:
+    """Bake operation input/output VO."""
+
+    # Input
+    target_objects: tuple[str, ...] = ()
+    bake_type: str = DEFAULT_BAKE_TYPE
+    margin: int = DEFAULT_BAKE_MARGIN
+    image_name: str = ""
+    image_resolution_x: int = 1024
+    image_resolution_y: int = 1024
+    color_mode: str = "BYTE"
+    use_selected_to_active: bool = False
+    correlation_id: RequestId = field(default_factory=lambda: RequestId(""))
+
+    # Output
+    success: SuccessFlag = field(default_factory=lambda: SuccessFlag(False))
+    baked_image_ref: str = ""
+    error_summary: str | None = None
+    message: Prompt = field(default_factory=lambda: Prompt(""))
+
+
+@dataclass(frozen=True)
+class BakeMetricsVO:
+    """Parsed bake operation metrics."""
+
+    baked_image_ref: str = ""
+
+
+# ─── FR-RND-009: Freestyle ───────────────────────────────────
+@dataclass(frozen=True)
+class FreestyleVO:
+    """Freestyle configuration input/output VO."""
+
+    # Input
+    view_layer_name: str = "ViewLayer"
+    use_freestyle: bool = True
+    modules: tuple[str, ...] = ()
+    line_width: float = DEFAULT_LINE_WIDTH
+    color: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 1.0)
+    stroke_length: float = 0.0
+    module_visibility: float = 100.0
+    correlation_id: RequestId = field(default_factory=lambda: RequestId(""))
+
+    # Output
+    success: SuccessFlag = field(default_factory=lambda: SuccessFlag(False))
+    applied_modules: tuple[str, ...] = ()
+    error_summary: str | None = None
+    message: Prompt = field(default_factory=lambda: Prompt(""))
+
+
+@dataclass(frozen=True)
+class FreestyleMetricsVO:
+    """Parsed freestyle configuration metrics."""
+
+    applied_modules: tuple[str, ...] = ()
+    view_layer_found: bool = True
