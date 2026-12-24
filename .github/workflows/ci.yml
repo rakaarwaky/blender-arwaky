@@ -61,8 +61,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Install pinned lint-arwaky-cli
         env:
-          LINT_ARWAKY_VERSION: v3.6.1
-          LINT_ARWAKY_SHA256: 1dc8f3fe98cfb7b8cfaf7e42635fa94051277f95f096867794727d37b4788550
+          LINT_ARWAKY_VERSION: v3.18.15
+          LINT_ARWAKY_SHA256: 5158097ed7d236b95df04c3c41b4d1e132d3f05b9b28effaadb5ba226992ff06
         run: |
           curl --fail --silent --show-error --location \
             "https://github.com/rakaarwaky/lint-arwaky/releases/download/${LINT_ARWAKY_VERSION}/lint-arwaky-cli" \
