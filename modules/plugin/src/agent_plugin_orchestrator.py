@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 from .contract_plugin_aggregate import PluginAggregate
-from .contract_plugin_protocol import PluginOperationProtocol, PluginRegistryProtocol
+from .contract_plugin_protocol import (
+    PluginOperationProtocol,
+    PluginPackageProtocol,
+    PluginRegistryProtocol,
+)
 from .taxonomy_plugin_vo import (
     BlenderVersion,
     PluginActionName,
@@ -20,6 +24,8 @@ from .taxonomy_plugin_vo import (
     PluginMessage,
     PluginOperationRequest,
     PluginOperationResult,
+    PluginPackageRequestVO,
+    PluginPackageResultVO,
     PluginParameterMap,
 )
 
@@ -28,8 +34,15 @@ from .taxonomy_plugin_vo import (
 class PluginAgentOrchestrator(PluginAggregate):
     """Coordinate provider discovery, resolution, and operation execution."""
 
-    def __init__(self, registry: PluginRegistryProtocol) -> None:
+    def __init__(
+        self,
+        registry: PluginRegistryProtocol,
+        package: PluginPackageProtocol,
+        operation: PluginOperationProtocol | None,
+    ) -> None:
         self._registry = registry
+        self._package = package
+        self._operation = operation
 
     # ─── Block 2: Module Contract ───
     def execute(self, request: PluginOperationRequest) -> PluginOperationResult:
@@ -79,6 +92,29 @@ class PluginAgentOrchestrator(PluginAggregate):
     def health_check(self) -> tuple[PluginHealthVO, ...]:
         """Return provider health through the registry contract."""
         return self._registry.health_check()
+
+    def package_operation(
+        self,
+        action: PluginActionName,
+        request: PluginPackageRequestVO,
+    ) -> PluginPackageResultVO:
+        """Delegate a package lifecycle action through the package protocol seam."""
+        return self._package.execute(action, request)
+
+    def execute_operation(
+        self,
+        action: PluginActionName,
+        params: PluginParameterMap,
+    ) -> PluginExecutionVO:
+        """Delegate a provider operation through the operation protocol seam."""
+        if self._operation is None:
+            return PluginExecutionVO(
+                plugin_id=PluginId("plugin"),
+                action=action,
+                success=False,
+                message=PluginMessage("no default operation provider configured"),
+            )
+        return self._operation.execute(action, params)
 
     # ─── Block 3: Module Helpers ───
     def _execute_action(

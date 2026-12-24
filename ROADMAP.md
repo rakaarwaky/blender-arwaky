@@ -70,22 +70,6 @@ Roadmap for the BlenderArwaky workspace. Each module folder carries one PR segme
 | State | Ready |
 | Backlog | [BACKLOG.md](modules/gateway/BACKLOG.md) |
 
-### PR-OBJECT-001: object *(superseded)*
-
-| Aspect | Detail |
-| --- | --- |
-| Priority | P2 |
-| State | Superseded by PR-MODELING-001 and PR-SHADING-001 |
-| Backlog | [BACKLOG.md](modules/modeling/BACKLOG.md) |
-
-### PR-SCENE-001: scene *(superseded)*
-
-| Aspect | Detail |
-| --- | --- |
-| Priority | P2 |
-| State | Superseded by PR-LAYOUT-001 |
-| Backlog | [BACKLOG.md](modules/layout/BACKLOG.md) |
-
 ### PR-ASSET-001: asset
 
 | Aspect | Detail |
@@ -141,14 +125,6 @@ Roadmap for the BlenderArwaky workspace. Each module folder carries one PR segme
 | Priority | P4 |
 | State | Ready |
 | Backlog | [BACKLOG.md](modules/geometry/BACKLOG.md) |
-
-### PR-MESH-001: mesh *(superseded)*
-
-| Aspect | Detail |
-| --- | --- |
-| Priority | P4 |
-| State | Superseded by PR-MODELING-001 |
-| Backlog | [BACKLOG.md](modules/modeling/BACKLOG.md) |
 
 ### PR-PHYSICS-001: physics
 

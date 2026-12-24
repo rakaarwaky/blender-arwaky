@@ -37,27 +37,24 @@ class AssetMarkingCapability(IAssetMarkingProtocol):
 
     async def add_asset_tag(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
         """Add a bounded tag to a marked asset."""
-        return await self._execute_marking_operation(self._normalize_single_tag(request), "add_asset_tag")
+        return await self._execute_marking_operation(request, "add_asset_tag")
 
     async def remove_asset_tag(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
         """Remove a tag from a marked asset."""
-        return await self._execute_marking_operation(self._normalize_single_tag(request), "remove_asset_tag")
+        return await self._execute_marking_operation(request, "remove_asset_tag")
 
     async def generate_asset_preview(self, request: AssetMarkRequestVO) -> AssetMetadataVO:
         """Generate a preview thumbnail for a marked asset."""
         return await self._execute_marking_operation(request, "generate_asset_preview")
 
     # ─── Block 3: Module Helpers ───
-    def _normalize_single_tag(self, request: AssetMarkRequestVO) -> AssetMarkRequestVO:
-        """Normalize a single-tag request (tag fallback from tags, length check)."""
-        tag = (request.tag or "").strip() or (request.tags[0].strip() if request.tags else "")
-        if not tag or len(tag) > MAX_ASSET_TAG_LENGTH:
-            raise ValueError(f"Invalid tag name: must be 1..{MAX_ASSET_TAG_LENGTH} chars")
-        if not request.tag or request.tag != tag:
-            return dataclasses.replace(request, tag=tag)
-        return request
-
     async def _execute_marking_operation(self, request: AssetMarkRequestVO, operation: str) -> AssetMetadataVO:
+        if operation in ("add_asset_tag", "remove_asset_tag"):
+            tag = (request.tag or "").strip() or (request.tags[0].strip() if request.tags else "")
+            if not tag or len(tag) > MAX_ASSET_TAG_LENGTH:
+                raise ValueError(f"Invalid tag name: must be 1..{MAX_ASSET_TAG_LENGTH} chars")
+            if not request.tag or request.tag != tag:
+                request = dataclasses.replace(request, tag=tag)
         datablock_type = str(request.datablock_type).upper()
         if datablock_type not in VALID_ASSET_DATABLOCK_TYPES:
             raise ValueError(f"Invalid datablock type: {request.datablock_type}")

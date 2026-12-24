@@ -278,34 +278,6 @@ The gateway capability set is implemented in `modules/gateway/` behind contract 
 1. The client calls the canonical action for gateway through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
-### PR-OBJECT-001: object
-#### User Stories
-
-| As a | I want | So that | Priority |
-| --- | --- | --- | --- |
-| Blender artist | object operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
-#### Proposed Solution
-
-The object capability set is implemented in `modules/modeling/` behind contract protocols and dispatched through the validated action catalog.
-#### Main User Flow
-
-1. The client calls the canonical action for object through `execute_command` or the CLI.
-2. The dispatcher validates and routes the request.
-3. The result returns in the standardized envelope.
-### PR-SCENE-001: scene
-#### User Stories
-
-| As a | I want | So that | Priority |
-| --- | --- | --- | --- |
-| Blender artist | scene operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
-#### Proposed Solution
-
-The scene capability set is implemented in `modules/layout/` behind contract protocols and dispatched through the validated action catalog.
-#### Main User Flow
-
-1. The client calls the canonical action for scene through `execute_command` or the CLI.
-2. The dispatcher validates and routes the request.
-3. The result returns in the standardized envelope.
 ### PR-ASSET-001: asset
 #### User Stories
 
@@ -402,20 +374,6 @@ The geometry_nodes capability set is implemented in `modules/geometry/` behind c
 #### Main User Flow
 
 1. The client calls the canonical action for geometry_nodes through `execute_command` or the CLI.
-2. The dispatcher validates and routes the request.
-3. The result returns in the standardized envelope.
-### PR-MESH-001: mesh
-#### User Stories
-
-| As a | I want | So that | Priority |
-| --- | --- | --- | --- |
-| Blender artist | mesh operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P4 |
-#### Proposed Solution
-
-The mesh capability set is implemented in `modules/modeling/` behind contract protocols and dispatched through the validated action catalog.
-#### Main User Flow
-
-1. The client calls the canonical action for mesh through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
 ### PR-PHYSICS-001: physics
