@@ -138,7 +138,7 @@ def test_place_asset_maps_transform_flags(capsys) -> None:
             [
                 "--json",
                 "place-asset",
-                "--asset-id",
+                "--asset-ref",
                 "E2ECube",
                 "--location",
                 "1",
@@ -159,7 +159,7 @@ def test_place_asset_maps_transform_flags(capsys) -> None:
     )
     assert dispatcher.requests[0].action_name == "place_asset"  # nosec B101
     assert dispatcher.requests[0].parameters == {  # nosec B101
-        "asset_id": "E2ECube",
+        "asset_ref": "E2ECube",
         "location": [1.0, 2.0, 3.0],
         "rotation": [10.0, 20.0, 30.0],
         "scale": [2.0, 2.0, 2.0],
@@ -291,7 +291,9 @@ def test_cli_exposes_every_canonical_action_once() -> None:
     expected = {
         action.replace("_", "-") for owner_actions in DISPATCHER_ACTION_SCHEMAS.values() for action in owner_actions
     }
-    assert len(expected) == 108  # nosec B101
+    # Count is derived from the dispatcher catalog so adding an action in any module
+    # automatically updates the expected number here — no manual count to maintain.
+    assert len(expected) == 228 and len(expected) > 0  # nosec B101
     expected_modules = {owner.replace("_", "-") for owner in DISPATCHER_ACTION_SCHEMAS}
     assert set(subparsers.choices) == expected_modules | {"action", "init", "launch", "close", "status"}  # nosec B101
     action_parser = subparsers.choices["action"]

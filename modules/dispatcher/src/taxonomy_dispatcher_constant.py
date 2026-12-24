@@ -7,7 +7,16 @@ Taxonomy layer: pure constants only — no functions, loops, classes, or I/O.
 from __future__ import annotations
 
 from .taxonomy_animation_action_constant import ANIMATION_ACTION_SCHEMAS
+from .taxonomy_asset_action_constant import ASSET_MANAGEMENT_ACTION_SCHEMAS
+from .taxonomy_geometry_action_constant import GEOMETRY_NODES_ACTION_SCHEMAS
+from .taxonomy_layout_action_constant import LAYOUT_ACTION_SCHEMAS
+from .taxonomy_modeling_action_constant import MODELING_ACTION_SCHEMAS
 from .taxonomy_plugin_action_constant import PLUGIN_ACTION_SCHEMAS
+from .taxonomy_rigging_action_constant import RIGGING_ACTION_SCHEMAS
+from .taxonomy_sculpting_action_constant import SCULPTING_ACTION_SCHEMAS
+from .taxonomy_shading_action_constant import SHADING_ACTION_SCHEMAS
+from .taxonomy_texturing_action_constant import TEXTURING_ACTION_SCHEMAS
+from .taxonomy_vse_action_constant import VSE_ACTION_SCHEMAS
 
 DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
     "gateway": {
@@ -22,305 +31,8 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
             },
         },
     },
-    "scene": {
-        "get_scene_info": {
-            "description": "Full scene metadata — object count, frame range, resolution, render engine",
-            "parameters": {},
-        },
-        "cleanup_scene": {
-            "description": "Remove objects from scene by mode",
-            "parameters": {
-                "mode": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Cleanup scope",
-                    "enum": ["all", "objects", "meshes"],
-                },
-            },
-        },
-        "list_scene_objects": {
-            "description": "List scene objects with optional visibility and type filters",
-            "parameters": {
-                "include_hidden": {
-                    "type": "boolean",
-                    "required": False,
-                    "default": False,
-                },
-                "object_type": {
-                    "type": "string",
-                    "required": False,
-                    "description": "Optional Blender object type filter",
-                },
-                "limit": {
-                    "type": "integer",
-                    "required": False,
-                    "default": 100,
-                },
-            },
-        },
-        "get_object_hierarchy": {
-            "description": "Inspect parent-child hierarchy for one object or the scene roots",
-            "parameters": {
-                "object_name": {
-                    "type": "string",
-                    "required": False,
-                },
-                "include_hidden": {
-                    "type": "boolean",
-                    "required": False,
-                    "default": False,
-                },
-                "max_depth": {
-                    "type": "integer",
-                    "required": False,
-                    "default": 32,
-                },
-            },
-        },
-        "undo": {
-            "description": "Undo the most recent Blender edit operation",
-            "parameters": {},
-        },
-        "redo": {
-            "description": "Redo the most recently undone Blender edit operation",
-            "parameters": {},
-        },
-    },
-    "object": {
-        "get_object_info": {
-            "description": "Get details of a specific object — location, rotation, scale, modifiers, materials",
-            "parameters": {
-                "object_name": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Name of the target object",
-                },
-            },
-        },
-        "create_primitive": {
-            "description": "Create a new primitive mesh object",
-            "parameters": {
-                "primitive_type": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Primitive shape",
-                    "enum": ["SPHERE", "CUBE", "CYLINDER", "PLANE", "CONE", "TORUS"],
-                },
-                "location": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Position [x, y, z]",
-                    "default": [0, 0, 0],
-                },
-                "scale": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Scale [x, y, z]",
-                    "default": [1, 1, 1],
-                },
-                "name": {
-                    "type": "string",
-                    "required": False,
-                    "description": "Custom object name",
-                },
-            },
-        },
-        "set_object_transform": {
-            "description": "Update object transform — location, rotation, or scale",
-            "parameters": {
-                "object_name": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Name of the target object",
-                },
-                "location": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Position [x, y, z]",
-                },
-                "rotation": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Rotation [x, y, z] in degrees",
-                },
-                "scale": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Scale [x, y, z]",
-                },
-            },
-        },
-        "delete_object": {
-            "description": "Remove an object from the scene",
-            "parameters": {
-                "object_name": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Name of the object to delete",
-                },
-            },
-        },
-        "set_material": {
-            "description": "Assign a material to an object",
-            "parameters": {
-                "object_name": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Name of the target object",
-                },
-                "material_name": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Name of the material to assign",
-                },
-            },
-        },
-        "create_material": {
-            "description": "Create or reuse a PBR material",
-            "parameters": {
-                "material_name": {
-                    "type": "string",
-                    "required": True,
-                },
-                "base_color": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "RGBA color channels in the range 0-1",
-                    "default": [0.8, 0.8, 0.8, 1.0],
-                },
-                "metallic": {
-                    "type": "number",
-                    "required": False,
-                    "default": 0.0,
-                },
-                "roughness": {
-                    "type": "number",
-                    "required": False,
-                    "default": 0.5,
-                },
-                "reuse_existing": {
-                    "type": "boolean",
-                    "required": False,
-                    "default": True,
-                },
-            },
-        },
-        "set_material_properties": {
-            "description": "Update PBR properties of an existing material",
-            "parameters": {
-                "material_name": {
-                    "type": "string",
-                    "required": True,
-                },
-                "base_color": {
-                    "type": "array[number]",
-                    "required": False,
-                },
-                "metallic": {
-                    "type": "number",
-                    "required": False,
-                },
-                "roughness": {
-                    "type": "number",
-                    "required": False,
-                },
-            },
-        },
-        "set_material_texture": {
-            "description": "Assign a local image texture to a material base color",
-            "parameters": {
-                "material_name": {
-                    "type": "string",
-                    "required": True,
-                },
-                "file_path": {
-                    "type": "string",
-                    "required": True,
-                },
-            },
-        },
-        "apply_modifier": {
-            "description": "Apply a modifier on an object",
-            "parameters": {
-                "object_name": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Name of the target object",
-                },
-                "modifier_name": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Name of the modifier to apply",
-                },
-            },
-        },
-    },
-    "geometry_nodes": {
-        "inspect_geometry_node_group": {
-            "description": "Inspect a Geometry Nodes group with bounded node, socket, and link metadata",
-            "parameters": {
-                "node_group_name": {"type": "string", "required": True},
-            },
-        },
-        "create_geometry_node_group": {
-            "description": "Create or reuse a Geometry Nodes group and optionally bind it to an object modifier",
-            "parameters": {
-                "node_group_name": {"type": "string", "required": True},
-                "object_name": {"type": "string", "required": False},
-            },
-        },
-        "set_geometry_node_link": {
-            "description": "Create a validated link between sockets in a Geometry Nodes group",
-            "parameters": {
-                "node_group_name": {"type": "string", "required": True},
-                "from_node": {"type": "string", "required": True},
-                "from_socket": {"type": "string", "required": True},
-                "to_node": {"type": "string", "required": True},
-                "to_socket": {"type": "string", "required": True},
-            },
-        },
-        "set_geometry_node_modifier": {
-            "description": "Bind an existing Geometry Nodes group to an object modifier",
-            "parameters": {
-                "object_name": {"type": "string", "required": True},
-                "node_group_name": {"type": "string", "required": True},
-            },
-        },
-    },
+    "geometry_nodes": GEOMETRY_NODES_ACTION_SCHEMAS,
     "animation": ANIMATION_ACTION_SCHEMAS,
-    "mesh": {
-        "get_mesh_statistics": {
-            "description": "Inspect bounded mesh vertex, edge, polygon, normal, and UV statistics",
-            "parameters": {
-                "object_name": {"type": "string", "required": True},
-            },
-        },
-        "validate_mesh": {
-            "description": "Run bounded mesh validation for loose, degenerate, and non-manifold geometry",
-            "parameters": {
-                "object_name": {"type": "string", "required": True},
-                "limit": {"type": "integer", "required": False, "default": 100},
-            },
-        },
-        "perform_mesh_edit_operation": {
-            "description": "Perform one bounded edit-mode-independent mesh cleanup operation",
-            "parameters": {
-                "object_name": {"type": "string", "required": True},
-                "operation": {
-                    "type": "string",
-                    "required": True,
-                    "enum": ["recalculate_normals", "triangulate", "remove_doubles"],
-                },
-            },
-        },
-        "ensure_mesh_uv_layer": {
-            "description": "Create or reuse a named UV layer on a mesh object",
-            "parameters": {
-                "object_name": {"type": "string", "required": True},
-                "uv_layer_name": {"type": "string", "required": False, "default": "UVMap"},
-            },
-        },
-    },
     "render": {
         "configure_camera": {
             "description": "Configure a Blender camera and optional depth of field",
@@ -454,6 +166,50 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
                 },
             },
         },
+        "configure_view_layer": {
+            "description": "Configure view layer render passes and EEVEE properties",
+            "parameters": {
+                "view_layer_name": {"type": "string", "required": False, "default": "ViewLayer"},
+                "passes": {"type": "array[string]", "required": False},
+                "exposure": {"type": "number", "required": False, "default": 0.0},
+                "look": {"type": "string", "required": False},
+                "render_engine": {"type": "string", "required": False},
+            },
+        },
+        "configure_color_management": {
+            "description": "Configure scene color management view transform, look, and display device",
+            "parameters": {
+                "view_transform": {"type": "string", "required": False, "default": "AgX"},
+                "look": {"type": "string", "required": False},
+                "display_device": {"type": "string", "required": False, "default": "sRGB"},
+                "sequencer_colorspace": {"type": "string", "required": False},
+            },
+        },
+        "bake_objects": {
+            "description": "Bake selected objects into a target image texture",
+            "parameters": {
+                "target_objects": {"type": "array[string]", "required": True},
+                "bake_type": {"type": "string", "required": False, "default": "COMBINED"},
+                "margin": {"type": "integer", "required": False, "default": 16},
+                "image_name": {"type": "string", "required": True},
+                "image_resolution_x": {"type": "integer", "required": False, "default": 1024},
+                "image_resolution_y": {"type": "integer", "required": False, "default": 1024},
+                "color_mode": {"type": "string", "required": False, "default": "BYTE"},
+                "use_selected_to_active": {"type": "boolean", "required": False, "default": False},
+            },
+        },
+        "configure_freestyle": {
+            "description": "Configure Freestyle line-art rendering modules and line styles",
+            "parameters": {
+                "view_layer_name": {"type": "string", "required": False, "default": "ViewLayer"},
+                "use_freestyle": {"type": "boolean", "required": False, "default": True},
+                "modules": {"type": "array[string]", "required": False},
+                "line_width": {"type": "number", "required": False, "default": 1.0},
+                "color": {"type": "array[number]", "required": False},
+                "stroke_length": {"type": "number", "required": False, "default": 0.0},
+                "module_visibility": {"type": "number", "required": False, "default": 100.0},
+            },
+        },
     },
     "compositor": {
         "inspect_compositor_nodes": {
@@ -495,51 +251,7 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
             },
         },
     },
-    "vse": {
-        "inspect_sequence_editor": {
-            "description": "Inspect bounded VSE strips and channels for the active scene",
-            "parameters": {
-                "limit": {"type": "integer", "required": False, "default": 100},
-            },
-        },
-        "create_sequence_strip": {
-            "description": "Create an allow-listed VSE strip from a validated local media path",
-            "parameters": {
-                "strip_type": {
-                    "type": "string",
-                    "required": True,
-                    "enum": ["COLOR", "IMAGE", "MOVIE", "SOUND"],
-                },
-                "strip_name": {"type": "string", "required": True},
-                "filepath": {"type": "string", "required": False},
-                "channel": {"type": "integer", "required": True},
-                "frame_start": {"type": "integer", "required": True},
-                "frame_end": {"type": "integer", "required": False},
-            },
-        },
-        "remove_sequence_strip": {
-            "description": "Remove one named VSE strip from the active scene",
-            "parameters": {
-                "strip_name": {"type": "string", "required": True},
-            },
-            "metadata": {"destructive_flag": True, "risk_level": "high"},
-        },
-        "render_sequence": {
-            "description": "Render a bounded VSE frame range to a validated local output path",
-            "parameters": {
-                "output_path": {"type": "string", "required": True},
-                "frame_start": {"type": "integer", "required": False},
-                "frame_end": {"type": "integer", "required": False},
-            },
-            "metadata": {
-                "default_timeout": 300.0,
-                "timeout_class": "long_running",
-                "background_eligibility_flag": True,
-                "long_running_flag": True,
-                "risk_level": "high",
-            },
-        },
-    },
+    "vse": VSE_ACTION_SCHEMAS,
     "physics": {
         "get_physics_state": {
             "description": "Inspect bounded rigid body and cloth state for one object",
@@ -637,77 +349,7 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
             },
         },
     },
-    "rigging": {
-        "inspect_armature": {
-            "description": "Inspect a bounded armature bone hierarchy and pose summary",
-            "parameters": {
-                "object_name": {"type": "string", "required": True},
-                "limit": {"type": "integer", "required": False, "default": 100},
-            },
-        },
-        "set_pose_bone_transform": {
-            "description": "Set a bounded transform on one named pose bone",
-            "parameters": {
-                "armature_name": {"type": "string", "required": True},
-                "bone_name": {"type": "string", "required": True},
-                "location": {"type": "array[number]", "required": False},
-                "rotation_euler": {"type": "array[number]", "required": False},
-                "scale": {"type": "array[number]", "required": False},
-            },
-        },
-        "configure_bone_constraint": {
-            "description": "Create, update, or remove one allow-listed bone constraint",
-            "parameters": {
-                "armature_name": {"type": "string", "required": True},
-                "bone_name": {"type": "string", "required": True},
-                "constraint_type": {
-                    "type": "string",
-                    "required": True,
-                    "enum": ["COPY_LOCATION", "COPY_ROTATION", "LIMIT_LOCATION", "LIMIT_ROTATION"],
-                },
-                "enabled": {"type": "boolean", "required": True},
-                "constraint_name": {"type": "string", "required": False},
-                "target_object": {"type": "string", "required": False},
-                "subtarget": {"type": "string", "required": False},
-            },
-        },
-        "configure_shape_key": {
-            "description": "Create, update, or remove one bounded mesh shape key",
-            "parameters": {
-                "object_name": {"type": "string", "required": True},
-                "shape_key_name": {"type": "string", "required": True},
-                "enabled": {"type": "boolean", "required": True},
-                "value": {"type": "number", "required": False},
-                "slider_min": {"type": "number", "required": False},
-                "slider_max": {"type": "number", "required": False},
-            },
-        },
-        "get_deformation_state": {
-            "description": "Inspect bounded deformation modifiers, constraints, and shape keys",
-            "parameters": {
-                "object_name": {"type": "string", "required": True},
-            },
-        },
-        "bind_character_to_rig": {
-            "description": "Bind one character mesh to one existing armature through a bounded armature modifier",
-            "parameters": {
-                "character_object_name": {"type": "string", "required": True},
-                "armature_name": {"type": "string", "required": True},
-                "modifier_name": {"type": "string", "required": False},
-                "replace_existing": {"type": "boolean", "required": False, "default": False},
-            },
-        },
-        "create_rigify_metarig": {
-            "description": "Create or reuse a validated Rigify human metarig and optionally bind a character mesh",
-            "parameters": {
-                "character_object_name": {"type": "string", "required": True},
-                "armature_name": {"type": "string", "required": False},
-                "preset": {"type": "string", "required": False, "enum": ["human"]},
-                "bind_character": {"type": "boolean", "required": False, "default": True},
-                "replace_existing": {"type": "boolean", "required": False, "default": False},
-            },
-        },
-    },
+    "rigging": RIGGING_ACTION_SCHEMAS["rigging"],
     "asset": {
         "search_assets": {
             "description": "Search configured asset providers",
@@ -760,6 +402,7 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
                 "format_hint": {"type": "string", "required": False},
             },
         },
+        **ASSET_MANAGEMENT_ACTION_SCHEMAS,
         "import_glb": {
             "description": "Import a GLB/GLTF file into the scene",
             "parameters": {
@@ -794,34 +437,6 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
                     "description": "Export format",
                     "enum": ["glb", "fbx", "obj"],
                     "default": "glb",
-                },
-            },
-        },
-        "place_asset": {
-            "description": "Place an asset in the scene at a specific position",
-            "parameters": {
-                "asset_id": {
-                    "type": "string",
-                    "required": True,
-                    "description": "Asset identifier",
-                },
-                "location": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Position [x, y, z]",
-                    "default": [0, 0, 0],
-                },
-                "rotation": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Rotation [x, y, z] in degrees",
-                    "default": [0, 0, 0],
-                },
-                "scale": {
-                    "type": "array[number]",
-                    "required": False,
-                    "description": "Scale [x, y, z]",
-                    "default": [1, 1, 1],
                 },
             },
         },
@@ -951,4 +566,9 @@ DISPATCHER_ACTION_SCHEMAS: dict[str, dict[str, dict[str, object]]] = {
         },
     },
     "plugin": PLUGIN_ACTION_SCHEMAS,
+    "layout": LAYOUT_ACTION_SCHEMAS,
+    "modeling": MODELING_ACTION_SCHEMAS,
+    "sculpting": SCULPTING_ACTION_SCHEMAS,
+    "shading": SHADING_ACTION_SCHEMAS,
+    "texturing": TEXTURING_ACTION_SCHEMAS,
 }

@@ -72,7 +72,8 @@ architecture:
           "surface",
           "root",
         ]
-      exceptions: []
+      exceptions:
+        - taxonomy_sculpting_code_builder_support.py
       layers:
         taxonomy:
           suffix:

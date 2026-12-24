@@ -55,7 +55,7 @@ with BlenderSocketClient(port=port, timeout=10.0) as client:
         client.send_command(
             "place_asset",
             {
-                "asset_id": "E2ECube",
+                "asset_ref": "E2ECube",
                 "location": [4, 5, 6],
                 "rotation": [10, 20, 30],
                 "scale": [2, 2, 2],
@@ -64,10 +64,6 @@ with BlenderSocketClient(port=port, timeout=10.0) as client:
     )
     object_response = client.send_command("get_object_info", {"object_name": "E2ECube"})
     expect_success("get_object_info", object_response)
-    expect_success(
-        "set_material",
-        client.send_command("set_material", {"object_name": "E2ECube", "material_name": "E2EMaterial"}),
-    )
     expect_success(
         "execute_blender_code",
         client.send_command("execute_blender_code", {"code": "print(bpy.context.scene.name)"}),
@@ -84,7 +80,7 @@ with BlenderSocketClient(port=port, timeout=10.0) as client:
         client.send_command(
             "configure_camera",
             {
-                "focal_length": 55.0,
+`               "focal_length": 55.0,
                 "sensor_fit": "AUTO",
                 "set_active": True,
                 "depth_of_field_enabled": True,
@@ -149,5 +145,5 @@ with BlenderSocketClient(port=port, timeout=10.0) as client:
             f"delete_asset_object:{object_name}",
             client.send_command("delete_object", {"object_name": object_name}),
         )
-    expect_success("cleanup_scene", client.send_command("cleanup_scene", {"mode": "meshes"}))
+    expect_success("cleanup_scene", client.send_command("cleanup_scene", {"scope": "ORPHANS", "dry_run": True}))
 print("PASS close client")

@@ -108,8 +108,8 @@ flowchart TB
 | **Launcher**    | Finds, launches, and terminates the Blender process. Single authority for process lifecycle.                                                                                             |
 | **Gateway**     | Transport layer to Blender (socket/pipe). Manages connection, heartbeat, reconnection, operation queue, and raw Python code execution.                                                   |
 | **Dispatcher**  | Action catalog + routing. CLI and MCP never call domain modules directly — they submit requests to dispatcher, which validates, routes, and returns results in a standardized envelope. |
-| **Object**      | Technical operations on 3D objects: create primitives, transform, material, modifier, delete, and inspect. One object per request. *Migrating to `Modeling` for geometric operations and `Shading` for material operations.*  |
-| **Scene**       | Scene state inspection and bulk cleanup. Determines preservation policy (cameras, lights, protected) and delegates deletion execution to Object. *Migrating to `Layout` (scene assembly, collections, workspaces).* |
+| ~~**Object**~~    | *Superseded by `Modeling` (geometric operations) and `Shading` (material operations). Module removed in PR 17.* |
+| ~~**Scene**~~     | *Superseded by `Layout` (scene assembly, collections, workspaces, viewport). Module removed in PR 17.* |
 | **Modeling**    | Mesh editing and object-level creation: inspection, primitives, topology, cleanup, normals, transforms, modifiers, UVs, and vertex attributes. Consolidates legacy `object` and `mesh` geometric domains. |
 | **Layout**      | Scene assembly, collection hierarchy, asset placement, object deletion/cleanup, and Blender workspace/viewport layout. Consolidates legacy `scene` domains. |
 | **Sculpting**   | High-resolution digital sculpting: Sculpt Mode, brushes, Dynamic Topology, Multiresolution/Remesh, masks, and face sets. |
@@ -151,7 +151,7 @@ flowchart TB
 ### In Scope
 
 - Remote Blender control through MCP and CLI surfaces with identical semantics.
-- The feature modules listed in Project Overview: Config, Security, Launcher, Gateway, Dispatcher, Object, Scene, Render, Asset, Job, Diagnostics, CLI, MCP, and Telemetry.
+- The feature modules listed in Project Overview: Config, Security, Launcher, Gateway, Dispatcher, Modeling, Layout, Sculpting, Texturing, Shading, Render, Asset, Job, Diagnostics, CLI, MCP, and Telemetry.
 - Background job tracking with progress reporting, cancellation, and cleanup.
 - Safety by default: path traversal, code injection, and secret leakage prevented at the architecture level.
 
@@ -278,34 +278,6 @@ The gateway capability set is implemented in `modules/gateway/` behind contract 
 1. The client calls the canonical action for gateway through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
-### PR-OBJECT-001: object
-#### User Stories
-
-| As a | I want | So that | Priority |
-| --- | --- | --- | --- |
-| Blender artist | object operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
-#### Proposed Solution
-
-The object capability set is implemented in `modules/object/` behind contract protocols and dispatched through the validated action catalog.
-#### Main User Flow
-
-1. The client calls the canonical action for object through `execute_command` or the CLI.
-2. The dispatcher validates and routes the request.
-3. The result returns in the standardized envelope.
-### PR-SCENE-001: scene
-#### User Stories
-
-| As a | I want | So that | Priority |
-| --- | --- | --- | --- |
-| Blender artist | scene operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P2 |
-#### Proposed Solution
-
-The scene capability set is implemented in `modules/scene/` behind contract protocols and dispatched through the validated action catalog.
-#### Main User Flow
-
-1. The client calls the canonical action for scene through `execute_command` or the CLI.
-2. The dispatcher validates and routes the request.
-3. The result returns in the standardized envelope.
 ### PR-ASSET-001: asset
 #### User Stories
 
@@ -402,20 +374,6 @@ The geometry_nodes capability set is implemented in `modules/geometry/` behind c
 #### Main User Flow
 
 1. The client calls the canonical action for geometry_nodes through `execute_command` or the CLI.
-2. The dispatcher validates and routes the request.
-3. The result returns in the standardized envelope.
-### PR-MESH-001: mesh
-#### User Stories
-
-| As a | I want | So that | Priority |
-| --- | --- | --- | --- |
-| Blender artist | mesh operations exposed through CLI and MCP | scene automation runs without opening the Blender GUI | P4 |
-#### Proposed Solution
-
-The mesh capability set is implemented in `modules/mesh/` behind contract protocols and dispatched through the validated action catalog.
-#### Main User Flow
-
-1. The client calls the canonical action for mesh through `execute_command` or the CLI.
 2. The dispatcher validates and routes the request.
 3. The result returns in the standardized envelope.
 ### PR-PHYSICS-001: physics
@@ -557,14 +515,14 @@ To ensure stable incremental delivery, features are strictly prioritized based o
 | **Launcher** | **P1** | **Infrastructure.** Depends on `security` and `shared`. Spawns the Blender process required by `gateway` and `cli`. | System cannot start Blender. |
 | **Diagnostics** | **P1** | **Infrastructure.** Depends only on `security`. Health, audit, and logging consumed by `mcp`. | Blind failures in MCP surface. |
 | **Dispatcher** | **P1** | **Infrastructure.** Depends on `config`, `job`, and `shared`. Validated routing catalog required by `cli` and `mcp`. | Surfaces cannot route commands. |
-| **Gateway** | **P1** | **Infrastructure.** Depends on `launcher`, `security`, and `shared`. Transport layer required by `scene`, `asset`, and `render`. | No Blender interaction possible. |
-| **Object** | **P2** | **Core Domain.** Depends on `shared`. Core 3D object manipulation. | Cannot modify or inspect 3D objects. |
-| **Scene** | **P2** | **Core Domain.** Depends on `gateway` and `shared`. Scene inspection and cleanup; consumed by `mcp`. | Cannot inspect or clean up scenes. |
+| **Gateway** | **P1** | **Infrastructure.** Depends on `launcher`, `security`, and `shared`. Transport layer required by `layout`, `asset`, and `render`. | No Blender interaction possible. |
+| **Modeling** | **P2** | **Core Domain.** Depends on `shared`. 3D object creation, transforms, and mesh editing (primitives, modifiers, UVs, vertex attributes). | Cannot create or edit 3D objects. |
+| **Layout** | **P2** | **Core Domain.** Depends on `gateway` and `shared`. Scene assembly, collections, workspaces, and viewport layout; consumed by `mcp` and `cli`. | Cannot inspect or arrange scene layout. |
 | **Asset** | **P2** | **Core Domain.** Depends on `config`, `gateway`, `job`, `security`, and `shared`. Import/Export/HDRI; consumed by `cli` and `mcp`. | Empty scenes, manual file management. |
 | **Render** | **P2** | **Core Domain.** Depends on `gateway`, `job`, `security`, and `shared`. Image and viewport rendering. | No visual output or verification. |
 | **CLI** | **P3** | **Surface.** Depends on `asset`, `dispatcher`, `job`, `launcher`, `plugin`, and `shared`. Terminal interface built once infra and core domains are ready. | No terminal interaction. |
-| **MCP** | **P3** | **Surface.** Depends on `asset`, `config`, `diagnostics`, `dispatcher`, `job`, `scene`, `security`, and `shared`. Agent interface built atop infra and core domains. | No AI-agent integration. |
-| **Advanced Domains** | **P4** | **Enhancement.** `animation`, `compositor`, `geometry`, `mesh`, `physics`, `rigging`, `vse` (each depends only on `shared`). Can be built iteratively or in parallel. | Limited to basic static scene assembly. |
+| **MCP** | **P3** | **Surface.** Depends on `asset`, `config`, `diagnostics`, `dispatcher`, `job`, `layout`, `security`, and `shared`. Agent interface built atop infra and core domains. | No AI-agent integration. |
+| **Advanced Domains** | **P4** | **Enhancement.** `animation`, `compositor`, `geometry`, `modeling`, `layout`, `sculpting`, `shading`, `texturing`, `physics`, `rigging`, `vse` (each depends only on `shared`). Can be built iteratively or in parallel. | Limited to basic static scene assembly. |
 | **Telemetry** | **P5** | **Optional.** Depends only on `shared`. Anonymous opt-in analytics with zero impact on core functionality. | Lack of product usage insights. |
 
 ---

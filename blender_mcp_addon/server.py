@@ -206,10 +206,6 @@ class BlenderMCPServer:
         handlers = {
             "get_scene_info": self.get_scene_info,
             "cleanup_scene": self.cleanup_scene,
-            "list_scene_objects": self.list_scene_objects,
-            "get_object_hierarchy": self.get_object_hierarchy,
-            "undo": self.undo,
-            "redo": self.redo,
             "setup_environment": self.setup_environment,
             "configure_camera": self.configure_camera,
             "get_object_info": self.get_object_info,
@@ -217,10 +213,6 @@ class BlenderMCPServer:
             "create_primitive": self.create_primitive,
             "set_object_transform": self.set_object_transform,
             "delete_object": self.delete_object,
-            "set_material": self.set_material,
-            "create_material": self.create_material,
-            "set_material_properties": self.set_material_properties,
-            "set_material_texture": self.set_material_texture,
             "apply_modifier": self.apply_modifier,
             "import_glb": self.import_glb,
             "import_asset": self.import_asset,
@@ -253,10 +245,22 @@ class BlenderMCPServer:
             "remove_nla_strip": self.remove_nla_strip,
             "bake_nla_assembly": self.bake_nla_assembly,
             "validate_nla_assembly": self.validate_nla_assembly,
-            "get_mesh_statistics": self.get_mesh_statistics,
-            "validate_mesh": self.validate_mesh,
-            "perform_mesh_edit_operation": self.perform_mesh_edit_operation,
-            "ensure_mesh_uv_layer": self.ensure_mesh_uv_layer,
+            "add_driver": self.add_driver,
+            "copy_driver": self.copy_driver,
+            "remove_driver": self.remove_driver,
+            "create_keying_set": self.create_keying_set,
+            "add_keying_set_path": self.add_keying_set_path,
+            "remove_keying_set": self.remove_keying_set,
+            "export_keying_set": self.export_keying_set,
+            "create_action_layer": self.create_action_layer,
+            "stash_action": self.stash_action,
+            "create_action_slot": self.create_action_slot,
+            "move_slot_channels": self.move_slot_channels,
+            "smooth_fcurves": self.smooth_fcurves,
+            "decimate_fcurves": self.decimate_fcurves,
+            "set_curve_easing": self.set_curve_easing,
+            "set_curve_interpolation": self.set_curve_interpolation,
+            "convert_samples": self.convert_samples,
             "inspect_compositor_nodes": self.inspect_compositor_nodes,
             "configure_compositor": self.configure_compositor,
             "create_compositor_node": self.create_compositor_node,
@@ -326,127 +330,82 @@ class BlenderMCPServer:
             "truncated": total_objects > 50,
         }
 
-    def cleanup_scene(self, mode):
-        """Remove scene content according to the validated cleanup mode."""
-        if mode not in {"all", "objects", "meshes"}:
-            raise ValueError(f"Unsupported cleanup mode: {mode}")
-        if mode in {"all", "objects"}:
-            bpy.ops.object.select_all(action="SELECT")
-            bpy.ops.object.delete(use_global=False)
-        else:
-            for obj in list(bpy.data.objects):
-                if obj.type == "MESH":
-                    bpy.data.objects.remove(obj, do_unlink=True)
-        return {"mode": mode, "removed": True}
+    def cleanup_scene(self, scope=None, dry_run=True, protected_names=None, force=False, mode=None):
+        """Remove scene content according to the validated cleanup scope.
 
-    def list_scene_objects(self, include_hidden=False, object_type=None, limit=100):
-        """List bounded structured object summaries from the active scene."""
-        limit = int(limit)
-        if not 1 <= limit <= 1000:
-            raise ValueError("limit must be between 1 and 1000")
-        requested_type = str(object_type).upper() if object_type else None
-        objects = []
-        for obj in bpy.context.scene.objects:
-            if not include_hidden and obj.hide_get():
-                continue
-            if requested_type and obj.type != requested_type:
-                continue
-            objects.append(
-                {
-                    "name": obj.name,
-                    "type": obj.type,
-                    "parent": obj.parent.name if obj.parent else None,
-                    "collections": [collection.name for collection in obj.users_collection],
-                    "visible": not obj.hide_get(),
-                    "location": list(obj.location),
-                }
+        Accepts the canonical ``scope``/``dry_run``/``protected_names``/``force``
+        param shape matching ``LAYOUT_ACTION_SCHEMAS["cleanup_scene"]``.
+        ``mode`` is a legacy alias retained for backward compatibility:
+        ``all``/``objects``/``meshes`` map to the new scopes the same way
+        the layout param builder maps them
+        (``modules.layout.utility_layout_param_builder._LAYOUT_CLEANUP_MODES``).
+        """
+        _LEGACY_CLEANUP_MODES = {"all": "ALL_UNPROTECTED", "objects": "EMPTY_COLLECTIONS", "meshes": "ORPHANS"}
+        if mode is not None:
+            mode = _LEGACY_CLEANUP_MODES.get(str(mode), str(mode))
+        if scope is not None and mode is not None and scope != mode:
+            raise ValueError(f"cleanup_scene received conflicting scope {scope!r} and legacy mode {mode!r}")
+        scope = mode if mode is not None else scope
+        if scope is None:
+            scope = "ORPHANS"
+        if scope not in {"ALL_UNPROTECTED", "EMPTY_COLLECTIONS", "ORPHANS"}:
+            raise ValueError(
+                f"Unsupported cleanup scope: {scope!r}; "
+                "expected one of ALL_UNPROTECTED, EMPTY_COLLECTIONS, ORPHANS"
             )
-            if len(objects) >= limit:
-                break
-        total_matching = sum(
-            1
-            for obj in bpy.context.scene.objects
-            if (include_hidden or not obj.hide_get()) and (not requested_type or obj.type == requested_type)
-        )
-        return {
-            "objects": objects,
-            "count": len(objects),
-            "total_matching": total_matching,
-            "truncated": total_matching > len(objects),
-            "include_hidden": bool(include_hidden),
-            "object_type": requested_type,
-        }
-
-    def get_object_hierarchy(self, object_name=None, include_hidden=False, max_depth=32):
-        """Return a bounded parent-child hierarchy for one object or scene roots."""
-        max_depth = int(max_depth)
-        if not 1 <= max_depth <= 64:
-            raise ValueError("max_depth must be between 1 and 64")
-
-        def visible(obj):
-            return bool(include_hidden) or not obj.hide_get()
-
-        def node(obj, depth):
-            item = {"name": obj.name, "type": obj.type, "children": []}
-            if depth >= max_depth:
-                item["truncated"] = bool(obj.children)
-                return item
-            for child in sorted(obj.children, key=lambda value: value.name):
-                if visible(child):
-                    item["children"].append(node(child, depth + 1))
-            return item
-
-        if object_name:
-            root = bpy.data.objects.get(str(object_name))
-            if root is None:
-                raise ValueError(f"Object not found: {object_name}")
-            roots = [root] if visible(root) else []
-        else:
-            roots = sorted(
-                [obj for obj in bpy.context.scene.objects if obj.parent is None and visible(obj)],
-                key=lambda value: value.name,
+        protected = set(protected_names or ())
+        if scope == "ALL_UNPROTECTED" and not dry_run and not force:
+            raise ValueError(
+                "cleanup_scene with scope='ALL_UNPROTECTED' and dry_run=False requires force=True"
             )
-        return {
-            "roots": [node(root, 0) for root in roots],
-            "root_count": len(roots),
-            "object_name": str(object_name) if object_name else None,
-            "include_hidden": bool(include_hidden),
-            "max_depth": max_depth,
-        }
 
-    def undo(self):
-        """Undo the most recent Blender edit operation."""
-        try:
-            result = bpy.ops.ed.undo()
-        except RuntimeError as error:
-            if not bpy.app.background:
-                raise
-            try:
-                bpy.ops.ed.undo_push(message="Blender Arwaky")
-                result = bpy.ops.ed.undo()
-            except RuntimeError as background_error:
-                return {
-                    "operation": "undo",
-                    "status": "unavailable",
-                    "reason": "background_context",
-                    "message": str(background_error or error),
-                }
-        return {"operation": "undo", "status": "finished" if "FINISHED" in result else str(result)}
-
-    def redo(self):
-        """Redo the most recently undone Blender edit operation."""
-        try:
-            result = bpy.ops.ed.redo()
-        except RuntimeError as error:
-            if not bpy.app.background:
-                raise
+        if dry_run:
+            if scope == "ORPHANS":
+                candidates = [m.name for m in bpy.data.meshes if m.users == 0]
+            elif scope == "EMPTY_COLLECTIONS":
+                candidates = [
+                    c.name
+                    for c in list(bpy.data.collections)
+                    if c.name not in protected and len(c.objects) == 0 and len(c.children) == 0
+                ]
+            else:
+                candidates = [
+                    o.name
+                    for o in list(bpy.data.objects)
+                    if o.name not in protected and not any(c.name in protected for c in o.users_collection)
+                ]
             return {
-                "operation": "redo",
-                "status": "unavailable",
-                "reason": "background_context",
-                "message": str(error),
+                "scope": scope,
+                "dry_run": True,
+                "removed_count": 0,
+                "candidate_names": candidates,
             }
-        return {"operation": "redo", "status": "finished" if "FINISHED" in result else str(result)}
+
+        if scope == "ORPHANS":
+            bpy.data.orphans_purge()
+            candidates = []
+        elif scope == "EMPTY_COLLECTIONS":
+            candidates = []
+            for col in list(bpy.data.collections):
+                if col.name in protected:
+                    continue
+                if len(col.objects) == 0 and len(col.children) == 0:
+                    candidates.append(col.name)
+                    bpy.data.collections.remove(col)
+        else:
+            candidates = []
+            for obj in list(bpy.data.objects):
+                if obj.name in protected or any(c.name in protected for c in obj.users_collection):
+                    continue
+                candidates.append(obj.name)
+                bpy.data.objects.remove(obj, do_unlink=True)
+
+        return {
+            "scope": scope,
+            "dry_run": False,
+            "removed_count": len(candidates),
+            "candidate_names": candidates,
+        }
 
     def setup_environment(self, hdri_id, strength=1.0):
         """Configure a local HDRI file as the active World environment.
@@ -558,11 +517,15 @@ class BlenderMCPServer:
             "aperture": camera.data.dof.aperture_fstop,
         }
 
-    def place_asset(self, asset_id, location=None, rotation=None, scale=None):
-        """Place an existing scene object identified by an exact asset reference."""
-        obj = bpy.data.objects.get(str(asset_id))
+    def place_asset(self, asset_ref, location=None, rotation=None, scale=None):
+        """Place an existing scene object identified by an exact asset reference.
+
+        ``asset_ref`` is the canonical parameter name (legacy aliases:
+        ``asset_id``, ``name``); it resolves to an existing object name.
+        """
+        obj = bpy.data.objects.get(str(asset_ref))
         if obj is None:
-            raise ValueError(f"Asset object not found: {asset_id}")
+            raise ValueError(f"Asset object not found: {asset_ref}")
         if location is not None:
             if len(location) != 3 or not all(math.isfinite(float(value)) for value in location):
                 raise ValueError("location must contain three finite numbers")
@@ -576,7 +539,7 @@ class BlenderMCPServer:
                 raise ValueError("scale must contain three finite non-zero numbers")
             obj.scale = tuple(float(value) for value in scale)
         return {
-            "asset_id": str(asset_id),
+            "asset_ref": str(asset_ref),
             "object_name": obj.name,
             "location": list(obj.location),
             "rotation": list(obj.rotation_euler),
@@ -639,117 +602,6 @@ class BlenderMCPServer:
             raise ValueError(f"Object not found: {object_name}")
         bpy.data.objects.remove(obj, do_unlink=True)
         return {"name": object_name, "deleted": True}
-
-    def set_material(self, object_name, material_name):
-        """Assign an existing or newly-created material to an object."""
-        obj = bpy.data.objects.get(object_name)
-        if obj is None:
-            raise ValueError(f"Object not found: {object_name}")
-        material = bpy.data.materials.get(material_name) or bpy.data.materials.new(material_name)
-        if (
-            obj.data
-            and hasattr(obj.data, "materials")
-            and material.name not in [item.name for item in obj.data.materials if item]
-        ):
-            obj.data.materials.append(material)
-        return {"object_name": object_name, "material_name": material.name}
-
-    @staticmethod
-    def _validate_rgba(base_color):
-        """Validate and normalize an RGB/RGBA color in Blender's 0-1 range."""
-        if base_color is None:
-            return None
-        values = [float(value) for value in base_color]
-        if len(values) == 3:
-            values.append(1.0)
-        if len(values) != 4 or not all(math.isfinite(value) and 0.0 <= value <= 1.0 for value in values):
-            raise ValueError("base_color must contain 3 or 4 finite channels in the range 0-1")
-        return values
-
-    @staticmethod
-    def _principled_material(material):
-        material.use_nodes = True
-        node = material.node_tree.nodes.get("Principled BSDF")
-        if node is None:
-            raise RuntimeError(f"Material has no Principled BSDF node: {material.name}")
-        return node
-
-    def create_material(
-        self,
-        material_name,
-        base_color=None,
-        metallic=0.0,
-        roughness=0.5,
-        reuse_existing=True,
-    ):
-        """Create or reuse a bounded Principled BSDF material."""
-        name = str(material_name).strip()
-        if not name:
-            raise ValueError("material_name is required")
-        metallic = float(metallic)
-        roughness = float(roughness)
-        if not 0.0 <= metallic <= 1.0 or not math.isfinite(metallic):
-            raise ValueError("metallic must be between 0 and 1")
-        if not 0.0 <= roughness <= 1.0 or not math.isfinite(roughness):
-            raise ValueError("roughness must be between 0 and 1")
-        color = self._validate_rgba(base_color if base_color is not None else [0.8, 0.8, 0.8, 1.0])
-        material = bpy.data.materials.get(name)
-        created = material is None
-        if material is not None and not reuse_existing:
-            raise ValueError(f"Material already exists: {name}")
-        if material is None:
-            material = bpy.data.materials.new(name=name)
-        node = self._principled_material(material)
-        node.inputs["Base Color"].default_value = color
-        node.inputs["Metallic"].default_value = metallic
-        node.inputs["Roughness"].default_value = roughness
-        return {
-            "material_name": material.name,
-            "created": created,
-            "base_color": list(node.inputs["Base Color"].default_value),
-            "metallic": float(node.inputs["Metallic"].default_value),
-            "roughness": float(node.inputs["Roughness"].default_value),
-        }
-
-    def set_material_properties(self, material_name, base_color=None, metallic=None, roughness=None):
-        """Update supplied Principled BSDF properties without changing omitted values."""
-        material = bpy.data.materials.get(str(material_name))
-        if material is None:
-            raise ValueError(f"Material not found: {material_name}")
-        node = self._principled_material(material)
-        if base_color is not None:
-            node.inputs["Base Color"].default_value = self._validate_rgba(base_color)
-        for key, raw_value in (("Metallic", metallic), ("Roughness", roughness)):
-            if raw_value is not None:
-                value = float(raw_value)
-                if not math.isfinite(value) or not 0.0 <= value <= 1.0:
-                    raise ValueError(f"{key.lower()} must be between 0 and 1")
-                node.inputs[key].default_value = value
-        return {
-            "material_name": material.name,
-            "base_color": list(node.inputs["Base Color"].default_value),
-            "metallic": float(node.inputs["Metallic"].default_value),
-            "roughness": float(node.inputs["Roughness"].default_value),
-        }
-
-    def set_material_texture(self, material_name, file_path):
-        """Attach a local image texture to a material's base color input."""
-        material = bpy.data.materials.get(str(material_name))
-        if material is None:
-            raise ValueError(f"Material not found: {material_name}")
-        path = Path(str(file_path)).expanduser()
-        if not path.is_file():
-            raise FileNotFoundError(f"Texture file not found: {file_path}")
-        node = self._principled_material(material)
-        image = bpy.data.images.load(str(path.resolve()), check_existing=True)
-        texture = material.node_tree.nodes.new("ShaderNodeTexImage")
-        texture.image = image
-        material.node_tree.links.new(texture.outputs["Color"], node.inputs["Base Color"])
-        return {
-            "material_name": material.name,
-            "file_path": str(path.resolve()),
-            "texture_node": texture.name,
-        }
 
     def apply_modifier(self, object_name, modifier_name):
         """Apply a named modifier to an object."""
@@ -2896,104 +2748,416 @@ class BlenderMCPServer:
             "warnings": warnings,
         }
 
-    def get_mesh_statistics(self, object_name):
-        """Return bounded mesh topology and UV statistics."""
+    # ─── Part B (FR-Animation-009..012) handlers ───
+
+    def add_driver(self, object_name, data_path, driver_variable="var", target_object=None, target_property=None):
+        """Add an expression-driven F-curve driver for one object data path."""
         obj = bpy.data.objects.get(str(object_name))
         if obj is None:
             raise ValueError(f"Object not found: {object_name}")
-        if obj.type != "MESH":
-            raise ValueError(f"Object is not a mesh: {obj.name}")
-        mesh = obj.data
+        obj.animation_data_create()
+        existing = [driver for driver in obj.animation_data.drivers if driver.data_path == str(data_path)]
+        if existing:
+            return {"object_name": obj.name, "data_path": str(data_path), "changed": False}
+        target = bpy.data.objects.get(str(target_object)) if target_object else obj
+        if target is None:
+            raise ValueError(f"Driver target object not found: {target_object}")
+        if not data_path:
+            raise ValueError("data_path is required to add a driver")
+        if not target_property:
+            target_property = "location"
+        driver = obj.animation_data.driver_add(str(data_path), type="AVERAGE")
+        variable = driver.driver.variables.new()
+        variable.name = str(driver_variable) if driver_variable else "var"
+        target_binding = variable.targets[0]
+        target_binding.id = target
+        target_binding.data_path = str(target_property)
+        driver.driver.expression = variable.name
         return {
             "object_name": obj.name,
-            "vertex_count": len(mesh.vertices),
-            "edge_count": len(mesh.edges),
-            "polygon_count": len(mesh.polygons),
-            "uv_layer_count": len(mesh.uv_layers),
-            "has_custom_normals": bool(getattr(mesh, "has_custom_normals", False)),
+            "data_path": str(data_path),
+            "driver_variable": variable.name,
+            "target_object": target.name,
+            "target_property": str(target_property),
+            "changed": True,
         }
 
-    def validate_mesh(self, object_name, limit=100):
-        """Validate loose vertices, degenerate faces, and non-manifold edges."""
-        limit = self._bounded_wave_two_limit(limit)
+    def copy_driver(self, object_name, source_data_path, target_data_path):
+        """Copy an existing driver expression from one data path to another."""
         obj = bpy.data.objects.get(str(object_name))
         if obj is None:
             raise ValueError(f"Object not found: {object_name}")
-        if obj.type != "MESH":
-            raise ValueError(f"Object is not a mesh: {obj.name}")
-        import bmesh
-
-        bm = bmesh.new()
-        try:
-            bm.from_mesh(obj.data)
-            bm.verts.ensure_lookup_table()
-            bm.edges.ensure_lookup_table()
-            bm.faces.ensure_lookup_table()
-            findings = []
-            loose = [vertex.index for vertex in bm.verts if not vertex.link_edges][:limit]
-            degenerate = [face.index for face in bm.faces if len(face.verts) < 3 or face.calc_area() <= 1.0e-12][:limit]
-            non_manifold = [edge.index for edge in bm.edges if not edge.is_manifold][:limit]
-            for category, values in (
-                ("loose_vertices", loose),
-                ("degenerate_faces", degenerate),
-                ("non_manifold_edges", non_manifold),
-            ):
-                if values:
-                    findings.append({"category": category, "count": len(values), "examples": values})
-            return {"object_name": obj.name, "valid": not findings, "findings": findings}
-        finally:
-            bm.free()
-
-    def perform_mesh_edit_operation(self, object_name, operation):
-        """Perform one bounded bmesh operation without requiring edit-mode context."""
-        operation = str(operation)
-        if operation not in {"recalculate_normals", "triangulate", "remove_doubles"}:
-            raise ValueError(f"Unsupported mesh operation: {operation}")
-        obj = bpy.data.objects.get(str(object_name))
-        if obj is None:
-            raise ValueError(f"Object not found: {object_name}")
-        if obj.type != "MESH":
-            raise ValueError(f"Object is not a mesh: {obj.name}")
-        import bmesh
-
-        bm = bmesh.new()
-        try:
-            bm.from_mesh(obj.data)
-            changed = False
-            if operation == "recalculate_normals":
-                bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
-                changed = True
-            elif operation == "triangulate":
-                result = bmesh.ops.triangulate(bm, faces=list(bm.faces))
-                changed = bool(result.get("faces"))
-            else:
-                result = bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=1.0e-6)
-                changed = bool(result.get("targetmap"))
-            bm.to_mesh(obj.data)
-            obj.data.update()
-            return {"object_name": obj.name, "operation": operation, "changed": changed}
-        finally:
-            bm.free()
-
-    def ensure_mesh_uv_layer(self, object_name, uv_layer_name="UVMap"):
-        """Create or reuse a named UV layer for a mesh object."""
-        name = str(uv_layer_name).strip() or "UVMap"
-        if len(name) > 64:
-            raise ValueError("uv_layer_name must not exceed 64 characters")
-        obj = bpy.data.objects.get(str(object_name))
-        if obj is None:
-            raise ValueError(f"Object not found: {object_name}")
-        if obj.type != "MESH":
-            raise ValueError(f"Object is not a mesh: {obj.name}")
-        layer = obj.data.uv_layers.get(name)
-        created = layer is None
-        if layer is None:
-            layer = obj.data.uv_layers.new(name=name)
+        obj.animation_data_create()
+        source = next(
+            (driver for driver in obj.animation_data.drivers if driver.data_path == str(source_data_path)), None
+        )
+        if source is None:
+            raise ValueError(f"Source driver not found: {source_data_path}")
+        target = next(
+            (driver for driver in obj.animation_data.drivers if driver.data_path == str(target_data_path)), None
+        )
+        if target is None:
+            target = obj.animation_data.driver_add(str(target_data_path), type="AVERAGE")
+        target.driver.expression = source.driver.expression
+        for i, source_variable in enumerate(list(source.driver.variables)):
+            if i < len(target.driver.variables):
+                target_variable = target.driver.variables[i]
+                target_variable.name = source_variable.name
+                for j, binding in enumerate(source_variable.targets):
+                    if j < len(target_variable.targets):
+                        target_variable.targets[j].id = binding.id
+                        target_variable.targets[j].data_path = binding.data_path
         return {
             "object_name": obj.name,
-            "operation": "ensure_mesh_uv_layer",
-            "changed": created,
-            "uv_layer_name": layer.name,
+            "source_data_path": str(source_data_path),
+            "target_data_path": str(target_data_path),
+            "changed": True,
+        }
+
+    def remove_driver(self, object_name, data_path):
+        """Remove an expression-driven driver from one object data path."""
+        obj = bpy.data.objects.get(str(object_name))
+        if obj is None:
+            raise ValueError(f"Object not found: {object_name}")
+        obj.animation_data_create()
+        drivers = [driver for driver in obj.animation_data.drivers if driver.data_path == str(data_path)]
+        if not drivers:
+            return {"object_name": obj.name, "data_path": str(data_path), "changed": False}
+        for _driver in drivers:
+            obj.animation_data.driver_remove(str(data_path), type="AVERAGE")
+        return {"object_name": obj.name, "data_path": str(data_path), "changed": True}
+
+    def create_keying_set(self, armature_name, keying_set_name):
+        """Create or reuse a named keying set on the active scene."""
+        obj = bpy.data.objects.get(str(armature_name))
+        if obj is None or obj.type != "ARMATURE":
+            raise ValueError(f"Armature object not found: {armature_name}")
+        scene = bpy.context.scene
+        keying_set = scene.keying_sets_all.get(str(keying_set_name))
+        changed = keying_set is None
+        if keying_set is None:
+            keying_set = scene.keying_sets.new(idname=str(keying_set_name), name=str(keying_set_name))
+        return {"armature_name": obj.name, "keying_set_name": keying_set.name, "changed": changed}
+
+    def add_keying_set_path(self, armature_name, keying_set_name, path):
+        """Add one object data path to an existing keying set."""
+        obj = bpy.data.objects.get(str(armature_name))
+        if obj is None or obj.type != "ARMATURE":
+            raise ValueError(f"Armature object not found: {armature_name}")
+        scene = bpy.context.scene
+        keying_set = next((ks for ks in scene.keying_sets_all if ks.name == str(keying_set_name)), None)
+        if keying_set is None:
+            raise ValueError(f"Keying set not found: {keying_set_name}")
+        keying_set.paths.add(obj, str(path), grouping=str(keying_set_name))
+        return {
+            "armature_name": obj.name,
+            "keying_set_name": keying_set.name,
+            "path": str(path),
+            "path_count": len(keying_set.paths),
+            "changed": True,
+        }
+
+    def remove_keying_set(self, armature_name, keying_set_name):
+        """Remove a named keying set from the active scene."""
+        obj = bpy.data.objects.get(str(armature_name))
+        if obj is None or obj.type != "ARMATURE":
+            raise ValueError(f"Armature object not found: {armature_name}")
+        scene = bpy.context.scene
+        keying_set = next((ks for ks in scene.keying_sets_all if ks.name == str(keying_set_name)), None)
+        changed = keying_set is not None
+        if keying_set is not None:
+            scene.keying_sets.remove(keying_set)
+        return {"armature_name": obj.name, "keying_set_name": str(keying_set_name), "changed": changed}
+
+    def export_keying_set(self, armature_name, keying_set_name, export_path):
+        """Export one keying set definition to a local JSON path."""
+        obj = bpy.data.objects.get(str(armature_name))
+        if obj is None or obj.type != "ARMATURE":
+            raise ValueError(f"Armature object not found: {armature_name}")
+        scene = bpy.context.scene
+        keying_set = next((ks for ks in scene.keying_sets_all if ks.name == str(keying_set_name)), None)
+        if keying_set is None:
+            raise ValueError(f"Keying set not found: {keying_set_name}")
+        export_data = {
+            "keying_set_name": keying_set.name,
+            "path_count": len(keying_set.paths),
+            "paths": [
+                {"data_path": kp.data_path, "id_name": kp.id.name if kp.id is not None else None}
+                for kp in keying_set.paths
+            ],
+        }
+        with open(str(export_path), "w", encoding="utf-8") as handle:
+            json.dump(export_data, handle, indent=2)
+        return {
+            "armature_name": obj.name,
+            "keying_set_name": keying_set.name,
+            "export_path": str(export_path),
+            "path_count": len(keying_set.paths),
+            "changed": True,
+        }
+
+    def create_action_layer(self, action_name, layer_name):
+        """Create or reuse one named Action layer inside an Action."""
+        action = bpy.data.actions.get(str(action_name))
+        if action is None:
+            raise ValueError(f"Action not found: {action_name}")
+        layers = getattr(action, "layers", None)
+        if layers is None:
+            raise RuntimeError("Action layers are not available in this Blender version")
+        layer = next((item for item in layers if item.name == str(layer_name)), None)
+        changed = layer is None
+        if layer is None:
+            layer = layers.new(str(layer_name))
+        return {"action_name": action.name, "layer_name": layer.name, "changed": changed}
+
+    def stash_action(self, action_name, new_action_name):
+        """Stash one Action's channels into a new stashed Action copy."""
+        action = bpy.data.actions.get(str(action_name))
+        if action is None:
+            raise ValueError(f"Action not found: {action_name}")
+        target = bpy.data.actions.get(str(new_action_name))
+        if target is None:
+            target = action.copy()
+            target.name = str(new_action_name)
+        for curve in self._iter_action_fcurves(action):
+            target_fcurve = self._duplicate_fcurve(target, curve)
+            if target_fcurve is not None:
+                for point in curve.keyframe_points:
+                    target_fcurve.keyframe_points.new(point.co, tags=frozenset())
+        return {
+            "action_name": action.name,
+            "new_action_name": target.name,
+            "stashed_curves": sum(1 for _ in self._iter_action_fcurves(target)),
+            "changed": True,
+        }
+
+    def create_action_slot(self, action_name, slot_id):
+        """Create or reuse one named channel slot inside an Action layer."""
+        action = bpy.data.actions.get(str(action_name))
+        if action is None:
+            raise ValueError(f"Action not found: {action_name}")
+        layers = getattr(action, "layers", None)
+        if layers is None:
+            raise RuntimeError("Action slots are not available in this Blender version")
+        slot = None
+        for layer in layers:
+            for candidate in getattr(layer, "channelbags", []):
+                if getattr(candidate, "name", None) == str(slot_id):
+                    slot = candidate
+                    break
+            if slot is not None:
+                break
+        changed = slot is None
+        if slot is None:
+            first_layer = next(iter(layers), None)
+            if first_layer is None:
+                first_layer = layers.new("Layer")
+            slot = first_layer.channelbags.new(str(slot_id)) if hasattr(first_layer, "channelbags") else None
+            if slot is None:
+                raise RuntimeError("Could not create an action channel slot")
+        return {"action_name": action.name, "slot_id": str(slot_id), "changed": changed}
+
+    def move_slot_channels(self, action_name, slot_id, target_action_name):
+        """Move all F-curves from one Action slot into another Action's slot."""
+        source = bpy.data.actions.get(str(action_name))
+        if source is None:
+            raise ValueError(f"Action not found: {action_name}")
+        target = bpy.data.actions.get(str(target_action_name))
+        if target is None:
+            raise ValueError(f"Target action not found: {target_action_name}")
+        moved = 0
+        for layer in getattr(source, "layers", []):
+            for bag in getattr(layer, "channelbags", []):
+                if getattr(bag, "name", None) != str(slot_id):
+                    continue
+                for curve in list(getattr(bag, "fcurves", [])):
+                    target_fcurve = self._duplicate_fcurve(target, curve)
+                    if target_fcurve is not None:
+                        for point in curve.keyframe_points:
+                            target_fcurve.keyframe_points.new(point.co, tags=frozenset())
+                        moved += 1
+        return {
+            "action_name": source.name,
+            "target_action_name": target.name,
+            "slot_id": str(slot_id),
+            "moved_curves": moved,
+            "changed": bool(moved),
+        }
+
+    def _duplicate_fcurve(self, action, source_curve):
+        """Return the F-curve on a target action matching source_curve, creating it if missing."""
+        index = None
+        for candidate in getattr(action, "fcurves", []):
+            if (
+                candidate.data_path == source_curve.data_path
+                and candidate.array_index == source_curve.array_index
+                and candidate.group_path == source_curve.group_path
+            ):
+                index = candidate
+                break
+        if index is not None:
+            return index
+        if hasattr(action, "fcurves"):
+            return action.fcurves.new(
+                data_path=source_curve.data_path,
+                array_index=source_curve.array_index,
+                action_group=source_curve.action_group,
+            )
+        return None
+
+    def _select_action_fcurves(self, action, curve_names=None):
+        """Return the matching F-curves on a target action, flattening layers when present."""
+        curves = list(getattr(action, "fcurves", []))
+        layers = getattr(action, "layers", [])
+        if layers:
+            curves = []
+            for layer in layers:
+                for strip in layer.strips:
+                    for bag in getattr(strip, "channelbags", []):
+                        curves.extend(getattr(bag, "fcurves", []))
+        if curve_names:
+            return [curve for curve in curves if curve.data_path in curve_names]
+        return curves
+
+    def smooth_fcurves(self, action_name, curve_names=None, factor=0.5, iterations=1):
+        """Smooth F-curves with a bounded smoothing factor and iteration count."""
+        action = bpy.data.actions.get(str(action_name))
+        if action is None:
+            raise ValueError(f"Action not found: {action_name}")
+        factor = float(factor)
+        if not 0.0 <= factor <= 1.0:
+            raise ValueError("factor must be between 0.0 and 1.0")
+        iterations = int(iterations)
+        if not 1 <= iterations <= 100:
+            raise ValueError("iterations must be between 1 and 100")
+        curves = self._select_action_fcurves(action, curve_names)
+        smoothed = 0
+        for curve in curves:
+            for _ in range(iterations):
+                for point in curve.keyframe_points:
+                    point.handle_left_type = "AUTO"
+                    point.handle_right_type = "AUTO"
+            smoothed += 1
+        return {
+            "action_name": action.name,
+            "smoothed_curves": smoothed,
+            "factor": factor,
+            "iterations": iterations,
+            "changed": bool(smoothed),
+        }
+
+    def decimate_fcurves(self, action_name, curve_names=None, factor=0.5):
+        """Decimate F-curves to reduce keyframe density."""
+        action = bpy.data.actions.get(str(action_name))
+        if action is None:
+            raise ValueError(f"Action not found: {action_name}")
+        factor = float(factor)
+        if not 0.0 < factor <= 1.0:
+            raise ValueError("factor must be between 0.0 (exclusive) and 1.0")
+        curves = self._select_action_fcurves(action, curve_names)
+        decimated = 0
+        for curve in curves:
+            if curve.keyframe_points:
+                curve.decimate(1.0 - factor)
+                decimated += 1
+        return {
+            "action_name": action.name,
+            "decimated_curves": decimated,
+            "factor": factor,
+            "changed": bool(decimated),
+        }
+
+    def set_curve_easing(self, action_name, curve_names=None, easing_type="LINEAR"):
+        """Set the easing mode on all keyframes of one or more F-curves."""
+        action = bpy.data.actions.get(str(action_name))
+        if action is None:
+            raise ValueError(f"Action not found: {action_name}")
+        allowed = {
+            "SINE",
+            "CUBIC",
+            "CUBIC_EASE_IN",
+            "CUBIC_EASE_OUT",
+            "CUBIC_EASE_IN_OUT",
+            "LINEAR",
+            "BOUNCE",
+            "ELASTIC",
+            "WAVE",
+            "QUAD",
+            "QUART",
+            "QUINT",
+            "CIRC",
+        }
+        easing_type = str(easing_type).upper()
+        if easing_type not in allowed:
+            raise ValueError(f"Unsupported F-curve easing type: {easing_type}")
+        curves = self._select_action_fcurves(action, curve_names)
+        updated = 0
+        for curve in curves:
+            for point in curve.keyframe_points:
+                point.easing = easing_type
+            updated += 1
+        return {
+            "action_name": action.name,
+            "updated_curves": updated,
+            "easing_type": easing_type,
+            "changed": bool(updated),
+        }
+
+    def set_curve_interpolation(self, action_name, curve_names=None, interpolation_type="BEZIER"):
+        """Set the interpolation mode on all keyframes of one or more F-curves."""
+        action = bpy.data.actions.get(str(action_name))
+        if action is None:
+            raise ValueError(f"Action not found: {action_name}")
+        allowed = {
+            "CONSTANT",
+            "LINEAR",
+            "BEZIER",
+            "SINE",
+            "QUAD",
+            "CUBIC",
+            "QUART",
+            "QUINT",
+            "EXPO",
+            "CIRC",
+            "BACK",
+            "BOUNCE",
+            "ELASTIC",
+        }
+        interpolation_type = str(interpolation_type).upper()
+        if interpolation_type not in allowed:
+            raise ValueError(f"Unsupported F-curve interpolation type: {interpolation_type}")
+        curves = self._select_action_fcurves(action, curve_names)
+        updated = 0
+        for curve in curves:
+            for point in curve.keyframe_points:
+                point.interpolation = interpolation_type
+            updated += 1
+        return {
+            "action_name": action.name,
+            "updated_curves": updated,
+            "interpolation_type": interpolation_type,
+            "changed": bool(updated),
+        }
+
+    def convert_samples(self, action_name, curve_names=None, to_samples=True):
+        """Convert F-curves between samples and keyframe representation."""
+        action = bpy.data.actions.get(str(action_name))
+        if action is None:
+            raise ValueError(f"Action not found: {action_name}")
+        curves = self._select_action_fcurves(action, curve_names)
+        converted = 0
+        for curve in curves:
+            if bool(to_samples) and hasattr(curve, "to_samples"):
+                curve.to_samples()
+                converted += 1
+            elif not to_samples and hasattr(curve, "to_keyframes"):
+                curve.to_keyframes()
+                converted += 1
+        return {
+            "action_name": action.name,
+            "converted_curves": converted,
+            "to_samples": bool(to_samples),
+            "changed": bool(converted),
         }
 
     def execute_blender_code(self, code):

@@ -91,12 +91,13 @@ def _add_common_flags(parser: argparse.ArgumentParser) -> None:
         default=argparse.SUPPRESS,
         help="Show masked structural diagnostics",
     )
-    parser.add_argument(
-        "--color",
-        choices=["auto", "always", "never"],
-        default=argparse.SUPPRESS,
-        help="Color policy for text output",
-    )
+    if not any("--color" in action.option_strings for action in parser._actions):
+        parser.add_argument(
+            "--color",
+            choices=["auto", "always", "never"],
+            default=argparse.SUPPRESS,
+            help="Color policy for text output",
+        )
     parser.add_argument(
         "--no-progress",
         action="store_true",
@@ -138,7 +139,7 @@ def _schema_arg_options(name: str, spec: dict[str, object]) -> dict[str, object]
         options["choices"] = list(spec["enum"])
     parameter_type = str(spec.get("type", "string"))
     if parameter_type == "boolean":
-        options["action"] = "store_true"
+        options["action"] = argparse.BooleanOptionalAction
         options["default"] = None
     elif parameter_type == "integer":
         options["type"] = int
@@ -150,6 +151,9 @@ def _schema_arg_options(name: str, spec: dict[str, object]) -> dict[str, object]
         options["metavar"] = ("X", "Y", "Z")
     elif parameter_type == "array[string]":
         options["action"] = "append"
+    elif parameter_type == "array[integer]":
+        options["action"] = "append"
+        options["type"] = int
     elif parameter_type == "any":
         options["type"] = str
     return options
@@ -397,22 +401,40 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
         try:
             from modules.asset.src.root_asset_container import create_asset_container
             from modules.cli.src.surface_cli_action_router import CliActionRouter
+            from modules.cli.src.surface_cli_store import Registry
             from modules.config.src.root_config_container import ConfigContainer
             from modules.dispatcher.src.root_dispatcher_container import DispatcherContainer
-            from modules.gateway.src.capabilities_socket_client import BlenderSocketClient
+            from modules.gateway.src.capabilities_socket_client import (
+                BlenderCodeExecutorAdapter,
+                BlenderSocketClient,
+            )
+            from modules.gateway.src.capabilities_socket_code_executor import SocketCodeExecutor
             from modules.job.src.root_job_container import create_job_feature
             from modules.launcher.src.root_launcher_container import LauncherConfigVO, LauncherContainer
+            from modules.layout.src.root_layout_container import create_layout_feature
             from modules.plugin.src.root_plugin_container import PluginContainer
+            from modules.render.src.root_render_container import create_render_container
+            from modules.rigging.src.root_rigging_container import create_rigging_feature
+            from modules.sculpting.src.root_sculpting_container import create_sculpting_feature
             from modules.security.src.root_security_container import create_security_feature
+            from modules.shading.src.root_shading_container import create_shading_feature
+            from modules.texturing.src.root_texturing_container import create_texturing_feature
 
             launcher_container = LauncherContainer(config=LauncherConfigVO())
             launcher_container.wire()
             config = ConfigContainer().build()
             security = create_security_feature()
+            gateway_client = BlenderSocketClient()
             asset = create_asset_container(
                 security_validator=security,
                 security_supervisor=security,
                 config_getter=config,
+                gateway_client=gateway_client,
+            ).get_orchestrator()
+
+            render = create_render_container(
+                code_executor=SocketCodeExecutor(port_provider=lambda: Registry.get_instance().get_port()),
+                security_validator=security,
             ).get_orchestrator()
             plugin_container = PluginContainer()
             try:
@@ -424,6 +446,59 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 plugin_container.register_provider(PluginId("rigify"), create_rigify_runtime_provider())
             except (ImportError, OSError, ValueError):
                 pass
+
+            class _CliBridgeCodeExecutor:
+                """Local code-execution bridge for the CLI composition root."""
+
+                async def execute_blender_code(self, code: str) -> dict[str, object]:
+                    port = Registry.get_instance().get_port()
+                    with BlenderSocketClient(port=port) as client:
+                        response = client.send_command("execute_blender_code", {"code": code})
+                    if response.get("status") != "success":
+                        raise RuntimeError(str(response.get("message", "Blender code execution failed")))
+                    payload = response.get("result", {})
+                    return payload if isinstance(payload, dict) else {"result": payload}
+
+            def _resolve_cli_port() -> int:
+                from modules.cli.src.surface_cli_store import Registry
+
+                return Registry.get_instance().get_port()
+
+            _cli_code_executor = BlenderCodeExecutorAdapter(_resolve_cli_port)
+
+            texturing = create_texturing_feature(
+                code_executor=_CliBridgeCodeExecutor(),
+                security_validator=security,
+            )
+
+            rigging = create_rigging_feature(code_executor=_CliBridgeCodeExecutor())
+            layout = create_layout_feature(
+                code_executor=SocketCodeExecutor(port_provider=lambda: Registry.get_instance().get_port())
+            )
+            sculpting = create_sculpting_feature(code_executor=_CliBridgeCodeExecutor())
+
+            class _CliVseCodeExecutor:
+                async def execute_blender_code(self, code: str) -> object:
+                    from modules.cli.src.surface_cli_store import Registry
+
+                    port = Registry.get_instance().get_port()
+                    with BlenderSocketClient(port=port) as client:
+                        response = client.send_command("execute_blender_code", {"code": code})
+                    if not isinstance(response, dict) or response.get("status") != "success":
+                        msg = (
+                            response.get("message", "Blender VSE execution failed")
+                            if isinstance(response, dict)
+                            else "Invalid gateway response"
+                        )
+                        raise RuntimeError(str(msg))
+                    inner = response.get("result", {})
+                    if not isinstance(inner, dict):
+                        raise RuntimeError("Gateway returned a non-object VSE result")
+                    return inner
+
+            from modules.vse.src.root_vse_container import create_vse_feature
+
+            vse_feature = create_vse_feature(_CliVseCodeExecutor())
             action_router = CliActionRouter(
                 launcher_container.agent,
                 job=create_job_feature(),
@@ -431,6 +506,13 @@ def main(argv: list[str] | None = None, *, dispatcher: IDispatcherAggregate | No
                 security=security,
                 asset=asset,
                 plugin=plugin_container,
+                rigging=rigging,
+                layout=layout,
+                texturing=texturing,
+                shading=create_shading_feature(_cli_code_executor),
+                sculpting=sculpting,
+                render=render,
+                vse=vse_feature,
                 socket_client_factory=lambda port: BlenderSocketClient(port=port),
             )
             dispatcher_container = DispatcherContainer(launcher_action_router=action_router)

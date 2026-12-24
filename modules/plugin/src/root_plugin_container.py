@@ -16,7 +16,8 @@ class PluginContainer:
     def __init__(self) -> None:
         self._registry = PluginRegistryCapability()
         self._package = PluginPackageCapability()
-        self._aggregate: PluginAggregate = PluginAgentOrchestrator(self._registry)
+        self._operation: PluginOperationProtocol | None = None
+        self._aggregate: PluginAggregate = PluginAgentOrchestrator(self._registry, self._package, self._operation)
 
     def register_provider(
         self,

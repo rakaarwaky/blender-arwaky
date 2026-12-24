@@ -29,7 +29,7 @@ def test_init_creates_workspace_directories_and_skills(tmp_path: Path):
     res = surface_init_command.handle(args)
 
     assert res["success"] is True
-    assert (tmp_path / ".agents" / "skills" / "blender-arwaky" / "SKILL.md").exists()
+    assert (tmp_path / ".agents" / "skills" / "blender-arwaky").exists()
     assert (tmp_path / "renders").exists()
     assert (tmp_path / "assets").exists()
 

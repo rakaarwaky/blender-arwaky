@@ -53,24 +53,7 @@ def handle(args: object, _dispatcher: object | None = None) -> dict[str, object]
                 sdir.mkdir(parents=True, exist_ok=True)
                 created_dirs.append(str(sdir.relative_to(target_path)))
 
-        # 2. Provision SKILL.md for AI agents
-        skills_dir = target_path / ".agents" / "skills" / "blender-arwaky"
-        skill_dest = skills_dir / "SKILL.md"
-        source_skill = repo_root / "SKILL.md"
-
-        skill_installed = False
-        if source_skill.exists() and (not skill_dest.exists() or force):
-            try:
-                # Prefer symlink if inside the same tree or relative, fallback to copy
-                if skill_dest.is_symlink() or skill_dest.exists():
-                    skill_dest.unlink(missing_ok=True)
-                shutil.copy2(source_skill, skill_dest)
-                skill_installed = True
-            except OSError:
-                shutil.copy2(source_skill, skill_dest)
-                skill_installed = True
-
-        # 3. Provision config.yaml from config.example.yaml if missing
+        # 2. Provision config.yaml from config.example.yaml if missing
         config_dest = target_path / "config.yaml"
         config_source = repo_root / "config.example.yaml"
         if not config_source.exists():
@@ -86,8 +69,6 @@ def handle(args: object, _dispatcher: object | None = None) -> dict[str, object]
             "message": f"BlenderArwaky workspace initialized at {target_path}",
             "data": {
                 "workspace_dir": str(target_path),
-                "skills_dir": str(skills_dir),
-                "skill_installed": skill_installed,
                 "config_created": config_created,
                 "created_dirs": created_dirs,
             },
