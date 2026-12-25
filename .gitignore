@@ -87,4 +87,4 @@ serviceAccountKey
 # local editor config
 .vscode/
 
-
+.qwen-web-arwaky/
